@@ -17,12 +17,12 @@
   },
   "ReferralLanding": {
     "brokenTitle": "这个链接已经失效",
-    "join": "加入 Collective",
+    "join": "申请邀请",
     "brokenBody": "你仍然可以加入：完全免费。",
     "invited": "{{name}} 邀请你加入 Indie Film Collective",
     "invitedWarm": "{{name}} 邀请你一起加入 Indie Film Collective",
     "goHome": "前往首页",
-    "joinFree": "免费加入",
+    "joinFree": "申请邀请",
     "body": "一个由电影人、演员和剧组人员组成、一起创作的社区。加入免费；需要时，付费会员方案会提供更多功能。"
   },
   "CopyInviteLink": {

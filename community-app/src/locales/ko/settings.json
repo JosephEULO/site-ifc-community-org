@@ -11,7 +11,7 @@
     "deletedBody": "프로필, 게시물, 댓글이 모두 삭제됐어요. Collective와 함께해 주셔서 고마워요.",
     "loading": "설정 불러오는 중",
     "joinTitle": "가입하고 계정을 관리하세요",
-    "joinCollective": "Collective 가입",
+    "joinCollective": "초대 요청",
     "signIn": "로그인",
     "joinBody": "프로필을 만들면 알림, 개인정보 보호, 핸들, 멤버십을 여기에서 관리할 수 있어요."
   },
@@ -54,6 +54,7 @@
     "description_other": "멘션과 프로필 주소에 쓰이는 @이름이에요. {{count}}일에 한 번 바꿀 수 있어요.",
     "label": "핸들",
     "change": "핸들 변경",
+    "earlyFix": "고치고 싶다면 지금 한 번 더 바꿀 수 있어요. 그다음에는 30일이 지나야 다시 바꿀 수 있어요.",
     "locked": "최근에 핸들을 바꿨어요. {{date}}에 다시 바꿀 수 있어요.",
     "saved": "이제 핸들은 @{{handle}}예요."
   },
@@ -82,7 +83,17 @@
     "digest": "이메일 요약",
     "daily": "매일",
     "weekly": "매주",
-    "digestOff": "꺼짐"
+    "digestOff": "꺼짐",
+    "reachedOut": "누군가 연락하거나 반응하면 이메일 받기",
+    "reachedOutHint": "자리를 비운 동안에만, 많아도 몇 시간에 한 통만 보내요. 메시지 내용은 이메일에 적지 않아요.",
+    "reachedOutAll": "메시지, 요청, 댓글, 좋아요",
+    "reachedOutNoLikes": "좋아요만 빼고 모두"
+  },
+  "ChatButtonSection": {
+    "title": "채팅 버튼",
+    "description": "화면 구석에 있는, 채팅을 여는 동그란 버튼이에요.",
+    "onlyInMessages": "메시지에서만 표시",
+    "onlyInMessagesHint": "끄면: 모든 페이지에 표시돼요. 메시지와 알림은 바뀌지 않아요."
   },
   "PrivacySection": {
     "title": "개인정보 보호",

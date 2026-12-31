@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Gửi email Pilot",
+    "description": "Cho phép Super Admin gửi email 7 dành cho Thành viên sáng lập, “Chương trình thí điểm bắt đầu”, từ Quản trị › Email Pilot: chỉ lời văn đã duyệt, chỉ đến Thành viên sáng lập, mỗi người một lần, và chỉ khi Super Admin nhấn Gửi. Khi tắt, những email còn đang chờ sẽ dừng lại. Thành viên không thấy gì ngoài email. Cần bật Email Pilot. Mặc định tắt."
+  }
+}

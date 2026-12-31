@@ -77,6 +77,15 @@
     "button": "Mag-unsubscribe",
     "askBody": "Hindi ka na makakatanggap ng newsletter ng Indie Film Collective. Wala nang ibang magbabago."
   },
+  "NoticeUnsubscribe": {
+    "askTitle": "Itigil ang mga email na ito?",
+    "askBody": "Hindi ka na makakatanggap ng email kapag may nag-message sa iyo, gustong mag-connect, o nag-comment o nag-like sa anumang sa iyo. Makikita mo pa rin ang lahat ng ito sa site.",
+    "button": "Itigil ang mga email na ito",
+    "working": "Itinitigil…",
+    "doneTitle": "Tapos na. Wala nang ganitong mga email",
+    "doneBody": "Naghihintay pa rin sa iyo ang lahat sa site, at puwede mong i-on ulit ang mga email sa Settings anumang oras.",
+    "brokenBody": "Baka kulang ang link. Subukan ulit ang link mula sa email, o i-off ang mga email na ito sa Settings, sa ilalim ng Mga notification."
+  },
   "OutreachSettings": {
     "notReady": "Hindi pa handa ang mga notification sa phone at browser. Subukan ulit sa ibang pagkakataon.",
     "unsupported": "Hindi makakapagpakita ng mga notification ang browser na ito. Sa iPhone, idagdag muna ang site sa Home Screen mo (Share, Add to Home Screen), saka buksan ito mula roon.",

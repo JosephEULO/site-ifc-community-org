@@ -1,0 +1,85 @@
+{
+  "module": {
+    "label": "Pilot HQ: Mga ite-test",
+    "description": "Pilot HQ › Mga ite-test: ang mga bagay na susubukan sa bawat phase ng pag-test, na may Gumagana, May problema, at Laktawan, sa bawat uri ng device na ginagamit ng miyembro. Kapag naka-on ang Mga Pilot point (mga patakaran sa 2027), nakakakuha ang natapos na item ng 2 puntos, 2 pa kapag wala pang nakapag-test nito sa device na iyon, at 10 para sa pagtapos ng buong phase sa isang device, na pinapataas ng umiiral na multiplier at hanggang 20 kada araw. May kasamang panimulang listahan para sa phase 1 (Desktop); sa page ka nagdaragdag, nagbabago, at nagre-retire ng mga item. Naka-off sa simula."
+  },
+  "hq": {
+    "eyebrow": "Pilot program",
+    "title": "Pilot HQ",
+    "intro": "Subukan ang komunidad, sabihin sa amin kung ano ang nasisira, at kumuha ng mga libreng buwan ng Collective+. Laging libre ang membership.",
+    "tabs": "Mga seksyon ng Pilot HQ",
+    "toTest": "Mga ite-test",
+    "scorecard": "Scorecard ko"
+  },
+  "phase": {
+    "desktop": "Desktop",
+    "mobile": "Mobile",
+    "tablet": "Tablet",
+    "release_candidate": "Release candidate",
+    "pick": "Phase ng pag-test",
+    "dates": "{{from}} hanggang {{to}}",
+    "now": "Ngayon",
+    "soon": "Magsisimula sa {{date}}"
+  },
+  "device": {
+    "pick": "Nagte-test ako sa",
+    "desktop": "Computer",
+    "tablet": "Tablet",
+    "mobile": "Telepono",
+    "desktopA": "computer",
+    "tabletA": "tablet",
+    "mobileA": "telepono"
+  },
+  "summary": "{{done}} sa {{total}} ang tapos na sa {{device}}",
+  "today": "{{used}} sa {{cap}} puntos sa Mga ite-test ngayong araw",
+  "notYet": "Magsisimulang bilangin ang mga puntos kapag nagsimula ang pilot. Sine-save na ngayon ang mga sagot mo.",
+  "untested": "Wala pang nakapag-test nito sa {{device}}: +2",
+  "testers_one": "{{count}} tester sa ngayon",
+  "testers_other": "{{count}} tester sa ngayon",
+  "open": "Buksan ito",
+  "answer": {
+    "group": "Ang sagot mo para sa “{{title}}”",
+    "works": "Gumagana",
+    "problem": "May problema",
+    "skip": "Laktawan"
+  },
+  "note": {
+    "label": "Ano ang naging problema? (opsyonal)",
+    "hint": "Kung nasaan ka, ano ang tinap mo, at ano ang nangyari. Para sa mas malaking problema, gamitin din ang Mag-report ng bug.",
+    "save": "I-save ang note",
+    "report": "Mag-report ng bug"
+  },
+  "saved": {
+    "works": "Na-save: gumagana.",
+    "problem": "Na-save: naitala ang problema. Salamat!",
+    "skip": "Nilaktawan.",
+    "points": "+{{count}} Pilot point",
+    "phaseDone": "Natapos mo ang bawat item sa phase na ito sa {{device}}: +10"
+  },
+  "empty": {
+    "title": "Wala pang ite-test sa phase na ito",
+    "body": "Idinaragdag ng team ang mga ite-test bago magsimula ang bawat phase."
+  },
+  "failed": "Hindi na-save ang sagot mo. Subukan ulit.",
+  "loadFailed": "Hindi ma-load ang Mga ite-test. Subukan ulit maya-maya.",
+  "retry": "Subukan ulit",
+  "signIn": {
+    "title": "Mag-sign in para magsimulang mag-test",
+    "body": "Para sa mga miyembro ng Collective ang Mga ite-test.",
+    "action": "Mag-sign in"
+  },
+  "admin": {
+    "heading": "Pamahalaan ang phase na ito",
+    "add": "Magdagdag ng item",
+    "edit": "I-edit",
+    "retire": "I-retire",
+    "restore": "Ibalik",
+    "retired": "Na-retire",
+    "title": "Pamagat",
+    "steps": "Ano ang gagawin",
+    "link": "Page na sisimulan (opsyonal, tulad ng /settings)",
+    "save": "I-save",
+    "cancel": "Kanselahin",
+    "failed": "Hindi iyon na-save."
+  }
+}

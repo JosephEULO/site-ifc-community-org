@@ -267,6 +267,7 @@
     "allProjects": "Все проекты",
     "missingChallenge": "Этого челленджа здесь нет",
     "missingProject": "Этого проекта здесь нет",
+    "edit": "Изменить проект",
     "lookingFor": "Кого ищут",
     "entriesClose": "Приём работ до {{date}}",
     "deadline": "Дедлайн: {{date}}",

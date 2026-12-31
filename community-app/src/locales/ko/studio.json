@@ -4,7 +4,7 @@
     "searchPlaceholder": "Collective 검색…",
     "searchCommunity": "커뮤니티 검색",
     "signIn": "로그인",
-    "joinFree": "무료 가입"
+    "joinFree": "초대 요청"
   },
   "Sidebar": {
     "main": "메인",
@@ -222,7 +222,7 @@
     "visitorLine": "배우, 아티스트, 영화인과 연결하세요. 작업을 나누고, 함께 배우고, 내 자리를 찾아보세요.",
     "share": "근황 공유",
     "findCollaborators": "협업할 사람 찾기",
-    "join": "Collective 무료 가입",
+    "join": "초대 요청",
     "meet": "커뮤니티 만나 보기",
     "sections": "섹션"
   },

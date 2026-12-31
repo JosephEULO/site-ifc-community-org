@@ -11,7 +11,7 @@
     "deletedBody": "Dein Profil, deine Beiträge und deine Kommentare sind gelöscht. Danke, dass du Teil des Collective warst.",
     "loading": "Deine Einstellungen werden geladen",
     "joinTitle": "Tritt bei, um dein Konto zu verwalten",
-    "joinCollective": "Dem Collective beitreten",
+    "joinCollective": "Einladung anfragen",
     "signIn": "Anmelden",
     "joinBody": "Benachrichtigungen, Privatsphäre, dein Nutzername und deine Mitgliedschaft sind hier, sobald du ein Profil hast."
   },
@@ -55,6 +55,7 @@
     "description_other": "Dein @Name für Erwähnungen und deine Profiladresse. Du kannst ihn alle {{count}} Tage einmal ändern.",
     "label": "Nutzername",
     "change": "Nutzernamen ändern",
+    "earlyFix": "Du kannst ihn jetzt noch einmal ändern, um ihn zu korrigieren. Danach geht es erst 30 Tage später wieder.",
     "locked": "Du hast deinen Nutzernamen vor Kurzem geändert. Ab dem {{date}} kannst du ihn wieder ändern.",
     "saved": "Dein Nutzername ist jetzt @{{handle}}."
   },
@@ -83,7 +84,17 @@
     "digest": "E-Mail-Zusammenfassung",
     "daily": "Täglich",
     "weekly": "Wöchentlich",
-    "digestOff": "Aus"
+    "digestOff": "Aus",
+    "reachedOut": "E-Mail an mich, wenn sich jemand bei mir meldet",
+    "reachedOutHint": "Nur wenn du gerade nicht da bist, und nie mehr als eine alle paar Stunden. Der Text deiner Nachrichten steht nie in einer E-Mail.",
+    "reachedOutAll": "Nachrichten, Anfragen, Kommentare und „Gefällt mir“",
+    "reachedOutNoLikes": "Alles außer „Gefällt mir“"
+  },
+  "ChatButtonSection": {
+    "title": "Chat-Button",
+    "description": "Der runde Button in der Ecke, der deine Chats öffnet.",
+    "onlyInMessages": "Nur unter „Nachrichten“ anzeigen",
+    "onlyInMessagesHint": "Aus: Er ist auf jeder Seite zu sehen. An deinen Nachrichten und Benachrichtigungen ändert sich nichts."
   },
   "PrivacySection": {
     "title": "Privatsphäre",

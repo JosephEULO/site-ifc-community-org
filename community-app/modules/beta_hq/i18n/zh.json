@@ -1,0 +1,70 @@
+{
+  "module": {
+    "label": "Pilot HQ",
+    "description": "Pilot HQ 是成员参与试点计划的中心：“我的积分卡”显示成员的试点积分、距离获得免费 Collective+ 月份的档位、当前生效的倍数，以及“待测试”的进度；“待测试”标签页有单独的开关。需要开启“试点共建者积分”。默认关闭。"
+  },
+  "hq": {
+    "eyebrow": "试点计划",
+    "title": "Pilot HQ",
+    "intro": "体验社区，告诉我们哪里出了问题，并获得免费的 Collective+ 月份。成员资格永久免费。",
+    "tabs": "Pilot HQ 栏目",
+    "toTest": "待测试",
+    "scorecard": "我的积分卡"
+  },
+  "stage": {
+    "founding": "创始成员：最多 {{cap}} 个免费月份",
+    "pilot": "试点成员：最多 {{cap}} 个免费月份"
+  },
+  "points": {
+    "label": "你的试点积分",
+    "notYet": "试点积分将从 {{date}} 试点开始时起计算。",
+    "notYetSoon": "试点积分将从试点开始时起计算。"
+  },
+  "steps": {
+    "heading": "你的档位",
+    "onStep": "第 {{step}} 档，共 {{total}} 档",
+    "none": "还没有达到档位",
+    "toNext": "距离第 {{step}} 档还差 {{count}} 分",
+    "toNextBonus": "距离附加第 {{step}} 档还差 {{count}} 分",
+    "all": "你已达到所有档位。谢谢你！",
+    "step": "第 {{step}} 档：{{points}} 分",
+    "bonus": "附加第 {{step}} 档：{{points}} 分",
+    "reached": "已达到",
+    "months_other": "你的档位可换得 {{count}} 个月免费的 Collective+。",
+    "monthsNone": "每个档位可换得一个月免费的 Collective+。",
+    "approve": "每个月份都需经团队批准后才会生效。在每个阶段都参与测试，以及当选阶段最佳测试员，可各再得一个月。"
+  },
+  "boost": {
+    "heading": "当前倍数",
+    "phase_desktop": "桌面端阶段用电脑测试 ×2",
+    "phase_mobile": "手机端阶段用手机测试 ×2",
+    "phase_tablet": "平板端阶段用平板测试 ×2",
+    "release_candidate": "候选发布版阶段 ×2",
+    "bug_bash": "本次 Bug 集中测试周末期间 ×2",
+    "streak": "在本阶段每周都参与测试 ×1.5",
+    "none": "目前没有倍数。",
+    "highest": "只取最大的一个。倍数只提高积分，绝不增加月数。"
+  },
+  "phase": {
+    "heading": "本阶段",
+    "desktop": "桌面端",
+    "mobile": "手机端",
+    "tablet": "平板端",
+    "release_candidate": "候选发布版",
+    "dates": "{{name}}：{{from}} 至 {{to}}",
+    "next": "接下来：{{name}}，{{date}} 开始",
+    "done": "用{{device}}完成了 {{done}} / {{total}} 个待测试项目",
+    "desktopA": "电脑",
+    "tabletA": "平板",
+    "mobileA": "手机",
+    "open": "打开“待测试”"
+  },
+  "how": "试点积分如何运作",
+  "loadFailed": "无法加载你的积分卡。请稍后再试。",
+  "retry": "重试",
+  "signIn": {
+    "title": "登录后查看你的积分卡",
+    "body": "Pilot HQ 面向 Collective 的成员。",
+    "action": "登录"
+  }
+}

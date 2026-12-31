@@ -1,0 +1,57 @@
+{
+  "Kinds": {
+    "Project": "پروژه",
+    "Challenge": "چالش"
+  },
+  "Stages": {
+    "development": "توسعه",
+    "preproduction": "پیش‌تولید",
+    "production": "تولید",
+    "postproduction": "پس‌تولید",
+    "roughcut": "راف‌کات",
+    "picturelock": "پیکچر لاک",
+    "distribution": "پخش",
+    "released": "منتشرشده"
+  },
+  "ProjectCard": {
+    "closed": "بسته‌شده",
+    "lookingFor": "به دنبال",
+    "deadline": "مهلت: {{date}}",
+    "ledBy": "به سرپرستی <a>{{name}}</a>",
+    "labMembers": "اعضای Lab",
+    "ownerLabel": "{{title}}"
+  },
+  "ProjectsPage": {
+    "eyebrow": "ساختن",
+    "challenges": "چالش‌ها",
+    "projects": "پروژه‌ها",
+    "createChallenge": "ساختن چالش",
+    "createProject": "ساختن پروژه",
+    "introChallenges": "موضوع‌ها و مهلت‌هایی که فیلم‌های تازه را راه می‌اندازند. با فیلمی از سالن نمایش شرکت کنید.",
+    "introProjects": "فیلم‌های در دست ساخت در سراسر جامعهٔ ما. درخواست پیوستن به یک تیم بدهید یا به یک فراخوان بازیگر پاسخ دهید.",
+    "noChallenges": "هنوز چالشی نیست.",
+    "noProjects": "هنوز پروژه‌ای نیست."
+  },
+  "ProjectFormDialog": {
+    "editTitle": "ویرایش {{title}}",
+    "createTitle": "ساختن پروژه یا چالش",
+    "editDescription": "مشخصات، مهلت یا وضعیت آن را تغییر دهید. هر تغییر در گزارش عملکرد مدیران ثبت می‌شود.",
+    "createDescription": "در بخش پروژه‌ها و چالش‌ها نشان داده می‌شود. بعداً می‌توانید تصویرش را تغییر دهید.",
+    "type": "نوع",
+    "status": "وضعیت",
+    "open": "باز: به دنبال همکار",
+    "title": "عنوان",
+    "stage": "مرحله",
+    "stagePlaceholderChallenge": "شروع از جمعه",
+    "stagePlaceholderProject": "پیش‌تولید",
+    "deadline": "مهلت (اختیاری)",
+    "summary": "خلاصه",
+    "lookingFor": "به دنبال (با ویرگول جدا کنید)",
+    "lookingForPlaceholder": "کارگردان، بازیگر، سرپرست نور",
+    "space": "اتاق (اختیاری)",
+    "wholeCollective": "سراسر Collective",
+    "save": "ذخیرهٔ تغییرات",
+    "createChallenge": "ساختن چالش",
+    "createProject": "ساختن پروژه"
+  }
+}

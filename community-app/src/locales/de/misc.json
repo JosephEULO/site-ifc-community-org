@@ -26,7 +26,7 @@
     "lookAdminsOnly": "Du kannst dich umsehen. {{label}}: gerade nur für Admins.",
     "higherTier": "eine höhere Mitgliedsstufe",
     "upgrade": "Upgrade",
-    "join": "Dem Collective beitreten",
+    "join": "Einladung anfragen",
     "partOf": "{{label}}: Dafür brauchst du {{tier}}",
     "unlocks": "{{tier}} ({{price}}) schaltet das frei, zusammen mit allem aus den Stufen darunter.",
     "higherUnlocks": "Eine höhere Mitgliedsstufe schaltet das frei.",

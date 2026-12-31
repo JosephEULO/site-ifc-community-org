@@ -14,7 +14,7 @@
     "homeFor": "Ein Zuhause für alle, die <em>unabhängig Geschichten erzählen.</em>",
     "memberIntro": "Sieh, woran die Community arbeitet, teile deine neuesten Arbeiten und finde Leute für dein nächstes Projekt.",
     "visitorIntro": "Vernetz dich mit Cast, Kunst- und Filmschaffenden. Teile deine Arbeit, lern gemeinsam mit anderen und finde deinen Platz.",
-    "joinFree": "Dem Collective kostenlos beitreten",
+    "joinFree": "Einladung anfragen",
     "meet": "Community kennenlernen"
   },
   "CalmWelcome": {
@@ -78,7 +78,7 @@
     "noComments": "Noch keine Kommentare. Mach den Anfang.",
     "writeComment": "Kommentar schreiben",
     "commentPlaceholder": "Gib respektvolles, hilfreiches Feedback…",
-    "joinToComment": "<a>Tritt dem Collective bei</a>, um zu kommentieren und zu reagieren.",
+    "joinToComment": "<a>Frag eine Einladung an</a>, um zu kommentieren und zu reagieren.",
     "readOnly": "Eine Vorschau. Tritt dem Chapter bei, um die Antworten zu lesen und mitzumachen."
   },
   "PostMenu": {

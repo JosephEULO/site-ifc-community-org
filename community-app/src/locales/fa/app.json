@@ -1,0 +1,119 @@
+{
+  "PageLoading": {
+    "label": "در حال بارگذاری صفحه"
+  },
+  "Wordmark": {
+    "home": "خانهٔ Indie Film Collective"
+  },
+  "Nav": {
+    "soon": "به‌زودی",
+    "ideas": "پیشنهاد قابلیت",
+    "feedback": "بازخورد"
+  },
+  "DemoBanner": {
+    "title": "حالت نمایشی",
+    "body": "نمونهٔ اولیه با داده‌های ساختگی و حساب‌های آزمایشی. سرور، بارگذاری فایل و ورود واقعی ندارد."
+  },
+  "AppShell": {
+    "skip": "رفتن به محتوا",
+    "siteNavigation": "منوی سایت",
+    "main": "اصلی",
+    "tagline": "نمونهٔ اولیهٔ مرحلهٔ 1. جایی که داستان‌گویان مستقل به آن تعلق دارند، با هم کار می‌کنند، یاد می‌گیرند و به اشتراک می‌گذارند.",
+    "signIn": "ورود",
+    "joinFree": "درخواست دعوت‌نامه",
+    "myProfile": "پروفایل من",
+    "search": "جستجو در جامعه",
+    "mainTabs": "زبانه‌های اصلی",
+    "more": "بیشتر",
+    "moreDescription": "بخش‌های دیگر جامعه",
+    "moreSections": "بخش‌های بیشتر",
+    "sideMenuClose": "بستن منو",
+    "sideMenuOpen": "باز کردن منو",
+    "me": "من",
+    "meLinks": "صفحه‌های شما",
+    "editProfile": "ویرایش پروفایل و لینک‌ها",
+    "settings": "تنظیمات",
+    "footer": "پانویس سایت",
+    "legalStatus": "سازمان غیرانتفاعی ثبت‌شده · تأیید فدرال 501(c)(3) در انتظار"
+  },
+  "AccountSwitcher": {
+    "viewingAs": "در حال دیدن به‌عنوان",
+    "switch": "تغییر حساب نمایشی",
+    "demoAccounts": "حساب‌های نمایشی (ورود واقعی نیست)",
+    "profileSetup": "راه‌اندازی پروفایل",
+    "signInScreens": "صفحه‌های ورود",
+    "signInScreensHint": "ورود در سایت اصلی این شکلی است"
+  },
+  "ViewAs": {
+    "menuLabel": "دیدن به‌عنوان",
+    "visitor": "بازدیدکننده (بدون ورود)",
+    "choose": "انتخاب حالت دیدن",
+    "stop": "پایان دیدن به‌عنوان {{level}}",
+    "banner": "در حال دیدن به‌عنوان {{level}}",
+    "bannerHint": "فقط برای دیدن: تغییر دادن خاموش است.",
+    "exit": "خروج",
+    "exitLabel": "خروج از حالت «دیدن به‌عنوان»",
+    "region": "دیدن به‌عنوان",
+    "rolesLabel": "نقش‌ها",
+    "role_moderator": "ناظر",
+    "role_sponsor": "حامی مالی",
+    "role_space_admin": "مدیر فضا"
+  },
+  "Maintenance": {
+    "banner": "به‌زودی برمی‌گردیم",
+    "bannerHint": "Collective برای تعمیر و نگهداری مدت کوتاهی فقط خواندنی است. می‌توانید در سایت بگردید؛ تغییر دادن موقتاً ممکن نیست.",
+    "region": "تعمیر و نگهداری"
+  },
+  "BuildInfo": {
+    "title": "جزئیات نسخه. برای کپی ضربه بزنید.",
+    "build": "نسخه:",
+    "copied": "جزئیات نسخه کپی شد",
+    "env": {
+      "preview": "پیش‌نمایش",
+      "staging": "آزمایشی",
+      "live": "اصلی",
+      "development": "توسعه",
+      "test": "تست"
+    }
+  },
+  "Modules": {
+    "feed": "خانه",
+    "discover": "کاوش",
+    "spaces": "اتاق‌ها",
+    "lounge": "Lounge",
+    "lab": "Indie Film Lab",
+    "members": "اعضا",
+    "projects": "پروژه‌ها",
+    "challenges": "چالش‌ها",
+    "casting": "فراخوان‌های بازیگر",
+    "jobs": "تابلوی کار",
+    "screening": "سالن نمایش",
+    "rough-cuts": "Rough Cuts",
+    "events": "رویدادها",
+    "talent": "بازیگران و عوامل",
+    "resources": "منابع",
+    "fiscal": "حمایت مالی واسط",
+    "perks": "مزایای اعضا",
+    "connections": "ارتباط‌ها",
+    "messages": "پیام‌ها",
+    "moderation": "نظارت",
+    "support": "صندوق پشتیبانی",
+    "search": "جستجو",
+    "saved": "ذخیره‌شده‌ها",
+    "help": "راهنما",
+    "report-bug": "گزارش اشکال",
+    "admin": "مدیریت",
+    "chapters": "شعبه‌ها",
+    "crews": "گروه‌های مستقل فیلم‌سازی"
+  },
+  "ModulesShort": {
+    "lab": "Lab"
+  },
+  "NavGroups": {
+    "community": "جامعه",
+    "create": "ساخت و فرصت‌های کاری",
+    "learn": "پیشرفت",
+    "staff": "تیم",
+    "more": "بیشتر"
+  }
+}

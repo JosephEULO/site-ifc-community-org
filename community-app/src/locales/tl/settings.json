@@ -11,7 +11,7 @@
     "deletedBody": "Wala na ang profile, mga post, at mga comment mo. Salamat sa pagiging bahagi ng Collective.",
     "loading": "Nilo-load ang settings mo",
     "joinTitle": "Sumali para pamahalaan ang account mo",
-    "joinCollective": "Sumali sa Collective",
+    "joinCollective": "Humiling ng imbitasyon",
     "signIn": "Mag-sign in",
     "joinBody": "Narito ang mga notification, privacy, handle, at membership mo kapag may profile ka na."
   },
@@ -55,6 +55,7 @@
     "description_other": "Ang @pangalan mo para sa mga mention at sa address ng profile mo. Puwede mo itong palitan nang isang beses kada {{count}} araw.",
     "label": "Handle",
     "change": "Palitan ang handle",
+    "earlyFix": "Puwede mo pa itong palitan nang isa pang beses ngayon, para itama. Pagkatapos noon, mapapalitan mo ito ulit makalipas ang 30 araw.",
     "locked": "Pinalitan mo kamakailan ang handle mo. Puwede mo itong palitan ulit sa {{date}}.",
     "saved": "@{{handle}} na ang handle mo."
   },
@@ -83,7 +84,17 @@
     "digest": "Buod sa email",
     "daily": "Araw-araw",
     "weekly": "Linggo-linggo",
-    "digestOff": "Naka-off"
+    "digestOff": "Naka-off",
+    "reachedOut": "Mag-email sa akin kapag may nakipag-ugnayan",
+    "reachedOutHint": "Kapag wala ka lang, at hindi kailanman hihigit sa isa kada ilang oras. Hindi namin inilalagay sa email ang laman ng mga mensahe mo.",
+    "reachedOutAll": "Mga mensahe, request, comment, at like",
+    "reachedOutNoLikes": "Lahat maliban sa mga like"
+  },
+  "ChatButtonSection": {
+    "title": "Button ng chat",
+    "description": "Ang bilog na button sa sulok na nagbubukas ng mga chat mo.",
+    "onlyInMessages": "Ipakita lang ito sa Mga mensahe",
+    "onlyInMessagesHint": "Kapag naka-off: nasa bawat page ito. Hindi magbabago ang mga mensahe at notification mo."
   },
   "PrivacySection": {
     "title": "Privacy",

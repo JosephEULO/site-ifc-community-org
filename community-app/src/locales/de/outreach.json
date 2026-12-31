@@ -77,6 +77,15 @@
     "button": "Abbestellen",
     "askBody": "Du bekommst dann den Newsletter des Indie Film Collective nicht mehr. Sonst ändert sich nichts."
   },
+  "NoticeUnsubscribe": {
+    "askTitle": "Diese E-Mails abbestellen?",
+    "askBody": "Du bekommst dann keine E-Mail mehr, wenn dir jemand schreibt, sich mit dir vernetzen möchte, etwas von dir kommentiert oder mit „Gefällt mir“ markiert. Auf der Website siehst du weiterhin alles.",
+    "button": "Diese E-Mails abbestellen",
+    "working": "Wird abbestellt…",
+    "doneTitle": "Erledigt. Diese E-Mails kommen nicht mehr",
+    "doneBody": "Auf der Website wartet weiterhin alles auf dich, und in den Einstellungen kannst du die E-Mails jederzeit wieder einschalten.",
+    "brokenBody": "Er ist vielleicht unvollständig. Versuch es noch einmal mit dem Link aus der E-Mail oder schalte diese E-Mails in den Einstellungen unter „Benachrichtigungen“ aus."
+  },
   "OutreachSettings": {
     "notReady": "Benachrichtigungen auf Handy und im Browser sind noch nicht bereit. Versuch es später noch mal.",
     "unsupported": "Dieser Browser kann keine Benachrichtigungen anzeigen. Auf dem iPhone füg die Website zuerst zum Home-Bildschirm hinzu (Teilen, Zum Home-Bildschirm) und öffne sie dann von dort.",

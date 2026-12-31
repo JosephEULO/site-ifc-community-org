@@ -530,7 +530,7 @@
     },
     "languages": {
       "label": "Lingue",
-      "description": "Il sito in un massimo di 15 lingue, per iniziare inglese, spagnolo, francese e portoghese: i membri scelgono la lingua nelle Impostazioni, a piè di pagina o quando si iscrivono, e i testi del sito, le email e le notifiche la seguono. Traduce anche ciò che scrivono i membri nella lingua di chi legge, con “Vedi originale” su ogni traduzione (quota gratuita di Cloudflare Workers AI; quando finisce si vede l’originale con un pulsante Traduci). Scegli le lingue e l’interruttore della traduzione appena sotto questo interruttore. Se disattivato: solo inglese."
+      "description": "Il sito in un massimo di 16 lingue, per iniziare inglese, spagnolo, francese e portoghese: i membri scelgono la lingua nelle Impostazioni, a piè di pagina o quando si iscrivono, e i testi del sito, le email e le notifiche la seguono. Traduce anche ciò che scrivono i membri nella lingua di chi legge, con “Vedi originale” su ogni traduzione (quota gratuita di Cloudflare Workers AI; quando finisce si vede l’originale con un pulsante Traduci). Scegli le lingue e l’interruttore della traduzione appena sotto questo interruttore. Se disattivato: solo inglese."
     },
     "legal_policies": {
       "label": "Documenti legali",
@@ -988,6 +988,10 @@
       "label": "Punti pilota (regole 2027)",
       "description": "Richiede che i punti Pilot Builder siano attivati. Passa il riepilogo ai punti pilota approvati per il 2027: li dà fare test, mai l’attività nella community. Un bug confermato dà 5, 10 o 20 punti in base al livello stabilito dal team (minore, grave, critico o di sicurezza), +3 per passaggi chiari, uno screenshot o un video; un doppione dà 1; un’idea accettata dal team dà 5, e +5 quando viene realizzata. I moltiplicatori aumentano i punti dei test, mai i mesi, e conta solo il più alto: ×2 sul dispositivo di questa fase, ×2 durante un bug bash che annunci, ×2 nella release candidate, ×1,5 per chi fa test ogni settimana della fase. Post, commenti, eventi e voti diventano punti community (solo un riconoscimento). Le date delle fasi e i bug bash si impostano tramite il servizio dati dal Super Admin, tutto nel Registro di controllo; la loro pagina in Admin arriverà con gli strumenti Super Admin. Finché è attivato, i livelli precedenti e i mesi gratuiti non vengono assegnati; seguiranno i premi 2027. Inizialmente disattivato."
     },
+    "beta_rewards": {
+      "label": "Premi Collective+ per i test",
+      "description": "Richiede che Punti Pilot Builder e Punti pilota (regole 2027) siano attivati. Il motore dei premi: con i punti pilota si raggiungono dei traguardi (25, 60, 100, 150, 200, 260, 320, 390, 460, 540, 620 e 700 punti), ognuno dei quali vale un mese gratuito dell’opzione Collective+ scelta dal membro (Emerging, Talent, Creator o Talent & Creator). I Membri fondatori hanno 12 traguardi, i Pilot Tester 6, poi fino a 4 traguardi bonus ogni 100 punti e un mese in più per chi fa test in ogni fase; mai più di 18 mesi in tutto per i Membri fondatori o 12 per i Pilot Tester. Approvi o rifiuti ogni mese in Admin, Pilot Builder. Appena lo approvi inizia subito: Talent o Creator come extra di Collective+, Emerging sul livello assegnato al membro. Non accorcia mai un periodo più lungo che il membro ha già (come Membro fondatore o di qualsiasi altro tipo): si aggiunge alla fine. Puoi revocare un mese approvato indicando un motivo. Ogni decisione è nel Registro di controllo. Inizialmente disattivato."
+    },
     "guided_tour": {
       "label": "Tour guidato",
       "description": "Dopo i passaggi di benvenuto, un breve tour sullo schermo accompagna ogni nuovo membro nella community, una tappa alla volta: il feed, i membri, gli Spazi e gli eventi, i messaggi, i pulsanti Segnala un bug e Proponi una funzione, i punti Pilot Builder (quando sono attivati), Aiuto e Impostazioni. Ogni tappa evidenzia la parte della pagina di cui parla, con Avanti, Indietro e Salta e i puntini di avanzamento. Parte da solo una volta, si può saltare, riprende da dove il membro si era fermato e si può rivedere da Aiuto. I membri possono disattivarlo nelle Impostazioni (Mostra il tour guidato). Admin, Percorso di benvenuto conta i membri che l’hanno finito. Inizialmente disattivato."
@@ -1019,6 +1023,22 @@
     "near_me": {
       "label": "Vicino a me",
       "description": "Un’opzione Vicino a me nel menu e in Scopri. Apre un’unica pagina con le persone, i progetti, gli eventi, i lavori (Bacheca lavori) e le opportunità (casting) vicino al membro: prima la sua città, poi il resto del suo Stato negli USA. I luoghi vengono da ciò che i membri hanno messo nel profilo e scelto di mostrare, e da ciò che è stato scritto in ogni annuncio; un progetto conta come vicino quando lo è la persona che lo guida. Mostra anche la sezione locale, le crew indie, le proiezioni, i nuovi membri e le persone disponibili a lavorare, e ciò che il Collective fa online. Non usa mai la posizione del dispositivo. Ogni parte segue il proprio interruttore. Inizialmente disattivato."
+    },
+    "quiet_online_dot": {
+      "label": "Punto verde disattivato per i nuovi membri",
+      "description": "I nuovi membri iniziano con “Mostra quando sono online” disattivato, quindi nessuno vede un punto verde sulla loro foto finché non lo attivano nelle Impostazioni. Chi è già membro mantiene l’impostazione che ha ora. Inizialmente disattivato."
+    },
+    "chat_icon_setting": {
+      "label": "Impostazione del pulsante della chat",
+      "description": "Un’impostazione per i membri: mostrare il pulsante rotondo della chat solo in Messaggi invece che in ogni pagina. All’inizio resta com’è ora, in ogni pagina, e decide ogni membro. Una finestra di chat già aperta resta finché non viene chiusa. Richiede Messaggi. Inizialmente disattivato."
+    },
+    "handle_choice": {
+      "label": "Scelta del nome utente all’iscrizione",
+      "description": "I nuovi membri vedono il nome utente creato dal loro nome mentre configurano il profilo, e lì possono sceglierne un altro. La scelta conta come cambio del nome utente, quindi iniziano i 30 giorni. Ogni membro ha anche un cambio anticipato entro i 30 giorni, una sola volta, per correggere un nome utente sbagliato. Dopo, una volta ogni 30 giorni, come prima. I vecchi link al profilo continuano a funzionare per 90 giorni. Inizialmente disattivato."
+    },
+    "member_notice_emails": {
+      "label": "Email quando qualcuno cerca un membro",
+      "description": "Invia un’email a un membro che non è sul sito quando qualcuno gli scrive, chiede di collegarsi, commenta un suo post o vi risponde, lo menziona, lascia un feedback su un film o mette Mi piace a qualcosa di suo. Una sola email raccoglie tutto, al massimo ogni quattro ore e tre al giorno; i soli Mi piace partono una volta al giorno. Non parte mai mentre il membro ha il sito aperto, non aggira mai un blocco e non riguarda mai una guida IA. Dice chi e che cosa, mai il testo di un messaggio. Nelle Impostazioni i membri scelgono tutto, tutto tranne i Mi piace, o niente, e ogni email ha un link per disiscriversi. Inizialmente disattivato."
     }
   },
   "spaceModules": {

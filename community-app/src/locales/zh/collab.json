@@ -264,6 +264,7 @@
     "allProjects": "所有项目",
     "missingChallenge": "这项挑战不在这里",
     "missingProject": "这个项目不在这里",
+    "edit": "编辑项目",
     "lookingFor": "正在寻找",
     "entriesClose": "参赛截止：{{date}}",
     "deadline": "截止日期：{{date}}",

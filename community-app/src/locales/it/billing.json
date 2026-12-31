@@ -19,12 +19,12 @@
   },
   "ReferralLanding": {
     "brokenTitle": "Questo link non funziona più",
-    "join": "Unisciti al Collective",
+    "join": "Richiedi un invito",
     "brokenBody": "Puoi unirti lo stesso: è gratis.",
     "invited": "{{name}} ti ha invitato nell’Indie Film Collective",
     "invitedWarm": "{{name}} ti ha invitato a unirti all’Indie Film Collective",
     "goHome": "Vai alla Home",
-    "joinFree": "Unisciti gratis",
+    "joinFree": "Richiedi un invito",
     "body": "Una community di filmmaker, attori e troupe che creano insieme. L’iscrizione è gratuita; i piani a pagamento offrono di più, quando vuoi."
   },
   "CopyInviteLink": {

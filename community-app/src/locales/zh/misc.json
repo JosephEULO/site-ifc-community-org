@@ -26,7 +26,7 @@
     "lookAdminsOnly": "你可以随意看看。{{label}}目前仅对管理员开放。",
     "higherTier": "更高的会员方案",
     "upgrade": "升级",
-    "join": "加入 Collective",
+    "join": "申请邀请",
     "partOf": "{{label}}包含在 {{tier}} 中",
     "unlocks": "{{tier}}（{{price}}）可解锁它，以及更低方案的全部内容。",
     "higherUnlocks": "更高的会员方案可解锁。",

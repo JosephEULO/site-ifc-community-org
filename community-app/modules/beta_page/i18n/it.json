@@ -1,0 +1,61 @@
+{
+  "module": {
+    "label": "Pagina del programma pilota",
+    "description": "La pagina pubblica /beta (anche /pilot): che cos’è il programma pilota, le fasi e le loro date, come fare test permette di guadagnare mesi gratuiti di Collective+ (l’iscrizione è sempre gratuita), e un pulsante Richiedi un invito per gli ospiti. Non apre mai le iscrizioni: si entra sempre e solo su invito. I membri vedono un link a Pilot HQ. Inizialmente disattivato."
+  },
+  "hero": {
+    "eyebrow": "Programma pilota",
+    "title": "Aiutaci a costruire il Collective",
+    "intro": "Dal 1° gennaio i membri testano la community fase per fase e ci dicono cosa non funziona. Fare test è facoltativo e fa guadagnare mesi gratuiti di Collective+. L’iscrizione è sempre gratuita."
+  },
+  "cta": {
+    "request": "Richiedi un invito",
+    "signIn": "Fai già parte del Collective? Accedi",
+    "hq": "Apri Pilot HQ",
+    "report": "Segnala un bug",
+    "inviteOnly": "Durante il pilota si entra solo su invito."
+  },
+  "how": {
+    "heading": "Come funziona",
+    "one": "Unisciti al Collective. Chi entra prima del 1° gennaio è Membro fondatore; chi entra dal 1° gennaio è Membro pilota.",
+    "two": "Apri Pilot HQ, scegli il dispositivo che stai usando e segui l’elenco Da testare: Funziona, Ho trovato un problema o Salta.",
+    "three": "Segnala bug e proponi idee. Il team li conferma, e i tuoi punti pilota ti portano a mesi gratuiti di Collective+."
+  },
+  "phases": {
+    "heading": "Le fasi",
+    "note": "Si passa alla fase successiva solo quando da due settimane non ci sono bug gravi aperti, quindi le date possono slittare.",
+    "desktop": "Desktop",
+    "mobile": "Mobile",
+    "tablet": "Tablet",
+    "release_candidate": "Release candidate",
+    "desktopBody": "Ogni parte della community su un computer.",
+    "mobileBody": "Telefoni.",
+    "tabletBody": "Tablet.",
+    "release_candidateBody": "Un ultimo controllo di tutto prima del lancio pubblico.",
+    "dates": "{{from}} – {{to}}",
+    "now": "In corso"
+  },
+  "earn": {
+    "heading": "Cosa si guadagna con i test",
+    "intro": "I punti contano quando il team li conferma. L’attività nella community porta riconoscimenti e badge, mai mesi.",
+    "bugs": "Un bug confermato: {{minor}}, {{major}} o {{critical}} punti (minore, grave, critico o di sicurezza)",
+    "helpful": "Passaggi chiari, uno screenshot o un video che ci permettono di riprodurlo: +{{n}}",
+    "duplicate": "Un bug che qualcuno ha già segnalato: {{n}}",
+    "fix": "“Per me funziona” su un bug corretto: {{n}}",
+    "ideas": "Un’idea che accettiamo: {{a}}, e +{{b}} quando viene realizzata",
+    "toTest": "Una voce di Da testare completata su un dispositivo: {{n}}, e +{{m}} se nessuno l’aveva ancora testata (fino a {{cap}} al giorno)",
+    "phase": "Tutte le voci di Da testare di una fase su un dispositivo: +{{n}}",
+    "boosts": "I moltiplicatori aumentano i punti, mai i mesi, e conta solo il più alto: ×2 sul dispositivo della fase, ×2 nei weekend di bug bash, ×2 nella release candidate, ×1,5 per chi fa test ogni settimana di una fase."
+  },
+  "steps": {
+    "heading": "I traguardi verso i mesi gratuiti",
+    "intro": "Ogni traguardo vale un mese gratuito di Collective+ Emerging, Talent, Creator o Talent & Creator, a tua scelta. Il team approva ogni mese.",
+    "founding": "Membri fondatori: {{base}} traguardi, fino a {{cap}} mesi",
+    "pilot": "Membri pilota: {{base}} traguardi, fino a {{cap}} mesi",
+    "list": "Traguardi a {{points}} punti.",
+    "bonus": "Dopo l’ultimo traguardo, un traguardo bonus ogni {{every}} punti (fino a {{max}}), un mese in più per chi fa test in ogni fase e uno per chi è Tester della fase."
+  },
+  "free": "L’iscrizione è sempre gratuita. Collective+ è facoltativo, e i mesi che guadagni sono gratuiti.",
+  "loadFailed": "Non è stato possibile caricare questa pagina. Riprova tra poco.",
+  "retry": "Riprova"
+}

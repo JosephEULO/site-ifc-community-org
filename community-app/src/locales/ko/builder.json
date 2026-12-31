@@ -67,7 +67,8 @@
       "free_pending_other": "{{level}}: {{path}} {{count}}개월, 운영팀 승인 대기 중",
       "free_approved_other": "{{level}}: {{path}} {{count}}개월, 승인됨",
       "free_declined_other": "{{level}}: {{path}} {{count}}개월, 승인되지 않음",
-      "free_granted_other": "{{level}}: {{path}} {{count}}개월"
+      "free_granted_other": "{{level}}: {{path}} {{count}}개월",
+      "free_reversed_other": "{{level}}: {{path}} {{count}}개월, 회수됨"
     },
     "howHeading": "포인트를 받는 방법",
     "recentHeading": "최근 포인트",
@@ -122,5 +123,47 @@
     "creator": "Creator",
     "talent_creator": "Talent + Creator",
     "none": "아직 선택하지 않은 플랜"
+  },
+  "Steps": {
+    "heading": "테스트로 받는 Collective+ 무료 기간",
+    "track": {
+      "founding": "창립 멤버: 스텝 {{steps}}개, 최대 {{cap}}개월",
+      "pilot": "파일럿 멤버: 스텝 {{steps}}개, 최대 {{cap}}개월"
+    },
+    "none": "아직 도달한 스텝 없음",
+    "atStep": "{{n}} / {{total}}단계",
+    "atBonus": "보너스 스텝 {{n}}/{{total}}",
+    "progressLabel": "{{step}} 달성까지 진행률",
+    "toNext_other": "{{step}}({{points}}포인트)까지 {{count}}포인트",
+    "allReached": "모든 스텝에 도달했어요. 고마워요!",
+    "listLabel": "내 스텝",
+    "stepAt": "{{step}}: {{points}}포인트",
+    "reachedSr": "{{step}}, {{points}}포인트, 도달함",
+    "notReachedSr": "{{step}}, {{points}}포인트, 아직 도달하지 않음",
+    "months_other": "지금까지 무료 {{cap}}개월 중 {{count}}개월을 받았어요.",
+    "everyPhaseDone": "모든 단계에서 테스트해서 1개월을 더 받아요.",
+    "everyPhaseHint": "네 단계 모두에서 테스트하면 1개월을 더 받아요.",
+    "howApproved": "스텝마다 선택한 Collective+ 플랜을 1개월 무료로 이용할 수 있어요. 운영팀이 한 달씩 승인하고, 승인되면 바로 시작돼요. 이미 있는 멤버십 기간은 절대 줄어들지 않고, 그 뒤에 이어서 더해져요.",
+    "howSteps": "파일럿 포인트로 도달할 수 있는 스텝은 {{steps}}개이고, 스텝마다 Collective+ 무료 1개월, 모두 합쳐 최대 {{cap}}개월을 받을 수 있어요.",
+    "howBonus": "마지막 스텝 뒤에는 100포인트마다 보너스 스텝이 있고(최대 4개), 모든 단계에서 테스트하면 1개월을 더 받아요.",
+    "stepName": "스텝 {{n}}",
+    "bonusName": "보너스 스텝 {{n}}",
+    "everyPhaseName": "모든 단계 테스트",
+    "testerOfPhaseName": "단계별 베스트 테스터",
+    "tiers": {
+      "storyteller": "Emerging",
+      "talent": "Talent",
+      "filmmaker": "Creator"
+    },
+    "grantCovered": "{{tier}}: 종료일이 없는 멤버십에 이미 포함됨",
+    "grantDates": "{{tier}}: {{from}}~{{to}}",
+    "pendingNoteStarts": "승인하면 바로 1개월이 시작돼요. Talent와 Creator는 Collective+ 추가 권한으로, Emerging은 멤버의 레벨에 적용돼요. 이미 부여된 더 긴 기간은 절대 줄어들지 않고, 그 뒤에 이어서 더해져요. 여기에서 결제가 변경되는 일은 없어요.",
+    "approvedHeading": "승인된 기간",
+    "approvedNote": "이유를 적고 1개월을 회수하세요. 그 기간으로 시작된 이용 권한이 회수되고 멤버에게 알림이 가요. 모든 회수는 감사 로그에 기록돼요.",
+    "noApproved": "아직 승인된 기간이 없어요.",
+    "approvedLine_other": "{{name}} 님 · {{level}}: {{path}} {{count}}개월",
+    "reverseFor_other": "{{name}} 님의 {{path}} {{count}}개월 회수",
+    "reverseReason": "이유(필수)",
+    "reverse": "회수"
   }
 }

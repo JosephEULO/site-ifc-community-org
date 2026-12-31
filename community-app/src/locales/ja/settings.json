@@ -11,7 +11,7 @@
     "deletedBody": "プロフィール、投稿、コメントは削除されました。Collective の一員でいてくださり、ありがとうございました。",
     "loading": "設定を読み込んでいます",
     "joinTitle": "参加してアカウントを管理",
-    "joinCollective": "Collective に参加",
+    "joinCollective": "招待をリクエスト",
     "signIn": "ログイン",
     "joinBody": "プロフィールを作成すると、通知、プライバシー、ユーザー名、メンバーシップをここで管理できます。"
   },
@@ -54,6 +54,7 @@
     "description_other": "メンションとプロフィールのURLに使う @名前です。{{count}} 日に1回変更できます。",
     "label": "ユーザー名",
     "change": "ユーザー名を変更",
+    "earlyFix": "直したいときは、今あと1回だけ変更できます。その後、次に変更できるのは30日後です。",
     "locked": "ユーザー名は最近変更されました。次に変更できるのは {{date}} です。",
     "saved": "ユーザー名が @{{handle}} になりました。"
   },
@@ -82,7 +83,17 @@
     "digest": "メールのまとめ",
     "daily": "毎日",
     "weekly": "毎週",
-    "digestOff": "オフ"
+    "digestOff": "オフ",
+    "reachedOut": "連絡や反応があったらメールで知らせる",
+    "reachedOutHint": "サイトを離れている間だけ、多くても数時間に1通です。メッセージの内容がメールに書かれることはありません。",
+    "reachedOutAll": "メッセージ、申請、コメント、いいね",
+    "reachedOutNoLikes": "いいね以外のすべて"
+  },
+  "ChatButtonSection": {
+    "title": "チャットボタン",
+    "description": "画面の隅にある、チャットを開く丸いボタンです。",
+    "onlyInMessages": "「メッセージ」でだけ表示する",
+    "onlyInMessagesHint": "オフの場合：すべてのページに表示されます。メッセージと通知は変わりません。"
   },
   "PrivacySection": {
     "title": "プライバシー",

@@ -14,7 +14,7 @@
     "homeFor": "<em>独立故事讲述者</em>的家。",
     "memberIntro": "看看社区在创作什么，分享你的最新作品，找到下一位合作伙伴。",
     "visitorIntro": "与演员、艺术家和电影人建立联系。分享作品，一起学习，找到属于你的地方。",
-    "joinFree": "免费加入 Collective",
+    "joinFree": "申请邀请",
     "meet": "认识社区"
   },
   "CalmWelcome": {
@@ -76,7 +76,7 @@
     "noComments": "还没有评论。来开个头吧。",
     "writeComment": "写评论",
     "commentPlaceholder": "写下尊重他人、有帮助的反馈…",
-    "joinToComment": "<a>加入 Collective</a> 即可评论和回应。",
+    "joinToComment": "<a>申请邀请</a>，即可评论和回应。",
     "readOnly": "这是预览。加入分会即可阅读回复并参与讨论。"
   },
   "PostMenu": {

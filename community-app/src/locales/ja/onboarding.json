@@ -49,7 +49,7 @@
   },
   "OnboardingPage": {
     "joinTitle": "参加してプロフィールを設定",
-    "join": "Collective に参加",
+    "join": "招待をリクエスト",
     "signIn": "ログイン",
     "joinBody": "アカウントを作成すると、ガイド付きの設定が始まります。",
     "loading": "設定を読み込んでいます"
@@ -83,7 +83,9 @@
     "locationHint": "都市または地域。設定で非表示にできます。",
     "pronouns": "代名詞（任意）",
     "pronounsPlaceholder": "彼女、彼、they/them…",
-    "locationNotSaved": "場所を保存できませんでした。"
+    "locationNotSaved": "場所を保存できませんでした。",
+    "handle": "ユーザー名",
+    "handleHint": "プロフィールのアドレス：/members/{{handle}}。使えるのは半角の小文字、数字、ハイフンです。設定であと1回だけ直せます。"
   },
   "RolesStep": {
     "onProfile": "プロフィールでの表示："

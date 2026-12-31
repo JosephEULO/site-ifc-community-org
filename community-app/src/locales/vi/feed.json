@@ -14,7 +14,7 @@
     "homeFor": "Mái nhà của <em>những người kể chuyện độc lập.</em>",
     "memberIntro": "Xem cộng đồng đang làm gì, chia sẻ tác phẩm mới nhất và tìm cộng sự tiếp theo của bạn.",
     "visitorIntro": "Kết nối với diễn viên, nghệ sĩ và nhà làm phim. Chia sẻ tác phẩm, cùng nhau học hỏi và tìm nơi bạn thuộc về.",
-    "joinFree": "Tham gia Collective miễn phí",
+    "joinFree": "Xin lời mời",
     "meet": "Gặp gỡ cộng đồng"
   },
   "CalmWelcome": {
@@ -76,7 +76,7 @@
     "noComments": "Chưa có bình luận nào. Hãy mở đầu cuộc trò chuyện.",
     "writeComment": "Viết bình luận",
     "commentPlaceholder": "Góp ý tôn trọng và hữu ích…",
-    "joinToComment": "<a>Tham gia Collective</a> để bình luận và bày tỏ cảm xúc.",
+    "joinToComment": "<a>Xin lời mời</a> để bình luận và bày tỏ cảm xúc.",
     "readOnly": "Đây là bản xem trước. Tham gia chi hội để đọc các câu trả lời và góp lời."
   },
   "PostMenu": {

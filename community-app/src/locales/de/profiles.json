@@ -65,7 +65,7 @@
   "ProfileCardView": {
     "signInTitle": "Melde dich an, um das ganze Profil zu sehen",
     "shares": "{{name}} teilt Bio, Portfolio und Beiträge mit Mitgliedern des Collective. Die Mitgliedschaft ist kostenlos.",
-    "joinFree": "Dem Collective kostenlos beitreten"
+    "joinFree": "Einladung anfragen"
   },
   "ProfileSections": {
     "names": {
@@ -82,6 +82,8 @@
     },
     "skills": "Fähigkeiten",
     "noLinks": "Noch keine Links. Dieser Abschnitt erscheint, sobald es welche gibt.",
+    "addLinksPrompt": "Füg deine Website, deinen Link in der Bio und deine Social-Media-Profile hinzu, damit Mitglieder deine Arbeit finden. Bis du welche hinzufügst, siehst nur du das hier.",
+    "addLinks": "Links hinzufügen",
     "nothingShared": "Hier wurde noch nichts geteilt",
     "aboutMember": "Über dieses Mitglied",
     "moveLabel": "{{name}} verschieben",
@@ -181,7 +183,7 @@
   },
   "ProfileEditorPage": {
     "joinTitle": "Tritt bei, um dein Profil zu erstellen",
-    "joinCollective": "Dem Collective beitreten",
+    "joinCollective": "Einladung anfragen",
     "joinBody": "Profile sind für Mitglieder des Collective. Die Mitgliedschaft ist kostenlos.",
     "cantEdit": "Dieses Profil kannst du nicht bearbeiten",
     "backToProfile": "Zurück zum Profil",

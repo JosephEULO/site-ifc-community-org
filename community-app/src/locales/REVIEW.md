@@ -397,3 +397,11 @@ See `review/lang-vi.md`.
 ### Chinese (Simplified) (简体中文): needs a native speaker
 
 See `review/lang-zh.md`.
+
+## Persian (LANG-016, Dec 31, 2026)
+
+Translated by Claude, not by a native speaker, and switched off until a Super Admin turns it on. See `review/lang-fa.md`.
+
+On the same day the eleven newer languages got the words that had come in since Dec 25: the emails to a member who was away
+(`notice.*` in `cloudflare/data/src/words/`), the pilot program's screens, the project page, the side menu, sign-in, and the
+message shown when the page can't load (`index.html`). A native speaker reading one of them should read those too.

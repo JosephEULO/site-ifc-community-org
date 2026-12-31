@@ -49,7 +49,7 @@
   },
   "OnboardingPage": {
     "joinTitle": "가입하고 프로필을 설정하세요",
-    "join": "Collective 가입",
+    "join": "초대 요청",
     "signIn": "로그인",
     "joinBody": "계정을 만들면 단계별 설정 안내가 시작돼요.",
     "loading": "설정 불러오는 중"
@@ -83,7 +83,9 @@
     "locationHint": "도시나 지역을 적어 주세요. 설정에서 숨길 수 있어요.",
     "pronouns": "대명사(선택)",
     "pronounsPlaceholder": "예: she/her, he/him, they/them…",
-    "locationNotSaved": "지역을 저장하지 못했어요."
+    "locationNotSaved": "지역을 저장하지 못했어요.",
+    "handle": "핸들",
+    "handleHint": "프로필 주소: /members/{{handle}}. 영문 소문자, 숫자, 하이픈만 쓸 수 있어요. 설정에서 한 번 더 고칠 수 있어요."
   },
   "RolesStep": {
     "onProfile": "프로필에 표시되는 역할:"

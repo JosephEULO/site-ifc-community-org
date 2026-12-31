@@ -56,7 +56,7 @@
     "paidLabel": "{{space}} は有料メンバー以上向けです：メンバーシップを見る",
     "tierUp": "{{tier}} 以上 · アップグレード",
     "paid": "有料メンバー · アップグレード",
-    "joinCollective": "Collective に参加"
+    "joinCollective": "招待をリクエスト"
   },
   "InvitePage": {
     "brokenTitle": "この招待リンクは使えません",
@@ -72,7 +72,7 @@
     "labExplainer": "このリンクを開くと、「{{name}} さんの招待」と記された Lab の応募フォームが表示されます。リンクだけで Lab に入れるわけではありません。すべての応募を Joseph が自分で読み、判断します。",
     "labSignedOut": "応募には無料の Collective プロフィールが必要です。参加（またはログイン）してから、このリンクに戻ってきてください。",
     "previewHint": "このプレビューでは、右上でアカウントを選んでから、ここに戻ってきてください。",
-    "joinCollective": "Collective に参加",
+    "joinCollective": "招待をリクエスト",
     "signIn": "ログイン",
     "alreadyLab": "すでに Lab のメンバーです。",
     "goToLab": "Lab へ",

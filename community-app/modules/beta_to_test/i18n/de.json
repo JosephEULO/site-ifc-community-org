@@ -1,0 +1,85 @@
+{
+  "module": {
+    "label": "Pilot HQ: Zu testen",
+    "description": "Pilot HQ › „Zu testen“: was es in jeder Testphase auszuprobieren gibt, mit „Funktioniert“, „Problem gefunden“ und „Überspringen“, auf jeder Art von Gerät, die ein Mitglied nutzt. Ist „Pilotpunkte (Regeln für 2027)“ an, bringt eine erledigte Aufgabe 2 Punkte, 2 weitere, wenn sie auf diesem Gerät noch niemand getestet hatte, und 10 für eine ganze Phase auf einem Gerät, erhöht um den geltenden Multiplikator und bis zu 20 pro Tag. Eine Startliste für Phase 1 (Desktop) ist dabei. Auf der Seite kannst du Aufgaben hinzufügen, ändern und stilllegen. Anfangs ausgeschaltet."
+  },
+  "hq": {
+    "eyebrow": "Pilotprogramm",
+    "title": "Pilot HQ",
+    "intro": "Probier die Community aus, sag uns, was nicht funktioniert, und verdien dir kostenlose Monate Collective+. Die Mitgliedschaft ist immer kostenlos.",
+    "tabs": "Bereiche von Pilot HQ",
+    "toTest": "Zu testen",
+    "scorecard": "Meine Punkteübersicht"
+  },
+  "phase": {
+    "desktop": "Desktop",
+    "mobile": "Mobil",
+    "tablet": "Tablet",
+    "release_candidate": "Release Candidate",
+    "pick": "Testphase",
+    "dates": "{{from}} bis {{to}}",
+    "now": "Jetzt",
+    "soon": "Beginnt am {{date}}"
+  },
+  "device": {
+    "pick": "Ich teste auf",
+    "desktop": "Computer",
+    "tablet": "Tablet",
+    "mobile": "Handy",
+    "desktopA": "einem Computer",
+    "tabletA": "einem Tablet",
+    "mobileA": "einem Handy"
+  },
+  "summary": "{{done}} von {{total}} auf {{device}} erledigt",
+  "today": "Heute {{used}} von {{cap}} Punkten bei „Zu testen“",
+  "notYet": "Punkte zählen, sobald das Pilotprogramm beginnt. Deine Antworten werden jetzt schon gespeichert.",
+  "untested": "Das hat noch niemand auf {{device}} getestet: +2",
+  "testers_one": "Bisher {{count}} Mal getestet",
+  "testers_other": "Bisher {{count}} Mal getestet",
+  "open": "Öffnen",
+  "answer": {
+    "group": "Deine Antwort zu „{{title}}“",
+    "works": "Funktioniert",
+    "problem": "Problem gefunden",
+    "skip": "Überspringen"
+  },
+  "note": {
+    "label": "Was ist schiefgelaufen? (optional)",
+    "hint": "Wo du warst, was du angetippt hast und was passiert ist. Nutz bei einem größeren Problem zusätzlich „Fehler melden“.",
+    "save": "Notiz speichern",
+    "report": "Fehler melden"
+  },
+  "saved": {
+    "works": "Gespeichert: funktioniert.",
+    "problem": "Gespeichert: Problem notiert. Danke!",
+    "skip": "Übersprungen.",
+    "points": "+{{count}} Pilotpunkte",
+    "phaseDone": "Du hast alle Aufgaben dieser Phase auf {{device}} erledigt: +10"
+  },
+  "empty": {
+    "title": "In dieser Phase gibt es noch nichts zu testen",
+    "body": "Das Team fügt vor dem Start jeder Phase hinzu, was zu testen ist."
+  },
+  "failed": "Deine Antwort wurde nicht gespeichert. Versuch es noch einmal.",
+  "loadFailed": "„Zu testen“ konnte nicht geladen werden. Versuch es gleich noch einmal.",
+  "retry": "Erneut versuchen",
+  "signIn": {
+    "title": "Melde dich an, um mit dem Testen anzufangen",
+    "body": "„Zu testen“ ist für Mitglieder des Collective.",
+    "action": "Anmelden"
+  },
+  "admin": {
+    "heading": "Diese Phase verwalten",
+    "add": "Aufgabe hinzufügen",
+    "edit": "Bearbeiten",
+    "retire": "Stilllegen",
+    "restore": "Zurückholen",
+    "retired": "Stillgelegt",
+    "title": "Titel",
+    "steps": "Was zu tun ist",
+    "link": "Startseite der Aufgabe (optional, z. B. /settings)",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "failed": "Das wurde nicht gespeichert."
+  }
+}

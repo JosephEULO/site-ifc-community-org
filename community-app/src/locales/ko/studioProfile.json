@@ -91,7 +91,7 @@
     "title": "전체 프로필을 보려면 로그인하세요",
     "body": "{{name}} 님은 소개, 포트폴리오, 게시물이 담긴 프로필을 Collective 멤버에게 공개하고 있어요. 멤버십은 무료예요.",
     "signIn": "로그인",
-    "join": "Collective 무료 가입"
+    "join": "초대 요청"
   },
   "Arrange": {
     "open": "카드 배치",

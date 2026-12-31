@@ -1,0 +1,109 @@
+{
+  "module": {
+    "label": "Gestione pilota",
+    "description": "La Gestione pilota, per il Super Admin: un’unica pagina per confermare le segnalazioni di bug e stabilirne la gravità, nominare un Tester della fase per ogni fase di test (vale un mese gratuito di Collective+, da approvare come tutti gli altri mesi), annunciare i weekend di bug bash, e approvare o rifiutare i mesi guadagnati dai membri. I membri non ne vedono nulla. Richiede che Punti pilota (regole 2027) sia attivato. Inizialmente disattivato."
+  },
+  "eyebrow": "Programma pilota",
+  "title": "Gestione pilota",
+  "intro": "Conferma le segnalazioni di bug, nomina il Tester della fase per ogni fase, annuncia i bug bash e approva i mesi guadagnati dai membri. I mesi sono periodi gratuiti di Collective+: a nessuno viene addebitato nulla.",
+  "onlyAdmin": {
+    "title": "Solo per il Super Admin",
+    "body": "La Gestione pilota è l’area da cui il team porta avanti il programma pilota."
+  },
+  "failed": "Non è stato possibile salvare. Riprova.",
+  "loadFailed": "Non è stato possibile caricare questa parte. Riprova tra poco.",
+  "phase": {
+    "desktop": "Desktop",
+    "mobile": "Mobile",
+    "tablet": "Tablet",
+    "release_candidate": "Release candidate"
+  },
+  "level": {
+    "minor": "Minore (5 punti)",
+    "major": "Grave (10 punti)",
+    "critical": "Critico o di sicurezza (20 punti)"
+  },
+  "reports": {
+    "title": "Segnalazioni di bug da confermare",
+    "intro": "I punti contano solo dopo che confermi una segnalazione. Stabilisci quanto è grave, e spunta la casella quando i passaggi, uno screenshot o un video ti permettono di riprodurre il bug (+3).",
+    "none": "Nessuna segnalazione in attesa.",
+    "meta": "Da {{who}} · {{when}} · {{device}}",
+    "someone": "un visitatore",
+    "noDevice": "dispositivo non indicato",
+    "level": "Gravità",
+    "helpful": "Passaggi chiari, screenshot o video (+3)",
+    "confirm": "Conferma",
+    "notABug": "Non è un bug",
+    "spam": "Spam",
+    "done": {
+      "confirmed": "Confermata.",
+      "not_a_bug": "Segnata come non bug.",
+      "spam": "Segnata come spam.",
+      "duplicate": "Segnata come doppione."
+    }
+  },
+  "testers": {
+    "title": "Tester della fase",
+    "intro": "Un nome per ogni fase. Chi viene nominato riceve un mese gratuito di Collective+ (una volta sola, a prescindere da quante fasi lo nominano), che attende l’approvazione qui sotto come tutti gli altri mesi.",
+    "rewardsOff": "I premi Collective+ sono disattivati, quindi per ora la nomina viene salvata senza il mese. Assegna il mese quando i premi saranno attivati.",
+    "phase": "{{name}}: {{from}} – {{to}}",
+    "named": "{{who}}",
+    "pick": "Scegli tra i migliori tester di questa fase",
+    "candidate": "{{who}} ({{points}} punti)",
+    "note": "Perché (facoltativo)",
+    "name": "Nomina Tester della fase",
+    "namedDone": "Tester della fase: nomina fatta per {{name}}.",
+    "noCandidates": "Nessuno ha ancora punti pilota in questa fase.",
+    "clear": "Ritira la nomina",
+    "cleared": "Nomina ritirata per {{name}}.",
+    "giveMonth": "Assegna il mese",
+    "monthGiven": "Mese assegnato a {{who}}. Attende l’approvazione qui sotto."
+  },
+  "month": {
+    "none": "Nessun mese ancora assegnato.",
+    "pending": "Il suo mese attende l’approvazione qui sotto.",
+    "approved": "Il suo mese è stato approvato.",
+    "declined": "Il suo mese è stato rifiutato.",
+    "reversed": "Il suo mese è stato revocato.",
+    "granted": "Il suo mese è stato assegnato."
+  },
+  "bashes": {
+    "title": "Weekend di bug bash",
+    "intro": "Durante un bug bash i punti dei test valgono doppio (si applica il moltiplicatore più alto, mai più di uno). Dura al massimo quattro giorni.",
+    "none": "Nessun bug bash annunciato.",
+    "row": "{{label}}: {{from}} – {{to}}",
+    "untitled": "Bug bash",
+    "cancel": "Annullalo",
+    "cancelled": "Bug bash annullato.",
+    "starts": "Inizio",
+    "ends": "Fine",
+    "label": "Nome (facoltativo)",
+    "add": "Annuncia un bug bash",
+    "added": "Bug bash annunciato."
+  },
+  "months": {
+    "title": "Mesi in attesa di approvazione",
+    "intro": "Ogni mese inizia appena lo approvi. Se lo rifiuti, il mese torna disponibile entro il limite del membro.",
+    "off": "I premi Collective+ sono disattivati, quindi per ora non viene assegnato nessun mese.",
+    "none": "Nessun mese in attesa.",
+    "row": "{{who}}: {{what}}, {{months}} mese",
+    "noPath": "nessuna opzione Collective+ ancora scelta",
+    "approve": "Approva",
+    "decline": "Rifiuta",
+    "approved": "Approvato per {{who}}.",
+    "declined": "Rifiutato per {{who}}."
+  },
+  "path": {
+    "emerging": "Collective+ Emerging",
+    "talent": "Collective+ Talent",
+    "creator": "Collective+ Creator",
+    "talent_creator": "Collective+ Talent & Creator"
+  },
+  "reward": {
+    "step": "Traguardo {{n}}",
+    "bonus": "Traguardo bonus {{n}}",
+    "every_phase": "Tutte le fasi",
+    "tester_of_phase": "Tester della fase",
+    "other": "Premio precedente"
+  }
+}

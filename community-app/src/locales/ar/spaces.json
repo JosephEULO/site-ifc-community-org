@@ -61,7 +61,7 @@
     "paidLabel": "{{space}} للأعضاء بعضوية مدفوعة وما فوق: عرض العضوية",
     "tierUp": "{{tier}} وما فوق · ترقية",
     "paid": "للعضويات المدفوعة · ترقية",
-    "joinCollective": "الانضمام إلى Collective"
+    "joinCollective": "طلب دعوة"
   },
   "InvitePage": {
     "brokenTitle": "رابط الدعوة هذا لا يعمل",
@@ -77,7 +77,7 @@
     "labExplainer": "يفتح هذا الرابط طلب الانضمام إلى Lab مع عبارة «بدعوة من {{name}}». لكنه لا يفتح Lab بحد ذاته: يقرأ Joseph كل طلب ويبتّ فيه شخصيًا.",
     "labSignedOut": "يُقدَّم الطلب عبر ملف شخصي مجاني في Collective. انضم (أو سجّل الدخول)، ثم عُد إلى هذا الرابط.",
     "previewHint": "في هذه المعاينة، اختر حسابًا من أعلى الصفحة، ثم عُد إلى هنا.",
-    "joinCollective": "الانضمام إلى Collective",
+    "joinCollective": "طلب دعوة",
     "signIn": "تسجيل الدخول",
     "alreadyLab": "أنت عضو في Lab بالفعل.",
     "goToLab": "الذهاب إلى Lab",

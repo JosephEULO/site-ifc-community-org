@@ -513,7 +513,7 @@
     },
     "languages": {
       "label": "Sprachen",
-      "description": "Die Website in bis zu 15 Sprachen, zu Beginn Englisch, Spanisch, Französisch und Portugiesisch: Mitglieder wählen ihre Sprache in den Einstellungen, in der Fußzeile oder beim Beitritt, und die Texte der Website, E-Mails und Benachrichtigungen richten sich danach. Übersetzt auch, was Mitglieder schreiben, in die Sprache der jeweiligen Lesenden, mit „Original ansehen“ bei jeder Übersetzung (kostenloses Kontingent von Cloudflare Workers AI; ist es aufgebraucht, erscheint das Original mit einem Button zum Übersetzen). Wähle die Sprachen und den Übersetzungsschalter direkt unter diesem Schalter. Aus: nur Englisch."
+      "description": "Die Website in bis zu 16 Sprachen, zu Beginn Englisch, Spanisch, Französisch und Portugiesisch: Mitglieder wählen ihre Sprache in den Einstellungen, in der Fußzeile oder beim Beitritt, und die Texte der Website, E-Mails und Benachrichtigungen richten sich danach. Übersetzt auch, was Mitglieder schreiben, in die Sprache der jeweiligen Lesenden, mit „Original ansehen“ bei jeder Übersetzung (kostenloses Kontingent von Cloudflare Workers AI; ist es aufgebraucht, erscheint das Original mit einem Button zum Übersetzen). Wähle die Sprachen und den Übersetzungsschalter direkt unter diesem Schalter. Aus: nur Englisch."
     },
     "legal_policies": {
       "label": "Rechtliche Richtlinien",
@@ -971,6 +971,10 @@
       "label": "Pilotpunkte (Regeln für 2027)",
       "description": "„Pilot-Builder-Punkte“ muss an sein. Stellt die Punkteübersicht auf die beschlossenen Pilotpunkte für 2027 um: Punkte gibt es fürs Testen, nie für Aktivität in der Community. Ein bestätigter Fehler bringt 5, 10 oder 20, je nachdem, wie das Team ihn einstuft (gering, schwer, kritisch oder Sicherheit), +3 für klare Schritte, einen Screenshot oder ein Video. Ein doppelter bringt 1. Eine Idee, die das Team annimmt, bringt 5 und +5, wenn sie umgesetzt ist. Multiplikatoren erhöhen Testpunkte, nie Monate, und nur der größte zählt: ×2 auf dem Gerät dieser Phase, ×2 während eines Bug Bash, den du ankündigst, ×2 im Release Candidate, ×1,5 für Testen in jeder Woche der Phase. Beiträge, Kommentare, Events und Stimmen werden zu Community-Punkten (nur Anerkennung). Phasentermine und Bug Bashes legt der Super Admin über den Datendienst fest, alles steht im Audit-Log. Die Admin-Seite dafür kommt mit den Super-Admin-Tools. Solange es an ist, werden die bisherigen Level und kostenlosen Monate nicht vergeben. Die Belohnungen für 2027 kommen als Nächstes. Anfangs ausgeschaltet."
     },
+    "beta_rewards": {
+      "label": "Belohnungen mit Collective+ fürs Testen",
+      "description": "„Pilot-Builder-Punkte“ und „Pilotpunkte (Regeln für 2027)“ müssen an sein. Das System für die Belohnungen: Mit Pilotpunkten erreichen Mitglieder Etappen (25, 60, 100, 150, 200, 260, 320, 390, 460, 540, 620 und 700 Punkte), jede davon ein kostenloser Monat der Option von Collective+, die das Mitglied gewählt hat (Emerging, Talent, Creator oder Talent & Creator). Gründungsmitglieder haben 12 Etappen, Pilot Tester 6, danach bis zu 4 Bonus-Etappen, alle 100 Punkte eine, und einen Monat mehr fürs Testen in jeder Phase. Insgesamt sind es nie mehr als 18 Monate für Gründungsmitglieder oder 12 für Pilot Tester. Du genehmigst jeden Monat unter Admin, Pilot Builders oder lehnst ihn ab. Sobald du einen genehmigst, beginnt er sofort: Talent oder Creator als Extra bei Collective+, Emerging über die freigeschaltete Stufe des Mitglieds. Eine längere Freischaltung, die das Mitglied schon hat (als Gründungsmitglied oder aus einem anderen Grund), wird dadurch nie kürzer, der Monat kommt hinten dran. Einen genehmigten Monat kannst du mit einer Begründung zurücknehmen. Jede Entscheidung steht im Audit-Log. Anfangs ausgeschaltet."
+    },
     "guided_tour": {
       "label": "Geführte Tour",
       "description": "Nach den Willkommensschritten führt eine kurze Tour auf dem Bildschirm jedes neue Mitglied Station für Station durch die Community: Feed, Mitglieder, Spaces und Events, Nachrichten, die Buttons „Fehler melden“ und „Funktion vorschlagen“, Pilot-Builder-Punkte (wenn sie an sind) sowie Hilfe und Einstellungen. Jede Station hebt den Teil der Seite hervor, um den es geht, mit „Weiter“, „Zurück“, „Überspringen“ und Fortschrittspunkten. Sie startet einmal von selbst, lässt sich überspringen, macht dort weiter, wo das Mitglied aufgehört hat, und kann über die Hilfe wiederholt werden. Mitglieder können sie in den Einstellungen ausschalten („Geführte Tour anzeigen“). Unter Admin, Willkommensablauf steht, wie viele Mitglieder sie abgeschlossen haben. Anfangs ausgeschaltet."
@@ -1002,6 +1006,22 @@
     "near_me": {
       "label": "In meiner Nähe",
       "description": "Ein Eintrag „In meiner Nähe“ im Menü und unter „Entdecken“. Er öffnet eine Seite mit Leuten, Projekten, Events, Jobs (Jobbörse) und Angeboten (Casting-Aufrufe) in der Nähe des Mitglieds: zuerst die eigene Stadt, dann der Rest des eigenen US-Bundesstaats. Die Orte stammen aus dem, was Mitglieder in ihr Profil geschrieben und zur Anzeige freigegeben haben, und aus den Angaben im jeweiligen Eintrag. Ein Projekt gilt als nah, wenn die Person, die es leitet, in der Nähe ist. Außerdem zeigt die Seite das lokale Chapter, Indie-Crews, Screenings, neue Mitglieder und Leute, die für Arbeit offen sind, und was das Collective online macht. Der Standort des Geräts wird nie verwendet. Jeder Teil folgt seinem eigenen Schalter. Anfangs ausgeschaltet."
+    },
+    "quiet_online_dot": {
+      "label": "Online-Punkt bei neuen Mitgliedern aus",
+      "description": "Bei neuen Mitgliedern ist „Anzeigen, wenn ich online bin“ zuerst aus. So sieht niemand einen grünen Punkt auf ihrem Foto, bis sie ihn in den Einstellungen einschalten. Für Mitglieder, die schon da sind, bleibt alles, wie es ist. Anfangs ausgeschaltet."
+    },
+    "chat_icon_setting": {
+      "label": "Einstellung für den Chat-Button",
+      "description": "Eine Einstellung für Mitglieder: den runden Chat-Button nur unter „Nachrichten“ zeigen statt auf jeder Seite. Zu Beginn bleibt es wie jetzt, auf jeder Seite, und jedes Mitglied entscheidet selbst. Ein schon geöffnetes Chatfenster bleibt, bis es geschlossen wird. Benötigt „Nachrichten“. Anfangs ausgeschaltet."
+    },
+    "handle_choice": {
+      "label": "Nutzernamen bei der Registrierung wählen",
+      "description": "Neue Mitglieder sehen beim Einrichten ihres Profils den Nutzernamen, der aus ihrem Namen gebildet wurde, und können dort einen anderen wählen. Das zählt als Änderung des Nutzernamens, die 30 Tage beginnen also. Außerdem kann jedes Mitglied den Nutzernamen innerhalb der 30 Tage ein einziges Mal vorzeitig ändern, um einen falschen zu korrigieren. Danach geht es wie bisher einmal alle 30 Tage. Alte Profillinks funktionieren noch 90 Tage. Anfangs ausgeschaltet."
+    },
+    "member_notice_emails": {
+      "label": "E-Mails, wenn sich jemand bei einem Mitglied meldet",
+      "description": "Schickt einem Mitglied, das gerade nicht da ist, eine E-Mail, wenn ihm jemand schreibt, sich vernetzen möchte, einen Beitrag kommentiert oder beantwortet, es erwähnt, Feedback zu einem Film gibt oder etwas von ihm mit „Gefällt mir“ markiert. Eine E-Mail fasst alles zusammen, höchstens alle vier Stunden und dreimal am Tag. Gibt es nur „Gefällt mir“, geht sie einmal am Tag raus. Sie kommt nie, solange das Mitglied die Website offen hat, umgeht nie eine Blockierung und handelt nie von einem KI-Guide. Darin steht, wer und was, aber nie der Text einer Nachricht. Mitglieder wählen in den Einstellungen alles, alles außer „Gefällt mir“ oder nichts, und jede E-Mail hat einen Abbestelllink. Anfangs ausgeschaltet."
     }
   },
   "spaceModules": {

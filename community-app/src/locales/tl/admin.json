@@ -513,7 +513,7 @@
     },
     "languages": {
       "label": "Mga wika",
-      "description": "Ang site sa hanggang 15 wika, Ingles, Espanyol, Pranses, at Portuges sa simula: pinipili ng mga miyembro ang wika nila sa Settings, sa footer, o kapag sumali sila, at sinusunod ito ng sariling mga salita, email, at notification ng site. Isinasalin din nito ang isinusulat ng mga miyembro sa wika ng bawat mambabasa, na may “Tingnan ang orihinal” sa bawat salin (libreng allowance ng Cloudflare Workers AI; orihinal ang ipinapakita na may button na Isalin kapag naubos ito). Piliin ang mga wika at ang switch ng pagsasalin sa ilalim mismo ng switch na ito. Kapag naka-off: Ingles lang."
+      "description": "Ang site sa hanggang 16 wika, Ingles, Espanyol, Pranses, at Portuges sa simula: pinipili ng mga miyembro ang wika nila sa Settings, sa footer, o kapag sumali sila, at sinusunod ito ng sariling mga salita, email, at notification ng site. Isinasalin din nito ang isinusulat ng mga miyembro sa wika ng bawat mambabasa, na may “Tingnan ang orihinal” sa bawat salin (libreng allowance ng Cloudflare Workers AI; orihinal ang ipinapakita na may button na Isalin kapag naubos ito). Piliin ang mga wika at ang switch ng pagsasalin sa ilalim mismo ng switch na ito. Kapag naka-off: Ingles lang."
     },
     "legal_policies": {
       "label": "Mga legal na patakaran",
@@ -971,6 +971,10 @@
       "label": "Mga Pilot point (mga patakaran sa 2027)",
       "description": "Kailangang naka-on ang Mga puntos na Pilot Builder. Inililipat ang scorecard sa mga naaprubahang Pilot point ng 2027: sa pag-test nakukuha ang mga ito, hindi kailanman sa aktibidad sa komunidad. Nakakakuha ang nakumpirmang bug ng 5, 10, o 20 ayon sa level na itinakda ng team (minor, major, critical, o security), +3 para sa malinaw na mga hakbang, screenshot, o video; 1 ang nakukuha ng duplicate; 5 ang nakukuha ng ideyang tinanggap ng team at +5 kapag nailabas ito. Pinapataas ng mga multiplier ang mga puntos sa pag-test, hindi kailanman ang mga buwan, at ang pinakamalaki lang ang binibilang: ×2 sa device ng phase na ito, ×2 sa bug bash na iaanunsyo mo, ×2 sa release candidate, ×1.5 sa pag-test bawat linggo ng phase. Nagiging mga puntos sa komunidad ang mga post, comment, event, at upvote (pagkilala lang). Itinatakda ng Super Admin ang mga petsa ng phase at bug bash sa pamamagitan ng data service, na nasa Audit log ang lahat; kasama ng mga tool ng Super Admin ang Admin page ng mga ito. Habang naka-on ito, hindi ibinibigay ang mga naunang level at libreng buwan; susunod ang mga reward ng 2027. Naka-off sa simula."
     },
+    "beta_rewards": {
+      "label": "Mga reward na Collective+ para sa pag-test",
+      "description": "Kailangang naka-on ang Mga puntos na Pilot Builder at Mga Pilot point (mga patakaran sa 2027). Ang sistema ng mga reward: umaabot ang mga Pilot point sa mga step (25, 60, 100, 150, 200, 260, 320, 390, 460, 540, 620, at 700 puntos), na isang libreng buwan ang bawat isa ng opsyon ng Collective+ na pinili ng miyembro (Emerging, Talent, Creator, o Talent & Creator). May 12 step ang mga Founding Member, 6 ang mga Pilot Tester, tapos hanggang 4 na bonus step sa bawat 100 puntos at dagdag na isang buwan para sa pag-test sa bawat phase; hindi kailanman hihigit sa 18 buwan sa kabuuan para sa mga Founding Member o 12 para sa mga Pilot Tester. Inaaprubahan o tinatanggihan mo ang bawat buwan sa Admin, Mga Pilot Builder. Kapag inaprubahan mo ang isa, nagsisimula ito agad: Talent o Creator bilang extra ng Collective+, Emerging sa grant ng level ng miyembro. Hindi nito kailanman pinapaikli ang mas mahabang grant na mayroon na ang miyembro (Founding grant o iba pa); idinaragdag ito pagkatapos noon. Puwede mong bawiin ang isang naaprubahang buwan nang may dahilan. Nasa Audit log ang bawat desisyon. Naka-off sa simula."
+    },
     "guided_tour": {
       "label": "Guided tour",
       "description": "Pagkatapos ng mga hakbang ng pagbati, inililibot ng maikling tour sa screen ang bawat bagong miyembro sa komunidad, isa-isang hinto: ang feed, mga miyembro, mga Space at event, mga mensahe, ang mga button na Mag-report ng bug at Magmungkahi ng feature, mga puntos na Pilot Builder (kapag naka-on iyon), at Tulong at Settings. Hina-highlight ng bawat hinto ang bahagi ng page na tinutukoy nito, na may Susunod, Bumalik, at Laktawan at mga tuldok ng pag-usad. Kusa itong nagsisimula nang isang beses, puwedeng laktawan, itinutuloy kung saan huminto ang miyembro, at puwedeng ulitin mula sa Tulong. Puwede itong i-off ng mga miyembro sa Settings (Ipakita ang guided tour). Binibilang ng Admin, Daloy ng pagsali ang mga miyembrong nakatapos nito. Naka-off sa simula."
@@ -1002,6 +1006,22 @@
     "near_me": {
       "label": "Malapit sa Akin",
       "description": "Isang opsyong Malapit sa Akin sa menu at sa Tumuklas. Nagbubukas ito ng isang page ng mga tao, proyekto, event, gig (Job Board), at oportunidad (mga casting call) na malapit sa miyembro: una ang lungsod niya, saka ang iba pang bahagi ng estado niya sa US. Galing ang mga lugar sa inilagay ng mga miyembro sa profile nila at piniling ipakita, at sa isinulat sa bawat listing; itinuturing na malapit ang isang proyekto kapag malapit ang namumuno rito. Ipinapakita rin nito ang lokal na chapter, mga indie crew, mga screening, mga bagong miyembro, at mga taong bukas sa trabaho, at ang mga ginagawa ng Collective online. Hindi kailanman ginagamit ang lokasyon ng device. Sumusunod ang bawat bahagi sa sarili nitong switch. Naka-off sa simula."
+    },
+    "quiet_online_dot": {
+      "label": "Naka-off ang online na tuldok para sa mga bagong miyembro",
+      "description": "Nagsisimula ang mga bagong miyembro na naka-off ang “Ipakita kapag online ako”, kaya walang nakakakita ng berdeng tuldok sa litrato nila hanggang i-on nila ito sa Settings. Mananatili sa mga dati nang miyembro ang kung ano ang mayroon sila ngayon. Naka-off sa simula."
+    },
+    "chat_icon_setting": {
+      "label": "Setting ng button ng chat",
+      "description": "Isang setting para sa mga miyembro: ipakita ang bilog na button ng chat sa Mga mensahe lang sa halip na sa bawat page. Nagsisimula ito kung paano ito ngayon, sa bawat page, at bawat miyembro ang nagpapasya. Mananatili ang chat window na bukas na hanggang isara ito. Kailangan ang Mga mensahe. Naka-off sa simula."
+    },
+    "handle_choice": {
+      "label": "Pumili ng handle sa pag-sign up",
+      "description": "Nakikita ng mga bagong miyembro ang handle na ginawa mula sa pangalan nila habang sine-set up nila ang profile nila, at puwede silang pumili ng iba roon. Binibilang na pagpapalit ng handle ang pagpili, kaya magsisimula ang 30 araw. May isang maagang pagpapalit din ang bawat miyembro sa loob ng 30 araw, isang beses lang, para itama ang maling handle. Pagkatapos noon, isang beses kada 30 araw, tulad ng dati. Gagana pa rin ang mga lumang link ng profile nang 90 araw. Naka-off sa simula."
+    },
+    "member_notice_emails": {
+      "label": "Mga email kapag may nakipag-ugnayan",
+      "description": "Nag-e-email sa miyembrong wala sa site kapag may nag-message sa kanya, gustong mag-connect, nag-comment o sumagot sa post niya, bumanggit sa kanya, nag-iwan ng feedback sa pelikula, o nag-like sa anumang sa kanya. Iisang email ang nagtitipon ng lahat, hindi hihigit sa isa kada apat na oras at tatlo kada araw; isang beses kada araw ipinapadala kapag mga like lang. Hindi ito kailanman ipinapadala habang bukas ang site sa kanya, hindi lumalampas sa block, at hindi kailanman tungkol sa AI guide. Sinasabi nito kung sino at ano, at hindi kailanman ang laman ng mensahe. Pumipili ang mga miyembro sa Settings ng lahat, lahat maliban sa mga like, o wala, at may unsubscribe link ang bawat email. Naka-off sa simula."
     }
   },
   "spaceModules": {

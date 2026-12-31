@@ -264,6 +264,7 @@
     "allProjects": "Tất cả dự án",
     "missingChallenge": "Không có Thử thách này ở đây",
     "missingProject": "Không có dự án này ở đây",
+    "edit": "Chỉnh sửa dự án",
     "lookingFor": "Đang tìm",
     "entriesClose": "Đóng nhận bài dự thi ngày {{date}}",
     "deadline": "Hạn nộp {{date}}",

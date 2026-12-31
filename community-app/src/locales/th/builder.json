@@ -67,7 +67,8 @@
       "free_pending_other": "{{level}}: {{path}} {{count}} เดือน รอทีมอนุมัติ",
       "free_approved_other": "{{level}}: {{path}} {{count}} เดือน อนุมัติแล้ว",
       "free_declined_other": "{{level}}: {{path}} {{count}} เดือน ไม่ได้รับอนุมัติ",
-      "free_granted_other": "{{level}}: {{path}} {{count}} เดือน"
+      "free_granted_other": "{{level}}: {{path}} {{count}} เดือน",
+      "free_reversed_other": "{{level}}: {{path}} {{count}} เดือน ถูกเรียกคืน"
     },
     "howHeading": "ได้คะแนนจากอะไรบ้าง",
     "recentHeading": "คะแนนล่าสุด",
@@ -122,5 +123,47 @@
     "creator": "Creator",
     "talent_creator": "Talent + Creator",
     "none": "เส้นทางที่คุณยังไม่ได้เลือก"
+  },
+  "Steps": {
+    "heading": "เดือน Collective+ จากการทดสอบ",
+    "track": {
+      "founding": "สมาชิกผู้ก่อตั้ง: {{steps}} ขั้น สูงสุด {{cap}} เดือน",
+      "pilot": "สมาชิกนำร่อง: {{steps}} ขั้น สูงสุด {{cap}} เดือน"
+    },
+    "none": "ยังไม่ถึงขั้นใด",
+    "atStep": "ขั้นตอนที่ {{n}} จาก {{total}}",
+    "atBonus": "ขั้นโบนัสที่ {{n}} จาก {{total}}",
+    "progressLabel": "ความคืบหน้าสู่{{step}}",
+    "toNext_other": "อีก {{count}} คะแนนถึง{{step}} ({{points}} คะแนน)",
+    "allReached": "คุณถึงครบทุกขั้นแล้ว ขอบคุณ!",
+    "listLabel": "ขั้นของคุณ",
+    "stepAt": "{{step}}: {{points}} คะแนน",
+    "reachedSr": "{{step}}, {{points}} คะแนน, ถึงแล้ว",
+    "notReachedSr": "{{step}}, {{points}} คะแนน, ยังไม่ถึง",
+    "months_other": "ได้เดือนฟรีแล้ว {{count}} จาก {{cap}} เดือน",
+    "everyPhaseDone": "คุณทดสอบครบทุกเฟส: ได้เพิ่มอีกหนึ่งเดือน",
+    "everyPhaseHint": "ทดสอบให้ครบทั้งสี่เฟสเพื่อรับเพิ่มอีกหนึ่งเดือน",
+    "howApproved": "แต่ละขั้นคือตัวเลือก Collective+ ที่คุณเลือกไว้ ฟรีหนึ่งเดือน ทีมเป็นผู้อนุมัติแต่ละเดือน และเริ่มทันทีเมื่ออนุมัติ สมาชิกภาพที่คุณมีอยู่แล้วจะไม่สั้นลง เดือนฟรีจะต่อท้ายให้",
+    "howSteps": "คะแนนนำร่องพาคุณไปได้ {{steps}} ขั้น แต่ละขั้นคือ Collective+ ฟรีหนึ่งเดือน รวมไม่เกิน {{cap}} เดือน",
+    "howBonus": "หลังขั้นสุดท้าย มีขั้นโบนัสทุก 100 คะแนน (ไม่เกิน 4 ขั้น) และได้เพิ่มอีกหนึ่งเดือนเมื่อทดสอบครบทุกเฟส",
+    "stepName": "ขั้นที่ {{n}}",
+    "bonusName": "ขั้นโบนัสที่ {{n}}",
+    "everyPhaseName": "ครบทุกเฟส",
+    "testerOfPhaseName": "ผู้ทดสอบดีเด่นประจำเฟส",
+    "tiers": {
+      "storyteller": "Emerging",
+      "talent": "Talent",
+      "filmmaker": "Creator"
+    },
+    "grantCovered": "{{tier}}: มีสมาชิกภาพแบบไม่มีวันสิ้นสุดครอบคลุมอยู่แล้ว",
+    "grantDates": "{{tier}}: {{from}} ถึง {{to}}",
+    "pendingNoteStarts": "เมื่ออนุมัติ เดือนนั้นจะเริ่มทันที: Talent หรือ Creator เป็นส่วนเสริม Collective+ ส่วน Emerging ใช้กับระดับของสมาชิก สิทธิ์เดิมที่ยาวกว่าจะไม่สั้นลง เดือนใหม่จะต่อท้ายให้ หน้านี้ไม่มีวันเปลี่ยนการเรียกเก็บเงิน",
+    "approvedHeading": "เดือนที่อนุมัติแล้ว",
+    "approvedNote": "เรียกคืนเดือนได้โดยระบุเหตุผล: สิ่งที่เดือนนั้นเปิดไว้จะถูกเอากลับ และสมาชิกจะได้รับแจ้ง ทุกการเรียกคืนอยู่ในบันทึกการตรวจสอบ",
+    "noApproved": "ยังไม่มีเดือนที่อนุมัติ",
+    "approvedLine_other": "{{name}} · {{level}}: {{path}} {{count}} เดือน",
+    "reverseFor_other": "เรียกคืน {{path}} {{count}} เดือนจาก {{name}}",
+    "reverseReason": "เหตุผล (จำเป็น)",
+    "reverse": "เรียกคืน"
   }
 }

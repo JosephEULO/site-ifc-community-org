@@ -17,12 +17,12 @@
   },
   "ReferralLanding": {
     "brokenTitle": "Link này không còn hoạt động",
-    "join": "Tham gia Collective",
+    "join": "Xin lời mời",
     "brokenBody": "Bạn vẫn có thể tham gia: hoàn toàn miễn phí.",
     "invited": "{{name}} đã mời bạn vào Indie Film Collective",
     "invitedWarm": "{{name}} đã mời bạn cùng tham gia Indie Film Collective",
     "goHome": "Đến Trang chủ",
-    "joinFree": "Tham gia miễn phí",
+    "joinFree": "Xin lời mời",
     "body": "Một cộng đồng nhà làm phim, diễn viên và ê-kíp cùng nhau sáng tạo. Tham gia miễn phí; các gói trả phí có thêm nhiều thứ khi bạn cần."
   },
   "CopyInviteLink": {

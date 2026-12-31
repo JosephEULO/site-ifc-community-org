@@ -93,7 +93,10 @@
       "free_declined_other": "{{level}}: {{count}} mesi di {{path}}, non approvati",
       "free_granted_one": "{{level}}: {{count}} mese di {{path}}",
       "free_granted_many": "{{level}}: {{count}} mesi di {{path}}",
-      "free_granted_other": "{{level}}: {{count}} mesi di {{path}}"
+      "free_granted_other": "{{level}}: {{count}} mesi di {{path}}",
+      "free_reversed_one": "{{level}}: {{count}} mese di {{path}}, revocato",
+      "free_reversed_many": "{{level}}: {{count}} mesi di {{path}}, revocati",
+      "free_reversed_other": "{{level}}: {{count}} mesi di {{path}}, revocati"
     },
     "howHeading": "Come si guadagnano i punti",
     "recentHeading": "Punti recenti",
@@ -162,5 +165,55 @@
     "creator": "Creator",
     "talent_creator": "Talent + Creator",
     "none": "un percorso che non hai ancora scelto"
+  },
+  "Steps": {
+    "heading": "Mesi di Collective+ per i test",
+    "track": {
+      "founding": "Membro fondatore: {{steps}} traguardi, fino a {{cap}} mesi",
+      "pilot": "Membro pilota: {{steps}} traguardi, fino a {{cap}} mesi"
+    },
+    "none": "Ancora nessun traguardo",
+    "atStep": "Passaggio {{n}} di {{total}}",
+    "atBonus": "Traguardo bonus {{n}} di {{total}}",
+    "progressLabel": "Avanzamento verso {{step}}",
+    "toNext_one": "{{count}} punto al {{step}} ({{points}} punti)",
+    "toNext_many": "{{count}} punti al {{step}} ({{points}} punti)",
+    "toNext_other": "{{count}} punti al {{step}} ({{points}} punti)",
+    "allReached": "Hai raggiunto tutti i traguardi. Grazie!",
+    "listLabel": "I tuoi traguardi",
+    "stepAt": "{{step}}: {{points}} punti",
+    "reachedSr": "{{step}}, {{points}} punti, raggiunto",
+    "notReachedSr": "{{step}}, {{points}} punti, non ancora raggiunto",
+    "months_one": "{{count}} mese gratuito guadagnato finora su {{cap}}.",
+    "months_many": "{{count}} mesi gratuiti guadagnati finora su {{cap}}.",
+    "months_other": "{{count}} mesi gratuiti guadagnati finora su {{cap}}.",
+    "everyPhaseDone": "Hai fatto test in ogni fase: un mese in più.",
+    "everyPhaseHint": "Fai test in tutte e quattro le fasi per avere un mese in più.",
+    "howApproved": "Ogni traguardo vale un mese gratuito dell’opzione Collective+ che hai scelto. Il team approva ogni mese, che inizia subito. Non accorcia mai un’iscrizione che hai già: si aggiunge alla fine.",
+    "howSteps": "Con i punti pilota si raggiungono {{steps}} traguardi, ognuno dei quali vale un mese gratuito di Collective+, fino a {{cap}} mesi in tutto.",
+    "howBonus": "Dopo l’ultimo traguardo, un traguardo bonus ogni 100 punti (fino a 4), e un mese in più per chi fa test in ogni fase.",
+    "stepName": "Traguardo {{n}}",
+    "bonusName": "Traguardo bonus {{n}}",
+    "everyPhaseName": "Tutte le fasi",
+    "testerOfPhaseName": "Tester della fase",
+    "tiers": {
+      "storyteller": "Emerging",
+      "talent": "Talent",
+      "filmmaker": "Creator"
+    },
+    "grantCovered": "{{tier}}: già incluso in un’iscrizione senza data di fine",
+    "grantDates": "{{tier}}: {{from}} – {{to}}",
+    "pendingNoteStarts": "Con l’approvazione il mese inizia subito: Talent o Creator come extra di Collective+, Emerging sul livello del membro. Non accorcia mai un periodo più lungo già assegnato: si aggiunge alla fine. Da qui la fatturazione non viene mai modificata.",
+    "approvedHeading": "Mesi approvati",
+    "approvedNote": "Revoca un mese indicando un motivo: ciò che ha attivato viene tolto e il membro viene avvisato. Ogni revoca è nel Registro di controllo.",
+    "noApproved": "Ancora nessun mese approvato.",
+    "approvedLine_one": "{{name}} · {{level}}: {{count}} mese di {{path}}",
+    "approvedLine_many": "{{name}} · {{level}}: {{count}} mesi di {{path}}",
+    "approvedLine_other": "{{name}} · {{level}}: {{count}} mesi di {{path}}",
+    "reverseFor_one": "Revoca {{count}} mese di {{path}} per {{name}}",
+    "reverseFor_many": "Revoca {{count}} mesi di {{path}} per {{name}}",
+    "reverseFor_other": "Revoca {{count}} mesi di {{path}} per {{name}}",
+    "reverseReason": "Motivo (obbligatorio)",
+    "reverse": "Revoca"
   }
 }

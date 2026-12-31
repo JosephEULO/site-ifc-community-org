@@ -67,7 +67,8 @@
       "free_pending_other": "{{level}}：{{path}} {{count}} か月分、運営チームの承認待ち",
       "free_approved_other": "{{level}}：{{path}} {{count}} か月分、承認済み",
       "free_declined_other": "{{level}}：{{path}} {{count}} か月分、承認されませんでした",
-      "free_granted_other": "{{level}}：{{path}} {{count}} か月分"
+      "free_granted_other": "{{level}}：{{path}} {{count}} か月分",
+      "free_reversed_other": "{{level}}：{{path}} {{count}} か月分、取り消し済み"
     },
     "howHeading": "ポイントのもらい方",
     "recentHeading": "最近のポイント",
@@ -122,5 +123,47 @@
     "creator": "Creator",
     "talent_creator": "Talent + Creator",
     "none": "まだ選んでいないプラン"
+  },
+  "Steps": {
+    "heading": "テストで獲得する Collective+ の無料期間",
+    "track": {
+      "founding": "創設メンバー：{{steps}} ステップ、最大 {{cap}} か月分",
+      "pilot": "パイロットメンバー：{{steps}} ステップ、最大 {{cap}} か月分"
+    },
+    "none": "まだステップに到達していません",
+    "atStep": "ステップ {{n}} / {{total}}",
+    "atBonus": "ボーナスステップ {{n}}／{{total}}",
+    "progressLabel": "{{step}} までの進み具合",
+    "toNext_other": "{{step}}（{{points}} ポイント）まであと {{count}} ポイント",
+    "allReached": "すべてのステップに到達しました。ありがとうございます！",
+    "listLabel": "自分のステップ",
+    "stepAt": "{{step}}：{{points}} ポイント",
+    "reachedSr": "{{step}}、{{points}} ポイント、到達済み",
+    "notReachedSr": "{{step}}、{{points}} ポイント、未到達",
+    "months_other": "これまでに、最大 {{cap}} か月のうち {{count}} か月分の無料期間を獲得しました。",
+    "everyPhaseDone": "すべてのフェーズでテストしたので、さらに1か月分です。",
+    "everyPhaseHint": "4つのフェーズすべてでテストすると、さらに1か月分もらえます。",
+    "howApproved": "1ステップごとに、選んだ Collective+ のプランを1か月無料で利用できます。運営チームが1か月分ずつ承認し、承認されるとすぐに始まります。すでにあるメンバーシップの期間が短くなることはなく、その後に追加されます。",
+    "howSteps": "パイロットポイントで到達できるステップは {{steps}} あり、1ステップごとに Collective+ の無料期間が1か月分、合計で最大 {{cap}} か月分もらえます。",
+    "howBonus": "最後のステップの後は、100ポイントごとにボーナスステップ（4つまで）があり、すべてのフェーズでテストするとさらに1か月分もらえます。",
+    "stepName": "ステップ {{n}}",
+    "bonusName": "ボーナスステップ {{n}}",
+    "everyPhaseName": "全フェーズ",
+    "testerOfPhaseName": "フェーズの最優秀テスター",
+    "tiers": {
+      "storyteller": "Emerging",
+      "talent": "Talent",
+      "filmmaker": "Creator"
+    },
+    "grantCovered": "{{tier}}：終了日のないメンバーシップにすでに含まれています",
+    "grantDates": "{{tier}}：{{from}}〜{{to}}",
+    "pendingNoteStarts": "承認すると、その1か月分がすぐに始まります。Talent と Creator は Collective+ の追加分として、Emerging はメンバーのレベルに適用されます。すでに付与されている、より長い期間が短くなることはなく、その後に追加されます。ここからお支払いの内容が変わることはありません。",
+    "approvedHeading": "承認済みの期間",
+    "approvedNote": "1か月分を取り消すには、理由を入力してください。始まっていた利用は取り消され、メンバーに通知が届きます。取り消しはすべて監査ログに残ります。",
+    "noApproved": "承認済みの期間はまだありません。",
+    "approvedLine_other": "{{name}} さん · {{level}}：{{path}} {{count}} か月分",
+    "reverseFor_other": "{{name}} さんの {{path}} {{count}} か月分を取り消す",
+    "reverseReason": "理由（必須）",
+    "reverse": "取り消す"
   }
 }

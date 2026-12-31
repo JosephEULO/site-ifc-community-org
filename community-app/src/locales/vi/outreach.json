@@ -72,6 +72,15 @@
     "button": "Hủy đăng ký",
     "askBody": "Bạn sẽ không nhận bản tin email của Indie Film Collective nữa. Mọi thứ khác vẫn giữ nguyên."
   },
+  "NoticeUnsubscribe": {
+    "askTitle": "Ngừng nhận những email này?",
+    "askBody": "Bạn sẽ không nhận email khi có người nhắn tin cho bạn, muốn kết nối, bình luận hoặc thích nội dung của bạn. Bạn vẫn thấy tất cả trên trang.",
+    "button": "Ngừng nhận những email này",
+    "working": "Đang ngừng…",
+    "doneTitle": "Xong. Bạn sẽ không nhận những email này nữa",
+    "doneBody": "Mọi thứ vẫn chờ bạn trên trang, và bạn có thể bật lại email trong Cài đặt bất cứ lúc nào.",
+    "brokenBody": "Link có thể chưa đầy đủ. Hãy thử lại link trong email, hoặc tắt những email này trong Cài đặt, mục Thông báo."
+  },
   "OutreachSettings": {
     "notReady": "Thông báo trên điện thoại và trình duyệt chưa sẵn sàng. Hãy thử lại sau.",
     "unsupported": "Trình duyệt này không hiển thị được thông báo. Trên iPhone, trước tiên hãy thêm trang vào Màn hình chính (Chia sẻ, Thêm vào MH chính), rồi mở từ đó.",

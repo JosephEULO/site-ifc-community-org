@@ -4,7 +4,7 @@
     "searchPlaceholder": "搜索 Collective…",
     "searchCommunity": "搜索社区",
     "signIn": "登录",
-    "joinFree": "免费加入"
+    "joinFree": "申请邀请"
   },
   "Sidebar": {
     "main": "主导航",
@@ -222,7 +222,7 @@
     "visitorLine": "与演员、艺术家和电影人建立联系。分享作品，一起学习，找到属于你的地方。",
     "share": "分享近况",
     "findCollaborators": "寻找合作伙伴",
-    "join": "免费加入 Collective",
+    "join": "申请邀请",
     "meet": "认识社区",
     "sections": "版块"
   },

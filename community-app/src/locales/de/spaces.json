@@ -57,7 +57,7 @@
     "paidLabel": "{{space}} ist für zahlende Mitglieder: Mitgliedschaft ansehen",
     "tierUp": "Ab {{tier}} · Upgrade",
     "paid": "Zahlende Mitglieder · Upgrade",
-    "joinCollective": "Dem Collective beitreten"
+    "joinCollective": "Einladung anfragen"
   },
   "InvitePage": {
     "brokenTitle": "Dieser Einladungslink funktioniert nicht",
@@ -73,7 +73,7 @@
     "labExplainer": "Dieser Link öffnet die Lab-Bewerbung mit dem Vermerk „eingeladen von {{name}}“. Er öffnet nicht das Lab selbst: Joseph liest jede Bewerbung und entscheidet persönlich darüber.",
     "labSignedOut": "Du bewirbst dich mit einem kostenlosen Profil im Collective. Tritt bei (oder melde dich an) und komm dann zu diesem Link zurück.",
     "previewHint": "Wähle in dieser Vorschau oben rechts ein Konto und komm dann hierher zurück.",
-    "joinCollective": "Dem Collective beitreten",
+    "joinCollective": "Einladung anfragen",
     "signIn": "Anmelden",
     "alreadyLab": "Du bist schon Mitglied im Lab.",
     "goToLab": "Zum Lab",

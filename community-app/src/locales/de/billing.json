@@ -18,12 +18,12 @@
   },
   "ReferralLanding": {
     "brokenTitle": "Dieser Link funktioniert nicht mehr",
-    "join": "Dem Collective beitreten",
+    "join": "Einladung anfragen",
     "brokenBody": "Du kannst trotzdem beitreten: Es ist kostenlos.",
     "invited": "{{name}} hat dich zum Indie Film Collective eingeladen",
     "invitedWarm": "{{name}} hat dich eingeladen, beim Indie Film Collective dabei zu sein",
     "goHome": "Zur Startseite",
-    "joinFree": "Kostenlos beitreten",
+    "joinFree": "Einladung anfragen",
     "body": "Eine Community aus Filmschaffenden, Cast und Crew, die gemeinsam etwas auf die Beine stellen. Der Beitritt ist kostenlos, bezahlte Mitgliedsstufen bieten mehr, wenn du das möchtest."
   },
   "CopyInviteLink": {

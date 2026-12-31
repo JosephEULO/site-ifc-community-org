@@ -56,7 +56,7 @@
     "paidLabel": "{{space}}: 유료 멤버 이상 전용. 멤버십 보기",
     "tierUp": "{{tier}} 이상 · 업그레이드",
     "paid": "유료 멤버 · 업그레이드",
-    "joinCollective": "Collective 가입"
+    "joinCollective": "초대 요청"
   },
   "InvitePage": {
     "brokenTitle": "초대 링크가 작동하지 않아요",
@@ -72,7 +72,7 @@
     "labExplainer": "이 링크를 열면 “{{name}} 님의 초대”라고 표시된 Lab 지원서가 나와요. 링크만으로 Lab에 들어갈 수는 없어요. Joseph이 모든 지원서를 직접 읽고 결정해요.",
     "labSignedOut": "지원하려면 무료 Collective 프로필이 필요해요. 가입하거나 로그인한 다음 이 링크로 돌아오세요.",
     "previewHint": "이 미리보기에서는 오른쪽 위에서 계정을 고른 다음 여기로 돌아오세요.",
-    "joinCollective": "Collective 가입",
+    "joinCollective": "초대 요청",
     "signIn": "로그인",
     "alreadyLab": "이미 Lab 멤버예요.",
     "goToLab": "Lab으로 가기",

@@ -11,7 +11,7 @@
     "deletedBody": "Il tuo profilo, i tuoi post e i tuoi commenti non ci sono più. Grazie per aver fatto parte del Collective.",
     "loading": "Caricamento delle impostazioni",
     "joinTitle": "Unisciti a noi per gestire il tuo account",
-    "joinCollective": "Unisciti al Collective",
+    "joinCollective": "Richiedi un invito",
     "signIn": "Accedi",
     "joinBody": "Quando avrai un profilo, qui troverai le notifiche, la privacy, il nome utente e l’iscrizione."
   },
@@ -56,6 +56,7 @@
     "description_other": "Il tuo @nome per le menzioni e per l’indirizzo del profilo. Puoi cambiarlo una volta ogni {{count}} giorni.",
     "label": "Nome utente",
     "change": "Cambia nome utente",
+    "earlyFix": "Puoi ancora cambiarlo una volta adesso, per correggerlo. Dopo, potrai cambiarlo di nuovo trascorsi 30 giorni.",
     "locked": "Hai cambiato il nome utente di recente. Potrai cambiarlo di nuovo il {{date}}.",
     "saved": "Il tuo nome utente ora è @{{handle}}."
   },
@@ -84,7 +85,17 @@
     "digest": "Riepilogo via email",
     "daily": "Ogni giorno",
     "weekly": "Ogni settimana",
-    "digestOff": "Disattivato"
+    "digestOff": "Disattivato",
+    "reachedOut": "Scrivimi via email quando qualcuno mi cerca",
+    "reachedOutHint": "Solo quando non ci sei, e mai più di una ogni qualche ora. Non mettiamo il testo dei tuoi messaggi in un’email.",
+    "reachedOutAll": "Messaggi, richieste, commenti e Mi piace",
+    "reachedOutNoLikes": "Tutto tranne i Mi piace"
+  },
+  "ChatButtonSection": {
+    "title": "Pulsante della chat",
+    "description": "Il pulsante rotondo nell’angolo che apre le tue chat.",
+    "onlyInMessages": "Mostralo solo in Messaggi",
+    "onlyInMessagesHint": "Se disattivato: appare in ogni pagina. I tuoi messaggi e le tue notifiche non cambiano."
   },
   "PrivacySection": {
     "title": "Privacy",

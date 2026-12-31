@@ -57,7 +57,7 @@
     "paidLabel": "Para sa mga nagbabayad na miyembro pataas ang {{space}}: tingnan ang membership",
     "tierUp": "{{tier}} pataas · Mag-upgrade",
     "paid": "Mga nagbabayad na miyembro · Mag-upgrade",
-    "joinCollective": "Sumali sa Collective"
+    "joinCollective": "Humiling ng imbitasyon"
   },
   "InvitePage": {
     "brokenTitle": "Hindi gumagana ang invite link na ito",
@@ -73,7 +73,7 @@
     "labExplainer": "Binubuksan ng link na ito ang application sa Lab, na may markang “inimbitahan ni {{name}}”. Hindi nito binubuksan ang Lab mismo: personal na binabasa at pinagpapasyahan ni Joseph ang bawat application.",
     "labSignedOut": "Kailangan ng libreng profile sa Collective para mag-apply. Sumali (o mag-sign in), saka bumalik sa link na ito.",
     "previewHint": "Sa preview na ito, pumili ng account sa kanang itaas, saka bumalik dito.",
-    "joinCollective": "Sumali sa Collective",
+    "joinCollective": "Humiling ng imbitasyon",
     "signIn": "Mag-sign in",
     "alreadyLab": "Miyembro ka na ng Lab.",
     "goToLab": "Pumunta sa Lab",

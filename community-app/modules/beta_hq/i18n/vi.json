@@ -1,0 +1,70 @@
+{
+  "module": {
+    "label": "Pilot HQ",
+    "description": "Pilot HQ, nơi tập trung của thành viên trong chương trình thí điểm: Bảng điểm của tôi cho thấy điểm Pilot của thành viên, mốc của họ trên đường đến các tháng Collective+ miễn phí, hệ số nhân đang áp dụng và tiến độ trong Danh sách thử nghiệm; thẻ Danh sách thử nghiệm có công tắc riêng. Cần bật Điểm Pilot Builder. Mặc định tắt."
+  },
+  "hq": {
+    "eyebrow": "Chương trình thí điểm",
+    "title": "Pilot HQ",
+    "intro": "Hãy dùng thử cộng đồng, cho chúng tôi biết chỗ nào bị lỗi, và nhận những tháng Collective+ miễn phí. Tư cách thành viên luôn miễn phí.",
+    "tabs": "Các mục của Pilot HQ",
+    "toTest": "Danh sách thử nghiệm",
+    "scorecard": "Bảng điểm của tôi"
+  },
+  "stage": {
+    "founding": "Thành viên sáng lập: tối đa {{cap}} tháng miễn phí",
+    "pilot": "Thành viên Pilot: tối đa {{cap}} tháng miễn phí"
+  },
+  "points": {
+    "label": "Điểm Pilot của bạn",
+    "notYet": "Điểm Pilot bắt đầu được tính khi chương trình thí điểm khởi động vào {{date}}.",
+    "notYetSoon": "Điểm Pilot bắt đầu được tính khi chương trình thí điểm khởi động."
+  },
+  "steps": {
+    "heading": "Các mốc của bạn",
+    "onStep": "Mốc {{step}} trên {{total}}",
+    "none": "Chưa đạt mốc nào",
+    "toNext": "Còn {{count}} điểm để đạt mốc {{step}}",
+    "toNextBonus": "Còn {{count}} điểm để đạt mốc thưởng {{step}}",
+    "all": "Bạn đã đạt tất cả các mốc. Cảm ơn bạn!",
+    "step": "Mốc {{step}}: {{points}} điểm",
+    "bonus": "Mốc thưởng {{step}}: {{points}} điểm",
+    "reached": "đã đạt",
+    "months_other": "Các mốc của bạn tương đương {{count}} tháng Collective+ miễn phí.",
+    "monthsNone": "Mỗi mốc tương đương một tháng Collective+ miễn phí.",
+    "approve": "Ban quản trị duyệt từng tháng trước khi tháng đó bắt đầu. Thử nghiệm trong mọi giai đoạn và danh hiệu Tester xuất sắc của giai đoạn, mỗi điều có thể cộng thêm một tháng."
+  },
+  "boost": {
+    "heading": "Hệ số nhân hiện tại",
+    "phase_desktop": "×2 khi thử nghiệm trên máy tính trong giai đoạn Máy tính",
+    "phase_mobile": "×2 khi thử nghiệm trên điện thoại trong giai đoạn Điện thoại",
+    "phase_tablet": "×2 khi thử nghiệm trên máy tính bảng trong giai đoạn Máy tính bảng",
+    "release_candidate": "×2 ở bản ứng viên phát hành",
+    "bug_bash": "×2 trong cuối tuần săn lỗi này",
+    "streak": "×1.5 khi thử nghiệm mỗi tuần trong giai đoạn này",
+    "none": "Hiện không có hệ số nhân nào.",
+    "highest": "Chỉ hệ số lớn nhất được tính. Hệ số nhân làm tăng điểm, không bao giờ tăng số tháng."
+  },
+  "phase": {
+    "heading": "Giai đoạn này",
+    "desktop": "Máy tính",
+    "mobile": "Điện thoại",
+    "tablet": "Máy tính bảng",
+    "release_candidate": "Bản ứng viên phát hành",
+    "dates": "{{name}}: {{from}} đến {{to}}",
+    "next": "Tiếp theo: {{name}}, từ {{date}}",
+    "done": "Đã xong {{done}} trên {{total}} mục trong Danh sách thử nghiệm trên {{device}}",
+    "desktopA": "máy tính",
+    "tabletA": "máy tính bảng",
+    "mobileA": "điện thoại",
+    "open": "Mở Danh sách thử nghiệm"
+  },
+  "how": "Điểm Pilot hoạt động thế nào",
+  "loadFailed": "Không tải được bảng điểm của bạn. Hãy thử lại sau giây lát.",
+  "retry": "Thử lại",
+  "signIn": {
+    "title": "Đăng nhập để xem bảng điểm của bạn",
+    "body": "Pilot HQ dành cho thành viên của Collective.",
+    "action": "Đăng nhập"
+  }
+}

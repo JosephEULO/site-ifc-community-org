@@ -64,7 +64,7 @@
   "ProfileCardView": {
     "signInTitle": "プロフィール全体を見るにはログインしてください",
     "shares": "{{name}} さんは、自己紹介、ポートフォリオ、投稿などのプロフィールを Collective のメンバーに公開しています。メンバーシップは無料です。",
-    "joinFree": "Collective に無料で参加"
+    "joinFree": "招待をリクエスト"
   },
   "ProfileSections": {
     "names": {
@@ -81,6 +81,8 @@
     },
     "skills": "スキル",
     "noLinks": "まだリンクはありません。リンクを追加すると、このセクションが表示されます。",
+    "addLinksPrompt": "ウェブサイト、リンクまとめページ、SNSを追加すると、メンバーに作品を見つけてもらえます。追加するまで、この案内は自分にだけ表示されます。",
+    "addLinks": "リンクを追加",
     "nothingShared": "まだ何も共有されていません",
     "aboutMember": "このメンバーについて",
     "moveLabel": "「{{name}}」を移動",
@@ -180,7 +182,7 @@
   },
   "ProfileEditorPage": {
     "joinTitle": "参加してプロフィールを作成",
-    "joinCollective": "Collective に参加",
+    "joinCollective": "招待をリクエスト",
     "joinBody": "プロフィールは Collective メンバーのためのものです。メンバーシップは無料です。",
     "cantEdit": "このプロフィールは編集できません",
     "backToProfile": "プロフィールに戻る",

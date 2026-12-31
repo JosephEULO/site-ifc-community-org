@@ -1,0 +1,91 @@
+{
+  "module": {
+    "label": "Pilot-E-Mails",
+    "description": "Admin › Pilot-E-Mails, nur für den Super Admin: die E-Mails des Pilotprogramms als Entwürfe zum Lesen, Bearbeiten und Genehmigen. Die Founding-Reihe (2 bis 7), die E-Mails zu Punkten, Etappen, ruhigen Konten und Community-Leveln (A bis D), die Reihe für Pilotmitglieder (B0 bis B7) und die Phasenstarts (P2 bis P4), jeweils mit vorgeschlagenem Text, einer Vorschau im echten Layout mit erfundenen Zahlen und deaktivierten Links, einem Verlauf der Entwürfe und „Wiederherstellen“. Das Genehmigen von Text sendet nichts. Nur E-Mail 7 kann gesendet werden, in ihrem eigenen Bereich „Senden“, und nur, solange auch „Pilot-E-Mails senden“ an ist. Mitglieder sehen nichts. Onboarding muss an sein. Anfangs ausgeschaltet."
+  },
+  "screen": {
+    "title": "Pilot-E-Mails",
+    "intro": "Alle E-Mails des Pilotprogramms als Entwürfe, die du lesen, ändern und genehmigen kannst. Die Vorschau verwendet erfundene Zahlen (Alex, 85 Punkte), und alle Links darin sind deaktiviert.",
+    "nothingSends": "Beim Speichern und Genehmigen von Text wird nichts gesendet. Nur E-Mail 7 kann gesendet werden, in ihrem Bereich „Senden“, und nur, solange das Senden eingeschaltet ist."
+  },
+  "notFound": "Nicht gefunden",
+  "loading": "Wird geladen…",
+  "loadFailed": "Das konnte nicht geladen werden. Versuch es gleich noch einmal.",
+  "group": {
+    "founding": "Gründungsmitglieder",
+    "triggered": "Wenn etwas passiert (beide Gruppen)",
+    "pilot": "Pilotmitglieder (Registrierung ab 1. Januar)",
+    "phase": "Phasenstarts (alle im Pilotprogramm)"
+  },
+  "sentByWebsite": "von der Hauptwebsite gesendet",
+  "status": {
+    "proposed": "Vorgeschlagener Text, noch nicht genehmigt",
+    "draft": "Entwurf {{draft}} wartet, noch nicht genehmigt",
+    "approved": "Genehmigt (Version {{approved}})",
+    "approved_draft_waiting": "Genehmigt (Version {{approved}}), Entwurf {{draft}} wartet"
+  },
+  "open": "Öffnen",
+  "close": "Schließen",
+  "missingLinks": "Dieser Text verwendet einen WhatsApp-Link, dessen Adresse im Datendienst noch nicht hinterlegt ist. Das ist erst wichtig, wenn diese E-Mail gesendet werden kann.",
+  "preview": {
+    "title": "Vorschau",
+    "note": "Zu sehen ist der wartende Entwurf, sonst der genehmigte Text, sonst der vorgeschlagene. Eine andere Version kannst du unten im Verlauf auswählen.",
+    "failed": "Die Vorschau konnte nicht erstellt werden.",
+    "frame": "Vorschau von {{email}}",
+    "plainText": "Nur-Text-Version"
+  },
+  "subject": "Betreff",
+  "approveProposed": "Diesen Text genehmigen",
+  "approveDraft": "Entwurf {{version}} genehmigen",
+  "approveNote": "Beim Genehmigen wird nichts gesendet.",
+  "approved": "Genehmigt. Es wurde nichts gesendet.",
+  "edit": {
+    "title": "Text ändern",
+    "locked": "Nur der Text lässt sich ändern. Layout, Zielseite des Buttons, Signatur, Fußzeile und Abbestellzeile bleiben, wie sie sind.",
+    "save": "Als Entwurf speichern",
+    "noChanges": "Noch keine Änderungen.",
+    "saveNote": "Beim Speichern entsteht ein neuer Entwurf. Es wird nichts genehmigt oder gesendet.",
+    "canUse": "Verwendbar",
+    "count": "{{used}} von {{max}}"
+  },
+  "saved": "Entwurf gespeichert. Es wurde nichts gesendet.",
+  "restored": "Als neuer Entwurf wiederhergestellt.",
+  "field": {
+    "subject": "Betreff",
+    "heading": "Überschrift (ein *Wort* zwischen Sternchen wird golden)",
+    "greeting": "Anrede",
+    "body": "Text (1. ein Schritt, - ein Aufzählungspunkt, *eine Zeile* eine kleine Überschrift)",
+    "button": "Button-Text",
+    "small": "Kleingedrucktes"
+  },
+  "history": {
+    "title": "Verlauf",
+    "version": "Version {{version}}",
+    "approved": "genehmigt",
+    "draft": "Entwurf",
+    "earlier": "früher",
+    "savedBy": "Gespeichert von {{name}}, {{at}}",
+    "approvedBy": "Genehmigt von {{name}}, {{at}}",
+    "someone": "jemand",
+    "show": "Anzeigen",
+    "restore": "Wiederherstellen",
+    "proposed": "Vorgeschlagener Text",
+    "proposedNote": "Der Text, mit dem diese E-Mail begonnen hat."
+  },
+  "send": {
+    "title": "Senden",
+    "who": "Gründungsmitglieder im Moment: {{count}}.",
+    "counts": "Warten auf den Versand: {{waiting}} · Gesendet: {{sent}} · Nicht gesendet: {{notSent}}",
+    "approveFirst": "Genehmige zuerst den Text. Nur genehmigter Text kann gesendet werden.",
+    "nobodyLeft": "Für alle Gründungsmitglieder wartet diese E-Mail schon oder ist gesendet.",
+    "button": "An {{count}} Gründungsmitglieder senden",
+    "note": "Bevor etwas rausgeht, wirst du noch einmal gefragt.",
+    "confirmLabel": "Senden bestätigen",
+    "confirm": "Version {{version}} jetzt an {{count}} Gründungsmitglieder senden? Danach lässt sie sich nicht mehr zurückholen.",
+    "yes": "Ja, jetzt senden",
+    "cancel": "Abbrechen",
+    "done": "{{count}} E-Mails sind unterwegs. Die Website sendet ein paar pro Minute und hält 100 der heutigen Brevo-E-Mails für Anmeldecodes frei. Was darüber hinausgeht, läuft über den Ersatzdienst, falls einer eingerichtet ist, sonst morgen.",
+    "leftOut": "Nicht dabei: {{optedOut}}, die abbestellt oder eine unserer E-Mails als Spam gemeldet haben, und {{other}} Konten, die gesperrt, im Ruhezustand, Demo-Konten oder entfernt sind.",
+    "noUnsubscribe": "Der Abbestelllink kann noch nicht erstellt werden (die Adresse dieses Dienstes, PUBLIC_URL, oder sein Signaturschlüssel, AUTH_SECRET, ist nicht hinterlegt), deshalb ist das Senden nicht möglich."
+  }
+}

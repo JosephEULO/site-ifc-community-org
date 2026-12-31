@@ -4,7 +4,7 @@
     "searchPlaceholder": "Collective を検索…",
     "searchCommunity": "コミュニティを検索",
     "signIn": "ログイン",
-    "joinFree": "無料で参加"
+    "joinFree": "招待をリクエスト"
   },
   "Sidebar": {
     "main": "メイン",
@@ -222,7 +222,7 @@
     "visitorLine": "俳優、アーティスト、映画制作者とつながりましょう。作品を共有し、一緒に学び、自分の居場所を見つけてください。",
     "share": "近況を共有",
     "findCollaborators": "コラボ相手を探す",
-    "join": "Collective に無料で参加",
+    "join": "招待をリクエスト",
     "meet": "コミュニティを見る",
     "sections": "セクション"
   },

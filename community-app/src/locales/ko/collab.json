@@ -264,6 +264,7 @@
     "allProjects": "모든 프로젝트",
     "missingChallenge": "챌린지를 찾을 수 없어요",
     "missingProject": "프로젝트를 찾을 수 없어요",
+    "edit": "프로젝트 수정",
     "lookingFor": "찾는 사람",
     "entriesClose": "{{date}} 출품 마감",
     "deadline": "마감 {{date}}",

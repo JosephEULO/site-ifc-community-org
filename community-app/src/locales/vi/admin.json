@@ -496,7 +496,7 @@
     },
     "languages": {
       "label": "Ngôn ngữ",
-      "description": "Trang với tối đa 15 ngôn ngữ, ban đầu gồm tiếng Anh, Tây Ban Nha, Pháp và Bồ Đào Nha: thành viên chọn ngôn ngữ trong Cài đặt, ở chân trang hoặc khi tham gia, và phần chữ, email và thông báo của trang sẽ theo ngôn ngữ đó. Đồng thời dịch những gì thành viên viết sang ngôn ngữ của từng người đọc, với “Xem bản gốc” ở mỗi bản dịch (hạn mức miễn phí của Cloudflare Workers AI; khi hết hạn mức, bản gốc hiển thị kèm nút Dịch). Chọn các ngôn ngữ và công tắc dịch ngay bên dưới công tắc này. Khi tắt: chỉ tiếng Anh."
+      "description": "Trang với tối đa 16 ngôn ngữ, ban đầu gồm tiếng Anh, Tây Ban Nha, Pháp và Bồ Đào Nha: thành viên chọn ngôn ngữ trong Cài đặt, ở chân trang hoặc khi tham gia, và phần chữ, email và thông báo của trang sẽ theo ngôn ngữ đó. Đồng thời dịch những gì thành viên viết sang ngôn ngữ của từng người đọc, với “Xem bản gốc” ở mỗi bản dịch (hạn mức miễn phí của Cloudflare Workers AI; khi hết hạn mức, bản gốc hiển thị kèm nút Dịch). Chọn các ngôn ngữ và công tắc dịch ngay bên dưới công tắc này. Khi tắt: chỉ tiếng Anh."
     },
     "legal_policies": {
       "label": "Chính sách pháp lý",
@@ -954,6 +954,10 @@
       "label": "Điểm Pilot (quy định 2027)",
       "description": "Cần bật Điểm Pilot Builder. Chuyển bảng điểm sang điểm Pilot 2027 đã được duyệt: việc thử nghiệm có điểm, hoạt động cộng đồng thì không bao giờ. Một lỗi được xác nhận nhận 5, 10 hoặc 20 điểm theo mức ban quản trị đặt (nhỏ, lớn, nghiêm trọng hoặc bảo mật), +3 cho các bước rõ ràng, ảnh chụp màn hình hoặc video; báo lỗi trùng lặp nhận 1; ý tưởng được ban quản trị chấp nhận nhận 5 và +5 khi ra mắt. Hệ số nhân làm tăng điểm thử nghiệm, không bao giờ tăng số tháng, và chỉ hệ số lớn nhất được tính: ×2 trên thiết bị của giai đoạn này, ×2 trong đợt săn lỗi do bạn công bố, ×2 ở bản ứng viên phát hành, ×1.5 khi thử nghiệm mỗi tuần trong giai đoạn. Bài đăng, bình luận, sự kiện và lượt bình chọn trở thành điểm cộng đồng (chỉ để ghi nhận). Ngày của các giai đoạn và đợt săn lỗi do Super Admin đặt qua dịch vụ dữ liệu, tất cả đều có trong Nhật ký kiểm tra; trang Quản trị cho phần này sẽ đến cùng các công cụ Super Admin. Khi đang bật, không trao các cấp độ và tháng miễn phí trước đây; phần thưởng 2027 sẽ đến sau. Mặc định tắt."
     },
+    "beta_rewards": {
+      "label": "Phần thưởng Collective+ cho việc thử nghiệm",
+      "description": "Cần bật Điểm Pilot Builder và Điểm Pilot (quy định 2027). Hệ thống phần thưởng: điểm Pilot đạt đến các mốc (25, 60, 100, 150, 200, 260, 320, 390, 460, 540, 620 và 700 điểm), mỗi mốc là một tháng miễn phí của lựa chọn Collective+ mà thành viên đã chọn (Emerging, Talent, Creator hoặc Talent & Creator). Thành viên sáng lập có 12 mốc, Pilot Tester có 6, sau đó tối đa 4 mốc thưởng, cứ 100 điểm một mốc, và thêm một tháng khi thử nghiệm trong mọi giai đoạn; tổng cộng không bao giờ quá 18 tháng với Thành viên sáng lập hoặc 12 tháng với Pilot Tester. Bạn duyệt hoặc từ chối từng tháng trong Quản trị, Pilot Builder. Khi bạn duyệt, tháng đó bắt đầu ngay: Talent hoặc Creator là phần bổ sung Collective+, Emerging áp dụng vào cấp được trao cho thành viên. Quyền lợi dài hơn mà thành viên đang có (của Thành viên sáng lập hay bất kỳ loại nào khác) không bao giờ bị rút ngắn; tháng mới được cộng nối tiếp vào sau. Bạn có thể thu hồi một tháng đã duyệt kèm lý do. Mọi quyết định đều có trong Nhật ký kiểm tra. Mặc định tắt."
+    },
     "guided_tour": {
       "label": "Tour hướng dẫn",
       "description": "Sau các bước chào mừng, một tour ngắn trên màn hình đưa từng thành viên mới đi qua cộng đồng theo từng điểm dừng: bảng tin, thành viên, Không gian và sự kiện, tin nhắn, các nút Báo lỗi và Đề xuất tính năng, điểm Pilot Builder (khi đang bật), và Trợ giúp cùng Cài đặt. Mỗi điểm dừng làm nổi bật phần trang liên quan, có Tiếp, Quay lại và Bỏ qua cùng các chấm tiến độ. Tour tự chạy một lần, có thể bỏ qua, tiếp tục từ chỗ thành viên đang dở, và xem lại được trong Trợ giúp. Thành viên có thể tắt trong Cài đặt (Hiển thị tour hướng dẫn). Quản trị, Quy trình chào mừng đếm số thành viên đã xem hết. Mặc định tắt."
@@ -985,6 +989,22 @@
     "near_me": {
       "label": "Gần tôi",
       "description": "Mục Gần tôi trong menu và trong Khám phá. Mục này mở một trang gồm mọi người, dự án, sự kiện, việc làm (Bảng việc làm) và cơ hội (casting) gần thành viên: trước hết là thành phố của họ, rồi đến phần còn lại của tiểu bang tại Mỹ. Địa điểm lấy từ những gì thành viên ghi trong hồ sơ và chọn hiển thị, cùng những gì được ghi trong từng tin đăng; một dự án được tính là ở gần khi người dẫn dắt dự án ở gần. Trang cũng cho thấy chi hội địa phương, ê-kíp indie, buổi chiếu phim, thành viên mới và những người sẵn sàng nhận việc, cùng những hoạt động trực tuyến của Collective. Không bao giờ dùng vị trí của thiết bị. Mỗi phần theo công tắc riêng. Mặc định tắt."
+    },
+    "quiet_online_dot": {
+      "label": "Tắt chấm online cho thành viên mới",
+      "description": "Với thành viên mới, “Hiển thị khi tôi đang online” ban đầu được tắt, nên không ai thấy chấm xanh trên ảnh của họ cho đến khi họ bật trong Cài đặt. Thành viên đã có mặt ở đây giữ nguyên lựa chọn hiện tại. Mặc định tắt."
+    },
+    "chat_icon_setting": {
+      "label": "Cài đặt nút chat",
+      "description": "Một cài đặt cho thành viên: chỉ hiển thị nút chat tròn trong Tin nhắn thay vì ở mọi trang. Ban đầu mọi thứ vẫn như bây giờ, nút có ở mọi trang, và mỗi thành viên tự quyết định. Cửa sổ chat đang mở vẫn ở đó cho đến khi được đóng. Cần bật Tin nhắn. Mặc định tắt."
+    },
+    "handle_choice": {
+      "label": "Chọn tên người dùng khi đăng ký",
+      "description": "Thành viên mới thấy tên người dùng được tạo từ tên của họ khi thiết lập hồ sơ, và có thể chọn tên khác ngay tại đó. Việc chọn được tính là một lần đổi tên người dùng, nên thời hạn 30 ngày bắt đầu. Mỗi thành viên cũng có một lần đổi sớm trong 30 ngày đó, chỉ một lần, để sửa tên người dùng chưa đúng. Sau đó, cứ 30 ngày đổi được một lần, như trước. Link hồ sơ cũ vẫn dùng được trong 90 ngày. Mặc định tắt."
+    },
+    "member_notice_emails": {
+      "label": "Email khi có người liên hệ",
+      "description": "Gửi email cho thành viên đang vắng mặt khi có người nhắn tin cho họ, muốn kết nối, bình luận hoặc trả lời một bài đăng, nhắc đến họ, góp ý cho phim, hoặc thích nội dung của họ. Một email gom tất cả, nhiều nhất bốn giờ một lần và ba email mỗi ngày; nếu chỉ có lượt thích thì mỗi ngày một lần. Email không bao giờ được gửi khi họ đang mở trang, không bao giờ vượt qua lệnh chặn, và không bao giờ nói về hướng dẫn viên AI. Email cho biết ai và việc gì, không bao giờ có nội dung tin nhắn. Trong Cài đặt, thành viên chọn nhận tất cả, mọi thứ trừ lượt thích, hoặc không nhận gì, và mọi email đều có link hủy đăng ký. Mặc định tắt."
     }
   },
   "spaceModules": {

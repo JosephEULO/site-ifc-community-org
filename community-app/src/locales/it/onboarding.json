@@ -49,7 +49,7 @@
   },
   "OnboardingPage": {
     "joinTitle": "Unisciti a noi per configurare il tuo profilo",
-    "join": "Unisciti al Collective",
+    "join": "Richiedi un invito",
     "signIn": "Accedi",
     "joinBody": "La configurazione guidata inizia quando hai un account.",
     "loading": "Caricamento della configurazione"
@@ -83,7 +83,9 @@
     "locationHint": "Una città o una regione. Puoi nasconderla nelle Impostazioni.",
     "pronouns": "Pronomi (facoltativo)",
     "pronounsPlaceholder": "lei, lui, loro…",
-    "locationNotSaved": "Non è stato possibile salvare il luogo."
+    "locationNotSaved": "Non è stato possibile salvare il luogo.",
+    "handle": "Nome utente",
+    "handleHint": "L’indirizzo del tuo profilo: /members/{{handle}}. Lettere minuscole, numeri e trattini. Potrai correggerlo ancora una volta nelle Impostazioni."
   },
   "RolesStep": {
     "onProfile": "Sul tuo profilo:"

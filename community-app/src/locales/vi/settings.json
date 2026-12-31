@@ -11,7 +11,7 @@
     "deletedBody": "Hồ sơ, bài đăng và bình luận của bạn đã được xóa. Cảm ơn bạn đã là một phần của Collective.",
     "loading": "Đang tải cài đặt của bạn",
     "joinTitle": "Tham gia để quản lý tài khoản",
-    "joinCollective": "Tham gia Collective",
+    "joinCollective": "Xin lời mời",
     "signIn": "Đăng nhập",
     "joinBody": "Khi bạn có hồ sơ, thông báo, quyền riêng tư, tên người dùng và gói thành viên của bạn sẽ nằm ở đây."
   },
@@ -54,6 +54,7 @@
     "description_other": "@tên của bạn, dùng khi được nhắc đến và trong địa chỉ hồ sơ. Bạn có thể đổi {{count}} ngày một lần.",
     "label": "Tên người dùng",
     "change": "Đổi tên người dùng",
+    "earlyFix": "Bây giờ bạn vẫn có thể đổi thêm một lần nữa để sửa cho đúng. Sau đó, phải 30 ngày sau bạn mới đổi lại được.",
     "locked": "Bạn vừa đổi tên người dùng gần đây. Bạn có thể đổi lại vào {{date}}.",
     "saved": "Tên người dùng của bạn giờ là @{{handle}}."
   },
@@ -82,7 +83,17 @@
     "digest": "Tóm tắt qua email",
     "daily": "Hằng ngày",
     "weekly": "Hằng tuần",
-    "digestOff": "Tắt"
+    "digestOff": "Tắt",
+    "reachedOut": "Gửi email cho tôi khi có người liên hệ",
+    "reachedOutHint": "Chỉ khi bạn không có mặt trên trang, và không bao giờ quá một email trong vài giờ. Chúng tôi không đưa nội dung tin nhắn của bạn vào email.",
+    "reachedOutAll": "Tin nhắn, lời mời kết nối, bình luận và lượt thích",
+    "reachedOutNoLikes": "Mọi thứ trừ lượt thích"
+  },
+  "ChatButtonSection": {
+    "title": "Nút chat",
+    "description": "Nút tròn ở góc màn hình để mở các cuộc chat của bạn.",
+    "onlyInMessages": "Chỉ hiển thị trong Tin nhắn",
+    "onlyInMessagesHint": "Khi tắt: nút có ở mọi trang. Tin nhắn và thông báo của bạn không thay đổi."
   },
   "PrivacySection": {
     "title": "Quyền riêng tư",

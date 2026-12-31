@@ -264,6 +264,7 @@
     "allProjects": "すべてのプロジェクト",
     "missingChallenge": "このチャレンジは見つかりません",
     "missingProject": "このプロジェクトは見つかりません",
+    "edit": "プロジェクトを編集",
     "lookingFor": "募集中",
     "entriesClose": "エントリー締め切り：{{date}}",
     "deadline": "締め切り：{{date}}",

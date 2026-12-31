@@ -91,7 +91,7 @@
     "title": "登录后即可查看完整的个人资料",
     "body": "{{name}} 向 Collective 成员分享个人资料：个人简介、作品集和帖子。成员资格免费。",
     "signIn": "登录",
-    "join": "免费加入 Collective"
+    "join": "申请邀请"
   },
   "Arrange": {
     "open": "排列卡片",

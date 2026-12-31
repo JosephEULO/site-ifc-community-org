@@ -22,12 +22,12 @@
   },
   "ReferralLanding": {
     "brokenTitle": "لم يعد هذا الرابط يعمل",
-    "join": "الانضمام إلى Collective",
+    "join": "طلب دعوة",
     "brokenBody": "لا يزال بإمكانك الانضمام: الأمر مجاني.",
     "invited": "{{name}} يدعوك إلى Indie Film Collective",
     "invitedWarm": "{{name}} يدعوك للانضمام إليه في Indie Film Collective",
     "goHome": "الذهاب إلى الرئيسية",
-    "joinFree": "الانضمام مجانًا",
+    "joinFree": "طلب دعوة",
     "body": "مجتمع من صنّاع الأفلام والممثلين وطواقم العمل يصنعون الأعمال معًا. الانضمام مجاني؛ وتضيف الفئات المدفوعة المزيد متى أردته."
   },
   "CopyInviteLink": {

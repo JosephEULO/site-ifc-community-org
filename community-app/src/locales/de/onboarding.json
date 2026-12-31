@@ -49,7 +49,7 @@
   },
   "OnboardingPage": {
     "joinTitle": "Tritt bei, um dein Profil einzurichten",
-    "join": "Dem Collective beitreten",
+    "join": "Einladung anfragen",
     "signIn": "Anmelden",
     "joinBody": "Sobald du ein Konto hast, führen wir dich durch die Einrichtung.",
     "loading": "Deine Einrichtung wird geladen"
@@ -83,7 +83,9 @@
     "locationHint": "Eine Stadt oder Region. Du kannst sie in den Einstellungen ausblenden.",
     "pronouns": "Pronomen (optional)",
     "pronounsPlaceholder": "sie/ihr, er/ihm, dey/denen…",
-    "locationNotSaved": "Dein Ort konnte nicht gespeichert werden."
+    "locationNotSaved": "Dein Ort konnte nicht gespeichert werden.",
+    "handle": "Nutzername",
+    "handleHint": "Deine Profiladresse: /members/{{handle}}. Kleinbuchstaben, Zahlen und Bindestriche. In den Einstellungen kannst du sie noch einmal korrigieren."
   },
   "RolesStep": {
     "onProfile": "In deinem Profil:"

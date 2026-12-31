@@ -64,7 +64,7 @@
   "ProfileCardView": {
     "signInTitle": "전체 프로필을 보려면 로그인하세요",
     "shares": "{{name}} 님은 소개, 포트폴리오, 게시물이 담긴 프로필을 Collective 멤버에게 공개하고 있어요. 멤버십은 무료예요.",
-    "joinFree": "Collective 무료 가입"
+    "joinFree": "초대 요청"
   },
   "ProfileSections": {
     "names": {
@@ -81,6 +81,8 @@
     },
     "skills": "기술",
     "noLinks": "아직 링크가 없어요. 링크를 추가하면 이 섹션이 표시돼요.",
+    "addLinksPrompt": "웹사이트, 링크 모음 페이지, 소셜 미디어를 추가하면 멤버들이 내 작품을 찾을 수 있어요. 추가하기 전까지 이 안내는 나에게만 보여요.",
+    "addLinks": "링크 추가",
     "nothingShared": "아직 공유한 내용이 없어요",
     "aboutMember": "멤버 소개",
     "moveLabel": "{{name}} 이동",
@@ -180,7 +182,7 @@
   },
   "ProfileEditorPage": {
     "joinTitle": "가입하고 프로필을 만드세요",
-    "joinCollective": "Collective 가입",
+    "joinCollective": "초대 요청",
     "joinBody": "프로필은 Collective 멤버를 위한 기능이에요. 멤버십은 무료예요.",
     "cantEdit": "이 프로필은 수정할 수 없어요",
     "backToProfile": "프로필로 돌아가기",

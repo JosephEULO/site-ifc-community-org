@@ -26,7 +26,7 @@
     "lookAdminsOnly": "يمكنك التصفح. قسم «{{label}}» متاح للمسؤولين فقط حاليًا.",
     "higherTier": "فئة أعلى",
     "upgrade": "ترقية",
-    "join": "الانضمام إلى Collective",
+    "join": "طلب دعوة",
     "partOf": "قسم «{{label}}» جزء من {{tier}}",
     "unlocks": "يُفتح مع {{tier}} ({{price}})، إضافة إلى كل ما في الفئات الأدنى.",
     "higherUnlocks": "يُفتح مع فئة أعلى.",

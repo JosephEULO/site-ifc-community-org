@@ -1,0 +1,61 @@
+{
+  "module": {
+    "label": "Trang chương trình thí điểm",
+    "description": "Trang công khai /beta (cũng là /pilot): chương trình thí điểm là gì, các giai đoạn và ngày tháng, cách thử nghiệm để nhận những tháng Collective+ miễn phí (tư cách thành viên luôn miễn phí), và nút Xin lời mời cho khách. Trang này không bao giờ mở đăng ký: vẫn chỉ tham gia được qua lời mời. Thành viên có link đến Pilot HQ. Mặc định tắt."
+  },
+  "hero": {
+    "eyebrow": "Chương trình thí điểm",
+    "title": "Cùng chúng tôi xây dựng Collective",
+    "intro": "Từ ngày 1 tháng 1, thành viên thử nghiệm cộng đồng theo từng giai đoạn và cho chúng tôi biết chỗ nào bị lỗi. Việc thử nghiệm không bắt buộc, và giúp bạn nhận những tháng Collective+ miễn phí. Tư cách thành viên luôn miễn phí."
+  },
+  "cta": {
+    "request": "Xin lời mời",
+    "signIn": "Đã là thành viên? Đăng nhập",
+    "hq": "Mở Pilot HQ",
+    "report": "Báo lỗi",
+    "inviteOnly": "Trong thời gian thí điểm, chỉ tham gia được qua lời mời."
+  },
+  "how": {
+    "heading": "Cách thức hoạt động",
+    "one": "Tham gia Collective. Thành viên tham gia trước ngày 1 tháng 1 là Thành viên sáng lập; thành viên tham gia từ ngày 1 tháng 1 là Thành viên Pilot.",
+    "two": "Mở Pilot HQ, chọn thiết bị bạn đang dùng và làm lần lượt Danh sách thử nghiệm: Hoạt động tốt, Có vấn đề hoặc Bỏ qua.",
+    "three": "Gửi báo lỗi và ý tưởng. Ban quản trị xác nhận, và điểm Pilot của bạn tích lũy thành những tháng Collective+ miễn phí."
+  },
+  "phases": {
+    "heading": "Các giai đoạn",
+    "note": "Chỉ chuyển sang giai đoạn mới khi suốt hai tuần không còn lỗi nghiêm trọng nào chưa xử lý, nên ngày tháng có thể lùi lại.",
+    "desktop": "Máy tính",
+    "mobile": "Điện thoại",
+    "tablet": "Máy tính bảng",
+    "release_candidate": "Bản ứng viên phát hành",
+    "desktopBody": "Mọi phần của cộng đồng trên máy tính.",
+    "mobileBody": "Điện thoại.",
+    "tabletBody": "Máy tính bảng.",
+    "release_candidateBody": "Rà soát lần cuối mọi thứ trước khi ra mắt công chúng.",
+    "dates": "{{from}} đến {{to}}",
+    "now": "Hiện tại"
+  },
+  "earn": {
+    "heading": "Thử nghiệm mang lại gì",
+    "intro": "Điểm được tính khi ban quản trị đã xác nhận. Hoạt động cộng đồng mang lại sự ghi nhận và huy hiệu, không bao giờ mang lại tháng miễn phí.",
+    "bugs": "Một lỗi được xác nhận: {{minor}}, {{major}} hoặc {{critical}} điểm (nhỏ, lớn, nghiêm trọng hoặc bảo mật)",
+    "helpful": "Các bước rõ ràng, ảnh chụp màn hình hoặc video giúp chúng tôi tái hiện được lỗi: +{{n}}",
+    "duplicate": "Một lỗi đã có người báo trước: {{n}}",
+    "fix": "Chọn “Với tôi đã ổn” cho một lỗi đã sửa: {{n}}",
+    "ideas": "Một ý tưởng được chúng tôi chấp nhận: {{a}}, và +{{b}} khi ra mắt",
+    "toTest": "Hoàn thành một mục trong Danh sách thử nghiệm trên một thiết bị: {{n}}, và +{{m}} nếu chưa ai thử mục đó (tối đa {{cap}} mỗi ngày)",
+    "phase": "Hoàn thành mọi mục trong Danh sách thử nghiệm của một giai đoạn trên một thiết bị: +{{n}}",
+    "boosts": "Hệ số nhân làm tăng điểm, không bao giờ tăng số tháng, và chỉ hệ số lớn nhất được tính: ×2 trên thiết bị của giai đoạn, ×2 vào các cuối tuần săn lỗi, ×2 ở bản ứng viên phát hành, ×1.5 khi thử nghiệm mỗi tuần trong một giai đoạn."
+  },
+  "steps": {
+    "heading": "Các mốc đến tháng miễn phí",
+    "intro": "Mỗi mốc là một tháng miễn phí Collective+ Emerging, Talent, Creator hoặc Talent & Creator, tùy bạn chọn. Ban quản trị duyệt từng tháng.",
+    "founding": "Thành viên sáng lập: {{base}} mốc, tối đa {{cap}} tháng",
+    "pilot": "Thành viên Pilot: {{base}} mốc, tối đa {{cap}} tháng",
+    "list": "Các mốc ở {{points}} điểm.",
+    "bonus": "Sau mốc cuối cùng, cứ {{every}} điểm có một mốc thưởng (tối đa {{max}}), thêm một tháng khi thử nghiệm trong mọi giai đoạn, và một tháng cho Tester xuất sắc của giai đoạn."
+  },
+  "free": "Tư cách thành viên luôn miễn phí. Collective+ là không bắt buộc, và những tháng bạn nhận được đều miễn phí.",
+  "loadFailed": "Không tải được trang này. Hãy thử lại sau giây lát.",
+  "retry": "Thử lại"
+}

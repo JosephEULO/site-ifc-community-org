@@ -56,7 +56,7 @@
     "paidLabel": "{{space}} dành cho thành viên trả phí trở lên: xem các gói thành viên",
     "tierUp": "Từ {{tier}} trở lên · Nâng cấp",
     "paid": "Thành viên trả phí · Nâng cấp",
-    "joinCollective": "Tham gia Collective"
+    "joinCollective": "Xin lời mời"
   },
   "InvitePage": {
     "brokenTitle": "Link mời này không dùng được",
@@ -72,7 +72,7 @@
     "labExplainer": "Link này mở đơn ứng tuyển vào Lab, có ghi “do {{name}} mời”. Riêng link này không cho bạn vào Lab: Joseph tự mình đọc và quyết định từng đơn.",
     "labSignedOut": "Bạn nộp đơn bằng hồ sơ Collective miễn phí. Hãy tham gia (hoặc đăng nhập), rồi quay lại link này.",
     "previewHint": "Trong bản xem trước này, hãy chọn một tài khoản ở góc trên bên phải rồi quay lại đây.",
-    "joinCollective": "Tham gia Collective",
+    "joinCollective": "Xin lời mời",
     "signIn": "Đăng nhập",
     "alreadyLab": "Bạn đã là thành viên Lab.",
     "goToLab": "Đến Lab",

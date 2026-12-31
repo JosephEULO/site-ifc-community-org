@@ -80,7 +80,9 @@
       "free_declined_one": "{{level}}: {{count}} Monat für {{path}}, nicht genehmigt",
       "free_declined_other": "{{level}}: {{count}} Monate für {{path}}, nicht genehmigt",
       "free_granted_one": "{{level}}: {{count}} Monat für {{path}}",
-      "free_granted_other": "{{level}}: {{count}} Monate für {{path}}"
+      "free_granted_other": "{{level}}: {{count}} Monate für {{path}}",
+      "free_reversed_one": "{{level}}: {{count}} Monat für {{path}}, zurückgenommen",
+      "free_reversed_other": "{{level}}: {{count}} Monate für {{path}}, zurückgenommen"
     },
     "howHeading": "So sammelst du Punkte",
     "recentHeading": "Letzte Punkte",
@@ -142,5 +144,51 @@
     "creator": "Creator",
     "talent_creator": "Talent + Creator",
     "none": "einen noch nicht gewählten Weg"
+  },
+  "Steps": {
+    "heading": "Monate mit Collective+ fürs Testen",
+    "track": {
+      "founding": "Gründungsmitglied: {{steps}} Etappen, bis zu {{cap}} Monate",
+      "pilot": "Pilotmitglied: {{steps}} Etappen, bis zu {{cap}} Monate"
+    },
+    "none": "Noch keine Etappe erreicht",
+    "atStep": "Schritt {{n}} von {{total}}",
+    "atBonus": "Bonus-Etappe {{n}} von {{total}}",
+    "progressLabel": "Fortschritt bis {{step}}",
+    "toNext_one": "Noch {{count}} Punkt bis {{step}} ({{points}} Punkte)",
+    "toNext_other": "Noch {{count}} Punkte bis {{step}} ({{points}} Punkte)",
+    "allReached": "Du hast alle Etappen erreicht. Danke!",
+    "listLabel": "Deine Etappen",
+    "stepAt": "{{step}}: {{points}} Punkte",
+    "reachedSr": "{{step}}, {{points}} Punkte, erreicht",
+    "notReachedSr": "{{step}}, {{points}} Punkte, noch nicht erreicht",
+    "months_one": "Bisher {{count}} von {{cap}} kostenlosen Monaten verdient.",
+    "months_other": "Bisher {{count}} von {{cap}} kostenlosen Monaten verdient.",
+    "everyPhaseDone": "Du hast in jeder Phase getestet: ein Monat mehr.",
+    "everyPhaseHint": "Teste in allen vier Phasen und du bekommst einen Monat mehr.",
+    "howApproved": "Jede Etappe ist ein kostenloser Monat der Option von Collective+, die du gewählt hast. Das Team genehmigt jeden Monat, und er beginnt sofort. Eine Mitgliedschaft, die du schon hast, wird dadurch nie kürzer. Der Monat kommt hinten dran.",
+    "howSteps": "Mit Pilotpunkten erreichst du {{steps}} Etappen, jede davon ein kostenloser Monat Collective+, insgesamt bis zu {{cap}} Monate.",
+    "howBonus": "Nach der letzten Etappe gibt es alle 100 Punkte eine Bonus-Etappe (bis zu 4) und einen Monat mehr fürs Testen in jeder Phase.",
+    "stepName": "Etappe {{n}}",
+    "bonusName": "Bonus-Etappe {{n}}",
+    "everyPhaseName": "Jede Phase",
+    "testerOfPhaseName": "Tester:in der Phase",
+    "tiers": {
+      "storyteller": "Emerging",
+      "talent": "Talent",
+      "filmmaker": "Creator"
+    },
+    "grantCovered": "{{tier}}: schon durch eine Mitgliedschaft ohne Enddatum abgedeckt",
+    "grantDates": "{{tier}}: {{from}} bis {{to}}",
+    "pendingNoteStarts": "Mit der Genehmigung beginnt der Monat sofort: Talent oder Creator als Extra bei Collective+, Emerging über die Stufe des Mitglieds. Eine längere Freischaltung wird dadurch nie kürzer, der Monat kommt hinten dran. Die Abrechnung wird von hier aus nie geändert.",
+    "approvedHeading": "Genehmigte Monate",
+    "approvedNote": "Nimm einen Monat mit einer Begründung zurück: Was er gestartet hat, wird zurückgenommen, und das Mitglied erfährt davon. Jede Rücknahme steht im Audit-Log.",
+    "noApproved": "Noch keine genehmigten Monate.",
+    "approvedLine_one": "{{name}} · {{level}}: {{count}} Monat für {{path}}",
+    "approvedLine_other": "{{name}} · {{level}}: {{count}} Monate für {{path}}",
+    "reverseFor_one": "{{name}}: {{count}} Monat für {{path}} zurücknehmen",
+    "reverseFor_other": "{{name}}: {{count}} Monate für {{path}} zurücknehmen",
+    "reverseReason": "Grund (erforderlich)",
+    "reverse": "Zurücknehmen"
   }
 }

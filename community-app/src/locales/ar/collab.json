@@ -269,6 +269,7 @@
     "allProjects": "كل المشاريع",
     "missingChallenge": "هذا التحدي غير موجود هنا",
     "missingProject": "هذا المشروع غير موجود هنا",
+    "edit": "تعديل المشروع",
     "lookingFor": "مطلوب",
     "entriesClose": "تُغلق المشاركات في {{date}}",
     "deadline": "الموعد النهائي {{date}}",

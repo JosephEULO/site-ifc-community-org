@@ -26,7 +26,7 @@
     "lookAdminsOnly": "Puoi dare un’occhiata in giro. “{{label}}” al momento è solo per gli admin.",
     "higherTier": "un piano superiore",
     "upgrade": "Cambia piano",
-    "join": "Unisciti al Collective",
+    "join": "Richiedi un invito",
     "partOf": "“{{label}}” fa parte di {{tier}}",
     "unlocks": "Con {{tier}} ({{price}}) puoi accedervi, insieme a tutto ciò che offrono i piani inferiori.",
     "higherUnlocks": "Puoi accedervi con un piano superiore.",

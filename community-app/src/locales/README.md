@@ -1,7 +1,7 @@
-# Site wording in fifteen languages (Languages module)
+# Site wording in sixteen languages (Languages module)
 
 Every word the site itself shows lives here, one folder per language and one JSON file per area ("namespace").
-English (`en`) is the source; the other fourteen follow it key for key.
+English (`en`) is the source; the other fifteen follow it key for key.
 
 | Folder | Language | At first | Plural forms | Tone |
 |---|---|---|---|---|
@@ -17,6 +17,7 @@ English (`en`) is the source; the other fourteen follow it key for key.
 | `de` | German | off | `one` (1), `other` | "du", lower case; infinitive for buttons (Speichern); neutral forms (Mitglieder, Filmschaffende), no Gendersternchen |
 | `tl` | Tagalog | off | `one` (1, 2, 3, 5, 7, 8, 10 ...), `other` (4, 6, 9, 14 ...) | conversational Filipino, "mo/ka", common English loanwords kept |
 | `ar` | Arabic (right-to-left) | off | `zero`, `one`, `two`, `few` (3-10, 103-110 ...), `many` (11-99, 111-199 ...), `other` (100, 101, 102, 200 ...) | Modern Standard Arabic, clear and friendly; buttons as verbal nouns (حفظ), so nothing addresses a gender |
+| `fa` | Persian (Farsi), right-to-left | off | `one` (0, 1), `other` | "شما", standard written Persian, everyday and friendly; buttons as nouns (ذخیره, لغو); the half-space (می‌شود) kept; Gregorian months and the figures 0 to 9 |
 | `ru` | Russian | off | `one` (1, 21, 31 ...), `few` (2-4, 22-24 ...), `many` (0, 5-20 ...), `other` (1.5) | "вы", lower case; infinitive for buttons (Сохранить); no gendered past tense |
 | `vi` | Vietnamese | off | `other` | "bạn", friendly |
 | `th` | Thai | off | `other` | "คุณ", friendly and plain; no ครับ/ค่ะ |
@@ -25,7 +26,7 @@ English (`en`) is the source; the other fourteen follow it key for key.
 under the Languages switch (`STARTING_LANGUAGES` in `src/core/i18n/languages.ts` lists the four that start on).
 
 **Needs review by a native speaker.** Every language but English was translated by Claude (Spanish, French and Portuguese
-on Nov 16 2026, the other eleven on Dec 23 2026), carefully but not by a native speaker. Unsure strings are listed in
+on Nov 16 2026, eleven more on Dec 23 2026, Persian on Dec 31 2026), carefully but not by a native speaker. Unsure strings are listed in
 `REVIEW.md` and `review/`. Get a language read by a native speaker before turning it on.
 
 Members' own posts, comments, bios and messages are **not** here: they stay as written, and the automatic
@@ -50,7 +51,7 @@ The picker and the Admin switch find the folder by themselves, switched off. Rig
 When you add English:
 
 1. Write the Spanish, French and Portuguese in the same change. These three can never wait.
-2. Run `pnpm i18n:pending`. It writes what the other eleven still lack to `pending.json`, e.g.
+2. Run `pnpm i18n:pending`. It writes what the other twelve still lack to `pending.json`, e.g.
    `{ "ja": ["feed:PostCard.pinned", "feed:PostCard.likes_other", "modules/mentorship:*"] }` (`:*` is a whole file that
    isn't there yet). The site shows the English for those words until they arrive.
 3. When translations land, run it again: they leave the list. The check complains about a listed key that isn't missing any
@@ -93,7 +94,7 @@ export function SaveBar() {
 Kept in Latin letters, with the English capitals, in every language: Indie Film Collective, IFC, The Collective
 (Collective), Indie Film Lab, the Lab, Rough Cuts, Rough Cuts Insight, SparkScore, Spark, Collective+ and its level names
 (Collective+ Emerging, Collective+ Talent, Collective+ Creator, Studio as a plan name), Spotlight, the Lounge (as a place
-name), Luminary, indieMDb, and every company or product name (Stripe, Zoom, IMDb, SAG-AFTRA, ...). The eleven newer languages
+name), Luminary, indieMDb, and every company or product name (Stripe, Zoom, IMDb, SAG-AFTRA, ...). The twelve newer languages
 also keep Community Member. Web addresses, code, key names and the button names of outside services in setup steps stay as
 they are, and money stays in dollars.
 "Replies are written by AI." is always shown, translated (`common:aiReplies`).

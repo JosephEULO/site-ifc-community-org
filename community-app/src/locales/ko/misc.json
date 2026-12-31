@@ -26,7 +26,7 @@
     "lookAdminsOnly": "둘러볼 수 있어요. {{label}} 기능은 지금 관리자만 이용할 수 있어요.",
     "higherTier": "상위 등급",
     "upgrade": "업그레이드",
-    "join": "Collective 가입",
+    "join": "초대 요청",
     "partOf": "{{label}} 기능은 {{tier}}에 포함돼 있어요",
     "unlocks": "{{tier}}({{price}})에서 이용할 수 있고, 그 아래 등급의 기능도 모두 포함돼요.",
     "higherUnlocks": "상위 등급에서 이용할 수 있어요.",

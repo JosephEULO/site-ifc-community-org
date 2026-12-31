@@ -1,0 +1,109 @@
+{
+  "module": {
+    "label": "试点工作台",
+    "description": "供超级管理员使用的试点工作台，在一个页面上即可：确认 Bug 报告并设定严重程度，为每个测试阶段评选阶段最佳测试员（可得一个月免费的 Collective+，与其他月份一样需要批准），宣布 Bug 集中测试周末，以及批准或拒绝成员获得的月份。成员看不到其中的任何内容。需要开启“试点积分（2027 年规则）”。默认关闭。"
+  },
+  "eyebrow": "试点计划",
+  "title": "试点工作台",
+  "intro": "确认 Bug 报告、评选每个阶段的阶段最佳测试员、宣布 Bug 集中测试，并批准成员获得的月份。这些月份是免费的 Collective+ 时长：不会向任何人收费。",
+  "onlyAdmin": {
+    "title": "仅限超级管理员",
+    "body": "团队在试点工作台管理试点计划。"
+  },
+  "failed": "没有保存成功。请重试。",
+  "loadFailed": "这部分无法加载。请稍后再试。",
+  "phase": {
+    "desktop": "桌面端",
+    "mobile": "手机端",
+    "tablet": "平板端",
+    "release_candidate": "候选发布版"
+  },
+  "level": {
+    "minor": "轻微（5 分）",
+    "major": "较大（10 分）",
+    "critical": "严重或安全问题（20 分）"
+  },
+  "reports": {
+    "title": "待确认的 Bug 报告",
+    "intro": "只有在你确认报告之后，积分才会计入。请设定严重程度；如果步骤、截图或视频让你得以重现问题，请勾选方框（+3）。",
+    "none": "没有等待确认的报告。",
+    "meta": "来自 {{who}} · {{when}} · {{device}}",
+    "someone": "一位访客",
+    "noDevice": "未提供设备信息",
+    "level": "严重程度",
+    "helpful": "步骤清晰，或附有截图或视频（+3）",
+    "confirm": "确认",
+    "notABug": "不是 Bug",
+    "spam": "垃圾信息",
+    "done": {
+      "confirmed": "已确认。",
+      "not_a_bug": "已标记为不是 Bug。",
+      "spam": "已标记为垃圾信息。",
+      "duplicate": "已标记为重复。"
+    }
+  },
+  "testers": {
+    "title": "阶段最佳测试员",
+    "intro": "每个阶段评选一人。当选者可得一个月免费的 Collective+（无论在几个阶段当选，都只有一次），与其他月份一样，在下方等待批准。",
+    "rewardsOff": "Collective+ 奖励已关闭，因此目前只保存人选，不给予月份。奖励开启后再给予该月份。",
+    "phase": "{{name}}：{{from}} 至 {{to}}",
+    "named": "{{who}}",
+    "pick": "从本阶段表现最好的测试员中选择",
+    "candidate": "{{who}}（{{points}} 分）",
+    "note": "理由（可选）",
+    "name": "评选阶段最佳测试员",
+    "namedDone": "{{name}}的阶段最佳测试员已选定。",
+    "noCandidates": "本阶段还没有人获得试点积分。",
+    "clear": "撤回人选",
+    "cleared": "已撤回{{name}}的人选。",
+    "giveMonth": "给予月份",
+    "monthGiven": "已给予 {{who}} 一个月，正在下方等待批准。"
+  },
+  "month": {
+    "none": "还没有给予月份。",
+    "pending": "该成员的月份正在下方等待批准。",
+    "approved": "该成员的月份已获批准。",
+    "declined": "该成员的月份未获批准。",
+    "reversed": "该成员的月份已被撤销。",
+    "granted": "该成员的月份已给予。"
+  },
+  "bashes": {
+    "title": "Bug 集中测试周末",
+    "intro": "Bug 集中测试期间，测试积分翻倍（只取最高的倍数，不会叠加）。最长四天。",
+    "none": "没有已宣布的 Bug 集中测试。",
+    "row": "{{label}}：{{from}} 至 {{to}}",
+    "untitled": "Bug Bash",
+    "cancel": "取消活动",
+    "cancelled": "Bug 集中测试已取消。",
+    "starts": "开始",
+    "ends": "结束",
+    "label": "名称（可选）",
+    "add": "宣布 Bug 集中测试",
+    "added": "已宣布 Bug 集中测试。"
+  },
+  "months": {
+    "title": "等待批准的月份",
+    "intro": "每个月份在你批准后立即生效。如果拒绝，该月份不会占用成员的上限。",
+    "off": "Collective+ 奖励已关闭，因此目前不会给予任何月份。",
+    "none": "没有等待批准的月份。",
+    "row": "{{who}}：{{what}}，{{months}} 个月",
+    "noPath": "尚未选择 Collective+ 方案",
+    "approve": "批准",
+    "decline": "拒绝",
+    "approved": "已为 {{who}} 批准。",
+    "declined": "已拒绝 {{who}} 的月份。"
+  },
+  "path": {
+    "emerging": "Collective+ Emerging",
+    "talent": "Collective+ Talent",
+    "creator": "Collective+ Creator",
+    "talent_creator": "Collective+ Talent 和 Creator"
+  },
+  "reward": {
+    "step": "第 {{n}} 档",
+    "bonus": "附加第 {{n}} 档",
+    "every_phase": "所有阶段",
+    "tester_of_phase": "阶段最佳测试员",
+    "other": "之前的奖励"
+  }
+}

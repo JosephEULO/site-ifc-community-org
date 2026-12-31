@@ -1,0 +1,91 @@
+{
+  "module": {
+    "label": "Email pilota",
+    "description": "Admin › Email pilota, solo per il Super Admin: le email del programma pilota come bozze da leggere, modificare e approvare. La serie Founding (da 2 a 7), le email per punti, traguardi, account poco attivi e livelli della community (da A a D), la serie per i Membri pilota (da B0 a B7) e gli inizi delle fasi (da P2 a P4), ognuna con un testo proposto, un’anteprima nel layout reale con numeri inventati e tutti i link disattivati, la cronologia delle bozze e il ripristino. Approvare un testo non invia nulla. Si può inviare solo l’email 7, dal suo riquadro Invia, e solo se è attivato anche Invia email pilota. I membri non vedono nulla. Richiede che Onboarding sia attivato. Inizialmente disattivato."
+  },
+  "screen": {
+    "title": "Email pilota",
+    "intro": "Tutte le email del programma pilota, come bozze da leggere, cambiare e approvare. L’anteprima usa numeri inventati (Alex, 85 punti) e ogni suo link è disattivato.",
+    "nothingSends": "Salvare e approvare un testo non invia nulla. Si può inviare solo l’email 7, dal suo riquadro Invia, e solo quando l’invio è attivato."
+  },
+  "notFound": "Non trovata",
+  "loading": "Caricamento…",
+  "loadFailed": "Non è stato possibile caricare. Riprova tra poco.",
+  "group": {
+    "founding": "Membri fondatori",
+    "triggered": "Quando succede qualcosa (entrambi i gruppi)",
+    "pilot": "Membri pilota (iscritti dal 1° gennaio)",
+    "phase": "Inizi delle fasi (tutti i partecipanti al pilota)"
+  },
+  "sentByWebsite": "inviata dal sito principale",
+  "status": {
+    "proposed": "Testo proposto, non ancora approvato",
+    "draft": "Bozza {{draft}} in attesa, non ancora approvata",
+    "approved": "Approvata (versione {{approved}})",
+    "approved_draft_waiting": "Approvata (versione {{approved}}), bozza {{draft}} in attesa"
+  },
+  "open": "Apri",
+  "close": "Chiudi",
+  "missingLinks": "Questo testo usa un link WhatsApp il cui indirizzo non è ancora impostato nel servizio dati. Conta solo quando questa email si potrà inviare.",
+  "preview": {
+    "title": "Anteprima",
+    "note": "Qui vedi la bozza in attesa, altrimenti il testo approvato, altrimenti quello proposto. Scegline un’altra nella cronologia qui sotto.",
+    "failed": "Non è stato possibile creare l’anteprima.",
+    "frame": "Anteprima di {{email}}",
+    "plainText": "Versione solo testo"
+  },
+  "subject": "Oggetto",
+  "approveProposed": "Approva questo testo",
+  "approveDraft": "Approva la bozza {{version}}",
+  "approveNote": "Approvare non invia nulla.",
+  "approved": "Approvato. Non è stato inviato nulla.",
+  "edit": {
+    "title": "Modifica il testo",
+    "locked": "Si può cambiare solo il testo. Il layout, la pagina del pulsante, la firma, il piè di pagina e la riga per disiscriversi restano come sono.",
+    "save": "Salva come bozza",
+    "noChanges": "Ancora nessuna modifica.",
+    "saveNote": "Il salvataggio crea una nuova bozza. Non viene approvato né inviato nulla.",
+    "canUse": "Puoi usare",
+    "count": "{{used}} di {{max}}"
+  },
+  "saved": "Bozza salvata. Non è stato inviato nulla.",
+  "restored": "Ripristinata come nuova bozza.",
+  "field": {
+    "subject": "Oggetto",
+    "heading": "Titolo (una *parola* tra asterischi diventa dorata)",
+    "greeting": "Saluto",
+    "body": "Corpo (1. un passaggio, - un punto elenco, *una riga* un titoletto)",
+    "button": "Testo del pulsante",
+    "small": "Testo in piccolo"
+  },
+  "history": {
+    "title": "Cronologia",
+    "version": "Versione {{version}}",
+    "approved": "approvata",
+    "draft": "bozza",
+    "earlier": "precedente",
+    "savedBy": "Salvata da {{name}}, {{at}}",
+    "approvedBy": "Approvata da {{name}}, {{at}}",
+    "someone": "qualcuno",
+    "show": "Mostra",
+    "restore": "Ripristina",
+    "proposed": "Testo proposto",
+    "proposedNote": "Il testo con cui è nata questa email."
+  },
+  "send": {
+    "title": "Invia",
+    "who": "Membri fondatori in questo momento: {{count}}.",
+    "counts": "In attesa di partire: {{waiting}} · Inviate: {{sent}} · Non partite: {{notSent}}",
+    "approveFirst": "Approva prima il testo. Si può inviare solo il testo approvato.",
+    "nobodyLeft": "Per ogni Membro fondatore questa email è già in attesa o inviata.",
+    "button": "Invia a {{count}} Membri fondatori",
+    "note": "Prima che parta qualcosa ti verrà chiesta un’ultima conferma.",
+    "confirmLabel": "Conferma l’invio",
+    "confirm": "Inviare ora la versione {{version}} a {{count}} Membri fondatori? Una volta partita, non si può ritirare.",
+    "yes": "Sì, invia ora",
+    "cancel": "Annulla",
+    "done": "{{count}} email sono in partenza. Il sito ne invia alcune al minuto e tiene da parte 100 delle email Brevo di oggi per i codici di accesso. Oltre quel numero, le altre partono dal servizio di riserva, se è configurato, altrimenti domani.",
+    "leftOut": "Esclusi: {{optedOut}} che si sono disiscritti o hanno segnalato come spam una nostra email, e {{other}} account sospesi, ibernati, demo o rimossi.",
+    "noUnsubscribe": "Non è ancora possibile creare il link per disiscriversi (l’indirizzo di questo servizio, PUBLIC_URL, o il suo segreto di firma, AUTH_SECRET, non è impostato), quindi non si può inviare."
+  }
+}

@@ -80,7 +80,9 @@
       "free_declined_one": "{{level}}: {{path}} का {{count}} महीना, मंज़ूर नहीं हुआ",
       "free_declined_other": "{{level}}: {{path}} के {{count}} महीने, मंज़ूर नहीं हुए",
       "free_granted_one": "{{level}}: {{path}} का {{count}} महीना",
-      "free_granted_other": "{{level}}: {{path}} के {{count}} महीने"
+      "free_granted_other": "{{level}}: {{path}} के {{count}} महीने",
+      "free_reversed_one": "{{level}}: {{path}} का {{count}} महीना, वापस लिया गया",
+      "free_reversed_other": "{{level}}: {{path}} के {{count}} महीने, वापस लिए गए"
     },
     "howHeading": "पॉइंट कैसे मिलते हैं",
     "recentHeading": "हाल के पॉइंट",
@@ -142,5 +144,51 @@
     "creator": "Creator",
     "talent_creator": "Talent + Creator",
     "none": "वह राह जो आपने अभी नहीं चुनी है"
+  },
+  "Steps": {
+    "heading": "टेस्टिंग पर मिलने वाले Collective+ के महीने",
+    "track": {
+      "founding": "संस्थापक सदस्य: {{steps}} चरण, {{cap}} महीने तक",
+      "pilot": "पायलट सदस्य: {{steps}} चरण, {{cap}} महीने तक"
+    },
+    "none": "अभी कोई चरण नहीं",
+    "atStep": "{{total}} में से चरण {{n}}",
+    "atBonus": "{{total}} में से बोनस चरण {{n}}",
+    "progressLabel": "{{step}} तक की प्रगति",
+    "toNext_one": "{{step}} तक {{count}} पॉइंट बाकी ({{points}} पॉइंट)",
+    "toNext_other": "{{step}} तक {{count}} पॉइंट बाकी ({{points}} पॉइंट)",
+    "allReached": "आप हर चरण पर पहुँच गए हैं। धन्यवाद!",
+    "listLabel": "आपके चरण",
+    "stepAt": "{{step}}: {{points}} पॉइंट",
+    "reachedSr": "{{step}}, {{points}} पॉइंट, पूरा हुआ",
+    "notReachedSr": "{{step}}, {{points}} पॉइंट, अभी पूरा नहीं हुआ",
+    "months_one": "{{cap}} मुफ़्त महीनों में से अब तक {{count}} मिला है।",
+    "months_other": "{{cap}} मुफ़्त महीनों में से अब तक {{count}} मिले हैं।",
+    "everyPhaseDone": "आपने हर फ़ेज़ में टेस्ट किया: एक और महीना।",
+    "everyPhaseHint": "एक और महीने के लिए चारों फ़ेज़ में टेस्ट करें।",
+    "howApproved": "हर चरण आपके चुने हुए Collective+ विकल्प का एक मुफ़्त महीना है। हर महीना टीम मंज़ूर करती है, और वह तुरंत शुरू हो जाता है। इससे आपकी मौजूदा सदस्यता कभी छोटी नहीं होती; यह उसके बाद जुड़ता है।",
+    "howSteps": "पायलट पॉइंट से {{steps}} चरण पूरे होते हैं, हर चरण Collective+ का एक मुफ़्त महीना, कुल मिलाकर {{cap}} महीने तक।",
+    "howBonus": "आखिरी चरण के बाद, हर 100 पॉइंट पर एक बोनस चरण (4 तक), और हर फ़ेज़ में टेस्ट करने पर एक और महीना।",
+    "stepName": "चरण {{n}}",
+    "bonusName": "बोनस चरण {{n}}",
+    "everyPhaseName": "हर फ़ेज़",
+    "testerOfPhaseName": "टेस्टर ऑफ़ द फ़ेज़",
+    "tiers": {
+      "storyteller": "Emerging",
+      "talent": "Talent",
+      "filmmaker": "Creator"
+    },
+    "grantCovered": "{{tier}}: पहले से ऐसी सदस्यता में शामिल है जिसकी कोई आखिरी तारीख नहीं",
+    "grantDates": "{{tier}}: {{from}} से {{to}} तक",
+    "pendingNoteStarts": "मंज़ूर करते ही महीना तुरंत शुरू हो जाता है: Talent या Creator एक Collective+ अतिरिक्त के रूप में, Emerging सदस्य के लेवल पर। इससे पहले से मिली लंबी अवधि कभी छोटी नहीं होती; यह उसके बाद जुड़ता है। यहाँ से बिलिंग कभी नहीं बदलती।",
+    "approvedHeading": "मंज़ूर किए गए महीने",
+    "approvedNote": "कारण बताकर महीना वापस लें: उससे जो शुरू हुआ था वह वापस ले लिया जाता है, और सदस्य को बताया जाता है। हर वापसी ऑडिट लॉग में दर्ज होती है।",
+    "noApproved": "अभी कोई महीना मंज़ूर नहीं हुआ है।",
+    "approvedLine_one": "{{name}} · {{level}}: {{path}} का {{count}} महीना",
+    "approvedLine_other": "{{name}} · {{level}}: {{path}} के {{count}} महीने",
+    "reverseFor_one": "{{name}} से {{path}} का {{count}} महीना वापस लें",
+    "reverseFor_other": "{{name}} से {{path}} के {{count}} महीने वापस लें",
+    "reverseReason": "कारण (ज़रूरी)",
+    "reverse": "वापस लें"
   }
 }

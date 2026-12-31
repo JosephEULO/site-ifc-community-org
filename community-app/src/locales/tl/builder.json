@@ -80,7 +80,9 @@
       "free_declined_one": "{{level}}: {{count}} buwan ng {{path}}, hindi naaprubahan",
       "free_declined_other": "{{level}}: {{count}} buwan ng {{path}}, hindi naaprubahan",
       "free_granted_one": "{{level}}: {{count}} buwan ng {{path}}",
-      "free_granted_other": "{{level}}: {{count}} buwan ng {{path}}"
+      "free_granted_other": "{{level}}: {{count}} buwan ng {{path}}",
+      "free_reversed_one": "{{level}}: {{count}} buwan ng {{path}}, binawi",
+      "free_reversed_other": "{{level}}: {{count}} buwan ng {{path}}, binawi"
     },
     "howHeading": "Paano nakakakuha ng puntos",
     "recentHeading": "Mga kamakailang puntos",
@@ -142,5 +144,51 @@
     "creator": "Creator",
     "talent_creator": "Talent + Creator",
     "none": "path na hindi mo pa napipili"
+  },
+  "Steps": {
+    "heading": "Mga buwan ng Collective+ para sa pag-test",
+    "track": {
+      "founding": "Founding Member: {{steps}} step, hanggang {{cap}} buwan",
+      "pilot": "Pilot Member: {{steps}} step, hanggang {{cap}} buwan"
+    },
+    "none": "Wala pang step",
+    "atStep": "Hakbang {{n}} sa {{total}}",
+    "atBonus": "Bonus step {{n}} sa {{total}}",
+    "progressLabel": "Pag-usad papunta sa {{step}}",
+    "toNext_one": "{{count}} puntos na lang para sa {{step}} ({{points}} puntos)",
+    "toNext_other": "{{count}} puntos na lang para sa {{step}} ({{points}} puntos)",
+    "allReached": "Naabot mo na ang bawat step. Salamat!",
+    "listLabel": "Mga step mo",
+    "stepAt": "{{step}}: {{points}} puntos",
+    "reachedSr": "{{step}}, {{points}} puntos, naabot na",
+    "notReachedSr": "{{step}}, {{points}} puntos, hindi pa naaabot",
+    "months_one": "{{count}} sa {{cap}} libreng buwan ang nakuha mo na sa ngayon.",
+    "months_other": "{{count}} sa {{cap}} libreng buwan ang nakuha mo na sa ngayon.",
+    "everyPhaseDone": "Nag-test ka sa bawat phase: may dagdag kang isang buwan.",
+    "everyPhaseHint": "Mag-test sa lahat ng apat na phase para sa dagdag na isang buwan.",
+    "howApproved": "Isang libreng buwan ng napili mong opsyon ng Collective+ ang bawat step. Inaaprubahan ng team ang bawat buwan, at nagsisimula ito agad. Hindi nito kailanman pinapaikli ang membership na mayroon ka na; idinaragdag ito pagkatapos noon.",
+    "howSteps": "Umaabot ang mga Pilot point sa {{steps}} step, na isang libreng buwan ng Collective+ ang bawat isa, hanggang {{cap}} buwan sa kabuuan.",
+    "howBonus": "Pagkatapos ng huling step, may bonus step sa bawat 100 puntos (hanggang 4), at dagdag na isang buwan para sa pag-test sa bawat phase.",
+    "stepName": "Step {{n}}",
+    "bonusName": "Bonus step {{n}}",
+    "everyPhaseName": "Bawat phase",
+    "testerOfPhaseName": "Tester of the Phase",
+    "tiers": {
+      "storyteller": "Emerging",
+      "talent": "Talent",
+      "filmmaker": "Creator"
+    },
+    "grantCovered": "{{tier}}: sakop na ng membership na walang petsa ng pagtatapos",
+    "grantDates": "{{tier}}: {{from}} hanggang {{to}}",
+    "pendingNoteStarts": "Nagsisimula agad ang buwan kapag inaprubahan: Talent o Creator bilang extra ng Collective+, Emerging sa level ng miyembro. Hindi nito kailanman pinapaikli ang mas mahabang grant; idinaragdag ito pagkatapos noon. Hindi kailanman nababago ang billing mula rito.",
+    "approvedHeading": "Mga naaprubahang buwan",
+    "approvedNote": "Bawiin ang isang buwan nang may dahilan: babawiin ang sinimulan nito, at sasabihan ang miyembro. Nasa Audit log ang bawat pagbawi.",
+    "noApproved": "Wala pang naaprubahang buwan.",
+    "approvedLine_one": "{{name}} · {{level}}: {{count}} buwan ng {{path}}",
+    "approvedLine_other": "{{name}} · {{level}}: {{count}} buwan ng {{path}}",
+    "reverseFor_one": "Bawiin ang {{count}} buwan ng {{path}} mula kay {{name}}",
+    "reverseFor_other": "Bawiin ang {{count}} buwan ng {{path}} mula kay {{name}}",
+    "reverseReason": "Dahilan (kailangan)",
+    "reverse": "Bawiin"
   }
 }

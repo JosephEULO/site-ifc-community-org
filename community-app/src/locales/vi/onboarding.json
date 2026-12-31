@@ -49,7 +49,7 @@
   },
   "OnboardingPage": {
     "joinTitle": "Tham gia để thiết lập hồ sơ",
-    "join": "Tham gia Collective",
+    "join": "Xin lời mời",
     "signIn": "Đăng nhập",
     "joinBody": "Phần hướng dẫn thiết lập sẽ bắt đầu khi bạn có tài khoản.",
     "loading": "Đang tải phần thiết lập của bạn"
@@ -83,7 +83,9 @@
     "locationHint": "Thành phố hoặc khu vực. Bạn có thể ẩn trong Cài đặt.",
     "pronouns": "Đại từ nhân xưng (không bắt buộc)",
     "pronounsPlaceholder": "cô ấy, anh ấy, họ…",
-    "locationNotSaved": "Chưa lưu được địa điểm của bạn."
+    "locationNotSaved": "Chưa lưu được địa điểm của bạn.",
+    "handle": "Tên người dùng",
+    "handleHint": "Địa chỉ hồ sơ của bạn: /members/{{handle}}. Chữ thường không dấu, số và dấu gạch nối. Bạn có thể sửa thêm một lần nữa trong Cài đặt."
   },
   "RolesStep": {
     "onProfile": "Trên hồ sơ của bạn:"

@@ -1,0 +1,61 @@
+{
+  "module": {
+    "label": "Page ng pilot program",
+    "description": "Ang pampublikong page na /beta (pati /pilot): kung ano ang pilot program, ang mga phase at mga petsa nito, kung paano nakakakuha ng mga libreng buwan ng Collective+ sa pag-test (laging libre ang membership), at button na Humiling ng imbitasyon para sa mga bisita. Hindi nito kailanman binubuksan ang pag-sign up: sa imbitasyon lang pa rin ang pagsali. May link ang mga miyembro papunta sa Pilot HQ. Naka-off sa simula."
+  },
+  "hero": {
+    "eyebrow": "Pilot program",
+    "title": "Tulungan kaming buuin ang Collective",
+    "intro": "Mula Enero 1, tine-test ng mga miyembro ang komunidad sa bawat phase at sinasabi sa amin kung ano ang nasisira. Opsyonal ang pag-test, at nakakakuha rito ng mga libreng buwan ng Collective+. Laging libre ang membership."
+  },
+  "cta": {
+    "request": "Humiling ng imbitasyon",
+    "signIn": "Miyembro ka na? Mag-sign in",
+    "hq": "Buksan ang Pilot HQ",
+    "report": "Mag-report ng bug",
+    "inviteOnly": "Sa imbitasyon lang ang pagsali habang tumatakbo ang pilot."
+  },
+  "how": {
+    "heading": "Paano ito gumagana",
+    "one": "Sumali sa Collective. Mga Founding Member ang mga sasali bago ang Enero 1; mga Pilot Member ang mga sasali mula Enero 1.",
+    "two": "Buksan ang Pilot HQ, piliin ang device na gamit mo, at isa-isahin ang Mga ite-test: Gumagana, May problema, o Laktawan.",
+    "three": "Mag-report ng mga bug at ideya. Kinukumpirma ng team ang mga ito, at naiipon ang mga Pilot point mo para maging mga libreng buwan ng Collective+."
+  },
+  "phases": {
+    "heading": "Ang mga phase",
+    "note": "Lumilipat lang sa susunod na phase kapag dalawang linggo nang walang nakabukas na seryosong bug, kaya puwedeng umusog ang mga petsa.",
+    "desktop": "Desktop",
+    "mobile": "Mobile",
+    "tablet": "Tablet",
+    "release_candidate": "Release candidate",
+    "desktopBody": "Bawat bahagi ng komunidad sa computer.",
+    "mobileBody": "Mga telepono.",
+    "tabletBody": "Mga tablet.",
+    "release_candidateBody": "Huling pagsusuri sa lahat bago ang pampublikong paglulunsad.",
+    "dates": "{{from}} hanggang {{to}}",
+    "now": "Ngayon"
+  },
+  "earn": {
+    "heading": "Ang nakukuha sa pag-test",
+    "intro": "Binibilang ang mga puntos kapag nakumpirma na ng team. Pagkilala at mga badge ang nakukuha sa aktibidad sa komunidad, hindi kailanman mga buwan.",
+    "bugs": "Nakumpirmang bug: {{minor}}, {{major}}, o {{critical}} puntos (minor, major, critical o security)",
+    "helpful": "Malinaw na mga hakbang, screenshot, o video para magawa naming ulitin ang bug: +{{n}}",
+    "duplicate": "Bug na may nag-report na: {{n}}",
+    "fix": "“Gumagana na sa akin” sa isang naayos na bug: {{n}}",
+    "ideas": "Ideyang tinanggap namin: {{a}}, at +{{b}} kapag nailabas ito",
+    "toTest": "Isang item sa Mga ite-test na natapos sa isang device: {{n}}, at +{{m}} kung wala pang nakapag-test nito (hanggang {{cap}} kada araw)",
+    "phase": "Lahat ng item sa Mga ite-test sa isang phase sa isang device: +{{n}}",
+    "boosts": "Pinapataas ng mga multiplier ang mga puntos, hindi kailanman ang mga buwan, at ang pinakamalaki lang ang binibilang: ×2 sa device ng phase, ×2 sa mga bug bash weekend, ×2 sa release candidate, ×1.5 para sa pag-test bawat linggo ng isang phase."
+  },
+  "steps": {
+    "heading": "Mga step papunta sa mga libreng buwan",
+    "intro": "Isang libreng buwan ng Collective+ Emerging, Talent, Creator, o Talent & Creator ang bawat step, ikaw ang pipili. Inaaprubahan ng team ang bawat buwan.",
+    "founding": "Mga Founding Member: {{base}} step, hanggang {{cap}} buwan",
+    "pilot": "Mga Pilot Member: {{base}} step, hanggang {{cap}} buwan",
+    "list": "Mga step sa {{points}} puntos.",
+    "bonus": "Pagkatapos ng huling step, may bonus step sa bawat {{every}} puntos (hanggang {{max}}), dagdag na isang buwan para sa pag-test sa bawat phase, at isa para sa Tester of the Phase."
+  },
+  "free": "Laging libre ang membership. Opsyonal ang Collective+, at libre ang mga buwang nakukuha mo.",
+  "loadFailed": "Hindi ma-load ang page na ito. Subukan ulit maya-maya.",
+  "retry": "Subukan ulit"
+}

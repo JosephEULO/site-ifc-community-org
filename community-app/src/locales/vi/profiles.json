@@ -64,7 +64,7 @@
   "ProfileCardView": {
     "signInTitle": "Đăng nhập để xem toàn bộ hồ sơ",
     "shares": "{{name}} chia sẻ hồ sơ với các thành viên Collective: tiểu sử, portfolio và bài đăng. Tư cách thành viên là miễn phí.",
-    "joinFree": "Tham gia Collective miễn phí"
+    "joinFree": "Xin lời mời"
   },
   "ProfileSections": {
     "names": {
@@ -81,6 +81,8 @@
     },
     "skills": "Kỹ năng",
     "noLinks": "Chưa có link nào. Phần này sẽ hiển thị khi có link.",
+    "addLinksPrompt": "Thêm trang web, link trong tiểu sử và mạng xã hội của bạn để thành viên tìm thấy tác phẩm của bạn. Chỉ bạn thấy mục này cho đến khi bạn thêm link.",
+    "addLinks": "Thêm link",
     "nothingShared": "Ở đây chưa chia sẻ gì",
     "aboutMember": "Giới thiệu về thành viên này",
     "moveLabel": "Di chuyển {{name}}",
@@ -180,7 +182,7 @@
   },
   "ProfileEditorPage": {
     "joinTitle": "Tham gia để tạo hồ sơ của bạn",
-    "joinCollective": "Tham gia Collective",
+    "joinCollective": "Xin lời mời",
     "joinBody": "Hồ sơ dành cho thành viên Collective. Tư cách thành viên là miễn phí.",
     "cantEdit": "Bạn không thể chỉnh sửa hồ sơ này",
     "backToProfile": "Quay lại hồ sơ",

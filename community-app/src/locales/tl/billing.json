@@ -18,12 +18,12 @@
   },
   "ReferralLanding": {
     "brokenTitle": "Hindi na gumagana ang link na ito",
-    "join": "Sumali sa Collective",
+    "join": "Humiling ng imbitasyon",
     "brokenBody": "Puwede ka pa ring sumali: libre ito.",
     "invited": "Inimbitahan ka ni {{name}} sa Indie Film Collective",
     "invitedWarm": "Inimbitahan ka ni {{name}} na samahan siya sa Indie Film Collective",
     "goHome": "Pumunta sa Home",
-    "joinFree": "Sumali nang libre",
+    "joinFree": "Humiling ng imbitasyon",
     "body": "Isang komunidad ng mga filmmaker, aktor, at crew na magkakasamang gumagawa. Libre ang pagsali; may dagdag ang mga bayad na tier kapag gusto mo na ang mga iyon."
   },
   "CopyInviteLink": {

@@ -64,7 +64,7 @@
   "ProfileCardView": {
     "signInTitle": "登录后即可查看完整的个人资料",
     "shares": "{{name}} 向 Collective 成员分享个人资料：个人简介、作品集和帖子。成员资格免费。",
-    "joinFree": "免费加入 Collective"
+    "joinFree": "申请邀请"
   },
   "ProfileSections": {
     "names": {
@@ -81,6 +81,8 @@
     },
     "skills": "技能",
     "noLinks": "还没有链接。添加后，这个版块才会显示。",
+    "addLinksPrompt": "添加你的网站、链接主页和社交媒体，让成员找到你的作品。在你添加之前，只有你能看到这条提示。",
+    "addLinks": "添加链接",
     "nothingShared": "这里还没有分享内容",
     "aboutMember": "关于这位成员",
     "moveLabel": "移动{{name}}",
@@ -180,7 +182,7 @@
   },
   "ProfileEditorPage": {
     "joinTitle": "加入后即可创建个人资料",
-    "joinCollective": "加入 Collective",
+    "joinCollective": "申请邀请",
     "joinBody": "个人资料面向 Collective 成员。成员资格免费。",
     "cantEdit": "你不能编辑这份个人资料",
     "backToProfile": "返回个人资料",

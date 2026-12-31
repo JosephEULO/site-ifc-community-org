@@ -264,6 +264,7 @@
     "allProjects": "โปรเจกต์ทั้งหมด",
     "missingChallenge": "ไม่มีชาเลนจ์นี้ที่นี่",
     "missingProject": "ไม่มีโปรเจกต์นี้ที่นี่",
+    "edit": "แก้ไขโปรเจกต์",
     "lookingFor": "กำลังหา",
     "entriesClose": "ปิดรับผลงาน {{date}}",
     "deadline": "วันปิดรับ {{date}}",

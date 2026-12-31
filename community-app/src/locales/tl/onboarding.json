@@ -49,7 +49,7 @@
   },
   "OnboardingPage": {
     "joinTitle": "Sumali para i-set up ang profile mo",
-    "join": "Sumali sa Collective",
+    "join": "Humiling ng imbitasyon",
     "signIn": "Mag-sign in",
     "joinBody": "Magsisimula ang may-gabay na pag-set up kapag may account ka na.",
     "loading": "Nilo-load ang setup mo"
@@ -83,7 +83,9 @@
     "locationHint": "Isang lungsod o rehiyon. Puwede mo itong itago sa Settings.",
     "pronouns": "Pronouns (opsyonal)",
     "pronounsPlaceholder": "siya, she/her, he/him, they/them…",
-    "locationNotSaved": "Hindi na-save ang lokasyon mo."
+    "locationNotSaved": "Hindi na-save ang lokasyon mo.",
+    "handle": "Handle",
+    "handleHint": "Ang address ng profile mo: /members/{{handle}}. Maliliit na titik, numero, at gitling. Puwede mo itong itama nang isa pang beses sa Settings."
   },
   "RolesStep": {
     "onProfile": "Sa profile mo:"

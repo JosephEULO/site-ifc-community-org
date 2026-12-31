@@ -82,6 +82,15 @@
     "button": "Disiscriviti",
     "askBody": "Non riceverai più la newsletter dell’Indie Film Collective. Non cambia nient’altro."
   },
+  "NoticeUnsubscribe": {
+    "askTitle": "Vuoi interrompere queste email?",
+    "askBody": "Non riceverai un’email quando qualcuno ti scrive, chiede di collegarsi con te, commenta o mette Mi piace a qualcosa di tuo. Vedrai comunque tutto sul sito.",
+    "button": "Interrompi queste email",
+    "working": "Interruzione in corso…",
+    "doneTitle": "Fatto. Non riceverai più queste email",
+    "doneBody": "Sul sito trovi sempre tutto, e puoi riattivare le email nelle Impostazioni in qualsiasi momento.",
+    "brokenBody": "Potrebbe essere incompleto. Riprova dal link nell’email, oppure disattiva queste email nelle Impostazioni, in Notifiche."
+  },
   "OutreachSettings": {
     "notReady": "Le notifiche del telefono e del browser non sono ancora pronte. Riprova più tardi.",
     "unsupported": "Questo browser non può mostrare notifiche. Su iPhone, prima aggiungi il sito alla schermata Home (Condividi, Aggiungi alla schermata Home), poi aprilo da lì.",

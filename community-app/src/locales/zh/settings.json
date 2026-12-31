@@ -11,7 +11,7 @@
     "deletedBody": "你的个人资料、帖子和评论都已删除。感谢你曾是 Collective 的一员。",
     "loading": "正在加载你的设置",
     "joinTitle": "加入后即可管理你的账号",
-    "joinCollective": "加入 Collective",
+    "joinCollective": "申请邀请",
     "signIn": "登录",
     "joinBody": "有了个人资料之后，通知、隐私、用户名和会员都在这里管理。"
   },
@@ -54,6 +54,7 @@
     "description_other": "你的 @用户名，用于提及和个人资料网址。每 {{count}} 天可以更改一次。",
     "label": "用户名",
     "change": "更改用户名",
+    "earlyFix": "你现在还可以再更改一次，用来修正用户名。之后要等 30 天才能再次更改。",
     "locked": "你最近更改过用户名。{{date}} 之后可以再次更改。",
     "saved": "你的用户名现在是 @{{handle}}。"
   },
@@ -82,7 +83,17 @@
     "digest": "邮件摘要",
     "daily": "每天",
     "weekly": "每周",
-    "digestOff": "关"
+    "digestOff": "关",
+    "reachedOut": "有人与我互动时给我发邮件",
+    "reachedOutHint": "只在你离开期间发送，每几个小时最多一封。我们不会把私信内容写进邮件。",
+    "reachedOutAll": "私信、请求、评论和赞",
+    "reachedOutNoLikes": "除了赞以外的全部"
+  },
+  "ChatButtonSection": {
+    "title": "聊天按钮",
+    "description": "角落里用来打开聊天的圆形按钮。",
+    "onlyInMessages": "只在“私信”中显示",
+    "onlyInMessagesHint": "关闭时：每个页面都会显示。你的私信和通知不受影响。"
   },
   "PrivacySection": {
     "title": "隐私",

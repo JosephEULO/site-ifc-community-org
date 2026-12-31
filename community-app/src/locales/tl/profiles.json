@@ -65,7 +65,7 @@
   "ProfileCardView": {
     "signInTitle": "Mag-sign in para makita ang buong profile",
     "shares": "Ibinabahagi ni {{name}} ang profile niya sa mga miyembro ng Collective: ang bio, portfolio, at mga post niya. Libre ang membership.",
-    "joinFree": "Sumali sa Collective, libre"
+    "joinFree": "Humiling ng imbitasyon"
   },
   "ProfileSections": {
     "names": {
@@ -82,6 +82,8 @@
     },
     "skills": "Mga kasanayan",
     "noLinks": "Wala pang link. Lalabas ang seksyong ito kapag mayroon na.",
+    "addLinksPrompt": "Idagdag ang website, link-in-bio, at social media mo para mahanap ng mga miyembro ang gawa mo. Ikaw lang ang nakakakita nito hanggang may maidagdag ka.",
+    "addLinks": "Magdagdag ng mga link",
     "nothingShared": "Wala pang ibinabahagi rito",
     "aboutMember": "Tungkol sa miyembrong ito",
     "moveLabel": "Ilipat ang {{name}}",
@@ -181,7 +183,7 @@
   },
   "ProfileEditorPage": {
     "joinTitle": "Sumali para gawin ang profile mo",
-    "joinCollective": "Sumali sa Collective",
+    "joinCollective": "Humiling ng imbitasyon",
     "joinBody": "Para sa mga miyembro ng Collective ang mga profile. Libre ang membership.",
     "cantEdit": "Hindi mo puwedeng i-edit ang profile na ito",
     "backToProfile": "Bumalik sa profile",

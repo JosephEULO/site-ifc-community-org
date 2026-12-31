@@ -67,7 +67,8 @@
       "free_pending_other": "{{level}}：{{count}} 个月的 {{path}}，等待团队批准",
       "free_approved_other": "{{level}}：{{count}} 个月的 {{path}}，已批准",
       "free_declined_other": "{{level}}：{{count}} 个月的 {{path}}，未获批准",
-      "free_granted_other": "{{level}}：{{count}} 个月的 {{path}}"
+      "free_granted_other": "{{level}}：{{count}} 个月的 {{path}}",
+      "free_reversed_other": "{{level}}：{{count}} 个月的 {{path}}，已收回"
     },
     "howHeading": "如何获得积分",
     "recentHeading": "最近的积分",
@@ -122,5 +123,47 @@
     "creator": "Creator",
     "talent_creator": "Talent + Creator",
     "none": "尚未选择的方案"
+  },
+  "Steps": {
+    "heading": "参与测试获得的 Collective+ 月份",
+    "track": {
+      "founding": "创始成员：{{steps}} 个档位，最多 {{cap}} 个月",
+      "pilot": "试点成员：{{steps}} 个档位，最多 {{cap}} 个月"
+    },
+    "none": "还没有达到档位",
+    "atStep": "第 {{n}} 步，共 {{total}} 步",
+    "atBonus": "附加第 {{n}} 档，共 {{total}} 档",
+    "progressLabel": "距离{{step}}的进度",
+    "toNext_other": "距离{{step}}还差 {{count}} 分（{{points}} 分）",
+    "allReached": "你已达到所有档位。谢谢你！",
+    "listLabel": "你的档位",
+    "stepAt": "{{step}}：{{points}} 分",
+    "reachedSr": "{{step}}，{{points}} 分，已达到",
+    "notReachedSr": "{{step}}，{{points}} 分，尚未达到",
+    "months_other": "目前已获得 {{count}} 个免费月份，最多 {{cap}} 个。",
+    "everyPhaseDone": "你在每个阶段都参与了测试：再加一个月。",
+    "everyPhaseHint": "在全部四个阶段都参与测试，即可再得一个月。",
+    "howApproved": "每个档位可换得一个月免费会员，用于你选择的 Collective+ 方案。每个月份都由团队批准，批准后立即生效。它绝不会缩短你已有的会员时间，而是接在其后顺延。",
+    "howSteps": "试点积分可达到 {{steps}} 个档位，每个档位可得一个月免费的 Collective+，总共最多 {{cap}} 个月。",
+    "howBonus": "达到最后一档之后，每 100 分可得一个附加档（最多 4 个）；在每个阶段都参与测试，还可再得一个月。",
+    "stepName": "第 {{n}} 档",
+    "bonusName": "附加第 {{n}} 档",
+    "everyPhaseName": "所有阶段",
+    "testerOfPhaseName": "阶段最佳测试员",
+    "tiers": {
+      "storyteller": "Emerging",
+      "talent": "Talent",
+      "filmmaker": "Creator"
+    },
+    "grantCovered": "{{tier}}：已包含在没有结束日期的会员中",
+    "grantDates": "{{tier}}：{{from}} 至 {{to}}",
+    "pendingNoteStarts": "批准后，该月份立即生效：Talent 或 Creator 作为 Collective+ 附加权限，Emerging 则直接加在成员的等级上。它绝不会缩短已授予的更长期限，而是接在其后顺延。这里绝不会更改账单。",
+    "approvedHeading": "已批准的月份",
+    "approvedNote": "撤销月份时须填写原因：由它开启的权限会被收回，并会通知该成员。每次撤销都会记入审计日志。",
+    "noApproved": "还没有已批准的月份。",
+    "approvedLine_other": "{{name}} · {{level}}：{{count}} 个月的 {{path}}",
+    "reverseFor_other": "撤销给予 {{name}} 的 {{count}} 个月 {{path}}",
+    "reverseReason": "原因（必填）",
+    "reverse": "撤销"
   }
 }

@@ -1,7 +1,7 @@
 {
   "LivePage": {
     "membersOnly": "ライブ配信はメンバー専用です",
-    "join": "Collective に参加",
+    "join": "招待をリクエスト",
     "signIn": "ログインすると、参加中のルームのライブ配信を視聴できます。",
     "unavailable": "このライブ配信は表示できません",
     "browseSpaces": "ルームを見て回る",

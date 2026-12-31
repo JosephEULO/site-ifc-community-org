@@ -58,7 +58,7 @@
     "paidLabel": "{{space}} è per i membri con iscrizione a pagamento: vedi i piani",
     "tierUp": "Da {{tier}} in su · Cambia piano",
     "paid": "Membri con iscrizione a pagamento · Cambia piano",
-    "joinCollective": "Unisciti al Collective"
+    "joinCollective": "Richiedi un invito"
   },
   "InvitePage": {
     "brokenTitle": "Questo link d’invito non funziona",
@@ -74,7 +74,7 @@
     "labExplainer": "Questo link apre la candidatura al Lab, con la dicitura “su invito di {{name}}”. Da solo non dà accesso al Lab: Joseph legge e decide personalmente ogni candidatura.",
     "labSignedOut": "Ci si candida con un profilo gratuito del Collective. Iscriviti (o accedi), poi torna a questo link.",
     "previewHint": "In questa anteprima, scegli un account in alto a destra, poi torna qui.",
-    "joinCollective": "Unisciti al Collective",
+    "joinCollective": "Richiedi un invito",
     "signIn": "Accedi",
     "alreadyLab": "Fai già parte del Lab.",
     "goToLab": "Vai al Lab",

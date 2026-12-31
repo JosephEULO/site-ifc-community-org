@@ -265,6 +265,7 @@
     "allProjects": "Lahat ng proyekto",
     "missingChallenge": "Wala rito ang Challenge na ito",
     "missingProject": "Wala rito ang proyektong ito",
+    "edit": "I-edit ang proyekto",
     "lookingFor": "Naghahanap ng",
     "entriesClose": "Magsasara ang mga entry sa {{date}}",
     "deadline": "Deadline {{date}}",

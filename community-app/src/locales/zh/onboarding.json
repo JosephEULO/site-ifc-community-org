@@ -49,7 +49,7 @@
   },
   "OnboardingPage": {
     "joinTitle": "加入后即可设置个人资料",
-    "join": "加入 Collective",
+    "join": "申请邀请",
     "signIn": "登录",
     "joinBody": "有了账号之后，就会开始引导设置。",
     "loading": "正在加载你的设置步骤"
@@ -83,7 +83,9 @@
     "locationHint": "城市或地区。你可以在“设置”中隐藏。",
     "pronouns": "代词（可选）",
     "pronounsPlaceholder": "她、他、TA…",
-    "locationNotSaved": "你的所在地没能保存。"
+    "locationNotSaved": "你的所在地没能保存。",
+    "handle": "用户名",
+    "handleHint": "你的个人资料网址：/members/{{handle}}。只能使用小写字母、数字和连字符。之后还可以在“设置”中再修正一次。"
   },
   "RolesStep": {
     "onProfile": "在你的个人资料上："
