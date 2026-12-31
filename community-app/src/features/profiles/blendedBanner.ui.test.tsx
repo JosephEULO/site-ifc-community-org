@@ -21,6 +21,7 @@ import { resetDemoCollab } from '@/core/collab/mockCollab';
 import { useLayoutStore, type LayoutChoice } from '@/core/layout';
 import { resetDemoBanner } from '@/core/profileBanner';
 import { getBannerBlend, resetDemoBlend, setShowConnections } from '@/core/profileBanner/blend';
+import { useSettingsStore } from '@/core/settings/settingsStore';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 
@@ -54,6 +55,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   window.matchMedia = realMatchMedia;
+  useSettingsStore.getState().reset();
   for (const id of SWITCHES) adminStore.setModule(id, false);
   useLayoutStore.setState({ choice: 'studio', openGroups: {} });
   useOnline.setState({ ids: new Set() });
@@ -159,6 +161,7 @@ describe('the blended banner: laurels, buttons and phones', () => {
 
   it('on a phone ⋯ is held beside the last button', T, async () => {
     screenWidth(344);
+    useSettingsStore.getState().update('m-amara', (st) => ({ ...st, privacy: { ...st.privacy, whoCanMessage: 'everyone' } }));
     renderAt('/members/amara-lin', 'member');
     const b = await banner('Amara Lin');
     const message = await within(b).findByRole('button', { name: 'Message Amara Lin' }, W);

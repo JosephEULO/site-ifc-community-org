@@ -82,6 +82,8 @@ for (const [who, rows] of Object.entries(ROWS)) {
         localStorage.setItem('ifc-demo-session', JSON.stringify({ state: { accountId: 'member', joinedMemberId: null }, version: 0 }));
         localStorage.setItem('ifc-demo-admin-v1', JSON.stringify({ modules: { profile_banner_v2: true, profile_banner_blend: true, badges: true, short_referral_links: true } }));
         localStorage.setItem('ifc-demo-connections-v1', JSON.stringify({ rows: r, sends: [] }));
+        // Amara takes messages from everyone, so a stranger's row has all its buttons: the widest it gets.
+        localStorage.setItem('ifc-demo-settings-v1', JSON.stringify({ state: { byMember: { 'm-amara': { privacy: { whoCanMessage: 'everyone' } } } }, version: 0 }));
       }, rows);
       await page.goto(who === 'your own' ? '/members/maya-okafor' : '/members/amara-lin');
       const row = page.locator('[data-banner-actions]');
