@@ -8,8 +8,8 @@ import { expect, test, type Page } from '@playwright/test';
 
 const SHOTS = process.env.SHOTS;
 const WORDS = { left: 0.238, right: 0.79 };
-/** Below this much room the frame is taller than the artwork's shape, so the sides are trimmed (three times 176px). */
-const WHOLE_FROM = 528;
+/** The fixed height the banner had before, at a screen's width: it is never shorter than that, but on phones under 352px. */
+const before = (width: number) => (width >= 640 ? 256 : Math.min(176, width / 2));
 const SIZES = [
   { name: 'small-phone', width: 320, height: 568 }, { name: 'galaxy-s26', width: 360, height: 780 }, { name: 'iphone-18-pro-max', width: 440, height: 956 },
   { name: 'phone-sideways', width: 780, height: 360 }, { name: 'duo-closed', width: 382, height: 580 }, { name: 'duo-closed-sideways', width: 594, height: 368 },
@@ -53,7 +53,7 @@ const shown = (page: Page) => page.locator('#main img[src^="data:image/svg"]').e
   return { top: frame.top, room: frame.width, height: frame.height, across: frame.width / (img.naturalWidth * scale), down: frame.height / (img.naturalHeight * scale) };
 });
 
-test('the whole artwork shows from an open phone up, and all its lettering on every phone', async ({ page }) => {
+test('the whole height of the artwork and all its lettering show on every screen, never shorter than before', async ({ page }) => {
   test.setTimeout(90_000);
   await start(page, 'member');
   await openChapter(page, true);
@@ -64,12 +64,11 @@ test('the whole artwork shows from an open phone up, and all its lettering on ev
       const s = await shown(page);
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/chapter-cover-${name}-${test.info().project.name}.png` });
       expect.soft(s.down, `${name}: top to bottom`).toBeGreaterThan(0.99);
-      if (s.room >= WHOLE_FROM) expect.soft(s.across, `${name}: side to side`).toBeGreaterThan(0.99);
-      else {
-        expect.soft(0.5 - s.across / 2, `${name}: first letter`).toBeLessThan(WORDS.left);
-        expect.soft(0.5 + s.across / 2, `${name}: last letter`).toBeGreaterThan(WORDS.right);
-        expect.soft(s.height, `${name}: not a thin strip`).toBeGreaterThanOrEqual(159);
-      }
+      // The sides are trimmed only where 3 to 1 would be shorter than before.
+      if (s.room >= 3 * before(width)) expect.soft(s.across, `${name}: side to side`).toBeGreaterThan(0.99);
+      expect.soft(0.5 - s.across / 2, `${name}: first letter`).toBeLessThan(WORDS.left);
+      expect.soft(0.5 + s.across / 2, `${name}: last letter`).toBeGreaterThan(WORDS.right);
+      expect.soft(s.height, `${name}: not shorter than before`).toBeGreaterThanOrEqual(before(width) - 1);
       expect.soft(s.height, `${name}: upper limit`).toBeLessThanOrEqual(449);
       // The chapter's name is on the first screen, except on a phone held sideways. Measured from the banner down, under the
       // page's own 80px header, because the preview's sample-data strip isn't on the site.
