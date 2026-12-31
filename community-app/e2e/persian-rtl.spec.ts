@@ -196,16 +196,12 @@ for (const [lang, [words, next]] of Object.entries(LAST_CARD)) {
     await expect(line).toBeVisible();
     await settled(page);
     expect(await dialog.evaluate((d) => d.scrollHeight - d.clientHeight)).toBeLessThanOrEqual(0);
-<<<<<<< HEAD
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/kindness-${lang}-${test.info().project.name}.jpg`, type: 'jpeg', quality: 45 });
-=======
     // The agree button stays inside the card, with the card's own margin beside it.
     const card = (await dialog.locator('.kc-screen').boundingBox())!;
     const agree = (await dialog.locator('button[type="submit"]').boundingBox())!;
     expect(agree.x).toBeGreaterThanOrEqual(card.x + 8);
     expect(agree.x + agree.width).toBeLessThanOrEqual(card.x + card.width - 8);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/kindness-${lang}-${test.info().project.name}.png` });
->>>>>>> agent/claude-duet/lang-016-persian
   });
 }
 
