@@ -69,9 +69,10 @@ test('with two videos in Featured Work: both fit, one under the other, at every 
   await open(page, 390, 'member');
   await page.evaluate(async () => {
     const path = '/src/core/api/store.ts';
-    const { store } = await import(/* @vite-ignore */ path) as { store: { byId(id: string): { portfolio: object }; upsert(m: object): void } };
+    const { store } = await import(/* @vite-ignore */ path) as { store: { byId(id: string): { portfolio: object; roles: { roleId: string; rank: number }[] }; upsert(m: object): void } };
     const amara = store.byId('m-amara');
-    store.upsert({ ...amara, portfolio: { ...amara.portfolio, 'demo-reel': [0, 1].map((i) => ({
+    // Writers have no demo reel section, so Amara also shoots here.
+    store.upsert({ ...amara, roles: [...amara.roles, { roleId: 'cinematographer', rank: 3 }], portfolio: { ...amara.portfolio, 'demo-reel': [0, 1].map((i) => ({
       id: `reel-${i}`, values: { video: 'https://youtu.be/abcDEF12345', title: `Sample reel ${i + 1}`, length: '1:05' },
     })) } });
   });
