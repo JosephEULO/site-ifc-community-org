@@ -12,6 +12,7 @@ import { routes } from '@/app/router';
 import { buildViewer } from '@/core/api/mockApi';
 import { adminStore } from '@/core/api/adminStore';
 import { useSession } from '@/core/auth/session';
+import { createReferralLink, getBillingSettings, saveBillingSettings } from '@/core/billing';
 import { addCoordinator, draftOf, listChapters, openDemoChapters, saveChapter, setChapterModule } from '@/core/chapters';
 import { useLayoutStore } from '@/core/layout';
 import { SEEDED_CHAPTERS, TESTVILLE_NAME, TESTVILLE_SLUG, addTestville } from '@/test/chapterFixtures';
@@ -259,6 +260,49 @@ describe('a chapter’s own site', () => {
     renderAt('/join');
     expect(await screen.findByText(/Taking you to the invite request/, undefined, W)).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Request an invite' }).map((a) => a.getAttribute('href'))).toContain('https://www.theindiefilmcollective.org/#join');
+  });
+
+  describe('someone who opened a member’s invite link first (REFERRAL-CREDIT-001)', () => {
+    const hrefs = () => screen.getAllByRole('link', { name: 'Request an invite' }).map((a) => a.getAttribute('href'));
+    /** Opens the member's real link in the preview, as a visitor, and waits for its page. */
+    async function openInvite(modules: Record<string, boolean>, slug?: string) {
+      on({ onboarding: true, invite_only_join: true, ...modules });
+      const s = (await getBillingSettings(admin()))!;
+      await saveBillingSettings(admin(), { ...s, referralLinksFor: 'everyone' });
+      const made = await createReferralLink(buildViewer('m-theo'));
+      if (!made.ok || !made.value.token) throw new Error('no link');
+      if (slug) {
+        const c = (await listChapters(admin())).find((x) => x.slug === slug)!;
+        await saveChapter(admin(), c.id, { ...draftOf(c), guestPreview: true });
+        onSite(slug);
+      }
+      useSession.setState({ accountId: 'visitor' });
+      const router = renderAt(`/r/${made.value.token}`);
+      expect(await screen.findByRole('heading', { name: 'Theo Marsh invited you to the Indie Film Collective' }, W)).toBeInTheDocument();
+      return { token: made.value.token, router };
+    }
+
+    it('carries the inviter’s code to the invite request', { timeout: 20000 }, async () => {
+      const { token, router } = await openInvite({ invite_to_front_signup: true });
+      await userEvent.setup().click(within(screen.getByRole('main')).getByRole('link', { name: 'Request an invite' }));
+      expect(await screen.findByText(/Taking you to the invite request/, undefined, W)).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe('/join');
+      expect(hrefs()).toContain(`https://www.theindiefilmcollective.org/?ref=${token}#join`);
+    });
+
+    it('sends them without it while the main site’s invite sign-up is off, since it would only send them back here', { timeout: 20000 }, async () => {
+      await openInvite({ invite_to_front_signup: false });
+      await userEvent.setup().click(within(screen.getByRole('main')).getByRole('link', { name: 'Request an invite' }));
+      expect(await screen.findByText(/Taking you to the invite request/, undefined, W)).toBeInTheDocument();
+      expect(hrefs()).toContain('https://www.theindiefilmcollective.org/#join');
+    });
+
+    it('carries it from every Request an invite link on a chapter’s site too, with the chapter', { timeout: 20000 }, async () => {
+      await addTestville();
+      const { token } = await openInvite({ invite_to_front_signup: true, guest_preview: true }, TESTVILLE_SLUG);
+      const outside = await waitFor(() => { const all = hrefs().filter((h) => h!.startsWith('https:')); expect(all.length).toBeGreaterThanOrEqual(2); return all; }, W);
+      for (const h of outside) expect(h).toBe(`https://www.theindiefilmcollective.org/?chapter=${TESTVILLE_SLUG}&ref=${token}#join`);
+    });
   });
 
   it('keeps the Join page on the community’s site for an invite link, and while Invite-only joining is off', { timeout: 20000 }, async () => {

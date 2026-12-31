@@ -2,6 +2,9 @@
  * The phone side menu (SIDEMENU-001, Tony Dec 29, 2026): "a little tab there that says more, and when they press that,
  * it opens up the whole side menu, but it doesn't go all the way to the other side of the screen".
  *
+ * The tab stands in the middle of the edge. Waiting chat bubbles share that edge, so on shorter screens styles.css moves
+ * the tab up, clear of them (SIDEMENU-002).
+ *
  * The phone logo in the top bar opens it too, and claps when it does (AppShell's LogoMenuButton).
  * A small "More" tab on the right edge of phones and tablets (hidden from lg up, where the sidebar shows). It slides a
  * panel in from the right, at most 300px and 82% of the screen wide, so the page stays in view behind it. The right edge

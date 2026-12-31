@@ -9,10 +9,11 @@
  * site's Count Me In sign-up.
  */
 import { useQuery } from '@tanstack/react-query';
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 import { isModuleOn } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
+import { onReferralRemembered, pendingReferral } from '@/core/billing';
 import { currentChapterSlug, getChapter, guestsMayPreview, onboardingUrl, type ChapterDetail } from '@/core/chapters';
 import { useT } from '@/core/i18n';
 import { rememberedInvite } from '@/core/onboardingSignups';
@@ -46,13 +47,25 @@ export function ChapterSiteProvider({ children, slug: given }: { children: React
 /** Pages a guest can always reach on a chapter's site: signing in, and the steps around it. */
 const OPEN_TO_ALL = ['/sign-in', '/forgot-password', '/reset-password', '/auth/callback', '/join', '/newsletter', '/unsubscribe'];
 
+/**
+ * The public site's invite request, with the code of the member whose invite link this visitor opened in this tab, so that
+ * member gets the credit (REFERRAL-CREDIT-001). Only while invite links open the main site's sign-up
+ * (invite_to_front_signup): with that switch off the main site answers a code by sending the visitor back to /r/ here, and
+ * they would never reach the request.
+ */
+export function useOnboardingUrl(slug: string | null): string {
+  const code = useSyncExternalStore(onReferralRemembered, pendingReferral, () => null);
+  return onboardingUrl(slug, isModuleOn('invite_to_front_signup') ? code : null);
+}
+
 /** Join for a guest: the public site's Count Me In sign-up, with the chapter they came from. */
 export function GuestJoinLink({ slug, plain, children }: { slug: string | null; /** A text link instead of a button. */ plain?: boolean; children?: ReactNode }) {
   const { t } = useT('chapters');
   const label = children ?? t('guestJoin');
+  const href = useOnboardingUrl(slug);
   return plain
-    ? <a href={onboardingUrl(slug)} className="font-semibold text-tungsten hover:underline">{label}</a>
-    : <ButtonAnchor href={onboardingUrl(slug)} className="px-4 py-2.5">{label}</ButtonAnchor>;
+    ? <a href={href} className="font-semibold text-tungsten hover:underline">{label}</a>
+    : <ButtonAnchor href={href} className="px-4 py-2.5">{label}</ButtonAnchor>;
 }
 
 function ChapterClosed() {
@@ -151,7 +164,8 @@ export function ChapterJoinRedirect({ children }: { children: ReactNode }) {
   const { state } = useLocation();
   const fromSignIn = Boolean(params.get('email') || (state as { oauthNoAccount?: unknown } | null)?.oauthNoAccount);
   const plainVisit = !viewer.member && !params.get('invite') && !fromSignIn && !rememberedInvite();
-  const target = site.slug ? onboardingUrl(site.slug) : plainVisit && isModuleOn('invite_only_join') ? onboardingUrl(null) : null;
+  const request = useOnboardingUrl(site.slug);
+  const target = site.slug || (plainVisit && isModuleOn('invite_only_join')) ? request : null;
   useEffect(() => { if (target) window.location.assign(target); }, [target]);
   if (!target) return <>{children}</>;
   return <p className="text-sm text-muted">{t('takingYou')} <a href={target} className="text-tungsten hover:underline">{t('guestJoin')}</a></p>;

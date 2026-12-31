@@ -48,9 +48,13 @@ export function currentChapterSlug(): string | null {
 export const chapterSiteUrl = (slug: string) => `https://${slug}.${BASE_DOMAIN}`;
 /**
  * Where a guest's join button goes (Joey, Nov 20: "any join button should follow the Onboarding workflow that's on the
- * public facing page"): the public site's Count Me In box, with the chapter they came from.
+ * public facing page"): the public site's Count Me In box, with the chapter they came from and, when a member's invite
+ * link brought them, that link's code, which the public site reads as ?ref= (REFERRAL-CREDIT-001).
  */
-export const onboardingUrl = (slug?: string | null) => `${FRONT_SITE_URL}/${slug ? `?chapter=${encodeURIComponent(slug)}` : ''}#join`;
+export function onboardingUrl(slug?: string | null, referral?: string | null): string {
+  const query = [slug && `chapter=${encodeURIComponent(slug)}`, referral && `ref=${encodeURIComponent(referral)}`].filter(Boolean).join('&');
+  return `${FRONT_SITE_URL}/${query && `?${query}`}#join`;
+}
 
 /**
  * Where a chapter's card goes: its own address once the community runs on the domain, and the ?site= preview where

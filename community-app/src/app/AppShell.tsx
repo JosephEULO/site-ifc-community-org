@@ -47,8 +47,7 @@ import { ViewAsBanner, ViewAsSync } from './ViewAs';
 import { MaintenanceBanner } from './MaintenanceBanner';
 import { SessionExpiredRedirect } from './SessionExpiredRedirect';
 import { PendingCheckInRedirect } from '@/features/engagement/pendingCheckIn';
-import { ChapterSiteGate, useChapterSite } from '@/features/chapters/ChapterSite';
-import { onboardingUrl } from '@/core/chapters/site';
+import { ChapterSiteGate, useChapterSite, useOnboardingUrl } from '@/features/chapters/ChapterSite';
 
 const SITE_NAME = 'Indie Film Collective';
 
@@ -203,6 +202,7 @@ export function AppShell() {
   const calm = layout === 'calm';
   const studio = layout === 'studio';
   const site = useChapterSite();
+  const joinUrl = useOnboardingUrl(site.slug);
   // The header's menu carries the Admin link in the Studio layout (UserMenu) and on the live site (AccountMenu); the
   // preview's account switcher outside Studio doesn't, so Admin stays in the main menu there. On a chapter's site the
   // chapter's own page switches count too.
@@ -284,7 +284,7 @@ export function AppShell() {
             <div className="flex items-center gap-3">
               {!viewer.member && <Link to="/sign-in" className="label-caps hidden text-muted hover:text-tungsten md:inline">{t('AppShell.signIn')}</Link>}
               {!viewer.member && (site.slug
-                ? <ButtonAnchor href={onboardingUrl(site.slug)} className="hidden px-4 py-2.5 sm:inline-flex">{t('AppShell.joinFree')}</ButtonAnchor>
+                ? <ButtonAnchor href={joinUrl} className="hidden px-4 py-2.5 sm:inline-flex">{t('AppShell.joinFree')}</ButtonAnchor>
                 : <ButtonLink to="/join" className="hidden px-4 py-2.5 sm:inline-flex">{t('AppShell.joinFree')}</ButtonLink>)}
               {viewer.member && !calm && (
                 <Link to={`/members/${viewer.member.handle}`} className="label-caps hidden text-muted hover:text-tungsten md:inline">{t('AppShell.myProfile')}</Link>

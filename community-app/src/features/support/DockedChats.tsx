@@ -194,7 +194,8 @@ function ChatHeads() {
       </div>
       {(!iconHidden || bubbles.length > 0) && <nav aria-label={t('Docked.recent')} className={clsx('fixed z-40 flex flex-col items-center gap-3', wide ? 'bottom-5 right-5' : 'bottom-40 right-2.5')}>
         {bubbles.map((c) => (
-          <span key={c.id} className="group relative">
+          // On a very short screen the bubbles sit side by side, and only the newest shows beside an open chat (styles.css).
+          <span key={c.id} className={clsx('group relative ifc-chat-head', visible.length > 0 && 'ifc-chat-head-beside')}>
             <button type="button" onClick={() => openChat(c.id)} title={c.member.displayName}
               aria-label={c.unread ? t('Docked.openUnread', { name: c.member.displayName, count: c.unread }) : t('Docked.open', { name: c.member.displayName })}
               className="block rounded-full shadow-lg shadow-black/40 transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten">
