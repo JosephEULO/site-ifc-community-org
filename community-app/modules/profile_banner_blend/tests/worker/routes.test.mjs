@@ -131,6 +131,76 @@ test('a member who left takes their choice with them', async () => {
   assert.equal(await w.db.prepare('select 1 from profile_banner_blend_settings where profile_id = ?1').bind(x.id).first(), null);
 });
 
+test('an award or a credit added after the team listed a film reaches nobody else until the team has checked it', async () => {
+  for (const id of ['screening', 'films', 'screening_film_details']) await turn(id, true);
+  const post = async (who, path, body) => { const r = await w.call(path, { method: 'POST', token: who.token, body }); assert.equal(r.status, 200, `${path} ${JSON.stringify(r.body)}`); return r.body; };
+  const [owner, crew, late, boss] = [await session('Owner'), await session('Crew'), await session('Late'), await session('Boss', { role: 'moderator' })];
+  const real = { festival: 'Real Fest', award: 'Selected', year: 2025 };
+  const fake = { festival: 'Made Up Fest', award: 'Grand Prize', year: 2026 };
+  const dop = (who) => ({ role: 'dop', name: '', memberId: who.id });
+  const film = (over) => ({ kind: 'screening', title: 'Long Way Home', logline: 'A made-up film for this one test.', videoUrl: 'https://vimeo.com/123456789', runtimeMinutes: 9, credits: '', feedbackWanted: '',
+    audience: 'members', consentRights: true, consentPeople: true, people: [dop(crew)], laurels: [real], ...over });
+  const id = await post(owner, '/films', film());
+  const fests = async (of, by = stranger) => (await banner(by, of)).body.laurels.map((l) => l.festival);
+  const read = async (who) => (await w.call(`/films/${id}`, { token: who.token })).body;
+  const list = (who = boss) => post(who, `/films/${id}/review`, { decision: 'listed', note: '' });
+  assert.deepEqual(await fests(crew), [], 'nothing while it waits to be listed');
+  await list();
+  assert.deepEqual(await fests(crew), ['Real Fest']);
+  const edit = (who, over) => post(who, `/films/${id}/edit`, film(over));
+
+  // The filmmaker saves again without adding anything: nothing changes.
+  await edit(owner, { credits: 'Thanks to everyone.' });
+  assert.deepEqual(await fests(crew), ['Real Fest']);
+  assert.equal((await read(boss)).awards_waiting, undefined);
+
+  // A made-up award: on the film and the filmmaker's own banner, not on the credited member's, not even for them.
+  await edit(owner, { laurels: [real, fake] });
+  assert.deepEqual(await fests(crew), ['Real Fest'], 'the checked one stays');
+  assert.deepEqual(await fests(crew, crew), ['Real Fest']);
+  assert.deepEqual(await fests(owner), ['Made Up Fest', 'Real Fest']);
+  // A member credited afterwards gets none of the film's awards.
+  await edit(owner, { laurels: [real, fake], people: [dop(crew), dop(late)] });
+  assert.deepEqual(await fests(late), []);
+  // Saving once more doesn't pass for a check, and neither does a moderator's edit of something else.
+  await edit(owner, { laurels: [real, fake], people: [dop(crew), dop(late)] });
+  await edit(boss, { laurels: [real, fake], people: [dop(crew), dop(late)], credits: 'Fixed a typo.' });
+  assert.deepEqual([await fests(crew), await fests(late)], [['Real Fest'], []]);
+  // The team and the filmmaker see that it waits; nobody else does, and the mark itself never leaves the data service.
+  assert.equal((await read(boss)).awards_waiting, true);
+  assert.equal((await read(owner)).awards_waiting, true);
+  assert.equal((await read(stranger)).awards_waiting, undefined);
+  assert.deepEqual((await read(boss)).details.laurels, [real, fake]);
+  assert.ok(!JSON.stringify(await read(boss)).includes('unchecked'));
+
+  // A moderator checks it: it counts, the listing date stays, and the filmmaker isn't told "listed" a second time.
+  const before = await read(boss);
+  const told = async () => (await w.db.prepare("select count(*) as n from notifications where profile_id = ?1 and kind = 'film_review'").bind(owner.id).first()).n;
+  assert.equal(await told(), 1);
+  await list();
+  assert.deepEqual([await fests(crew), await fests(late)], [['Made Up Fest', 'Real Fest'], ['Made Up Fest', 'Real Fest']]);
+  assert.equal((await read(boss)).awards_waiting, undefined);
+  assert.equal((await read(boss)).listed_at, before.listed_at);
+  assert.equal(await told(), 1);
+  // What a moderator adds to someone else's film is the team's own word.
+  await edit(boss, { laurels: [real, fake, { festival: 'Team Fest', award: '', year: 2024 }], people: [dop(crew), dop(late)] });
+  assert.ok((await fests(crew)).includes('Team Fest'));
+});
+
+test('a moderator is nobody to check their own film', async () => {
+  const [mod, crew] = [await session('Mod', { role: 'moderator' }), await session('Crew Two')];
+  const send = (path, body) => w.call(path, { method: 'POST', token: mod.token, body });
+  const film = { kind: 'screening', title: 'My Own Film', logline: 'A made-up film for this one test.', videoUrl: 'https://vimeo.com/123456789', runtimeMinutes: 9, credits: '', feedbackWanted: '',
+    audience: 'members', consentRights: true, consentPeople: true, people: [{ role: 'dop', name: '', memberId: crew.id }], laurels: [{ festival: 'Mine Fest', award: 'Winner', year: 2026 }] };
+  const { body: id } = await send('/films', film);
+  assert.equal((await send(`/films/${id}/review`, { decision: 'listed', note: '' })).status, 200);
+  assert.deepEqual((await banner(stranger, crew)).body.laurels, []);
+  const again = await send(`/films/${id}/review`, { decision: 'listed', note: '' });
+  assert.deepEqual(again.body.errors, ['Someone else on the team checks the awards and credits on your own film.']);
+  assert.equal((await w.call(`/films/${id}/review`, { method: 'POST', token: staff.token, body: { decision: 'listed', note: '' } })).status, 200);
+  assert.deepEqual((await banner(stranger, crew)).body.laurels.map((l) => l.festival), ['Mine Fest']);
+});
+
 test('laurels: festivals on listed films they made or are credited on, awards from the community, and published challenge awards', async () => {
   for (const id of ['screening', 'films', 'screening_film_details', 'challenges']) await turn(id, true);
   const film = async (owner, title, laurels, people = [], more = {}) => {

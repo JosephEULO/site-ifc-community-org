@@ -42,6 +42,7 @@ export interface FilmRow {
   owner: CardRow | null; awards: { id: string; title: string }[]; insight?: boolean; votes: number; mine: boolean; synopsis?: string;
   /** screening_film_details: a Screening Room film's details, only while the switch is on. */
   details?: DetailsRow;
+  awards_waiting?: boolean;
 }
 interface DetailsRow {
   poster: { bucket: 'post-images'; path: string } | null; genre: string; format: string; release_year: number | null;
@@ -60,6 +61,7 @@ export const toFilm = (r: FilmRow): Film => ({
   ...(r.insight ? { insight: true } : {}),
   synopsis: r.synopsis ?? '',
   ...(r.details ? { details: toDetails(r.details) } : {}),
+  ...(r.awards_waiting ? { awardsWaiting: true } : {}),
 });
 
 export const listFilms: typeof Mock.listFilms = async (_claimed, kind) => (await quiet<FilmRow[]>(`/films?kind=${id(kind)}`, [])).map(toFilm);

@@ -16,7 +16,7 @@ import { getMyBadges, pinMyBadge } from '@/core/badges';
 import { resetDemoBadges } from '@/core/badges/mockBadges';
 import { resetDemoConnections } from '@/core/connections/mockConnections';
 import { useOnline } from '@/core/community/onlineStore';
-import { setBlocked } from '@/core/collab';
+import { getFilm, reviewFilm, setBlocked, updateFilm } from '@/core/collab';
 import { resetDemoCollab } from '@/core/collab/mockCollab';
 import { useLayoutStore, type LayoutChoice } from '@/core/layout';
 import { resetDemoBanner } from '@/core/profileBanner';
@@ -198,5 +198,24 @@ describe('Show my connections', () => {
     expect(await rosas()).toContain('Hudson Shorts Night'); // Amara's film credits her
     await setBlocked(buildViewer('m-rosa'), 'm-amara', true);
     expect(await rosas()).not.toContain('Hudson Shorts Night');
+  });
+
+  it('an award added to a listed film waits for the team before it reaches a credited member', async () => {
+    adminStore.setModule('screening_film_details', true);
+    const amara = buildViewer('m-amara');
+    const sam = buildViewer('m-sam'); // a moderator
+    const rosas = async () => (await getBannerBlend(maya(), 'm-rosa')).laurels.map((l) => l.festival);
+    const read = async (v = sam) => (await getFilm(v, 'film-late-shift'))!;
+    const f = await read(amara);
+    const words = { title: f.title, logline: f.logline, runtimeMinutes: f.runtimeMinutes, credits: f.credits, feedbackWanted: f.feedbackWanted };
+    const r = await updateFilm(amara, f.id, { ...words, laurels: [...f.details!.laurels, { festival: 'Made Up Fest', award: 'Grand Prize', year: 2026 }] });
+    expect(r.ok).toBe(true);
+    expect(await rosas()).toContain('Hudson Shorts Night');
+    expect(await rosas()).not.toContain('Made Up Fest');
+    expect((await getBannerBlend(maya(), 'm-amara')).laurels.map((l) => l.festival)).toContain('Made Up Fest');
+    expect([(await read()).awardsWaiting, (await read(amara)).awardsWaiting, (await read(maya())).awardsWaiting]).toEqual([true, true, undefined]);
+    expect((await reviewFilm(sam, f.id, 'listed', '')).ok).toBe(true);
+    expect(await rosas()).toContain('Made Up Fest');
+    expect((await read()).awardsWaiting).toBeUndefined();
   });
 });
