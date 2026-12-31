@@ -95,6 +95,7 @@
     "errorsTitle": "No se cambió:",
     "newsletter": "Boletín de la comunidad",
     "newsletterHint": "Noticias del Collective por correo, de vez en cuando. Todos los miembros lo reciben a menos que lo desactiven aquí, y cada correo tiene un enlace para darse de baja con un clic.",
+    "newsletterHintAsk": "Noticias del Collective por correo, de vez en cuando. Solo lo recibes si lo activas aquí, y cada correo tiene un enlace para darse de baja con un clic.",
     "push": "Notificaciones en el teléfono y el navegador",
     "pushHint": "Respuestas, menciones, mensajes y solicitudes, en este dispositivo, según tus preferencias de arriba. Dicen quién hizo qué, nunca las palabras de una publicación o mensaje. Este interruptor es para este dispositivo: en un teléfono o navegador nuevo, o si otra persona usó este, vuelve a activarlo aquí.",
     "descriptionBoth": "El boletín está activado a menos que lo desactives. Las notificaciones del teléfono y del navegador están desactivadas hasta que las actives. Puedes cambiar cualquiera de las dos cuando quieras.",
@@ -217,6 +218,7 @@
   "NewsletterOnboardingCard": {
     "title": "El boletín de la comunidad",
     "body": "Lo recibirás por correo de vez en cuando: lo que están haciendo los miembros, talleres y eventos. Desactívalo aquí si prefieres no recibirlo, o cuando quieras en Configuración.",
+    "bodyAsk": "¿Lo quieres? Llega por correo de vez en cuando: lo que están haciendo los miembros, talleres y eventos. Actívalo aquí o cuando quieras en Configuración.",
     "switch": "Boletín de la comunidad",
     "errorsTitle": "No se pudo cambiar:"
   },

@@ -2452,6 +2452,8 @@
   },
   "Onboarding": {
     "title": "Accueil",
+    "removedBefore": "L’équipe a retiré une personne avec cette adresse le {{date}}. Motif : {{reason}}.",
+    "removedAsk": "Avant de l’inviter, demandez : « Qu’est-ce qui a changé depuis, et comment pouvez-vous le montrer ? »",
     "intro": "Cartes d’inscription du site public, de la plus récente à la plus ancienne. Inviter envoie à la personne un lien pour rejoindre qui remplit son nom et son e-mail ; quand elle se connecte avec cet e-mail, sa carte complète le reste de son profil et passe à Inscrit.",
     "off": "Les inscriptions d’accueil sont désactivées : la carte du site n’est pas encore enregistrée.",
     "openModules": "Activez-les dans Modules",

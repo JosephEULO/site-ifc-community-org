@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Delete everywhere",
+    "description": "When an account is deleted, also clears the website’s sign-up lists, Brevo, OneSignal and the member’s uploads. Anything that can’t be reached is tried again and shows in Site health after a day. Messages sent as a concern are left for a person. Starts off."
+  }
+}

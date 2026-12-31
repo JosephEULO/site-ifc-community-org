@@ -31,6 +31,7 @@ export const setRsvp = api.setRsvp;
 export const getRegistration = api.getRegistration;
 export const setEventRegistration = api.setEventRegistration;
 export const getTalentAccess = api.getTalentAccess;
+export const getUnionAsk = api.getUnionAsk;
 export const getMyListing = api.getMyListing;
 export const saveMyListing = api.saveMyListing;
 export const removeMyListing = api.removeMyListing;

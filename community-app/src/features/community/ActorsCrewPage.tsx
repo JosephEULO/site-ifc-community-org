@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useDeferredValue, useId, useState } from 'react';
 import { Link } from 'react-router';
 import {
-  AVAILABILITY_LABEL, COMMUNITY_IS_DEMO, contactListing, EMPTY_LISTING, EXPERIENCE_LABEL, findTalent, getMyListing, getTalentAccess, myContacts,
+  AVAILABILITY_LABEL, COMMUNITY_IS_DEMO, contactListing, EMPTY_LISTING, EXPERIENCE_LABEL, findTalent, getMyListing, getTalentAccess, getUnionAsk, myContacts,
   removeMyListing, saveMyListing, TRAVEL_LABEL, UNION_LABEL,
   type Availability, type Experience, type TalentListing, type TalentResult, type TalentSide, type Travel, type UnionStatus,
 } from '@/core/community';
@@ -101,10 +101,14 @@ function ListingEditor({ initial, onClose }: { initial: TalentListing | null; on
   const [skills, setSkills] = useState((initial?.skills ?? []).join(', '));
   const [gear, setGear] = useState((initial?.gear ?? []).join(', '));
   const [errors, setErrors] = useState<string[]>([]);
+  // union_status_consent: while it is on, a union status is kept only with this box ticked (null: not touched yet).
+  const { data: union } = useQuery({ queryKey: ['talent', 'union-ask', viewer.member?.id], queryFn: () => getUnionAsk(viewer) });
+  const [agree, setAgree] = useState<boolean | null>(null);
+  const agreed = agree ?? union?.agreed ?? false;
   const up = <K extends keyof TalentListing>(k: K, v: TalentListing[K]) => setL((x) => ({ ...x, [k]: v }));
   const num = (v: string) => (v.trim() === '' ? null : Number(v));
   const done = () => { void qc.invalidateQueries({ queryKey: ['talent'] }); onClose(); };
-  const save = useMutation({ mutationFn: () => saveMyListing(viewer, { ...l, skills: list(skills), gear: list(gear) }), onSuccess: (r) => (r.ok ? done() : setErrors(r.errors)) });
+  const save = useMutation({ mutationFn: () => saveMyListing(viewer, { ...l, skills: list(skills), gear: list(gear), ...(union?.ask ? { unionAgreed: agreed } : {}) }), onSuccess: (r) => (r.ok ? done() : setErrors(r.errors)) });
   const remove = useMutation({ mutationFn: () => removeMyListing(viewer), onSuccess: (r) => (r.ok ? done() : setErrors(r.errors)) });
   const ids = { headline: useId(), from: useId() };
   return (
@@ -151,6 +155,12 @@ function ListingEditor({ initial, onClose }: { initial: TalentListing | null; on
               </select>
             </label>
           </div>
+          {union?.ask && l.unionStatus && (
+            <label className="mt-3 flex items-start gap-2 text-sm">
+              <input type="checkbox" className="mt-1" checked={agreed} onChange={(e) => setAgree(e.target.checked)} />
+              <span className="min-w-0 break-words">{t('ListingEditor.unionAgree')}</span>
+            </label>
+          )}
         </fieldset>
         <fieldset className="border border-line p-3">
           <legend className="label-caps px-1 text-muted">{t('ListingEditor.forCrew')}</legend>

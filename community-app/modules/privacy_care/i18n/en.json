@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Privacy care",
+    "description": "The switches for looking after members’ information: deleting everywhere, time limits, full downloads and more. Each part below has its own switch and starts off; with this one off, none of them runs. Starts off."
+  }
+}

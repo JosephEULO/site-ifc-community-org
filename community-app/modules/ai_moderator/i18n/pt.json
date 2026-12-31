@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Moderador de IA",
+    "description": "Lê as novas publicações e comentários, públicos ou só para membros, com a própria IA da Cloudflare e sinaliza os que uma pessoa deveria ver. Só sinaliza: um moderador decide sempre. Mensagens privadas e publicações dos espaços nunca são lidas. Precisa da conexão de IA no serviço de dados, e a política de privacidade tem de citá-lo antes. Começa desligado."
+  }
+}

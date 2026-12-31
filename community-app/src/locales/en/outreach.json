@@ -95,6 +95,7 @@
     "errorsTitle": "That didn't change:",
     "newsletter": "Community newsletter",
     "newsletterHint": "News from the Collective by email, now and then. Every member gets it unless they turn it off here, and every email has a one-click unsubscribe link.",
+    "newsletterHintAsk": "News from the Collective by email, now and then. You get it only if you switch it on here, and every email has a one-click unsubscribe link.",
     "push": "Phone and browser notifications",
     "pushHint": "Replies, mentions, messages and requests, on this device, following your choices above. They say who did what, never the words of a post or message. This switch is for this device: on a new phone or browser, or after someone else used this one, turn it on again here.",
     "descriptionBoth": "The newsletter is on unless you turn it off. Phone and browser notifications are off until you turn them on. You can change either any time.",
@@ -217,6 +218,7 @@
   "NewsletterOnboardingCard": {
     "title": "The community newsletter",
     "body": "You’ll get it by email now and then: what members are making, workshops and events. Turn it off here if you’d rather not, or any time in Settings.",
+    "bodyAsk": "Want it? It comes by email now and then: what members are making, workshops and events. Switch it on here, or any time in Settings.",
     "switch": "Community newsletter",
     "errorsTitle": "That didn't change:"
   },

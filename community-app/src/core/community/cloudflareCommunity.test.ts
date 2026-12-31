@@ -100,6 +100,19 @@ describe('Actors & Crew', () => {
     expect(await cf.removeMyListing(me)).toEqual({ ok: true, value: true });
   });
 
+  it('asks before keeping a union status only when the data service says so, and sends the answer only then', async () => {
+    expect(await cf.getUnionAsk(visitor)).toEqual({ ask: false, agreed: false });
+    script['GET /talent/union-ask'] = { status: 404, body: {} };
+    expect(await cf.getUnionAsk(me)).toEqual({ ask: false, agreed: false });
+    script['GET /talent/union-ask'] = { body: { ask: true, agreed: false } };
+    expect(await cf.getUnionAsk(me)).toEqual({ ask: true, agreed: false });
+    script['POST /talent/listing'] = { body: listingRow };
+    await cf.saveMyListing(me, { ...EMPTY_LISTING, unionStatus: 'equity' });
+    expect(calls.at(-1)!.body).not.toHaveProperty('union_agreed');
+    await cf.saveMyListing(me, { ...EMPTY_LISTING, unionStatus: 'equity', unionAgreed: true });
+    expect(calls.at(-1)!.body).toMatchObject({ union_status: 'equity', union_agreed: true });
+  });
+
   it('searches and maps rows to members with listings; contacts and the inbox', async () => {
     script['POST /talent/find'] = { body: [{ ...listingRow, profile_id: 'p2', handle: 'benito', display_name: 'Ben Ito', avatar: null, location: 'Brooklyn', roles: [{ roleId: 'gaffer', rank: 1, displayLabel: null }] }] };
     const found = await cf.findTalent(me, 'crew', { skill: ' rig ', availableOnly: true });

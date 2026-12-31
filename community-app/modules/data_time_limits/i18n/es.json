@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Plazos de conservación",
+    "description": "Cada día borra los registros de quienes nunca se unieron y los mensajes de contacto después de 12 meses, y las líneas de actividad del equipo después de 3 años (o el plazo que tú fijes). Los mensajes enviados como una preocupación se dejan para una persona. Se borran para siempre. Empieza apagado."
+  }
+}

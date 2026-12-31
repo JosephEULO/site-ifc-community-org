@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Newsletter : demander d’abord",
+    "description": "Seuls les membres qui ont choisi la newsletter la reçoivent. Ceux qui n’ont jamais choisi ne la reçoivent plus tant qu’ils ne l’activent pas, à l’arrivée ou dans les Réglages. Désactivé au départ."
+  }
+}

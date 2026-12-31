@@ -33,6 +33,8 @@ import { serviceModuleReady } from './services.js';
 import { gateOpen } from '../modules.js';
 import { ACCOUNT_SENDER_NAME } from '../email.js';
 import { signatureAreaBlock, signatureAreaOptions } from '../emailSignatureArea.js';
+import { newsletterChoiceSql } from './newsletterChoice.js';
+import { trackingFlag } from '../regionalTracking.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -101,11 +103,12 @@ async function signupOn(env) {
 
 /** private.newsletter_status_json */
 async function statusJson(env) {
+  const audience = AUDIENCE_SQL + (await newsletterChoiceSql(env));
   const one = async (sql, ...b) => (await env.DB.prepare(sql).bind(...b).first())?.v ?? 0;
   const today = nyToday();
   const [moduleOn, signup, members, visitors, waitingVisitors, s, daily, waiting] = await Promise.all([
     serviceModuleOn(env, 'newsletter'), signupOn(env),
-    one(`select count(*) as v from (${AUDIENCE_SQL})`), one(`select count(*) as v from (${VISITOR_AUDIENCE_SQL})`),
+    one(`select count(*) as v from (${audience})`), one(`select count(*) as v from (${VISITOR_AUDIENCE_SQL})`),
     one('select count(*) as v from newsletter_subscribers where confirmed_at is null'),
     settingsRow(env),
     env.DB.prepare('select sent, confirms from newsletter_daily where day = ?1').bind(today).first(),
@@ -309,7 +312,8 @@ async function sendNewsletter({ env, actor, request }) {
       refuse('Send yourself a test copy first, and send this once it has arrived.');
     }
     const one = async (sql) => (await env.DB.prepare(sql).bind(issue).first())?.v ?? 0;
-    const members = await one(`select count(*) as v from (${AUDIENCE_SQL}) a
+    const audience = AUDIENCE_SQL + (await newsletterChoiceSql(env));
+    const members = await one(`select count(*) as v from (${audience}) a
       where not exists (select 1 from newsletter_deliveries d where d.issue_id = ?1 and d.profile_id = a.id and d.is_test = 0)`);
     const visitors = await one(`select count(*) as v from (${VISITOR_AUDIENCE_SQL}) v
       where not exists (select 1 from newsletter_deliveries d where d.issue_id = ?1 and d.subscriber_id = v.id and d.is_test = 0)`);
@@ -317,7 +321,7 @@ async function sendNewsletter({ env, actor, request }) {
     const now = nowIso();
     await env.DB.batch([
       ...refreshStatement(env, issue, cards),
-      env.DB.prepare(`insert into newsletter_deliveries (issue_id, profile_id, created_at) select ?1, a.id, ?2 from (${AUDIENCE_SQL}) a
+      env.DB.prepare(`insert into newsletter_deliveries (issue_id, profile_id, created_at) select ?1, a.id, ?2 from (${audience}) a
         where not exists (select 1 from newsletter_deliveries d where d.issue_id = ?1 and d.profile_id = a.id and d.is_test = 0)`).bind(issue, now),
       env.DB.prepare(`insert into newsletter_deliveries (issue_id, subscriber_id, created_at) select ?1, v.id, ?2 from (${VISITOR_AUDIENCE_SQL}) v
         where not exists (select 1 from newsletter_deliveries d where d.issue_id = ?1 and d.subscriber_id = v.id and d.is_test = 0)`).bind(issue, now),
@@ -352,12 +356,14 @@ async function cancelNewsletter({ env, actor, request }) {
 /** public.my_newsletter_opt_in */
 async function myNewsletterOptIn({ env, actor }) {
   let optIn = false;
+  // newsletter_ask_first: nobody gets it until they chose it, so the setting reads off until then, and the page says so.
+  const askFirst = (await newsletterChoiceSql(env)) !== '';
   if (actor.signedIn) {
-    const r = await env.DB.prepare('select coalesce(s.newsletter_opt_in, 1) as o, p.is_ai, p.is_demo from profiles p left join account_settings s on s.profile_id = p.id where p.id = ?1')
+    const r = await env.DB.prepare('select coalesce(s.newsletter_opt_in, 1) as o, s.newsletter_chosen_at as chosen, p.is_ai, p.is_demo from profiles p left join account_settings s on s.profile_id = p.id where p.id = ?1')
       .bind(actor.id).first();
-    optIn = Boolean(r && r.o === 1 && r.is_ai !== 1 && r.is_demo !== 1);
+    optIn = Boolean(r && r.o === 1 && r.is_ai !== 1 && r.is_demo !== 1 && (!askFirst || r.chosen));
   }
-  return json({ optIn, available: await serviceModuleOn(env, 'newsletter') });
+  return json({ optIn, available: await serviceModuleOn(env, 'newsletter'), ...(askFirst ? { askFirst } : {}) });
 }
 
 /** Insert or update one account_settings column pair (the touch trigger's updated_at included). */
@@ -535,12 +541,12 @@ const brevoConfig = (env) => {
   return apiKey && senderEmail ? { apiKey, senderEmail, senderName } : null;
 };
 /** _shared/brevo.ts sendBrevoEmail for a confirm email (no unsubscribe headers): true when Brevo took it. */
-async function sendConfirmEmail(cfg, to, email) {
+async function sendConfirmEmail(env, cfg, to, email) {
   try {
     const res = await fetch(BREVO_ENDPOINT, {
       method: 'POST',
       headers: { 'api-key': cfg.apiKey, 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({ sender: { email: cfg.senderEmail, name: cfg.senderName }, to: [{ email: to }], subject: email.subject,
+      body: JSON.stringify({ sender: { email: cfg.senderEmail, name: cfg.senderName }, to: [{ email: to, ...(await trackingFlag(env, to)) }], subject: email.subject,
         htmlContent: email.html, textContent: email.text, tags: ['newsletter-confirm'] }),
     });
     if (res.ok) return { sent: true };
@@ -590,8 +596,10 @@ async function signupRequest(env, address, ip) {
   }
   const memberId = await memberWithEmail(env, e);
   // A member who already gets it, or a visitor already confirmed: nothing to send.
-  if (memberId && ((await env.DB.prepare('select newsletter_opt_in as v from account_settings where profile_id = ?1').bind(memberId).first())?.v ?? 1) === 1) {
-    return { result: 'ok' };
+  if (memberId) {
+    const s = await env.DB.prepare('select newsletter_opt_in as v, newsletter_chosen_at as chosen from account_settings where profile_id = ?1').bind(memberId).first();
+    // newsletter_ask_first: a member who never chose isn't getting it yet, so they get the confirm email like anyone else.
+    if ((s?.v ?? 1) === 1 && (s?.chosen || (await newsletterChoiceSql(env)) === '')) return { result: 'ok' };
   }
   const sub = await env.DB.prepare('select id, confirmed_at from newsletter_subscribers where email = ?1').bind(e).first();
   if (!memberId && sub?.confirmed_at) return { result: 'ok' };
@@ -631,7 +639,7 @@ async function signUpForNewsletter({ env, request }) {
     await env.DB.prepare('update newsletter_subscribers set lang = ?2 where email = ?1').bind(r.email, lang).run();
     const cfg = brevoConfig(env);
     if (cfg) {
-      const sent = await sendConfirmEmail(cfg, r.email, renderConfirmEmail(confirmLink(env.APP_ORIGIN, r.token), CONFIRM_WORDS[lang], lang, signatureAreaOptions(env)));
+      const sent = await sendConfirmEmail(env, cfg, r.email, renderConfirmEmail(confirmLink(env.APP_ORIGIN, r.token), CONFIRM_WORDS[lang], lang, signatureAreaOptions(env)));
       // public.newsletter_count_sent
       if (sent.sent) {
         await env.DB.prepare('insert into newsletter_daily (day, confirms) values (?1, 1) on conflict (day) do update set confirms = newsletter_daily.confirms + 1').bind(nyToday()).run();

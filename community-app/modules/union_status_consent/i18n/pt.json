@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Situação sindical: perguntar primeiro",
+    "description": "A situação sindical em um anúncio de Atores e equipe só é guardada se o membro marcar uma caixa concordando. A que foi salva antes fica oculta até ele concordar. Começa desligado."
+  }
+}

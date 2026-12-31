@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "No email tracking in the EU and UK",
+    "description": "Opens and clicks aren’t tied to anyone in the EU, the EEA or the UK, or to anyone whose country isn’t known. Everyone else is tracked as before. Needs per-contact tracking consent switched on in Brevo. Starts off."
+  }
+}

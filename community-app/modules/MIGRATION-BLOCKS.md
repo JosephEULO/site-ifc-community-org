@@ -52,3 +52,5 @@ Blocks reserved on Dec 18, 2026 for every Wave 1–3 module, in the order of the
 | `beta_to_test` | 0380–0389 | owner request, Dec 29, 2026 (Pilot HQ To test) | PILOT-HQ-001 | 2026-12-29 |
 | `beta_admin` | 0390–0399 | build step 8, Pilot desk (Tester of the Phase); block assigned by the integration lead, Dec 30, 2026 | REWARDS-001 | 2026-12-30 |
 | `profile_banner_blend` | 0470–0479 | owner request, Dec 31, 2026 (blended member banner); 0400 to 0469 are used or claimed on open branches | BANNER-001 | 2026-12-31 |
+| `privacy_care` | 0490–0499 | owner request, Dec 31, 2026 (privacy fixes); also used by its features. 0400 to 0489 are used or claimed on open branches | PRIV-001 | 2026-12-31 |
+| `ai_moderator` | 0500–0509 | owner request, Dec 31, 2026 (AI Moderator, flag only) | PRIV-001 | 2026-12-31 |

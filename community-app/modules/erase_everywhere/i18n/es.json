@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Borrar en todas partes",
+    "description": "Cuando se elimina una cuenta, también limpia las listas de registro del sitio web, Brevo, OneSignal y los archivos subidos por el miembro. Lo que no se pueda alcanzar se vuelve a intentar y aparece en Estado del sitio después de un día. Los mensajes enviados como una preocupación se dejan para una persona. Empieza apagado."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Sin seguimiento de correos en la UE y el Reino Unido",
+    "description": "Las aperturas y los clics no se asocian a nadie en la UE, el EEE o el Reino Unido, ni a nadie cuyo país no se conozca. Para los demás, el seguimiento sigue como antes. Necesita que el consentimiento de seguimiento por contacto esté activado en Brevo. Empieza apagado."
+  }
+}

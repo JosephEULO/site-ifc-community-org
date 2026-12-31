@@ -58,6 +58,10 @@ import { settleCallPushes } from '../callPush.js';
 import { btrim, chars } from '../rules/profile.js';
 import { serviceModuleReady } from './services.js';
 import { runUpkeep, issueMemberInviteToken } from './operations.js';
+import { newsletterChoiceSql } from './newsletterChoice.js';
+import { runPrivacyDaily, runPrivacyErasures } from './privacyCare.js';
+import { runAiModerator } from './aiModerator.js';
+import { regionalTrackingOn, trackingFlag } from '../regionalTracking.js';
 import { runGuideJobs, issueGuideUnsubscribe } from './guides.js';
 import { intakeCard } from './onboarding.js';
 import { onboardingAudit, publicCard, missingColumn } from './onboardingShared.js';
@@ -173,7 +177,7 @@ function brevoConfig(env) {
  * (429), Brevo being down (5xx) or a refusal about the sender or the account stops the run and keeps the email waiting
  * ('retry'); a refused address (400) fails just that email.
  */
-async function brevoSend(cfg, to, email, { headers = null, tags = [] } = {}) {
+async function brevoSend(cfg, to, email, { headers = null, tags = [], flag = {} } = {}) {
   let res;
   try {
     res = await fetch(BREVO_ENDPOINT, {
@@ -181,7 +185,7 @@ async function brevoSend(cfg, to, email, { headers = null, tags = [] } = {}) {
       headers: { 'api-key': cfg.apiKey, 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify({
         sender: { email: cfg.senderEmail, name: cfg.senderName },
-        to: [{ email: to.email, ...(to.name ? { name: left(to.name, 70) } : {}) }],
+        to: [{ email: to.email, ...(to.name ? { name: left(to.name, 70) } : {}), ...flag }],
         subject: email.subject,
         htmlContent: email.html,
         textContent: email.text,
@@ -214,6 +218,7 @@ function updatesConfig(env, cfg) {
 /** brevoSend for a member update: from the updates sender; if Brevo refuses that sender, again from the account sender. */
 async function brevoSendUpdate(env, cfg, to, email, opts) {
   const updates = updatesConfig(env, cfg);
+  opts = { ...opts, flag: await trackingFlag(env, to.email, opts?.regional) }; // regional_email_tracking: {} while it is off
   const r = await brevoSend(updates, to, email, opts);
   if (updates === cfg || !r.senderRejected) return r;
   console.log(`email-send ${JSON.stringify({ kind: opts?.tags?.[0] ?? 'email', provider: 'brevo', outcome: 'sender_refused', detail: 'updates_sender' })}`);
@@ -1508,7 +1513,7 @@ export async function sendMemberActionEmailNow(env, template, profileId, data = 
 
 /** private.newsletter_audience, for one member. */
 const inNewsletterAudience = async (env, id) => Boolean(await env.DB.prepare(`select 1 from profiles p left join account_settings s on s.profile_id = p.id
-  where p.id = ?1 and coalesce(s.newsletter_opt_in, 1) = 1 and p.deleted_at is null and p.trashed_at is null and p.is_ai = 0 and p.is_demo = 0`).bind(id).first());
+  where p.id = ?1 and coalesce(s.newsletter_opt_in, 1) = 1 and p.deleted_at is null and p.trashed_at is null and p.is_ai = 0 and p.is_demo = 0${await newsletterChoiceSql(env)}`).bind(id).first());
 /** private.newsletter_member_with_email */
 const memberWithEmail = async (env, email) => (await env.DB.prepare('select id from profiles where lower(email) = lower(?1) and deleted_at is null order by created_at limit 1')
   .bind(btrim(String(email ?? ''))).first())?.id ?? null;
@@ -1708,6 +1713,7 @@ export async function runNewsletter(env, { unsubscribeEndpoint } = {}) {
     const l = (await env.DB.prepare('select lang from newsletter_subscribers where lower(email) = ?1').bind(email).first())?.lang;
     if (l) langOf.set(`v:${email}`, l);
   }
+  const regional = await regionalTrackingOn(env);
   let sent = 0; let failed = 0; let inARow = 0;
   for (const row of rows) {
     if (stopped) { await markNewsletterDelivery(env, row.id, 'retry', { error: stopped }); continue; }
@@ -1721,7 +1727,7 @@ export async function runNewsletter(env, { unsubscribeEndpoint } = {}) {
       intro: Boolean(row.intro), cards: cardsOf[row.issueId] ?? [], siteUrl: site, text: words.text, locale: words.locale, lang: words.lang });
     const oneClickUrl = oneClick ? `${oneClick}?token=${encodeURIComponent(row.unsubscribeToken)}` : null;
     const r = await brevoSendUpdate(env, cfg, { email, name: row.kind === 'visitor' ? null : row.name }, message,
-      { headers: unsubscribeHeaders(unsubscribeUrl, oneClickUrl), tags: ['newsletter'] });
+      { headers: unsubscribeHeaders(unsubscribeUrl, oneClickUrl), tags: ['newsletter'], regional });
     if (r.outcome === 'sent') { await markNewsletterDelivery(env, row.id, 'sent', { messageId: r.messageId }); sent++; inARow = 0; }
     else {
       await markNewsletterDelivery(env, row.id, r.outcome, { error: r.error });
@@ -2135,7 +2141,8 @@ export async function inviteSettings(env) {
   const v2 = await emailTemplateV2On(env);
   // wording: the invite's latest approved words (email_send_controls' wording editor), or null for the built-in ones.
   // insights: email_insights (EMAILSEND-003) keeps a copy of each invite sent (emailInsights.js recordSentCopy).
-  return { room, v2, signature: v2 ? await emailSignature(env) : null, tracking: await emailTrackingOn(env), wording: await liveWording(env, '1'), links: wordingLinks(env), insights: await emailInsightsOn(env) };
+  return { room, v2, signature: v2 ? await emailSignature(env) : null, tracking: await emailTrackingOn(env), wording: await liveWording(env, '1'), links: wordingLinks(env), insights: await emailInsightsOn(env),
+    regional: await regionalTrackingOn(env) };
 }
 
 /** Review M2: one card's send slot, every SEND_SLOT_MS at most, claimed before an email goes out. */
@@ -2201,7 +2208,7 @@ async function sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevo
   const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2: s.v2, siteUrl: siteUrl(env), signature: s.signature, wording: s.wording, links: s.links, area: signatureAreaOptions(env) });
   const sent = await sendTransactionalEmail(env, { kind: 'onboarding-invite', to: { email: l.email, name: String(l.firstName ?? '') || null },
     // email_tracking: the invite is email 1 of the onboarding series; its tag lets Brevo's webhook say what happened to it.
-    subject: invite.subject, html: invite.html, text: invite.text, tags: ['newsletter-confirm', ...(s.tracking ? ['series-1'] : [])] }, { skipBrevo: !cfg || brevoFull });
+    subject: invite.subject, html: invite.html, text: invite.text, tags: ['newsletter-confirm', ...(s.tracking ? ['series-1'] : [])], regional: s.regional }, { skipBrevo: !cfg || brevoFull });
   if (sent.outcome !== 'sent') {
     console.error(`onboarding-invite: the invite wasn't sent. ${sent.error}`);
     return { status: 502, body: { error: 'Brevo didn’t take the email. Try again in a moment, or copy the invite link.' } };
@@ -2389,13 +2396,16 @@ export const JOBS = {
   // green-rooms: greenRooms.js runGreenRoomsBackfill, the referrals not yet in their inviter's Green Room (switch green_rooms).
   // member-actions: memberActions.js runMemberActions, timed suspensions lift when their time is up (switch member_actions).
   // notice-emails: noticeEmails.js runNoticeEmails, members who are away when someone reaches out (switch member_notice_emails).
-  '*/10 * * * *': ['notice-emails', 'send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms', 'member-actions'],
+  // privacy-erasures: privacyCare.js runErasures, what a deleted account leaves outside this database (switch erase_everywhere).
+  // ai-moderator: aiModerator.js runAiModerator, flags new posts and comments for a person to read (switch ai_moderator).
+  '*/10 * * * *': ['notice-emails', 'send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms', 'member-actions', 'privacy-erasures', 'ai-moderator'],
   // builder-participation: builder.js runParticipationSync, Beta Builder participation points (switch beta_builder_scorecard).
   // account-hibernation: hibernation.js runHibernation, warn then hibernate inactive accounts (switch account_hibernation).
   // email-retention: emailTracking.js runEmailRetention, email events older than 12 months go (switch email_tracking).
   // signup-photos: frontDoorV2.js runSignupPhotoCleanup, the website sign-up photos left in MEDIA's signup/ folder (no card,
   // or claimed over 30 days ago) go (switch front_door_v2; does nothing while it is off).
-  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups', 'builder-participation', 'account-hibernation', 'email-retention', 'signup-photos', 'email-digest'],
+  // privacy-daily: privacyCare.js runPrivacyDaily, the time limits (switch data_time_limits) and old removal records.
+  '0 9 * * *': ['daily-upkeep', 'listing-archive', 'chapter-roles', 'chapter-meetups', 'builder-participation', 'account-hibernation', 'email-retention', 'signup-photos', 'email-digest', 'privacy-daily'],
   '37 7 * * *': ['backup-dispatch'],
 };
 /** DAILY_UPKEEP: 'on' (or 'cloudflare', the scheduler's word) runs the daily job from its cron; anything else is off. */
@@ -2439,6 +2449,12 @@ const RUNNERS = {
   'member-actions': async (env, at) => { const r = await runMemberActions(env, at); return json(r.body, r.status); },
   // Does nothing while the switch is off; answers counts only.
   'signup-photos': (env, at) => runSignupPhotoCleanup(env, at),
+  // Work already queued is finished whatever the switch; answers counts only.
+  'privacy-erasures': (env) => runPrivacyErasures(env),
+  // Does nothing while the switch is off, except removal records past their two years; answers counts only.
+  'privacy-daily': (env, at) => runPrivacyDaily(env, at),
+  // Does nothing while the switch is off or no AI is bound; answers counts only.
+  'ai-moderator': (env) => runAiModerator(env),
 };
 
 /**

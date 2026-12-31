@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Prazos de conservação",
+    "description": "Todos os dias, exclui as inscrições de quem nunca entrou e as mensagens de contato depois de 12 meses, e as linhas de atividade da equipe depois de 3 anos (ou o prazo que você definir). Mensagens enviadas como uma preocupação ficam para uma pessoa. Exclusão definitiva. Começa desligado."
+  }
+}

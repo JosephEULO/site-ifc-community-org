@@ -78,7 +78,11 @@ export interface TalentListing {
   gear: string[];
   dayRate: string;
   updatedAt?: string;
+  /** union_status_consent: whether the member agreed to us keeping their union status. Only on your own listing, only while the switch is on. */
+  unionAgreed?: boolean;
 }
+/** Whether the listing form asks before keeping a union status (union_status_consent), and whether they already agreed. */
+export interface UnionAsk { ask: boolean; agreed: boolean }
 export const EMPTY_LISTING: TalentListing = {
   listed: true, headline: '', availability: 'open', availableFrom: null, travel: 'local', skills: [], reelUrl: null,
   playingAgeMin: null, playingAgeMax: null, unionStatus: null, experience: null, gear: [], dayRate: '',

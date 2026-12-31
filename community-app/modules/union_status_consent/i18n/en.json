@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Union status: ask first",
+    "description": "A union status on an Actors & Crew listing is kept only when the member ticks a box agreeing to it. One saved before stays hidden until they agree. Starts off."
+  }
+}

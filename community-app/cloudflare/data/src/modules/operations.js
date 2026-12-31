@@ -32,6 +32,7 @@ import { demoOn } from '../profiles.js';
 import { byIds } from '../posts.js';
 import { Problems, btrim } from '../rules/profile.js';
 import { memberSweepStatements } from '../memberLinks.js';
+import { erasuresStuck, queueErasureStatements, withTimeLimits } from './privacyCare.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -186,7 +187,10 @@ export async function eraseStatements(env, target) {
   ] : [];
   // email_insights: the copies of emails sent to the account's and its cards' addresses (once migration 0074 ran).
   if (await sentCopiesExist(env)) mail.push(...forgetAccountCopiesStatements(env, target, p.email));
+  // erase_everywhere: the work outside this database (the website, Brevo, OneSignal, uploads), queued in this same batch.
+  const everywhere = await queueErasureStatements(env, target, p.email);
   return [
+    ...everywhere,
     // Credits on other people's projects keep the member's name as plain text (owner, 2026-12-19), with nothing that
     // points at the account; the rows that did point at it go with the sweep below.
     ...ifTable('project_former_credits', env.DB.prepare(`insert into project_former_credits (project_id, name, role, joined_at)
@@ -577,6 +581,7 @@ async function healthJson(env) {
     bugsOpen: await one("select count(*) as v from bug_reports where status in ('new', 'looking')"),
     supportWaiting: await one("select count(*) as v from support_conversations where status = 'open' and wants_person = 1"),
     trashItems: await one('select count(*) as v from trash_items where restored_at is null and purged_at is null'),
+    deletionsUnfinished: await erasuresStuck(env),
     // On Cloudflare the Stripe secret is a data-service secret the owner sets in the dashboard; nothing of it is read.
     stripeConnected: typeof env.STRIPE_SECRET_KEY === 'string' && env.STRIPE_SECRET_KEY.trim() !== '',
     helperOn: ((await one('select helper_on as v from support_settings order by id desc limit 1')) ?? 0) === 1,
@@ -590,6 +595,7 @@ function healthAlerts(h) {
     h.errors24h >= 50 ? `${h.errors24h} errors reported in the last day.` : null,
     h.emailsFailed7d > 0 ? `${h.emailsFailed7d} emails failed to send this week.` : null,
     longAgo(h.emailsOldestWaitingAt, DAY) ? 'Emails have been waiting to send for over a day.' : null,
+    h.deletionsUnfinished > 0 ? 'A deleted account hasn’t been cleared everywhere after a day. It keeps trying.' : null,
     h.lastBackupAt == null ? 'No nightly backup has been recorded yet.' : longAgo(h.lastBackupAt, 36 * 3600e3) ? 'The last good backup is more than a day and a half old.' : null,
     h.lastUpkeepAt == null || longAgo(h.lastUpkeepAt, 36 * 3600e3) ? 'The daily upkeep hasn\'t run in the last day and a half.' : null,
   ].filter(Boolean);
@@ -693,7 +699,7 @@ export function retentionSweeps(r, now = Date.now()) {
  * what changes in between, and notifications are counted by both rules (a read notification past 365 days is in both).
  */
 export async function previewUpkeep(env) {
-  const r = await retentionRow(env);
+  const r = await withTimeLimits(env, await retentionRow(env));
   const at = nowIso();
   const due = (await env.DB.prepare(`select kind, count(*) as n from trash_items where restored_at is null and purged_at is null and purge_after <= ?1
     group by kind order by kind`).bind(at).all()).results;
@@ -723,7 +729,7 @@ async function previewUpkeepNow({ env, actor }) {
  * Exported for the scheduled upkeep once it moves (byHand false, no actor).
  */
 export async function runUpkeep(env, { byHand = false, actorId = null } = {}) {
-  const r = await retentionRow(env);
+  const r = await withTimeLimits(env, await retentionRow(env));
   const at = nowIso();
   const due = (await env.DB.prepare('select * from trash_items where restored_at is null and purged_at is null and purge_after <= ?1').bind(at).all()).results;
   const out = [];

@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Estado sindical: preguntar primero",
+    "description": "El estado sindical en una ficha de Actores y equipo se guarda solo si el miembro marca una casilla aceptándolo. El que se guardó antes queda oculto hasta que acepte. Empieza apagado."
+  }
+}

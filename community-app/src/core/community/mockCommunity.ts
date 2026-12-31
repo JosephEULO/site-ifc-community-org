@@ -30,7 +30,7 @@ import {
   DEFAULT_DISCOVERY, DISCOVERY_MAX_SHOWN, EMPTY_LISTING, POLL_LIMITS, RESOURCE_CATEGORIES, SEARCH_MIN,
   type Attendance, type ContactInput, type DiscoverySection, type DiscussionCategory, type DiscussionThread, type EventRegistration,
   type NearbyMember, type NewDiscussion, type NewResource, type Poll, type ResourceEdit, type ResourceImage, type PostKind, type QuestionState, type Resource, type RsvpStatus,
-  type SearchResults, type TalentAccess, type TalentContact, type TalentFilters, type TalentListing, type TalentResult, type TalentSide,
+  type SearchResults, type TalentAccess, type TalentContact, type TalentFilters, type TalentListing, type TalentResult, type TalentSide, type UnionAsk,
 } from './types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 120;
@@ -291,6 +291,9 @@ export function talentAccess(claimed: Viewer): TalentAccess {
     listTier: 'talent', searchTier: 'filmmaker',
   };
 }
+
+/** The preview has no union_status_consent switch: the form keeps a union status as before. */
+export function getUnionAsk(_claimed: Viewer): Promise<UnionAsk> { return delay({ ask: false, agreed: false }); }
 
 export function getMyListing(claimed: Viewer): Promise<TalentListing | null> {
   const viewer = trusted(claimed);

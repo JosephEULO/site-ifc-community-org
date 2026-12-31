@@ -26,6 +26,8 @@
 // a verified sender there, that sender sends the same email again from BREVO_SENDER_EMAIL (Reply-To unchanged), so the
 // email isn't dropped.
 
+import { trackingFlag } from './regionalTracking.js';
+
 export const BREVO_ENDPOINT = 'https://api.brevo.com/v3/smtp/email';
 export const RESEND_ENDPOINT = 'https://api.resend.com/emails';
 /** Prefixes on email_outbox.provider_message_id for an email a fallback sent (Brevo's ids are stored as they come). */
@@ -118,7 +120,7 @@ async function viaBrevo(env, key, sender, msg) {
       headers: { 'api-key': key, 'content-type': 'application/json', accept: 'application/json' },
       body: JSON.stringify({
         sender,
-        to: [{ email: msg.to.email, ...(msg.to.name ? { name: cut(msg.to.name, 70) } : {}) }],
+        to: [{ email: msg.to.email, ...(msg.to.name ? { name: cut(msg.to.name, 70) } : {}), ...(await trackingFlag(env, msg.to.email, msg.regional)) }],
         subject: msg.subject,
         htmlContent: msg.html,
         textContent: msg.text,
@@ -221,7 +223,8 @@ async function viaCloudflare(env, sender, msg) {
 const VIA = { resend: viaResend, cloudflare: viaCloudflare };
 
 /**
- * Send one transactional email. msg: { to: { email, name? }, subject, html, text, replyTo?, headers?, tags?, kind, stream? }.
+ * Send one transactional email. msg: { to: { email, name? }, subject, html, text, replyTo?, headers?, tags?, kind, stream?, regional? }.
+ * regional: the regional_email_tracking switch, when the caller already read it for a run of many emails.
  * stream "updates": from UPDATES_SENDER_EMAIL with Reply-To to it, falling back to BREVO_SENDER_EMAIL per sender when
  * the updates address is refused (see the top of this file). Anything else is account email from BREVO_SENDER_EMAIL.
  * opts.skipBrevo: Brevo's day is already full, go straight to the fallback (when it's on).

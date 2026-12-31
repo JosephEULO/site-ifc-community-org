@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "AI Moderator",
+    "description": "Reads new public and members-only posts and comments with Cloudflare’s own AI and flags the ones a person should look at. It only flags: a moderator decides every time. Private messages and space posts are never read. Needs the AI connection on the data service, and the privacy policy has to name it first. Starts off."
+  }
+}

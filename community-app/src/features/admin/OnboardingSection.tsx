@@ -69,8 +69,11 @@ export function OnboardingSection() {
   );
 }
 
+/** The reasons a removal can carry (memberActions.js REASONS); anything else reads as Other. */
+const REMOVAL_REASONS = ['kindness_code', 'under_review', 'threats', 'sexual_misconduct', 'unsafe_work_pressure', 'hate_speech', 'other'];
+
 function SignupCard({ card: c }: { card: OnboardingSignup }) {
-  const { t } = useT('admin');
+  const { t } = useT(['admin', 'memberActions']);
   const { viewer } = useViewer();
   const queryClient = useQueryClient();
   const [link, setLink] = useState<string | null>(null);
@@ -151,6 +154,13 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
         {/* Full width, so 0 to 7 and A to C fit on one line on a computer. */}
         {tracking && (<><dt className="col-span-2 pt-1 text-muted">{t('Onboarding.mail.emails')}</dt><dd className="col-span-2"><EmailTrack card={c} /></dd></>)}
       </dl>
+      {/* removal_record: a second chance, with the question to ask. It informs; every button works as usual. */}
+      {c.removedBefore && (
+        <div className="border-s-2 border-tungsten ps-3 text-sm" data-testid="removed-before">
+          <p className="break-words">{t('Onboarding.removedBefore', { date: dateText(c.removedBefore.removedAt), reason: t(`memberActions:reasons.${REMOVAL_REASONS.includes(c.removedBefore.reason) ? c.removedBefore.reason : 'other'}`) })}</p>
+          <p className="mt-1 break-words text-muted">{t('Onboarding.removedAsk')}</p>
+        </div>
+      )}
       <p className="text-xs text-muted">
         {t('Onboarding.signedUp', { date: dateText(c.createdAt) })}
         {c.invitedAt && <> · {t('Onboarding.invitedOn', { date: dateText(c.invitedAt), count: c.inviteCount })}</>}

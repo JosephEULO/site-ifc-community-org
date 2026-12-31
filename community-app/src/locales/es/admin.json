@@ -2452,6 +2452,8 @@
   },
   "Onboarding": {
     "title": "Bienvenida",
+    "removedBefore": "El equipo eliminó a alguien con esta dirección el {{date}}. Motivo: {{reason}}.",
+    "removedAsk": "Antes de invitar a esta persona, pregúntale: «¿Qué ha cambiado desde entonces y cómo puedes demostrarlo?»",
     "intro": "Tarjetas de registro del sitio web público, de la más reciente a la más antigua. Invitar envía a la persona un enlace para unirse que rellena su nombre y correo; cuando inicia sesión con ese correo, su tarjeta completa el resto del perfil y pasa a Se unió.",
     "off": "Los registros de bienvenida están apagados, así que la tarjeta del sitio web todavía no se guarda.",
     "openModules": "Actívalo en Módulos",

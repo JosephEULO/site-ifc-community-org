@@ -33,6 +33,8 @@ interface Row {
   /** KC-008: once migration 0093 is applied. */
   social?: { platform: string; url: string } | null;
   why_other?: string | null;
+  /** Sent only while removal_record is on, for an address removed in the last two years. */
+  removed_before?: { reason: string; removed_at: string };
 }
 /** The same shaping as supabaseOnboarding.ts's toSignup (the data service also sends columns the screens never see). */
 const toSignup = (r: Row): OnboardingSignup => ({
@@ -56,6 +58,7 @@ const toSignup = (r: Row): OnboardingSignup => ({
   ...('invite_sent_at' in r ? { inviteSentAt: r.invite_sent_at ?? null } : {}),
   ...('social' in r ? { social: r.social ? { platform: r.social.platform as SocialPlatform, url: r.social.url } : null } : {}),
   ...('why_other' in r ? { whyOther: r.why_other ?? null } : {}),
+  ...(r.removed_before ? { removedBefore: { reason: r.removed_before.reason, removedAt: r.removed_before.removed_at } } : {}),
 });
 
 export const resetDemoOnboarding: typeof Mock.resetDemoOnboarding = () => { /* nothing to reset on the live site */ };

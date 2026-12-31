@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Registro de membros removidos",
+    "description": "Quando a equipe remove um membro, guarda o endereço embaralhado, com o motivo e a data, por dois anos. Se esse endereço se inscrever de novo, o Super Admin vê isso no cartão e pode perguntar o que mudou. Nunca bloqueia ninguém. Começa desligado."
+  }
+}

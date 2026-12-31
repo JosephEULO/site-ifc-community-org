@@ -45,7 +45,8 @@ export interface NewsletterStatus {
   issues: NewsletterIssue[];
 }
 
-export interface MyNewsletter { optIn: boolean; available: boolean }
+/** askFirst (newsletter_ask_first): it goes only to members who switched it on themselves; missing while that is off. */
+export interface MyNewsletter { optIn: boolean; available: boolean; askFirst?: boolean }
 
 /** A post or event picked for an issue (file 57), as the email shows it. Same shape as the server's NewsletterCard. */
 export interface NewsletterCard {

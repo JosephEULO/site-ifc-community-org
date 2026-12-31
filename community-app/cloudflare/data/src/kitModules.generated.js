@@ -14,6 +14,16 @@ export const KIT_MODULES = Object.freeze([
     "sample": true
   },
   {
+    "id": "ai_moderator",
+    "parent": null,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
     "id": "beta_admin",
     "parent": "beta_builder_scorecard",
     "rule": {
@@ -74,8 +84,88 @@ export const KIT_MODULES = Object.freeze([
     "sample": false
   },
   {
+    "id": "data_time_limits",
+    "parent": "privacy_care",
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "erase_everywhere",
+    "parent": "privacy_care",
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "full_data_copy",
+    "parent": "privacy_care",
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "newsletter_ask_first",
+    "parent": "privacy_care",
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "privacy_care",
+    "parent": null,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
     "id": "profile_banner_blend",
     "parent": "core_profiles",
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "regional_email_tracking",
+    "parent": "privacy_care",
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "removal_record",
+    "parent": "privacy_care",
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "union_status_consent",
+    "parent": "privacy_care",
     "rule": {
       "kind": "min",
       "tier": "community",

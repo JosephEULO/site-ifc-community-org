@@ -68,6 +68,11 @@ export interface OnboardingSignup {
   /** KC-008 (migration 0093): the card's social profile (null: none) and its "why joining" Other answer. Super Admin only. */
   social?: SocialProfile | null;
   whyOther?: string | null;
+  /**
+   * removal_record: the team removed someone with this address in the last two years, with the reason (the member actions'
+   * reason keys) and when. Informs only; the card works like any other. Super Admin only.
+   */
+  removedBefore?: { reason: string; removedAt: string };
 }
 
 /** signup_card_edit: the card's columns only the edit form writes, and when it last did (null: never edited). */

@@ -7,6 +7,7 @@ import { REQUIRED_STEPS, profileRequiredOn } from './profileRequired.js';
 import { autoPlace } from './chapters.js';
 import { exportEngagement } from './engagement.js';
 import { eraseStatements } from './operations.js';
+import { fullCopy } from './privacyExport.js';
 import { json, readJson, HttpError, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { staffMayEditProfile } from '../policies.js';
@@ -466,6 +467,8 @@ async function exportData({ env, actor }) {
       join profiles p on p.id = g.profile_id where m.profile_id = ?1 order by m.created_at`, me)).map((m) => ({ guide: m.guide, note: m.note, at: m.created_at })),
     // Engagement Tracker (Code check M2): check-ins with places, cards shared and received, the location setting.
     engagement: await exportEngagement(env, me),
+    // full_data_copy (PRIV-001): everything else kept about them, here and on the website. Nothing while it is off.
+    ...(await fullCopy(env, me, p.email)),
   };
   return json(out);
 }

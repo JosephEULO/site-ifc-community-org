@@ -1,0 +1,15 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "newsletter_ask_first",
+  "kind": "feature",
+  "parent": "privacy_care",
+  "group": "staff",
+  "label": "Newsletter: ask first",
+  "description": "Only members who chose the newsletter get it. Members who never chose stop getting it until they switch it on, in their setup or in Settings. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "min": "community",
+    "below": "locked"
+  },
+  "tables": []
+}

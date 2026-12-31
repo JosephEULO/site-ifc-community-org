@@ -232,6 +232,8 @@ export const MEMBER_LINKS = {
   'posts.trashed_by': 'null',
   'private_handle_holds.profile_id': 'keep',
   'private_human_passes.profile_id': 'delete',
+  // PRIV-001 (0490_privacy_care): the member's own yes to keeping their union status.
+  'privacy_union_consent.profile_id': 'delete',
   // The blended banner (0470_profile_banner_blend.sql, BANNER-001): the member's own "Show my connections".
   'profile_banner_blend_settings.profile_id': 'delete',
   'profile_reels.profile_id': 'delete',
