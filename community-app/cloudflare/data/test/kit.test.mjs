@@ -29,8 +29,11 @@ after(() => w?.mf.dispose());
 test('the public door has what modules need, and nothing private', () => {
   assert.deepEqual(Object.keys(door).sort(), [
     // The kit's own helpers, then the Pilot rules and points helpers that Pilot HQ modules use (PILOT-HQ-001), then the
-    // email layout's drawing pieces that Pilot emails use (BETA-EMAILS-001; drawing only, nothing that sends).
-    'BASE_STEPS', 'BETA_POINTS', 'BONUS_EVERY', 'BOOSTS', 'DEFAULT_SIGNATURE', 'DEVICES', 'FOUNDING_CUTOFF', 'HttpError', 'MAX_BONUS_STEPS', 'MONTH_CAPS', 'STEP_POINTS', 'TO_TEST_DAILY_CAP', 'anyone', 'auditStatement', 'betaPointsOn', 'boostNow', 'brandedEmail', 'emailSignature', 'httpsUrl', 'json', 'kitModuleOn', 'levelAccess', 'member', 'moderator', 'nowIso', 'phaseOn', 'pilotPhases', 'pilotPointsOf', 'pilotStageOf', 'readJson', 'recordPhaseCompletePoints', 'recordToTestPoints', 'requireLevel', 'scorecardOn', 'signatureAreaOptions', 'standing', 'superAdmin', 'takeBackToTestPoints', 'toTestUsed', 'trimSlash',
+    // email layout's drawing pieces that Pilot emails use (BETA-EMAILS-001; drawing only), and the one way a module queues
+    // an email it drew itself (BETA-EMAILS-002: queueModuleEmails, sent by the outbox only while its switches are on, with
+    // stillWanted, optedOutAddresses and recordUnsubscribe so it skips anyone who no longer wants our emails).
+    // Also the rewards engine's Tester of the Phase and waiting months for the Pilot desk (BETA-ADMIN-001).
+    'BASE_STEPS', 'BETA_POINTS', 'BONUS_EVERY', 'BOOSTS', 'DEFAULT_SIGNATURE', 'DEVICES', 'FOUNDING_CUTOFF', 'HttpError', 'MAX_BONUS_STEPS', 'MONTH_CAPS', 'STEP_POINTS', 'TO_TEST_DAILY_CAP', 'anyone', 'auditStatement', 'betaPointsOn', 'betaRewardsOn', 'boostNow', 'brandedEmail', 'emailSignature', 'giveTesterOfPhase', 'httpsUrl', 'isFoundingMember', 'json', 'kitModuleOn', 'levelAccess', 'member', 'moderator', 'moduleEmailCounts', 'moduleEmailRecipients', 'nowIso', 'optedOutAddresses', 'pendingRewards', 'phaseOn', 'phaseTesters', 'pilotPhases', 'pilotPointsOf', 'pilotStageOf', 'queueModuleEmails', 'readJson', 'recordPhaseCompletePoints', 'recordToTestPoints', 'recordUnsubscribe', 'requireLevel', 'scorecardOn', 'signatureAreaOptions', 'standing', 'stillWanted', 'superAdmin', 'takeBackToTestPoints', 'toTestUsed', 'trimSlash', 'withdrawTesterOfPhase',
   ]);
 });
 
