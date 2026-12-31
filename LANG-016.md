@@ -23,10 +23,13 @@ This is the community half. BUILD-LOG.md and CURRENT-STATUS.md are left to the b
 ## BUILD-LOG supplement
 
 - [2026-12-31T01:50:20-05:00 | Claude Duet | Anthropic cloud session | model not recorded | LANG-016 | In progress] Recovery point before merging main: 43e9cf0e. Clashes were settled by keeping both sides (log files, the data worker's test list).
+- [2026-12-31T02:12:11-05:00 | Claude Duet | Anthropic cloud session | model not recorded | LANG-016 | Ready for review] Persian, the newest words in eleven other languages, and the right-to-left fixes are finished. Draft pull request #217. Branch agent/claude-duet/lang-016-checks is a helper for the test runs below and is never merged.
 
 ## VERIFICATION-LOG supplement
 
 - [2026-12-31T01:50:20-05:00 | Claude Duet | Anthropic cloud session | model not recorded | LANG-016 | Self-check, not independent] Language check: 0 translation file problems, 35 plural forms worth a second look (the hard-coded words part of that check needs the app's packages, so it runs on GitHub). Module kit check: 0 problems. new-languages.test.mjs: 67 passed. Compared with main in English, Spanish, French and Portuguese: 264 emails and 600 member notice emails, 0 different. The app's packages are not installed in this session, so types, build, app, data and browser tests run on GitHub.
+- [2026-12-31T02:12:11-05:00 | Claude Duet | Anthropic cloud session | model not recorded | LANG-016 | Self-check, not independent] GitHub, on 0e35205a: types passed, language check and build passed (run 52919036904), all 1,492 data service tests passed (same run), app tests 3,111 passed, 17 skipped, 0 failed, browser tests 264 passed, 5 failed (run 52918890351). The 5 are the ones that fail on main d15de252 too (run 52900553534): member-levels-editor at 390 px, pilot-hq To test on computer and phone, kindness-cards-split and kindness-code-v2 re-accept on phone. The Persian browser tests passed at 344, 390, 690, 884, 1280 and 1512 px, again after the right-to-left fixes (run 52920156847, 26 passed), and their pictures were looked at one by one at 344, 390, 690 and 1280 px.
+- [2026-12-31T02:12:11-05:00 | Claude Duet | Anthropic cloud session | model not recorded | LANG-016 | Not run] Real devices, and translation by a real service. The final commit's own runs are in the pull request.
 
 ## HANDOFF supplement
 
