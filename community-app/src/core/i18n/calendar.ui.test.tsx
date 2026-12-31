@@ -49,7 +49,7 @@ describe('English texts on a right-to-left page', () => {
     const { container, unmount } = wrap(<TermsOfServicePage />);
     expect(container.querySelector('div[lang="en"]')).toHaveAttribute('dir', 'ltr');
     expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('dir', 'ltr');
-    expect(container.querySelector('nav')!.closest('[dir]')).toBeNull();
+    expect(container.querySelector('nav')!.closest('[dir]')).toBe(document.documentElement);
     unmount();
     const conduct = wrap(<ConductBody />);
     expect(conduct.container.querySelector('div[lang="en"]')).toHaveAttribute('dir', 'ltr');
