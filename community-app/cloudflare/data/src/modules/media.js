@@ -19,6 +19,8 @@ import { jobImagesOn, canSeeJob } from './listings.js';
 import { chaptersOn } from './chapters.js';
 import { FILE_PATH as FEEDBACK_FILE_PATH, bugReportV2On, isFeedbackFile, suggestionsOn } from './feedback.js';
 import { isFeedbackCardShot } from './feedbackCard.js';
+import { PHOTO_SWITCH } from '../portfolioPhotos.js';
+import { kitModuleOn } from '../entitlements.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -109,7 +111,7 @@ async function canWritePicture(env, v, kind, owner, slot) {
 }
 
 /** private.can_upload_media(name): an image into the incoming folder, at {member}/{post|portfolio|poster}/{file} or
- *  {member}/picture/{kind}/{owner}/{slot}/{file}. */
+ *  {member}/picture/{kind}/{owner}/{slot}/{file}. Portfolio photos only while headshot_uploads is on. */
 async function canUploadMedia(env, v, name) {
   const parts = String(name ?? '').split('/');
   const n = name ? parts.length : 0;
@@ -117,7 +119,8 @@ async function canUploadMedia(env, v, name) {
   if (await isDeleted(env, v.id)) return false;
   switch (parts[1]) {
     case 'post': return n === 3;
-    case 'portfolio': return n === 3;
+    // Profile photos (Headshots and Gallery): only while photo uploads are on (headshot_uploads, PROFILE-PHOTOS-001).
+    case 'portfolio': return n === 3 && (await kitModuleOn(env, PHOTO_SWITCH));
     case 'poster': return n === 3 && v.superAdmin;
     case 'picture': return n === 6 && canWritePicture(env, v, parts[2], parts[3], parts[4]);
     default: return false;

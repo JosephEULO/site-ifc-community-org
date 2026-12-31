@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { IMAGE_LIMITS } from '../../../src/features/media/imageOptimizer';
 import {
-  checkUpload, fitWithin, isAnimatedGif, isAnimatedWebp, jpegOrientation, MAX_UPLOAD_BYTES, MediaError, optimiseUpload, orientRgba,
+  checkPortfolioPhoto, checkUpload, fitWithin, isAnimatedGif, isAnimatedWebp, jpegOrientation, MAX_UPLOAD_BYTES, MediaError, optimiseUpload, orientRgba,
   parseIncomingPath, planOutputs, readDimensions, SIZE_CAPS, sniffImageType, type ImageCodec, type MediaStore, type RgbaImage,
 } from './media';
 
@@ -190,6 +190,31 @@ describe('the whole job, with a stand-in codec', () => {
     await expect(optimiseUpload(`${SPACE}/post/abcdefgh12.jpg`, jpeg(10, 10), ME, codec, store)).rejects.toMatchObject({ status: 400 });
     await expect(optimiseUpload(`${ME}/post/abcdefgh12.jpg`, mp4(), ME, codec, store)).rejects.toBeInstanceOf(MediaError);
     await expect(optimiseUpload(`${ME}/poster/abcdefgh12.gif`, gif(3), ME, codec, store)).rejects.toMatchObject({ status: 422 });
+    expect(stored).toEqual([]);
+  });
+});
+
+describe('profile photos (purpose portfolio, PROFILE-PHOTOS-001)', () => {
+  const ok = (b: Uint8Array) => { const c = checkUpload(b); if (!c.ok) throw new Error(c.error); return c; };
+  const at = (ext: string) => parseIncomingPath(`${ME}/portfolio/abcdefgh12.${ext}`)!;
+  it('takes a still JPG, PNG or WebP, by its bytes', () => {
+    expect(() => checkPortfolioPhoto(at('jpg'), ok(jpeg(800, 1000)))).not.toThrow();
+    expect(() => checkPortfolioPhoto(at('png'), ok(png(800, 1000)))).not.toThrow();
+    expect(() => checkPortfolioPhoto(at('webp'), ok(webpVp8x(800, 1000)))).not.toThrow();
+  });
+  it('refuses a GIF or AVIF (even named .jpg) and an animated WebP', () => {
+    expect(() => checkPortfolioPhoto(at('jpg'), ok(gif(1)))).toThrow(new MediaError('Profile photos can be JPG, PNG or WebP.', 415));
+    expect(() => checkPortfolioPhoto(at('jpg'), ok(avif(800, 1000)))).toThrow('Profile photos can be JPG, PNG or WebP.');
+    expect(() => checkPortfolioPhoto(at('webp'), ok(webpVp8x(800, 1000, true)))).toThrow('Use a still photo, not an animation.');
+  });
+  it('leaves every other purpose as it was', () => {
+    expect(() => checkPortfolioPhoto(parseIncomingPath(`${ME}/post/abcdefgh12.gif`)!, ok(gif(3)))).not.toThrow();
+  });
+  it('the whole job refuses a GIF profile photo before storing anything', async () => {
+    const stored: string[] = [];
+    const store: MediaStore = { put: async (_b, path) => { stored.push(path); } };
+    const codec = {} as ImageCodec;
+    await expect(optimiseUpload(`${ME}/portfolio/abcdefgh12.gif`, gif(1), ME, codec, store)).rejects.toThrow('Profile photos can be JPG, PNG or WebP.');
     expect(stored).toEqual([]);
   });
 });

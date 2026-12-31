@@ -78,7 +78,11 @@ test('uploads: the incoming path rules, and who is asking (public.can_upload_med
   assert.equal((await canUpload(ana, `${ana.id}/post/short.webp`)).allowed, false, 'file names are 8 to 64 safe characters');
   assert.equal((await canUpload(ana, `${ana.id}/post/${FILE.replace('.webp', '.svg')}`)).allowed, false, 'images only');
   assert.equal((await canUpload(ana, `${ana.id}/post/x/${FILE}`)).allowed, false);
+  assert.equal((await canUpload(ana, `${ana.id}/portfolio/${FILE}`)).allowed, false, 'profile photos only while headshot_uploads is on');
+  await w.db.prepare("insert into community_modules (id, enabled) values ('headshot_uploads', 1)").run();
   assert.equal((await canUpload(ana, `${ana.id}/portfolio/${FILE}`)).allowed, true);
+  assert.equal((await canUpload(ana, `${ben.id}/portfolio/${FILE}`)).allowed, false, 'only into their own folder');
+  await w.db.prepare("delete from community_modules where id = 'headshot_uploads'").run();
   assert.equal((await canUpload(ana, `${ana.id}/poster/${FILE}`)).allowed, false, 'video thumbnails are the Super Admin’s');
   assert.equal((await canUpload(admin, `${admin.id}/poster/${FILE}`)).allowed, true);
   assert.equal((await canUpload(ana, `${ana.id}/other/${FILE}`)).allowed, false);

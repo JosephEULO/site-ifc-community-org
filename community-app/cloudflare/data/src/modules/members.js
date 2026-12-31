@@ -11,6 +11,7 @@ import { json, readJson, HttpError, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { staffMayEditProfile } from '../policies.js';
 import { tellPresence } from '../presence.js';
+import { photoProblems, deleteRemovedPhotos } from '../portfolioPhotos.js';
 import { chatIconSettingOn, handleChoiceOn, memberNoticeEmailsOn, moduleOn } from '../modules.js';
 import { LOOK_COLUMNS, lookJson, bannerBadgesJson } from './profileBanner.js';
 import { PROFILE_COLUMNS, fromRow, rolesOf, loadProfileRow, demoOn, seesFullProfile, profileIsPublic, memberCards, locationFor } from '../profiles.js';
@@ -114,6 +115,8 @@ async function saveProfile({ env, request, actor }) {
     if (typeof profile.openToCollaborate !== 'boolean') problems.push('Say whether you\'re open to collaborate.');
     const handleChanges = nextHandle !== old.handle;
     if (handleChanges) problems.push(...(await handleChangeProblems(env, actor, target, nextHandle)));
+    // Photos in Headshots and Gallery (headshot_uploads, PROFILE-PHOTOS-001): every new one is the owner's own upload.
+    if (!portfolioProblems(nextPortfolio).length) problems.push(...(await photoProblems(env, target, oldPortfolio, nextPortfolio)));
     raiseProblems(problems);
 
     const next = {
@@ -143,6 +146,7 @@ async function saveProfile({ env, request, actor }) {
       }
     }
     await env.DB.batch(stmts);
+    await deleteRemovedPhotos(env, target, oldPortfolio, next.portfolio);
     return json(await loadProfileRow(env, actor, target));
   });
 }

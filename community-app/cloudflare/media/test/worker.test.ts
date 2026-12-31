@@ -101,6 +101,18 @@ describe('media Worker: uploads', () => {
     expect(r2.files.get(`post-images/${USER}/postpic0001.webp`)?.contentType).toBe('image/webp');
   });
 
+  it('a profile photo goes to portfolio as one WebP, and only a still JPG, PNG or WebP is taken (PROFILE-PHOTOS-001)', async () => {
+    const { env, deps, r2 } = setup();
+    const res = await handle(uploadReq(`${USER}/portfolio/headshot01.png`, png(1600, 2000)), env, deps);
+    expect(await res.json()).toMatchObject({ bucket: 'portfolio', path: `${USER}/headshot01.webp` });
+    expect([...r2.files.keys()].sort()).toEqual([`originals/portfolio/${USER}/headshot01.png`, `portfolio/${USER}/headshot01.webp`]);
+    const gif = new Uint8Array([...new TextEncoder().encode('GIF89a'), 2, 0, 2, 0, 0, 0, 0, 0x3b]);
+    const refused = await handle(uploadReq(`${USER}/portfolio/headshot02.png`, gif), env, deps);
+    expect(refused.status).toBe(415);
+    expect(await refused.json()).toMatchObject({ error: 'Profile photos can be JPG, PNG or WebP.' });
+    expect(r2.files.size).toBe(2);
+  });
+
   it('refuses visitors, other members’ folders, what the database says no to, and non-images', async () => {
     let s = setup({ signedIn: false });
     expect((await handle(uploadReq(`${USER}/post/postpic0001.png`, png(10, 10)), s.env, s.deps)).status).toBe(401);
