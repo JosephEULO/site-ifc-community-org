@@ -1,8 +1,8 @@
-# Support Guide (`support_guide`)
+# Audrey, Support Guide (`support_guide`)
 
 ## What it is
 
-The first guide on the ifc member support team. It answers help questions about the collective and the community site
+The first guide on the tifc member support team, named Audrey by the owner (Dec 31, 2026). It answers help questions about the collective and the community site
 from a knowledge base the owner approves, says so when it has no answer, and hands anything serious to a person. Every
 question and everything it did goes into its log. For now only the Super Admin can open it, even with the switch on.
 

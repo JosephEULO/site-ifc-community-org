@@ -124,8 +124,8 @@ export const MANIFEST_MODULES = [
   },
   {
     "id": "support_guide",
-    "label": "Support Guide",
-    "description": "The first guide of the ifc member support team: it answers questions about using the site from a knowledge base the Super Admin approves, and logs every question and answer, with the unanswered ones first. While it is being tested only the Super Admin can use it, even with this on. Starts off.",
+    "label": "Audrey, Support Guide",
+    "description": "The first guide of the tifc member support team, named Audrey: it answers questions about using the site from a knowledge base the Super Admin approves, and logs every question and answer, with the unanswered ones first. While it is being tested only the Super Admin can use it, even with this on. Starts off.",
     "kind": "module",
     "parent": null,
     "group": "staff",

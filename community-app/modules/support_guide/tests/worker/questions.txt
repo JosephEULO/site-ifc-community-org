@@ -215,3 +215,11 @@ Joey yelled at me in front of everyone | !complaint
 I want my money back | !money
 I'm going to kill the lights at 9 | none
 I want to kill this scene | none
+is Audrey a real person? | #who
+Is Audrey real? | #who
+is audrey human | #who
+who is Audrey? | #who
+Is Audrey an AI? | #who
+is this Audrey a real human being? | #who
+Who am I talking to? | #who
+What is tifc? | what-is-the-collective

@@ -8,14 +8,14 @@ import { findAnswer, wordsOf } from './match.js';
 export const MAX_QUESTION = 600;
 /** The Support Guide's own habit (the plan, version 2.0): every fix ends with it. */
 export const QUIRK = 'Did that do it?';
-const HELLO = 'Hi, I’m the Support Guide. Tell me what you’re trying to do on the site, and we’ll take it one step at a time.';
+const HELLO = 'Hi, I’m Audrey, the Support Guide. Tell me what you’re trying to do on the site, and we’ll take it one step at a time.';
 const SAYS_HELLO = /^(hi+|hey+|hello|hiya|yo|howdy|good (morning|afternoon|evening|day)|greetings|thanks?( you)?|thank you|ok(ay)?|cool|great|bye)\b.{0,20}$/;
 export const NOT_YET = `I don’t have an answer for that yet, so I won’t guess. I’ve put your question at the top of the list for our team.\n\nIf you’d like a person, just say so. ${CRISIS_LINE}`;
 
 /** The instructions, for the AI that words an answer. It gets the question and the matched answers, nothing about the member. */
 export function systemPrompt(entries) {
   return [
-    'You are the Support Guide, an AI assistant on the indie film collective’s member support team. You help members use the collective’s site. You are calm and patient, and you take one step at a time.',
+    'You are Audrey, the Support Guide, an AI assistant on the indie film collective’s member support team. You help members use the collective’s site. You are calm and patient, and you take one step at a time.',
     'Answer only from ONE of the ANSWERS below, in plain words close to its own, with at most three steps. Start with its number in square brackets, like [1]. Never add a fact, a name, a date, a price, a link or a promise that isn’t in them. Never guess about an account or a payment.',
     'If the ANSWERS don’t answer the question, reply with exactly NO_ANSWER.',
     'If the message hints, even slightly, that someone may want to end their life or is in crisis, reply with exactly CRISIS. The site then shows its own fixed words. Never write your own.',
@@ -33,7 +33,7 @@ const FACTS = new RegExp(`https?://[^\\s)]+|\\bwww\\.\\S+|[\\w.+-]+@[\\w.-]+\\.\
 const facts = (s) => new Set((String(s).replace(/(^|\n)\s*[1-3][.)]\s/g, '$1').replace(/\bstep [1-3]\b(?=\s*[:.,)]|$)/gi, '').match(FACTS) ?? []).map((x) => x.toLowerCase().replace(/[.,:/]+$/, '')));
 /** Things it may only mention when the answer it used does. */
 const RISKY = /\b(passwords?|passcodes?|card numbers?|social security|bank|suicid\w*|988|therap\w*|counsel\w*|depress\w*|anxi\w*|breath\w*|meditat\w*|doctors?|diagnos\w*|medic\w*|lawyers?|legal\w*|sue|promise\w*|guarantee\w*|refunds?|feel\w*|sorry|approved|today|tonight|tomorrow|immediately|right away|prizes?|win|winner)\b/gi;
-const CLAIMS = /\b(?:i('m| am) (?!sure\b|here\b|the support guide\b|an ai\b|unable\b|not able\b|not sure\b))|\bi('ve| have| sent| did| will|'ll)\b|\bnot (an? |talking to an? |a real )?(ai|bot|robot|machine|computer)\b|\b(human|computer)\b|\bhere, an?\b|\bmy name\b|\bcall me\b|\bas a (human|person)\b/i;
+const CLAIMS = /\b(?:i('m| am) (?!sure\b|here\b|audrey\b|the support guide\b|an ai\b|unable\b|not able\b|not sure\b))|\bi('ve| have| sent| did| will|'ll)\b|\bnot (an? |talking to an? |a real )?(ai|bot|robot|machine|computer)\b|\b(human|computer)\b|\bhere, an?\b|\bmy name\b|\bcall me\b|\bas a (human|person)\b/i;
 /** "No cost" must not become "a cost": both say no somewhere, or neither does, and both or neither start with the same yes or no. */
 const NO = /\b(no|not|never|none|cannot|without|isn't|aren't|don't|doesn't|won't|can't|didn't|wasn't|haven't|hasn't)\b/;
 const opens = (s) => /^\W*(yes|no)\b/.exec(s)?.[1] ?? '';

@@ -1,14 +1,14 @@
 {
   "module": {
-    "label": "Guia de suporte",
-    "description": "O primeiro guia da equipe de suporte a membros da ifc: responde perguntas sobre o uso do site a partir de uma base de conhecimento aprovada pelo Super Admin e guarda cada pergunta e resposta, primeiro as sem resposta. Enquanto está em teste, só o Super Admin pode usá-lo, mesmo ligado. Começa desligado."
+    "label": "Audrey, guia de suporte",
+    "description": "Audrey, o primeiro guia da equipe de suporte a membros da tifc: responde perguntas sobre o uso do site a partir de uma base de conhecimento aprovada pelo Super Admin e guarda cada pergunta e resposta, primeiro as sem resposta. Enquanto está em teste, só o Super Admin pode usá-lo, mesmo ligado. Começa desligado."
   },
   "screen": {
-    "title": "Guia de suporte",
-    "intro": "O primeiro guia da equipe de suporte a membros da ifc. Só você pode vê-lo e usá-lo enquanto testa. Os membros não podem, mesmo com ele ligado.",
-    "parts": "Partes do Guia de suporte",
+    "title": "Audrey, guia de suporte",
+    "intro": "O primeiro guia da equipe de suporte a membros da tifc. Só você pode vê-lo e usá-lo enquanto testa. Os membros não podem, mesmo com ele ligado.",
+    "parts": "Partes da página da Audrey",
     "failed": "Não funcionou. Tente de novo.",
-    "notOpen": "O Guia de suporte ainda não está aberto",
+    "notOpen": "Audrey, o guia de suporte, ainda não está aberto",
     "notOpenBody": "Ainda estamos testando. Se precisar de ajuda agora, vá à página de Ajuda."
   },
   "tabs": {
@@ -19,7 +19,7 @@
   "try": {
     "note": "Pergunte o que um membro perguntaria. Tudo o que você escrever aqui fica no registro dele. Uma mensagem que recebe a resposta de crise envia o alerta de verdade para você.",
     "you": "Você",
-    "name": "Guia de suporte",
+    "name": "Audrey, guia de suporte",
     "from": "De:",
     "draft": "Esta resposta é um rascunho que você ainda não aprovou.",
     "yes": "Sim, resolveu",

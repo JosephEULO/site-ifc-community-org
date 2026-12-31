@@ -1,14 +1,14 @@
 {
   "module": {
-    "label": "Guía de soporte",
-    "description": "La primera guía del equipo de soporte a miembros de ifc: responde preguntas sobre el uso del sitio con una base de conocimiento que aprueba el Super Admin, y guarda cada pregunta y respuesta, primero las que no tienen respuesta. Mientras se prueba, solo el Super Admin puede usarla, aunque esté activada. Empieza desactivada."
+    "label": "Audrey, guía de soporte",
+    "description": "Audrey, la primera guía del equipo de soporte a miembros de tifc: responde preguntas sobre el uso del sitio con una base de conocimiento que aprueba el Super Admin, y guarda cada pregunta y respuesta, primero las que no tienen respuesta. Mientras se prueba, solo el Super Admin puede usarla, aunque esté activada. Empieza desactivada."
   },
   "screen": {
-    "title": "Guía de soporte",
-    "intro": "La primera guía del equipo de soporte a miembros de ifc. Solo tú puedes verla y usarla mientras la pruebas. Los miembros no pueden, aunque esté activada.",
-    "parts": "Partes de la Guía de soporte",
+    "title": "Audrey, guía de soporte",
+    "intro": "La primera guía del equipo de soporte a miembros de tifc. Solo tú puedes verla y usarla mientras la pruebas. Los miembros no pueden, aunque esté activada.",
+    "parts": "Partes de la página de Audrey",
     "failed": "No funcionó. Inténtalo de nuevo.",
-    "notOpen": "La Guía de soporte aún no está abierta",
+    "notOpen": "Audrey, la guía de soporte, aún no está abierta",
     "notOpenBody": "Todavía la estamos probando. Si necesitas ayuda ahora, ve a la página de Ayuda."
   },
   "tabs": {
@@ -19,7 +19,7 @@
   "try": {
     "note": "Pregúntale lo que preguntaría un miembro. Todo lo que escribas aquí se guarda en su registro. Un mensaje que recibe la respuesta de crisis te envía la alerta de verdad.",
     "you": "Tú",
-    "name": "Guía de soporte",
+    "name": "Audrey, guía de soporte",
     "from": "De:",
     "draft": "Esta respuesta es un borrador que aún no has aprobado.",
     "yes": "Sí, funcionó",

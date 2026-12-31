@@ -1,5 +1,5 @@
 /**
- * The Support Guide (GUIDE-001; owner, Dec 23, 2026), the first guide of the ifc member support team. For the Super Admin
+ * Audrey, the Support Guide (GUIDE-001; owner, Dec 23, 2026; named by him Dec 31), the first guide of the tifc member support team. For the Super Admin
  * alone while it is being tested: try it, approve its answers, and read its whole log with what waits for a person first.
  */
 import { useState } from 'react';

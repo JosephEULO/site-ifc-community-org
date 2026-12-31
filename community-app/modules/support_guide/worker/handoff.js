@@ -57,7 +57,10 @@ const PERSON = [
 /** "How do I report harassment?" is a question about how the site works: the knowledge base answers it. */
 const HOW_TO_REPORT = /\b(how|where) (do|can|would|should) (i|we|you|someone|people) (report|flag)\b/;
 const PAY_TO_AUDITION = /\b(pay|paying|paid|money|fee)\b.{0,40}\baudition\b|\baudition\b.{0,40}\b(pay|money|fee)\b/;
-const WHO_IS_THIS = [/\bare you (an? )?(ai|bot|robot|human|real|a (real )?person|chat ?bot|machine|chat ?gpt|claude|joe|joey|joseph)\b/, /\b(am i|is this) (talking|speaking|chatting|writing) (to|with) (an? )?(ai|bot|robot|human|person|real person|machine)\b/, /\bis this (an? )?(ai|bot|robot|human|real person|person|chat ?gpt|joey|joseph)\b/, /\b(who|what) are you\??$/];
+const WHO_IS_THIS = [/\bare you (an? )?(ai|bot|robot|human|real|a (real )?person|chat ?bot|machine|chat ?gpt|claude|joe|joey|joseph)\b/, /\b(am i|is this) (talking|speaking|chatting|writing) (to|with) (an? )?(ai|bot|robot|human|person|real person|machine)\b/, /\bis this (an? )?(ai|bot|robot|human|real person|person|chat ?gpt|joey|joseph)\b/, /\b(who|what) are you\??$/,
+  // A first name can sound like a person's, so asking by name gets the same honest answer.
+  /\b(are you|is (this )?audrey|audrey is) (really |actually |even |just )?(an? |the )?(actual |real |live |human )*(ai|bot|robot|human|real|person|machine|computer|chat ?bot|chat ?gpt|claude|fake|automated|staff|volunteer)\b/,
+  /\b(who|what)( is| s|s)? audrey\b/, /\b(who|what) am i (talking|speaking|chatting|writing) (to|with)( here| now)?\??$/];
 
 const any = (list, s) => list.some((re) => re.test(s));
 
@@ -107,4 +110,4 @@ export const EMERGENCY_FIRST = 'If anyone is hurt or in danger right now, please
 export const EMERGENCY_WORDS = `${EMERGENCY_FIRST}\n\nI’ve put this at the top of the list for our team too, but they may not see it right away.`;
 /** When nothing could be saved, so nothing is promised. An emergency still gets its number first (routes.js). */
 export const NOT_PASSED_ON = `Something went wrong on our side, so I couldn’t pass this to our team. Please write to support@theindiefilmcollective.org.\n\n${CRISIS_LINE}`;
-export const WHO_WORDS = 'I’m the Support Guide, an AI assistant on the ifc member support team. I’m not a person. I answer from the collective’s own pages, and if you’d like a person, just say so.';
+export const WHO_WORDS = 'I’m Audrey, the Support Guide, an AI assistant on the tifc member support team. I’m not a person. I answer from the collective’s own pages, and if you’d like a person, just say so.';

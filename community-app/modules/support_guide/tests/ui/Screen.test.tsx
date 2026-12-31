@@ -21,7 +21,7 @@ const show = (api: Api) => render(<MemoryRouter><Screen api={api} /></MemoryRout
 describe('support_guide screen', () => {
   it('anyone but the Super Admin is told it isn’t open', () => {
     who.admin = false; show(make()); who.admin = true;
-    expect(screen.getByRole('heading', { name: 'The Support Guide isn’t open yet' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Audrey, the Support Guide, isn’t open yet' })).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 

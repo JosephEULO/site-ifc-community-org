@@ -1,14 +1,14 @@
 {
   "module": {
-    "label": "Guide d’assistance",
-    "description": "Le premier guide de l’équipe d’assistance aux membres d’ifc : il répond aux questions sur l’utilisation du site à partir d’une base de connaissances approuvée par le Super Admin, et garde chaque question et réponse, celles sans réponse en premier. Pendant les essais, seul le Super Admin peut l’utiliser, même s’il est activé. Désactivé au départ."
+    "label": "Audrey, guide d’assistance",
+    "description": "Audrey, le premier guide de l’équipe d’assistance aux membres de tifc : il répond aux questions sur l’utilisation du site à partir d’une base de connaissances approuvée par le Super Admin, et garde chaque question et réponse, celles sans réponse en premier. Pendant les essais, seul le Super Admin peut l’utiliser, même s’il est activé. Désactivé au départ."
   },
   "screen": {
-    "title": "Guide d’assistance",
-    "intro": "Le premier guide de l’équipe d’assistance aux membres d’ifc. Vous seul pouvez le voir et l’utiliser pendant vos essais. Les membres ne le peuvent pas, même s’il est activé.",
-    "parts": "Parties du Guide d’assistance",
+    "title": "Audrey, guide d’assistance",
+    "intro": "Le premier guide de l’équipe d’assistance aux membres de tifc. Vous seul pouvez le voir et l’utiliser pendant vos essais. Les membres ne le peuvent pas, même s’il est activé.",
+    "parts": "Parties de la page d’Audrey",
     "failed": "Cela n’a pas marché. Réessayez.",
-    "notOpen": "Le Guide d’assistance n’est pas encore ouvert",
+    "notOpen": "Audrey, le guide d’assistance, n’est pas encore ouvert",
     "notOpenBody": "Nous le testons encore. Pour de l’aide maintenant, allez à la page Aide."
   },
   "tabs": {
@@ -19,7 +19,7 @@
   "try": {
     "note": "Posez-lui une question comme le ferait un membre. Tout ce que vous écrivez ici est gardé dans son journal. Un message qui reçoit la réponse de crise vous envoie la vraie alerte.",
     "you": "Vous",
-    "name": "Guide d’assistance",
+    "name": "Audrey, guide d’assistance",
     "from": "Source :",
     "draft": "Cette réponse est un brouillon que vous n’avez pas encore approuvé.",
     "yes": "Oui, c’est réglé",
