@@ -136,7 +136,11 @@
       "description": "Retratos recientes con el crédito del fotógrafo.",
       "fields": {
         "media": "Imagen",
+        "photographer": "Fotógrafo",
         "caption": "Fotógrafo o pie de foto"
+      },
+      "placeholders": {
+        "photographer": "Quién tomó la foto"
       }
     },
     "acting-reel": {

@@ -118,7 +118,8 @@
   "FieldInput": {
     "srFor": "de {{item}}",
     "mediaNote": "La subida de archivos llega en la etapa 3. Por ahora se muestra un marco de muestra.",
-    "choose": "Elige…"
+    "choose": "Elige…",
+    "caption": "Pie de foto"
   },
   "VideoField": {
     "uploadedFile": "Archivo subido",
@@ -409,5 +410,21 @@
     "own": "Escribir los míos…",
     "ownLabel": "Tus pronombres",
     "ownPlaceholder": "p. ej., ze/zir"
+  },
+  "PhotoField": {
+    "alt": "Foto, {{item}}",
+    "hint": "JPG, PNG o WebP, hasta {{mb}} MB. Guarda tu perfil para conservar el cambio.",
+    "ownOnly": "Solo el miembro puede subir sus fotos.",
+    "upload": "Subir una foto",
+    "replace": "Reemplazar foto",
+    "remove": "Quitar foto",
+    "uploading": "Subiendo…",
+    "failed": "La foto no se subió. Inténtalo de nuevo.",
+    "wrongType": "{{name}} no se puede usar: elige una foto JPG, PNG o WebP.",
+    "tooBig": "{{name}} pesa más de {{mb}} MB. Prueba a exportar una más pequeña."
+  },
+  "MediaGrid": {
+    "alt": "{{section}}, foto {{n}}",
+    "credit": "Foto: {{name}}"
   }
 }

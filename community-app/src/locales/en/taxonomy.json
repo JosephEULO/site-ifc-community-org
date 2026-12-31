@@ -136,7 +136,11 @@
       "description": "Current headshots with photographer credit.",
       "fields": {
         "media": "Image",
+        "photographer": "Photographer",
         "caption": "Photographer or caption"
+      },
+      "placeholders": {
+        "photographer": "Who took the photo"
       }
     },
     "acting-reel": {

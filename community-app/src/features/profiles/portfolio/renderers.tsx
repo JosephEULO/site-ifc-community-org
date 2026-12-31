@@ -9,23 +9,39 @@ import { embedFromUrl } from '@/core/richtext';
 import { MediaEmbed, RichText } from '@/features/richtext';
 import type { PortfolioEntry } from '@/core/types';
 import { Icon, Still } from '@/design-system';
+import { isPhotoValue, PortfolioPhoto, photoUploadsOn } from './PortfolioPhoto';
 import { ReelTitle } from './ReelTitle';
 
 type RendererProps = { section: PortfolioSectionDef; entries: PortfolioEntry[] };
 
 const fallbackStill = (alt: string) => ({ from: '#3a3226', to: '#0b0b0d', alt });
 
+/** Headshots and Gallery: the member's own photos while photo uploads are on (headshot_uploads), else the sample frames. */
 function MediaGrid({ section, entries }: RendererProps) {
+  const { t } = useT('profiles');
+  const photos = photoUploadsOn();
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      {entries.map((e) => (
-        <li key={e.id}>
-          <figure>
-            <Still still={e.still ?? fallbackStill(e.values.caption || sectionText(section))} className="aspect-[4/5] w-full" />
-            {e.values.caption && <figcaption className="mt-2 text-xs text-muted">{e.values.caption}</figcaption>}
-          </figure>
-        </li>
-      ))}
+      {entries.map((e, i) => {
+        const photo = photos && isPhotoValue(e.values.media) ? e.values.media : null;
+        const credit = photos ? e.values.photographer?.trim() : '';
+        const alt = e.values.caption || t('MediaGrid.alt', { section: sectionText(section), n: i + 1 });
+        return (
+          <li key={e.id}>
+            <figure>
+              {photo
+                ? <PortfolioPhoto path={photo} alt={alt} className="aspect-[4/5] w-full" />
+                : <Still still={e.still ?? fallbackStill(e.values.caption || sectionText(section))} className="aspect-[4/5] w-full" />}
+              {(credit || e.values.caption) && (
+                <figcaption className="mt-2 text-xs text-muted">
+                  {credit && <span className="block">{t('MediaGrid.credit', { name: credit })}</span>}
+                  {e.values.caption && <span className="block">{e.values.caption}</span>}
+                </figcaption>
+              )}
+            </figure>
+          </li>
+        );
+      })}
     </ul>
   );
 }

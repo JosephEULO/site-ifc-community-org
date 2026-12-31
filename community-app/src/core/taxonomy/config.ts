@@ -215,6 +215,8 @@ export interface FieldDef {
   required?: boolean;
   options?: string[];
   placeholder?: string;
+  /** Shown only while photo uploads are on (switch headshot_uploads): a field that belongs beside a real photo. */
+  uploadsOnly?: boolean;
 }
 
 /** How a section is drawn. Add a layout here and a renderer in features/profiles/portfolio. */
@@ -241,7 +243,8 @@ export const REEL_MAX = 6;
 
 export const portfolioSections: PortfolioSectionDef[] = [
   { id: 'headshots', label: 'Headshots', description: 'Current headshots with photographer credit.', layout: 'media-grid', maxItems: 6,
-    fields: [{ key: 'media', label: 'Image', type: 'media', required: true }, { key: 'caption', label: 'Photographer or caption', type: 'text' }] },
+    fields: [{ key: 'media', label: 'Image', type: 'media', required: true }, { key: 'photographer', label: 'Photographer', type: 'text', placeholder: 'Who took the photo', uploadsOnly: true },
+      { key: 'caption', label: 'Photographer or caption', type: 'text' }] },
   { id: 'acting-reel', label: 'Acting reel', description: 'Reels from YouTube or Vimeo, shown side by side.', layout: 'reel', maxItems: REEL_MAX,
     fields: [{ key: 'video', label: 'Video link', type: 'video', placeholder: 'https://youtube.com/watch?v=…' }, { key: 'title', label: 'Title', type: 'text', required: true }, { key: 'length', label: 'Length', type: 'text', placeholder: '1:30' }] },
   { id: 'acting-credits', label: 'Acting credits', description: 'Production, role, director and year.', layout: 'credits', maxItems: 20, fields: credit('Character or role') },

@@ -118,7 +118,8 @@
   "FieldInput": {
     "srFor": "pour {{item}}",
     "mediaNote": "Les envois de fichiers arrivent à l’étape 3. Un cadre provisoire les remplace pour l’instant.",
-    "choose": "Choisir…"
+    "choose": "Choisir…",
+    "caption": "Légende"
   },
   "VideoField": {
     "uploadedFile": "Fichier envoyé",
@@ -409,5 +410,21 @@
     "own": "Écrire les miens…",
     "ownLabel": "Vos pronoms",
     "ownPlaceholder": "p. ex. ze/zir"
+  },
+  "PhotoField": {
+    "alt": "Photo, {{item}}",
+    "hint": "JPG, PNG ou WebP, jusqu’à {{mb}} Mo. Enregistrez votre profil pour garder le changement.",
+    "ownOnly": "Seul le membre peut envoyer ses photos.",
+    "upload": "Envoyer une photo",
+    "replace": "Remplacer la photo",
+    "remove": "Retirer la photo",
+    "uploading": "Envoi en cours…",
+    "failed": "La photo n’a pas été envoyée. Réessayez.",
+    "wrongType": "{{name}} ne peut pas être utilisée : choisissez une photo JPG, PNG ou WebP.",
+    "tooBig": "{{name}} dépasse {{mb}} Mo. Essayez d’en exporter une plus petite."
+  },
+  "MediaGrid": {
+    "alt": "{{section}}, photo {{n}}",
+    "credit": "Photo : {{name}}"
   }
 }

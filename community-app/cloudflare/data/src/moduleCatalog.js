@@ -2169,6 +2169,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "beta_hq"
     },
     {
+      "id": "headshot_uploads",
+      "label": "Photo uploads on profiles",
+      "description": "Lets members upload their own photos to the Headshots and Gallery sections in Edit profile (JPG, PNG or WebP, up to 10 MB each), with a photographer credit under each headshot. They can replace or remove a photo; a removed photo is deleted from storage when they save, and all of them go when the account is deleted. Photos show to whoever may see the profile. Off: the placeholder frames come back, nobody can add a new photo, and photos already added are kept for when it's back on. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-HEADSHOT-UPLOADS",
+      "parent": "core_profiles",
+      "gate": null
+    },
+    {
       "id": "profile_banner_blend",
       "label": "Profile banner: badge row and connections",
       "description": "Changes how the member banner (New profile banner, which must be on) is laid out: one row for badges, Founding Member and festival laurels, a line with how many connections a member has and their faces, and one gold button. Signed-in members then see who a member is connected with, which until now only the two people could; each member can hide theirs in Settings, Privacy. Visitors never see connections. Needs its database update first. Starts off.",

@@ -29,6 +29,8 @@ export const PICTURE_WIDTHS = { banner: [2400, 1200, 640], avatar: [800, 400, 16
 
 export const IMAGE_MIME = { jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif' } as const;
 export type ImageType = keyof typeof IMAGE_MIME;
+/** What a profile photo (purpose portfolio) may be, by its bytes. */
+export const PORTFOLIO_TYPES: readonly ImageType[] = ['jpeg', 'png', 'webp'];
 
 export type PictureKind = 'profile' | 'space' | 'event' | 'project' | 'hero' | 'site' | 'resource' | 'rough_cut_event' | 'chapter';
 export type PictureSlot = keyof typeof PICTURE_WIDTHS;
@@ -328,6 +330,16 @@ export class MediaError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
 }
 
+/**
+ * Profile photos (Headshots and Gallery, switch headshot_uploads, PROFILE-PHOTOS-001): a still JPG, PNG or WebP only,
+ * by its bytes (never its name). Throws for anything else; other purposes pass.
+ */
+export function checkPortfolioPhoto(upload: IncomingUpload, check: Extract<UploadCheck, { ok: true }>): void {
+  if (upload.purpose !== 'portfolio') return;
+  if (!PORTFOLIO_TYPES.includes(check.type)) throw new MediaError('Profile photos can be JPG, PNG or WebP.', 415);
+  if (check.animated) throw new MediaError('Use a still photo, not an animation.', 422);
+}
+
 export async function optimiseUpload(path: string, bytes: Uint8Array, userId: string, codec: ImageCodec, store: MediaStore): Promise<OptimiseResult> {
   const upload = parseIncomingPath(path);
   if (!upload || upload.owner !== userId) throw new MediaError('That upload can’t be used.', 400);
@@ -337,6 +349,7 @@ export async function optimiseUpload(path: string, bytes: Uint8Array, userId: st
     // Pictures and video stills are never animated: keep the first frame.
     if (check.animated && upload.purpose === 'poster') throw new MediaError('Use a still image for a video thumbnail.', 422);
   }
+  checkPortfolioPhoto(upload, check);
   const plan = planOutputs(upload, check);
 
   // 3. The untouched original, for the Super Admin only.
