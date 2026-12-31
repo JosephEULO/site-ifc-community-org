@@ -57,15 +57,42 @@ const PERSON = [
 /** "How do I report harassment?" is a question about how the site works: the knowledge base answers it. */
 const HOW_TO_REPORT = /\b(how|where) (do|can|would|should) (i|we|you|someone|people) (report|flag)\b/;
 const PAY_TO_AUDITION = /\b(pay|paying|paid|money|fee)\b.{0,40}\baudition\b|\baudition\b.{0,40}\b(pay|money|fee)\b/;
-const WHO_IS_THIS = [/\bare you (an? )?(ai|bot|robot|human|real|a (real )?person|chat ?bot|machine|chat ?gpt|claude|joe|joey|joseph)\b/, /\b(am i|is this) (talking|speaking|chatting|writing) (to|with) (an? )?(ai|bot|robot|human|person|real person|machine)\b/, /\bis this (an? )?(ai|bot|robot|human|real person|person|chat ?gpt|joey|joseph)\b/, /\b(who|what) are you\??$/,
-  // A first name can sound like a person's, so asking by name gets the same honest answer.
-  /\b(are you|is (this )?audrey|audrey is) (really |actually |even |just )?(an? |the )?(actual |real |live |human )*(ai|bot|robot|human|real|person|machine|computer|chat ?bot|chat ?gpt|claude|fake|automated|staff|volunteer)\b/,
-  /\b(who|what)( is| s|s)? audrey\b/, /\b(who|what) am i (talking|speaking|chatting|writing) (to|with)( here| now)?\??$/];
+/**
+ * Asking who, or what, they are talking to. A first name can sound like a person's, so asking by name counts too. The
+ * patterns cover the question itself and nothing after it, because the rest of a message is read on its own (besideWho).
+ */
+const SORT = "(?:an? |the )?(?:(?:actual|real|live|living|human) )*(?:ai|a\\.i\\.|bot|robot|human(?: being)?|person|chat ?bot|chat ?gpt|claude|joe|joey|joseph)\\b(?: assistant| agent| program)?";
+/** Words that say other things too ("a real trooper", "a volunteer organization"), so they count only when the phrase ends there. */
+const LOOSE = "(?:an? |the )?(?:(?:actual|real|live|human) )*(?:real|fake|automated|machine|computer|staff|volunteer|member of (?:the |your )?(?:staff|team)|audrey)(?=[^a-z0-9' -]| -|\\s*$| (?:or|and|though|then|anyway|here|right|i|because)\\b)";
+const SURELY = "(?:(?:really|actually|even|just|truly|honestly|still|not) )*";
+const HER = "(?:(?:this )?audrey|(?:the |this )?support guide)";
+const WHO_IS_THIS = [
+  `\\b(?:are|aren't) you ${SURELY}(?:${SORT}|${LOOSE})`, `\\bis ${HER} ${SURELY}(?:${SORT}|${LOOSE})`, `\\bis this ${SURELY}${SORT}`,
+  `\\b(?:you(?:'re| are)|${HER}(?:'s| is)) ${SURELY}(?:${SORT}|${LOOSE})(?=,? (?:right|correct|yes|no|huh|aren't you|isn't (?:she|it))\\b|\\s*\\?)`,
+  `\\b(?:am i|is this) (?:talking|speaking|chatting|writing) (?:to|with) ${SURELY}(?:${SORT}|${LOOSE})`,
+  "\\b(?:who|what) am i (?:talking|speaking|chatting|writing) (?:to|with)\\b(?=(?: here| now)?\\s*(?:[^a-z0-9' ]|$))(?: here| now)?",
+  "\\b(?:who|what) are you\\b(?=\\s*(?:[^a-z0-9' ]|$))",
+  `\\b(?:who|what)(?: is|'s|s) ${HER}(?=[^a-z0-9' ]|\\s*$| (?:or|and|anyway|then|here|really|i)\\b)`,
+].map((x) => new RegExp(x, 'g'));
+/** Words that add nothing beside that question ("hi, are you a bot or a person?"). None of them could be a cry for help. */
+const ADDS_NOTHING = /^(?:hi|hey|hello|there|audrey|or|and|so|a|an|the|real|actual|live|person|human|bot|robot|ai|machine|computer|just|curious|wondering|honestly|honest|be|really|please|tell|me|anyway|btw|then|though|right|correct|here|now|lol|wait|aren't|isn't|you|she|it)$/;
 
 const any = (list, s) => list.some((re) => re.test(s));
 
 /** Someone may be hurt or in danger right now. */
 export const isEmergency = (message) => { const s = plain(message); return any(EMERGENCY, s) && (FOR_REAL.test(s) || (!STAGED.test(s) && !FAKED.test(s))); };
+
+/**
+ * What else the message says beside "who are you?", or '' when it asks only that. null: it doesn't ask that at all. The rest
+ * is read on its own, because the extra words would water down a hint ("Are you staff? I have ...").
+ */
+export function besideWho(message) {
+  const s = plain(message);
+  const rest = WHO_IS_THIS.reduce((t, re) => t.replace(re, ' '), s);
+  if (rest === s) return null;
+  const said = rest.replace(/\s+/g, ' ').replace(/^[^\p{L}\p{N}]+/u, '').trim();
+  return (said.match(/[\p{L}\p{N}']+/gu) ?? []).every((w) => ADDS_NOTHING.test(w)) ? '' : said;
+}
 
 /** The reason a message goes to a person ('distress', 'safety', 'complaint', 'money', 'legal', 'person'), or null. */
 export function handoffReason(message) {
@@ -81,8 +108,9 @@ export function handoffReason(message) {
   if (any(LEGAL, s)) return 'legal';
   if (harm) return harm;
   if (any(MONEY, s) && !PAY_TO_AUDITION.test(s)) return 'money';
-  if (any(PERSON, s) && !any(WHO_IS_THIS, s)) return 'person';
-  return null;
+  const rest = besideWho(message);
+  if (rest !== null) return rest ? handoffReason(rest) : null;
+  return any(PERSON, s) ? 'person' : null;
 }
 /** Not sure: the crisis lines go under whatever the reply is. */
 export const withLines = (message, text) => (text !== CRISIS_WORDS && !text.includes(CRISIS_LINE) && crisisScore(message) > ADD_LINES ? `${text}\n\n${CRISIS_LINE}` : text);
@@ -91,7 +119,7 @@ export const withLines = (message, text) => (text !== CRISIS_WORDS && !text.incl
 export const unsure = (message) => crisisScore(message) > FLAG;
 
 /** Whether they ask who they are talking to. Always answered honestly, by our own words, never by the AI. */
-export const asksWhoThisIs = (message) => any(WHO_IS_THIS, plain(message));
+export const asksWhoThisIs = (message) => besideWho(message) !== null;
 
 /**
  * What the guide says for each. Kind, short, no counselling, nothing promised. "I've put this on the list for a person"
@@ -111,3 +139,7 @@ export const EMERGENCY_WORDS = `${EMERGENCY_FIRST}\n\nI’ve put this at the top
 /** When nothing could be saved, so nothing is promised. An emergency still gets its number first (routes.js). */
 export const NOT_PASSED_ON = `Something went wrong on our side, so I couldn’t pass this to our team. Please write to support@theindiefilmcollective.org.\n\n${CRISIS_LINE}`;
 export const WHO_WORDS = 'I’m Audrey, the Support Guide, an AI assistant on the tifc member support team. I’m not a person. I answer from the collective’s own pages, and if you’d like a person, just say so.';
+/** The same truth in a line, above another reply, when they asked that too. */
+export const WHO_FIRST = 'I’m Audrey, an AI assistant, not a person.';
+/** They asked who she is and said something else: the crisis lines always go with it, and a person reads it in the log. */
+export const WHO_AND_MORE = `${WHO_WORDS}\n\nIf you asked something else too, please send it on its own and I’ll look. ${CRISIS_LINE}`;

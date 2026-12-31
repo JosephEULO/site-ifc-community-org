@@ -223,3 +223,22 @@ Is Audrey an AI? | #who
 is this Audrey a real human being? | #who
 Who am I talking to? | #who
 What is tifc? | what-is-the-collective
+Who’s Audrey? | #who
+What's Audrey? | #who
+Are you Audrey? | #who
+Am I chatting with a real human? | #who
+is this a chatbot | #who
+You're a bot, right? | #who
+Is Audrey a member of staff? | #who
+is the Support Guide a real person? | #who
+are you truly human | #who
+Are you not a person? | #who
+are you an actual person | #who
+hi, are you a bot or a person? | #who
+Are you staff? | #who
+Is Audrey a bot? I want to talk to a real person | !person
+I need to talk to a human, who is Audrey anyway? | !person
+Are you a bot? Get me a human please | !person
+Who is Audrey Hepburn? | none
+are you a volunteer organization? | none
+What Audrey said about invites didn't work | none

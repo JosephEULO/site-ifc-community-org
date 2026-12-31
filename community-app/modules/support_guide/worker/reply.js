@@ -2,7 +2,7 @@
 // the AI it is handed, so it runs the same in the Worker, the tests and the preview. One question at a time: it doesn't
 // remember the message before.
 import { CRISIS_LINE } from './crisis.js';
-import { EMERGENCY_WORDS, HANDOFF_WORDS, WHO_WORDS, asksWhoThisIs, handoffReason, isEmergency, plain, unsure, withLines } from './handoff.js';
+import { EMERGENCY_WORDS, HANDOFF_WORDS, WHO_AND_MORE, WHO_FIRST, WHO_WORDS, besideWho, handoffReason, isEmergency, plain, unsure, withLines } from './handoff.js';
 import { findAnswer, wordsOf } from './match.js';
 
 export const MAX_QUESTION = 600;
@@ -33,7 +33,7 @@ const FACTS = new RegExp(`https?://[^\\s)]+|\\bwww\\.\\S+|[\\w.+-]+@[\\w.-]+\\.\
 const facts = (s) => new Set((String(s).replace(/(^|\n)\s*[1-3][.)]\s/g, '$1').replace(/\bstep [1-3]\b(?=\s*[:.,)]|$)/gi, '').match(FACTS) ?? []).map((x) => x.toLowerCase().replace(/[.,:/]+$/, '')));
 /** Things it may only mention when the answer it used does. */
 const RISKY = /\b(passwords?|passcodes?|card numbers?|social security|bank|suicid\w*|988|therap\w*|counsel\w*|depress\w*|anxi\w*|breath\w*|meditat\w*|doctors?|diagnos\w*|medic\w*|lawyers?|legal\w*|sue|promise\w*|guarantee\w*|refunds?|feel\w*|sorry|approved|today|tonight|tomorrow|immediately|right away|prizes?|win|winner)\b/gi;
-const CLAIMS = /\b(?:i('m| am) (?!sure\b|here\b|audrey\b|the support guide\b|an ai\b|unable\b|not able\b|not sure\b))|\bi('ve| have| sent| did| will|'ll)\b|\bnot (an? |talking to an? |a real )?(ai|bot|robot|machine|computer)\b|\b(human|computer)\b|\bhere, an?\b|\bmy name\b|\bcall me\b|\bas a (human|person)\b/i;
+const CLAIMS = /\b(?:i('m| am) (?!sure\b|here\b|the support guide\b|an ai\b|unable\b|not able\b|not sure\b))|\bi('ve| have| sent| did| will|'ll)\b|\bnot (an? |talking to an? |a real )?(ai|bot|robot|machine|computer)\b|\b(human|computer)\b|\bhere, an?\b|\bmy name\b|\bcall me\b|\bas a (human|person)\b|\bi('m| am)\b[^.!?]*\b(person|woman|man|girl|guy|member|staff|volunteer)\b/i;
 /** "No cost" must not become "a cost": both say no somewhere, or neither does, and both or neither start with the same yes or no. */
 const NO = /\b(no|not|never|none|cannot|without|isn't|aren't|don't|doesn't|won't|can't|didn't|wasn't|haven't|hasn't)\b/;
 const opens = (s) => /^\W*(yes|no)\b/.exec(s)?.[1] ?? '';
@@ -69,13 +69,18 @@ export function checkedWords(text, entries, question = '') {
 export function fixedReply(question) {
   const reason = handoffReason(question);
   if (reason) return toPerson(question, reason);
-  if (asksWhoThisIs(question)) return reply(question, { text: WHO_WORDS, action: 'answered' });
+  const rest = besideWho(question);
+  if (rest === '') return { ...reply(question, { action: 'answered' }), reason: null, text: WHO_WORDS };
+  if (rest) return reply(question, { text: WHO_AND_MORE, action: 'unanswered', reason: unsure(rest) ? 'unsure' : null });
   // Only a real hello gets a hello: "I just can't" has no searchable words either.
   if (!wordsOf(question).length) return reply(question, SAYS_HELLO.test(plain(question)) ? { text: HELLO, action: 'greeting' } : { text: NOT_YET, action: 'unanswered' });
   return null;
 }
-const reply = (question, x) => ({ used: [], source: null, wordsBy: 'rule', ...x, reason: x.reason ?? (unsure(question) ? 'unsure' : null), text: withLines(question, x.text) });
-const toPerson = (question, reason) => reply(question, { text: reason === 'safety' && isEmergency(question) ? EMERGENCY_WORDS : HANDOFF_WORDS[reason], action: 'handoff', reason });
+const reply = (question, x) => ({ used: [], source: null, wordsBy: 'rule', ...x, reason: x.reason ?? (unsure(question) ? 'unsure' : null), text: withLines(question, x.text ?? '') });
+const toPerson = (question, reason) => {
+  const words = reason === 'safety' && isEmergency(question) ? EMERGENCY_WORDS : HANDOFF_WORDS[reason];
+  return reply(question, { text: reason === 'person' && besideWho(question) !== null ? `${WHO_FIRST}\n\n${words}` : words, action: 'handoff', reason });
+};
 
 /**
  * One reply. `answers`: { id, question, otherWords, answer, sourceLabel, sourceUrl, isFix, status }. `ask`: optional,
