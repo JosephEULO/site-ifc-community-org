@@ -126,6 +126,28 @@ async function fileBug({ env, actor, request }) {
   return json({ id });
 }
 
+/**
+ * A bug report filed from words a member already wrote elsewhere on the site (the /changelog's ⚠ Report as bug, module
+ * changelog_comments): the same report Report a bug files, in the Support inbox and emailed to the team, within the same
+ * ten a day. No category or severity (the team adds them when triaging). Answers { id } or { error } with the words to show.
+ */
+export async function fileBugFromText(env, actorId, { what, where = '' }) {
+  if (await accountGone(env, actorId)) return { error: 'This account was deleted.' };
+  const body = text(what, 2000);
+  if (chars(body) === 0) return { error: 'Say what happened.' };
+  const today = await env.DB.prepare('select count(*) as n from bug_reports where reporter_id = ?1 and created_at > ?2').bind(actorId, ago(86400e3)).first();
+  if (today.n >= PER_DAY) return { error: 'You’ve sent a lot of bug reports today. Thank you! Please add to one of them in a support chat.' };
+  const id = crypto.randomUUID();
+  const at = nowIso();
+  const place = text(where, 300);
+  await env.DB.batch([
+    env.DB.prepare(`insert into bug_reports (id, reporter_id, conversation_id, what_happened, where_seen, device, steps, screenshot, filed_by_helper, created_at, updated_at)
+      values (?1, ?2, null, ?3, ?4, '', '', null, 0, ?5, ?5)`).bind(id, actorId, body, place, at),
+    queueTeamEmail(env, 'bug_report', { reporterName: await displayName(env, actorId), what: left(body, 300), whereSeen: place }, at),
+  ]);
+  return { id };
+}
+
 const bugOut = (r, names, files) => ({
   id: r.id, reporter_id: r.reporter_id, reporter_name: r.reporter_id ? names.get(r.reporter_id) ?? null : null,
   what_happened: r.what_happened, where_seen: r.where_seen, device: r.device, steps: r.steps, status: r.status, staff_note: r.staff_note,

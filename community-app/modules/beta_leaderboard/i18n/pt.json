@@ -1,0 +1,78 @@
+{
+  "module": {
+    "label": "Pilot HQ: Classificação",
+    "description": "Pilot HQ › Classificação: quem está testando mais, em seis abas (Esta fase, Mais prestativos, Melhores colaboradores, Construtores da comunidade, Caçadores de bugs, Desde o início). Só nomes, pontos Pilot ou de comunidade e aplausos. Membros que saíram do Top Builders não aparecem. Os pontos aparecem quando os pontos Pilot (regras de 2027) estão ativados. Os aplausos têm seu próprio interruptor. Começa desativado."
+  },
+  "hq": {
+    "eyebrow": "Programa piloto",
+    "title": "Pilot HQ",
+    "intro": "Experimente a comunidade, conte o que quebra e ganhe meses grátis de Collective+. A associação é sempre grátis.",
+    "tabs": "Seções do Pilot HQ",
+    "toTest": "Para testar",
+    "scorecard": "Meu placar",
+    "leaderboard": "Classificação"
+  },
+  "tabs": "Abas da classificação",
+  "tab": {
+    "phase": "Esta fase",
+    "helpful": "Mais prestativos",
+    "collaborators": "Melhores colaboradores",
+    "community": "Construtores da comunidade",
+    "bugs": "Caçadores de bugs",
+    "all": "Desde o início"
+  },
+  "about": {
+    "phase": "Pontos Pilot ganhos na fase de testes em andamento.",
+    "helpful": "Pontos de comunidade por ajudar outros membros e por melhores respostas.",
+    "collaborators": "Pontos Pilot por trabalhar com a equipe: conferir correções e ideias que a equipe aceitou ou lançou.",
+    "community": "Pontos de comunidade por publicar, ajudar, eventos e votos. Só reconhecimento.",
+    "bugs": "Pontos Pilot de relatos de bug confirmados pela equipe.",
+    "all": "Todos os pontos Pilot desde o início do piloto."
+  },
+  "phaseDates": "{{name}}: de {{from}} a {{to}}",
+  "phase": {
+    "desktop": "Computador",
+    "mobile": "Celular",
+    "tablet": "Tablet",
+    "release_candidate": "Versão candidata"
+  },
+  "notYet": "Os pontos Pilot começam a contar quando o piloto começar. As abas da comunidade já contam.",
+  "noPhase": "Nenhuma fase de testes está em andamento agora.",
+  "empty": "Ainda não há ninguém nesta classificação. Seja a primeira pessoa!",
+  "points_one": "{{n}} ponto",
+  "points_other": "{{n}} pontos",
+  "rank": "Posição {{rank}}",
+  "youTag": "(você)",
+  "you": {
+    "heading": "Sua posição",
+    "hidden": "Você saiu da classificação, então não aparece aqui nem no Top Builders, e ninguém pode aplaudir você.",
+    "place": "Você está na posição {{rank}}, com {{points}} pontos.",
+    "notYet": "Você ainda não está nesta classificação.",
+    "leave": "Sair da classificação",
+    "back": "Voltar para a classificação",
+    "leaveDone": "Você saiu da classificação.",
+    "backDone": "Você voltou para a classificação."
+  },
+  "cheers": {
+    "heading": "Aplausos",
+    "today": "Você aplaudiu {{name}} hoje.",
+    "none": "Você pode aplaudir uma pessoa hoje.",
+    "rules": "Um aplauso por dia. Aplausos não dão pontos, só agradecem.",
+    "takeBack": "Retirar o aplauso de hoje",
+    "takenBack": "Seu aplauso foi retirado. Você pode aplaudir outra pessoa.",
+    "count_one": "{{count}} aplauso",
+    "count_other": "{{count}} aplausos",
+    "cheer": "Aplaudir",
+    "cheerName": "Aplaudir {{name}}",
+    "yours": "Seu aplauso"
+  },
+  "cheered": "Você aplaudiu {{name}}.",
+  "failed": "Não deu certo. Tente de novo em um instante.",
+  "loadFailed": "Não foi possível carregar a classificação. Tente de novo em um instante.",
+  "retry": "Tentar de novo",
+  "signIn": {
+    "title": "Entre para ver a classificação",
+    "body": "O Pilot HQ é para membros do Collective.",
+    "action": "Entrar"
+  }
+}

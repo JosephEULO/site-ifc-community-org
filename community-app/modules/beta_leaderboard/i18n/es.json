@@ -1,0 +1,78 @@
+{
+  "module": {
+    "label": "Pilot HQ: Tabla de posiciones",
+    "description": "Pilot HQ › Tabla de posiciones: quién está probando más, en seis pestañas (Esta fase, Más útiles, Mejores colaboradores, Constructores de comunidad, Cazadores de errores, De todos los tiempos). Solo nombres, puntos Pilot o de comunidad y aplausos. Los miembros que salieron de Top Builders no aparecen. Los puntos se muestran cuando los puntos Pilot (reglas de 2027) están activados. Los aplausos tienen su propio interruptor. Empieza desactivado."
+  },
+  "hq": {
+    "eyebrow": "Programa piloto",
+    "title": "Pilot HQ",
+    "intro": "Prueba la comunidad, cuéntanos qué falla y gana meses gratis de Collective+. La membresía siempre es gratis.",
+    "tabs": "Secciones de Pilot HQ",
+    "toTest": "Para probar",
+    "scorecard": "Mi marcador",
+    "leaderboard": "Tabla de posiciones"
+  },
+  "tabs": "Pestañas de la tabla",
+  "tab": {
+    "phase": "Esta fase",
+    "helpful": "Más útiles",
+    "collaborators": "Mejores colaboradores",
+    "community": "Constructores de comunidad",
+    "bugs": "Cazadores de errores",
+    "all": "De todos los tiempos"
+  },
+  "about": {
+    "phase": "Puntos Pilot ganados en la fase de pruebas en curso.",
+    "helpful": "Puntos de comunidad por ayudar a otros miembros y por mejores respuestas.",
+    "collaborators": "Puntos Pilot por trabajar con el equipo: comprobar arreglos e ideas que el equipo aceptó o publicó.",
+    "community": "Puntos de comunidad por publicar, ayudar, eventos y votos. Solo reconocimiento.",
+    "bugs": "Puntos Pilot por informes de errores que el equipo confirmó.",
+    "all": "Todos los puntos Pilot desde que empezó el piloto."
+  },
+  "phaseDates": "{{name}}: del {{from}} al {{to}}",
+  "phase": {
+    "desktop": "Computadora",
+    "mobile": "Móvil",
+    "tablet": "Tableta",
+    "release_candidate": "Versión candidata"
+  },
+  "notYet": "Los puntos Pilot empiezan a contar cuando empiece el piloto. Las pestañas de comunidad ya cuentan.",
+  "noPhase": "Ahora mismo no hay ninguna fase de pruebas en curso.",
+  "empty": "Todavía no hay nadie en esta tabla. ¡Sé la primera persona!",
+  "points_one": "{{n}} punto",
+  "points_other": "{{n}} puntos",
+  "rank": "Puesto {{rank}}",
+  "youTag": "(tú)",
+  "you": {
+    "heading": "Tu puesto",
+    "hidden": "Saliste de la tabla, así que no apareces aquí ni en Top Builders, y nadie puede aplaudirte.",
+    "place": "Estás en el puesto {{rank}}, con {{points}} puntos.",
+    "notYet": "Todavía no estás en esta tabla.",
+    "leave": "Salir de la tabla",
+    "back": "Volver a la tabla",
+    "leaveDone": "Saliste de la tabla.",
+    "backDone": "Volviste a la tabla."
+  },
+  "cheers": {
+    "heading": "Aplausos",
+    "today": "Hoy aplaudiste a {{name}}.",
+    "none": "Hoy puedes aplaudir a una persona.",
+    "rules": "Un aplauso al día. Los aplausos no dan puntos, solo dan las gracias.",
+    "takeBack": "Retirar el aplauso de hoy",
+    "takenBack": "Retiraste tu aplauso. Puedes aplaudir a otra persona.",
+    "count_one": "{{count}} aplauso",
+    "count_other": "{{count}} aplausos",
+    "cheer": "Aplaudir",
+    "cheerName": "Aplaudir a {{name}}",
+    "yours": "Tu aplauso"
+  },
+  "cheered": "Aplaudiste a {{name}}.",
+  "failed": "No funcionó. Inténtalo de nuevo en un momento.",
+  "loadFailed": "No se pudo cargar la tabla. Inténtalo de nuevo en un momento.",
+  "retry": "Intentar de nuevo",
+  "signIn": {
+    "title": "Inicia sesión para ver la tabla",
+    "body": "Pilot HQ es para los miembros del Collective.",
+    "action": "Iniciar sesión"
+  }
+}

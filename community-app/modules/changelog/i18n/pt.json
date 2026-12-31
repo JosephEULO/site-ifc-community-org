@@ -1,0 +1,80 @@
+{
+  "module": {
+    "label": "Registro de mudanças",
+    "description": "O /changelog público: as correções e funções que a equipe lança, cada uma com o nome dos membros cujos relatos de bug ou ideias levaram a ela (a menos que desativem o crédito). Você escreve e publica os itens na página. Qualquer pessoa pode ler, com ou sem login. Começa desativado."
+  },
+  "eyebrow": "Novidades",
+  "title": "Registro de mudanças",
+  "intro": "As correções e funções que lançamos, e os membros cujos relatos e ideias levaram a elas. Obrigado!",
+  "credit": {
+    "heading": "Seu nome aqui",
+    "on": "Quando uma correção ou função vem do seu relato de bug ou da sua ideia, agradecemos pelo seu nome nesta página.",
+    "off": "Você desativou isso: seu nome não vai aparecer nesta página, mesmo quando uma correção vier do seu relato.",
+    "turnOff": "Não mostrar meu nome",
+    "turnOn": "Mostrar meu nome",
+    "offDone": "Seu nome não vai aparecer no registro de mudanças.",
+    "onDone": "Seu nome vai aparecer quando dermos crédito a você."
+  },
+  "kind": {
+    "fix": "Correção",
+    "feature": "Nova função",
+    "improvement": "Melhoria"
+  },
+  "thanks": "Obrigado a {{names}}",
+  "clap_one": "{{n}} aplauso",
+  "clap_other": "{{n}} aplausos",
+  "works_one": "Funciona para {{n}} pessoa",
+  "works_other": "Funciona para {{n}} pessoas",
+  "worksThanks": "Obrigado por conferir!",
+  "signInToJoin": "Entre para participar",
+  "comments": {
+    "count_one": "{{n}} comentário",
+    "count_other": "{{n}} comentários",
+    "heading": "Comentários",
+    "failed": "Não foi possível carregar os comentários.",
+    "none": "Ainda não há comentários.",
+    "team": "Equipe",
+    "reported": "Enviado como bug",
+    "report": "Relatar como bug",
+    "reportedDone": "Obrigado! Já está nos relatos de bug da equipe.",
+    "delete": "Excluir",
+    "add": "Adicionar um comentário",
+    "post": "Publicar"
+  },
+  "empty": {
+    "title": "Nada por aqui ainda",
+    "body": "As primeiras correções e funções vão aparecer aqui em breve."
+  },
+  "loadFailed": "Não foi possível carregar o registro de mudanças. Tente de novo em um instante.",
+  "retry": "Tentar de novo",
+  "failed": "Não deu certo. Tente de novo em um instante.",
+  "edit": {
+    "newHeading": "Novo item",
+    "editHeading": "Alterar este item",
+    "kind": "Tipo",
+    "shipped": "Lançado em",
+    "title": "Título",
+    "body": "O que mudou (opcional)",
+    "links": "Relatos de bug e ideias de origem",
+    "linksHint": "Um por linha: bug ou idea, depois o id. Só bugs confirmados e ideias aceitas dão crédito.",
+    "badLinks": "Cada linha precisa de bug ou idea, depois o id.",
+    "add": "Adicionar como rascunho",
+    "save": "Salvar",
+    "added": "Adicionado como rascunho. Publique quando estiver pronto.",
+    "saved": "Salvo.",
+    "draft": "Rascunho",
+    "retiredTag": "Retirado",
+    "edit": "Editar",
+    "publish": "Publicar",
+    "unpublish": "Despublicar",
+    "published": "Publicado.",
+    "unpublished": "Tirado da página.",
+    "retire": "Retirar",
+    "restore": "Recuperar",
+    "retired": "Retirado.",
+    "restored": "Recuperado como rascunho.",
+    "hiddenCredits_one": "Mais {{count}} pessoa pediu para não ser nomeada.",
+    "hiddenCredits_other": "Mais {{count}} pessoas pediram para não ser nomeadas.",
+    "linksPlaceholder": "bug 00000000-0000-4000-8000-000000000000"
+  }
+}

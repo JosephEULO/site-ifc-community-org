@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Pilot HQ: Aplausos da classificação",
+    "description": "Aplausos da classificação: cada membro pode aplaudir uma pessoa por dia na classificação do Pilot HQ. Aplausos não dão pontos nem enviam notificações; a classificação mostra quantos cada pessoa recebeu. Começa desativado."
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "module": {
+    "label": "Pilot HQ : Classement",
+    "description": "Pilot HQ › Classement : qui teste le plus, en six onglets (Cette phase, Les plus utiles, Meilleurs collaborateurs, Bâtisseurs de communauté, Chasseurs de bugs, Depuis le début). Uniquement des noms, des points Pilot ou communauté et des encouragements. Les membres qui ont quitté Top Builders n'apparaissent pas. Les points s'affichent une fois les points Pilot (règles 2027) activés. Les encouragements ont leur propre interrupteur. Désactivé au départ."
+  },
+  "hq": {
+    "eyebrow": "Programme pilote",
+    "title": "Pilot HQ",
+    "intro": "Essayez la communauté, dites-nous ce qui ne marche pas et gagnez des mois gratuits de Collective+. L'adhésion est toujours gratuite.",
+    "tabs": "Sections de Pilot HQ",
+    "toTest": "À tester",
+    "scorecard": "Mon tableau",
+    "leaderboard": "Classement"
+  },
+  "tabs": "Onglets du classement",
+  "tab": {
+    "phase": "Cette phase",
+    "helpful": "Les plus utiles",
+    "collaborators": "Meilleurs collaborateurs",
+    "community": "Bâtisseurs de communauté",
+    "bugs": "Chasseurs de bugs",
+    "all": "Depuis le début"
+  },
+  "about": {
+    "phase": "Points Pilot gagnés pendant la phase de test en cours.",
+    "helpful": "Points communauté pour avoir aidé d'autres membres et pour les meilleures réponses.",
+    "collaborators": "Points Pilot pour le travail avec l'équipe : vérifier des corrections et des idées que l'équipe a acceptées ou publiées.",
+    "community": "Points communauté pour les publications, l'entraide, les événements et les votes. Reconnaissance uniquement.",
+    "bugs": "Points Pilot des rapports de bug confirmés par l'équipe.",
+    "all": "Tous les points Pilot depuis le début du pilote."
+  },
+  "phaseDates": "{{name}} : du {{from}} au {{to}}",
+  "phase": {
+    "desktop": "Ordinateur",
+    "mobile": "Mobile",
+    "tablet": "Tablette",
+    "release_candidate": "Version candidate"
+  },
+  "notYet": "Les points Pilot commencent à compter au début du pilote. Les onglets communauté comptent déjà.",
+  "noPhase": "Aucune phase de test n'est en cours pour l'instant.",
+  "empty": "Personne n'est encore dans ce classement. Soyez la première personne !",
+  "points_one": "{{n}} point",
+  "points_other": "{{n}} points",
+  "rank": "Place {{rank}}",
+  "youTag": "(vous)",
+  "you": {
+    "heading": "Votre place",
+    "hidden": "Vous avez quitté le classement : vous n'apparaissez ni ici ni dans Top Builders, et personne ne peut vous encourager.",
+    "place": "Vous êtes à la place {{rank}}, avec {{points}} points.",
+    "notYet": "Vous n'êtes pas encore dans ce classement.",
+    "leave": "Quitter le classement",
+    "back": "Revenir dans le classement",
+    "leaveDone": "Vous avez quitté le classement.",
+    "backDone": "Vous êtes de retour dans le classement."
+  },
+  "cheers": {
+    "heading": "Encouragements",
+    "today": "Vous avez encouragé {{name}} aujourd'hui.",
+    "none": "Vous pouvez encourager une personne aujourd'hui.",
+    "rules": "Un encouragement par jour. Ils ne rapportent aucun point, ils disent simplement merci.",
+    "takeBack": "Retirer l'encouragement du jour",
+    "takenBack": "Votre encouragement est retiré. Vous pouvez encourager quelqu'un d'autre.",
+    "count_one": "{{count}} encouragement",
+    "count_other": "{{count}} encouragements",
+    "cheer": "Encourager",
+    "cheerName": "Encourager {{name}}",
+    "yours": "Votre encouragement"
+  },
+  "cheered": "Vous avez encouragé {{name}}.",
+  "failed": "Ça n'a pas marché. Réessayez dans un instant.",
+  "loadFailed": "Le classement n'a pas pu être chargé. Réessayez dans un instant.",
+  "retry": "Réessayer",
+  "signIn": {
+    "title": "Connectez-vous pour voir le classement",
+    "body": "Pilot HQ est réservé aux membres du Collective.",
+    "action": "Se connecter"
+  }
+}

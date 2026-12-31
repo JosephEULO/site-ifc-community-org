@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Commentaires du journal des changements",
+    "description": "Commentaires sur le /changelog : les membres commentent une entrée, ajoutent 👏, touchent ✓ Ça marche pour moi sur une correction (2 points Pilot tant que les points Pilot sont activés) et peuvent transformer leur propre commentaire en rapport de bug. Les réponses de l'équipe sont mises en avant. Les visiteurs ne voient que les totaux. Désactivé au départ."
+  }
+}

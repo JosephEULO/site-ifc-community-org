@@ -12,13 +12,21 @@ export { auditStatement } from './audit.js';
 
 // Pilot program (docs/beta/BETA-PROGRAM.md; modules beta_hq, beta_to_test and beta_page): what the pages read and the
 // one way they record To test points, so the ledger's rules (multipliers, the 20-a-day cap, once per item) stay in one place.
-export { betaPointsOn, boostNow, toTestUsed, phases as pilotPhases } from './modules/betaPoints.js';
+export { betaPointsOn, betaOnlySql, boostNow, toTestUsed, phases as pilotPhases } from './modules/betaPoints.js';
 export {
   BETA_POINTS, BOOSTS, TO_TEST_DAILY_CAP, DEVICES, phaseOn, STEP_POINTS, BASE_STEPS, MONTH_CAPS, BONUS_EVERY, MAX_BONUS_STEPS, standing,
 } from './modules/betaRules.js';
-export { scorecardOn, totalOf as pilotPointsOf, recordToTestPoints, takeBackToTestPoints, recordPhaseCompletePoints } from './modules/builder.js';
+export {
+  scorecardOn, totalOf as pilotPointsOf, recordToTestPoints, takeBackToTestPoints, recordPhaseCompletePoints, recordFixCheckedPoints, takeBackFixCheckedPoints,
+} from './modules/builder.js';
 export { pilotStageOf, FOUNDING_CUTOFF } from './modules/foundingMember.js';
 
+// Leaderboard and /changelog (PILOT-LB-001, PILOT-CL-001; modules beta_leaderboard, beta_leaderboard_cheers, changelog,
+// changelog_comments): which reasons are community points, who is hidden from whom while hibernating, and the one way a
+// comment becomes a bug report.
+export { COMMUNITY_REASONS } from './modules/betaRules.js';
+export { hideHibernatedSql } from './modules/hibernation.js';
+export { fileBugFromText } from './modules/feedback.js';
 // Pilot emails as drafts (module beta_emails, docs/beta/BETA-PROGRAM.md build step 9): its drafts are drawn in the same
 // branded layout, signature and footer as every other email. Drawing only: nothing here sends.
 export { brandedEmail, emailSignature, trimSlash, DEFAULT_SIGNATURE } from './emailLayout.js';

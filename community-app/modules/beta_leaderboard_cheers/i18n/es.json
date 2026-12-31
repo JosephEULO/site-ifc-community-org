@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Pilot HQ: Aplausos en la tabla",
+    "description": "Aplausos en la tabla: cada miembro puede aplaudir a una persona al día en la tabla de posiciones de Pilot HQ. Los aplausos no dan puntos ni envían notificaciones; la tabla muestra cuántos tiene cada persona. Empieza desactivado."
+  }
+}

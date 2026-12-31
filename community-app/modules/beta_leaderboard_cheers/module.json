@@ -1,0 +1,23 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "beta_leaderboard_cheers",
+  "kind": "feature",
+  "parent": "beta_hq",
+  "group": "you",
+  "label": "Pilot HQ: Leaderboard cheers",
+  "description": "Leaderboard cheers: each member can cheer one person a day on the Pilot HQ leaderboard. Cheers earn no points and send no notification; the leaderboard shows how many each person has. Also needs Pilot HQ: Leaderboard on. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "min": "community",
+    "below": "locked"
+  },
+  "migrations": {
+    "block": [
+      400,
+      409
+    ]
+  },
+  "tables": [
+    "beta_cheers"
+  ]
+}

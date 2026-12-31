@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Comentarios del registro de cambios",
+    "description": "Comentarios en el /changelog: los miembros comentan una entrada, añaden 👏, tocan ✓ Me funciona en un arreglo (2 puntos Pilot mientras los puntos Pilot estén activados) y pueden convertir su propio comentario en un informe de error. Las respuestas del equipo se destacan. Los visitantes solo ven los totales. Empieza desactivado."
+  }
+}

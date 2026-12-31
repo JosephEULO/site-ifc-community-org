@@ -162,6 +162,22 @@ export async function recordPhaseCompletePoints(env, { profileId, sourceId, devi
   return awardBeta(env, { profileId, kind: 'phase', sourceId, reason: 'phase_complete', by: profileId, device, at, told: false });
 }
 
+// Works for me (/changelog, modules/changelog_comments; docs/beta/BETA-PROGRAM.md build step 6) -------------------------
+// A member tapping ✓ Works for me on a fix the team shipped is the action itself ("Fix checked", 2), so it is recorded
+// when they tap, once per member and changelog item, raised by the multiplier in effect. Taking the tap back takes the
+// points back. Only while Beta points (beta_points) are on; the team can reverse any entry from Admin like every other one.
+
+/** Points for one ✓ Works for me (sourceId names the member and the changelog item). Returns the points recorded. */
+export async function recordFixCheckedPoints(env, { profileId, sourceId, at = nowIso() }) {
+  if (!(await scorecardOn(env)) || !(await betaPointsOn(env))) return 0;
+  return awardBeta(env, { profileId, kind: 'fix', sourceId, reason: 'fix_checked', by: profileId, at, told: false });
+}
+
+/** Takes back a ✓ Works for me's points (the member took the tap back). */
+export async function takeBackFixCheckedPoints(env, { sourceId, by }) {
+  await reverse(env, 'fix', sourceId, by, 'Works for me taken back', ['fix_checked']);
+}
+
 /** Today's points from feedback (bug reports and ideas only), for the daily cap. */
 async function todayOf(env, profileId) {
   const day = nowIso().slice(0, 10);

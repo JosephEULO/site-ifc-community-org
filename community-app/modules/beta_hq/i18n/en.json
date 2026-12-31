@@ -3,7 +3,7 @@
     "label": "Pilot HQ",
     "description": "Pilot HQ, the members' hub for the pilot program: My scorecard shows a member's Pilot points, their step toward free months of Collective+, the multiplier in effect now and their To test progress; the To test tab is its own switch. Needs Pilot Builder points on. Starts off."
   },
-  "hq": { "eyebrow": "Pilot program", "title": "Pilot HQ", "intro": "Try the community, tell us what breaks, and earn free months of Collective+. Membership is always free.", "tabs": "Pilot HQ sections", "toTest": "To test", "scorecard": "My scorecard" },
+  "hq": { "eyebrow": "Pilot program", "title": "Pilot HQ", "intro": "Try the community, tell us what breaks, and earn free months of Collective+. Membership is always free.", "tabs": "Pilot HQ sections", "toTest": "To test", "scorecard": "My scorecard", "leaderboard": "Leaderboard" },
   "stage": {
     "founding": "Founding Member: up to {{cap}} free months",
     "pilot": "Pilot Member: up to {{cap}} free months"

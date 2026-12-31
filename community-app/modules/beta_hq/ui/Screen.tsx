@@ -14,14 +14,15 @@ const tap = 'min-h-11';
 const day = (d: string) => fmtDate(`${d}T12:00:00Z`, { month: 'short', day: 'numeric' });
 
 /** The tabs at the top of Pilot HQ (the same row as on To test). */
-function HqTabs({ current }: { current: 'to-test' | 'scorecard' }) {
+function HqTabs({ current }: { current: 'to-test' | 'scorecard' | 'leaderboard' }) {
   const { t } = useT(NS);
   const tabs = [
     ...(isSwitchOn('beta_to_test') ? [{ id: 'to-test', to: '/beta-hq/to-test', label: t('hq.toTest') }] : []),
     { id: 'scorecard', to: '/beta-hq/scorecard', label: t('hq.scorecard') },
+    ...(isSwitchOn('beta_leaderboard') ? [{ id: 'leaderboard', to: '/beta-hq/leaderboard', label: t('hq.leaderboard') }] : []),
   ];
   return (
-    <nav aria-label={t('hq.tabs')} className="mb-6 flex gap-2 border-b border-line">
+    <nav aria-label={t('hq.tabs')} className="mb-6 flex flex-wrap gap-2 border-b border-line">
       {tabs.map((tab) => (
         <Link key={tab.id} to={tab.to} aria-current={tab.id === current ? 'page' : undefined}
           className={`${tap} -mb-px inline-flex items-center border-b-2 px-4 text-sm ${tab.id === current ? 'border-tungsten text-tungsten' : 'border-transparent text-muted hover:text-text'}`}>

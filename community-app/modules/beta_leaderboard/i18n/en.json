@@ -1,0 +1,78 @@
+{
+  "module": {
+    "label": "Pilot HQ: Leaderboard",
+    "description": "Pilot HQ › Leaderboard: who is testing most, in six tabs (This phase, Most helpful, Top collaborators, Community builders, Bug hunters, All time). Names, Pilot or community points and cheers only. Members who left Top Builders don't show. Points show once Pilot points (2027 rules) are on. Cheers are their own switch. Starts off."
+  },
+  "hq": {
+    "eyebrow": "Pilot program",
+    "title": "Pilot HQ",
+    "intro": "Try the community, tell us what breaks, and earn free months of Collective+. Membership is always free.",
+    "tabs": "Pilot HQ sections",
+    "toTest": "To test",
+    "scorecard": "My scorecard",
+    "leaderboard": "Leaderboard"
+  },
+  "tabs": "Leaderboard tabs",
+  "tab": {
+    "phase": "This phase",
+    "helpful": "Most helpful",
+    "collaborators": "Top collaborators",
+    "community": "Community builders",
+    "bugs": "Bug hunters",
+    "all": "All time"
+  },
+  "about": {
+    "phase": "Pilot points earned in the testing phase running now.",
+    "helpful": "Community points for helping other members and for best answers.",
+    "collaborators": "Pilot points for working with the team: checking fixes and ideas the team accepted or shipped.",
+    "community": "Community points for posting, helping, events and upvotes. Recognition only.",
+    "bugs": "Pilot points from bug reports the team confirmed.",
+    "all": "Every Pilot point since the pilot began."
+  },
+  "phaseDates": "{{name}}: {{from}} to {{to}}",
+  "phase": {
+    "desktop": "Desktop",
+    "mobile": "Mobile",
+    "tablet": "Tablet",
+    "release_candidate": "Release candidate"
+  },
+  "notYet": "Pilot points start counting when the pilot begins. The community tabs already count.",
+  "noPhase": "No testing phase is running right now.",
+  "empty": "Nobody is on this board yet. Be the first!",
+  "points_one": "{{n}} point",
+  "points_other": "{{n}} points",
+  "rank": "Place {{rank}}",
+  "youTag": "(you)",
+  "you": {
+    "heading": "Your place",
+    "hidden": "You left the leaderboard, so you don't show here or on Top Builders, and nobody can cheer you.",
+    "place": "You're number {{rank}} here, with {{points}} points.",
+    "notYet": "You're not on this board yet.",
+    "leave": "Leave the leaderboard",
+    "back": "Come back to the leaderboard",
+    "leaveDone": "You left the leaderboard.",
+    "backDone": "You're back on the leaderboard."
+  },
+  "cheers": {
+    "heading": "Cheers",
+    "today": "You cheered {{name}} today.",
+    "none": "You can cheer one person today.",
+    "rules": "One cheer a day. Cheers earn no points, they just say thank you.",
+    "takeBack": "Take back today's cheer",
+    "takenBack": "Your cheer is taken back. You can cheer someone else.",
+    "count_one": "{{count}} cheer",
+    "count_other": "{{count}} cheers",
+    "cheer": "Cheer",
+    "cheerName": "Cheer {{name}}",
+    "yours": "Your cheer"
+  },
+  "cheered": "You cheered {{name}}.",
+  "failed": "That didn't work. Try again in a moment.",
+  "loadFailed": "The leaderboard couldn't be loaded. Try again in a moment.",
+  "retry": "Try again",
+  "signIn": {
+    "title": "Sign in to see the leaderboard",
+    "body": "Pilot HQ is for members of the Collective.",
+    "action": "Sign in"
+  }
+}
