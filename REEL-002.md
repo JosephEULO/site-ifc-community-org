@@ -73,3 +73,18 @@ write their own; make the title smaller and put the length next to it in parenth
 ## CHANGELOG supplement, part 2
 
 - [2026-12-31T02:35:00-05:00 | Claude Duet | Anthropic cloud session | model not recorded | REEL-002 | Proposed] In Featured Work the title is smaller with the length beside it in parentheses. Behind a switch that starts off, members pick what each video is from a menu or write their own.
+
+## BUILD-LOG supplement, part 2
+
+- [2026-12-31T02:55:00-05:00 | Claude Duet | Anthropic cloud session | model not recorded | REEL-002 | Ready for review] Code finished at a18f68a8. Draft pull request #220. This entry changes records only.
+
+## VERIFICATION-LOG supplement, part 2
+
+- [2026-12-31T02:55:00-05:00 | Claude Duet | Anthropic cloud session | model not recorded | REEL-002 | Self-check, not independent] `node scripts/modules/check.mjs`: 0 problems. Full GitHub run 52924572365 on a18f68a8: types passed; app tests 3,013 passed, 17 skipped, 0 failed; browser tests 241 passed, 5 failed. The 5 are the ones that fail on main too (member-levels-editor at 390 px, pilot-hq To test on computer and phone, kindness-cards-split and kindness-code-v2 re-accept on phone). Passed: Featured Work with one, two and three videos, and picking or writing a type, at 12 screen sizes on the computer and phone projects.
+- Because of those 5, that run stopped before the build and the data service's own tests. The pull request's quick checks cover the build and the data service's bundle; their result is in the pull request.
+- Production, read only: 11 saved videos (10 under Demo reel, 1 under Acting reel); none has a saved type, so all keep that label.
+- Not run: the data service's full test list (this change adds one entry to its module lists and no code). Not checked: a real phone; es, fr and pt words by a native speaker.
+
+## HANDOFF supplement, part 2
+
+- Waiting for: an independent review of the exact commit, then the owner's yes to merge, his yes to release, and his yes to turn video_types on. None has been given. Blockers: none.
