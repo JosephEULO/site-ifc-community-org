@@ -32,5 +32,8 @@ describe('chapter sites', () => {
     expect(chapterPreviewPath('testville')).toBe('/?site=testville');
     expect(onboardingUrl('testville')).toBe('https://www.theindiefilmcollective.org/?chapter=testville#join');
     expect(onboardingUrl(null)).toBe('https://www.theindiefilmcollective.org/#join');
+    // With the code of the member whose invite link they opened, as the main site reads it (?ref=).
+    expect(onboardingUrl(null, 'theo-marsh')).toBe('https://www.theindiefilmcollective.org/?ref=theo-marsh#join');
+    expect(onboardingUrl('testville', 'a&b')).toBe('https://www.theindiefilmcollective.org/?chapter=testville&ref=a%26b#join');
   });
 });

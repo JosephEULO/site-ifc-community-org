@@ -110,6 +110,12 @@ export function inviteLinkFor(code: string): string {
 const PENDING_KEY = 'ifc-pending-referral';
 export function rememberReferral(token: string) {
   try { window.sessionStorage.setItem(PENDING_KEY, token); } catch { /* ignore */ }
+  window.dispatchEvent(new Event(PENDING_KEY)); // links already on the page pick it up (useOnboardingUrl)
+}
+/** Calls back when a referral link is remembered in this tab; returns how to stop. */
+export function onReferralRemembered(changed: () => void): () => void {
+  window.addEventListener(PENDING_KEY, changed);
+  return () => window.removeEventListener(PENDING_KEY, changed);
 }
 export function pendingReferral(): string | null {
   try { return window.sessionStorage.getItem(PENDING_KEY); } catch { return null; }
