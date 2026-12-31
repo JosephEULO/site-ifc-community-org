@@ -123,7 +123,7 @@ export function ProfilePage() {
       <ProfileChapterInvite memberId={member.id} memberName={member.displayName} />
 
       <ProfileSections member={member} isOwner={isOwner} posts={posts} canArrange={canEditMemberProfile(viewer, member)} onSaved={() => void refresh({ ok: true })} startArranging={params.get('arrange') === '1'} />
-      <ProfilePhotos member={member} isOwner={isOwner} view="all" />
+      <ProfilePhotos member={member} view="all" />
     </div>
   );
 }

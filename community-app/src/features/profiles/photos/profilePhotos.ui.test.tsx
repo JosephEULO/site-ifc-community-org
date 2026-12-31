@@ -217,7 +217,8 @@ describe('reporting and the moderators’ queue', () => {
     expect(await within(queue).findByText('“That is my face.”', undefined, W)).toBeInTheDocument();
     expect(queue).not.toHaveTextContent('Rosa');
     await user.click(within(queue).getByRole('button', { name: 'Hide photo' }));
-    expect(await within(queue).findByText('No reported photos right now.', undefined, W)).toBeInTheDocument();
+    // The page draws itself again after a decision, so the queue is looked up anew.
+    expect(await screen.findByText('No reported photos right now.', undefined, W)).toBeInTheDocument();
     expect(await ids('m-theo')).not.toContain('1');
     expect((await getProfilePhotos(maya(), 'm-maya')).photos[0]).toMatchObject({ hidden: true });
   });

@@ -17,11 +17,11 @@ import { usePhotoName, useProfilePhotos } from './useProfilePhotos';
 
 const action = 'inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-tungsten hover:underline sm:min-h-9';
 
-export function ProfilePhotos({ member, isOwner, view, onSeeAll, className }: {
-  member: Pick<Member, 'id' | 'displayName'>; isOwner: boolean; view: 'preview' | 'all'; onSeeAll?: () => void; className?: string;
+export function ProfilePhotos({ member, view, onSeeAll, className }: {
+  member: Pick<Member, 'id' | 'displayName'>; view: 'preview' | 'all'; onSeeAll?: () => void; className?: string;
 }) {
   const { t } = useT('mod_profile_photos');
-  const { photos, limit } = useProfilePhotos(member.id);
+  const { photos, limit, mine: isOwner } = useProfilePhotos(member.id);
   const headingId = useId();
   const [filter, setFilter] = useState<PhotoFilter>('all');
   const [openId, setOpenId] = useState<string | null>(null);

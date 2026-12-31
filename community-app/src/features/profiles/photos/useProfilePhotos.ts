@@ -5,7 +5,10 @@ import { useT } from '@/core/i18n';
 import { getProfilePhotos, NO_PHOTOS, profilePhotosOn, type ProfilePhoto, type ProfilePhotos } from '@/core/profilePhotos';
 import { useViewAsStore } from '@/core/viewAs';
 
-/** A member's photos as this person may see them; none while the switch is off or there is no member to ask about. */
+/**
+ * A member's photos as this person may see them; none while the switch is off or there is no member to ask about. `mine` turns
+ * true only with an answer, so a member never sees "no photos yet" while theirs load or when they can't be read.
+ */
 export function useProfilePhotos(memberId: string | undefined): ProfilePhotos {
   const { viewer, account } = useViewer();
   const version = useSession((s) => s.storeVersion);

@@ -21,7 +21,6 @@ import { InviteFriendsButton } from '@/features/billing/InviteFriendsButton';
 import clsx from 'clsx';
 import { ProfilePhotos } from '@/features/profiles/photos/ProfilePhotos';
 import { useProfilePhotos } from '@/features/profiles/photos/useProfilePhotos';
-import { profilePhotosOn } from '@/core/profilePhotos';
 import { ProfileHeader } from '../profile/ProfileHeader';
 import { ProfileOverview, type ProfileTabId } from '../profile/ProfileOverview';
 import { ActivityPanel, PortfolioCards, ProjectsPanel, SkillsPanel } from '../profile/ProfilePanels';
@@ -63,7 +62,7 @@ export function StudioProfile() {
   const { data: feed } = useQuery({ queryKey: ['feed', account.id], queryFn: () => getFeed(viewer), enabled: full });
   const { data: projects = [] } = useMemberProjects(full && member && (!member.isAi || member.isDemo) ? member : undefined);
   const cover = useStudioPhoto('profile-cover');
-  const { photos } = useProfilePhotos(full ? member?.id : undefined);
+  const { photos, mine: myPhotos } = useProfilePhotos(full ? member?.id : undefined);
 
   if (isLoading) return <Skeleton className="h-96" />;
   if (!member) return <EmptyState page title={t('Page.notFound')} action={<ButtonLink to="/members" variant="secondary">{t('Page.browse')}</ButtonLink>} />;
@@ -85,7 +84,7 @@ export function StudioProfile() {
   const credits = sectionsOf(member, ['credits'], isOwner);
 
   // Photos (profile_photos, off to start) sit in Reels & Work, so that tab shows for them too.
-  const hasPhotos = photos.length > 0 || (isOwner && profilePhotosOn());
+  const hasPhotos = photos.length > 0 || myPhotos;
 
   // A tab shows when it has something, or to the owner so they can fill it.
   const shown: ProfileTabId[] = [
@@ -145,12 +144,12 @@ export function StudioProfile() {
       {/* One row that scrolls sideways on a phone, so the tabs stay on the first screen. */}
       <StudioTabs tabs={shown.map((id) => ({ id, label: t(`Page.tabs.${id}`) }))} current={current} onChange={setTab} label={t('Page.tabsLabel', { name: member.displayName })} scrollOnPhone />
 
-      {current === 'overview' && <div {...panel('overview')}>{!isOwner && <EngagementCard memberId={member.id} className="mb-5" />}{!bannerBlendOn() && <PinnedBadges memberId={member.id} className="mb-5" />}<ProfileChapters memberId={member.id} isOwner={isOwner} className="mb-5" /><ProfileOverview member={member} isOwner={isOwner} editTo={editTo} projects={projects} onTab={setTab} canArrange={canEdit} hideLinksOnPhone={bannerV2} startArranging={params.get('arrange') === '1'} /><ProfilePhotos member={member} isOwner={isOwner} view="preview" onSeeAll={() => setTab('work')} className="mt-5" /></div>}
+      {current === 'overview' && <div {...panel('overview')}>{!isOwner && <EngagementCard memberId={member.id} className="mb-5" />}{!bannerBlendOn() && <PinnedBadges memberId={member.id} className="mb-5" />}<ProfileChapters memberId={member.id} isOwner={isOwner} className="mb-5" /><ProfileOverview member={member} isOwner={isOwner} editTo={editTo} projects={projects} onTab={setTab} canArrange={canEdit} hideLinksOnPhone={bannerV2} startArranging={params.get('arrange') === '1'} /><ProfilePhotos member={member} view="preview" onSeeAll={() => setTab('work')} className="mt-5" /></div>}
       {current === 'projects' && <div {...panel('projects')}><ProjectsPanel projects={projects} isOwner={isOwner} /></div>}
       {current === 'work' && (
         <div {...panel('work')}>
           {(work.sections.length > 0 || !hasPhotos) && <PortfolioCards member={member} sections={work.sections} emptyText={<p className="text-sm text-text/85">{t('Page.noWork')}</p>} />}
-          <ProfilePhotos member={member} isOwner={isOwner} view="all" className={clsx(work.sections.length > 0 && 'mt-5')} />
+          <ProfilePhotos member={member} view="all" className={clsx(work.sections.length > 0 && 'mt-5')} />
         </div>
       )}
       {current === 'credits' && (
