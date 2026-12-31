@@ -15,13 +15,13 @@ const sizes = () => (test.info().project.name === 'phone'
   : [{ width: 1280, height: 900 }, { width: 1512, height: 900 }]);
 
 /** Persian switched on for the preview and picked, by a member in Settings or by a visitor in this browser. */
-async function use(page: Page, lang: 'fa' | 'en' | 'es', accountId = 'member', offered = true, modules: Record<string, boolean> = {}) {
+async function use(page: Page, lang: string, accountId = 'member', offered = true, modules: Record<string, boolean> = {}) {
   await page.addInitScript(([code, account, on, more]) => {
     if (localStorage.getItem('e2e-ready') === code) return;
     localStorage.setItem('e2e-ready', code);
     localStorage.setItem('ifc-demo-session', JSON.stringify({ state: { accountId: account, joinedMemberId: null }, version: 0 }));
     localStorage.setItem('ifc-demo-admin-v1', JSON.stringify({ modules: { languages: true, ...more } }));
-    localStorage.setItem('ifc-demo-languages-v1', JSON.stringify({ enabled: ['en', 'es', 'fr', 'pt', ...(on ? ['fa'] : [])], autoTranslate: false, byMember: { 'm-maya': { language: code, autoTranslate: false }, 'm-joseph': { language: code, autoTranslate: false } } }));
+    localStorage.setItem('ifc-demo-languages-v1', JSON.stringify({ enabled: [...new Set(['en', 'es', 'fr', 'pt', ...(on ? ['fa', code] : [])])], autoTranslate: false, byMember: { 'm-maya': { language: code, autoTranslate: false }, 'm-joseph': { language: code, autoTranslate: false } } }));
     localStorage.setItem('ifc-language', code);
   }, [lang, accountId, offered, modules] as const);
 }
@@ -181,21 +181,31 @@ test('the video type menu is in Persian, and what a member picks shows under the
   }
 });
 
-for (const lang of ['fa', 'es'] as const) {
+const LAST_CARD = { fa: ['فعلاً به انگلیسی هستند', 'ادامه'], es: ['están en inglés', 'Continuar'], de: ['auf Englisch', 'Weiter'], ru: ['на английском', 'Продолжить'] } as const;
+for (const [lang, [words, next]] of Object.entries(LAST_CARD)) {
   test(`the last Kindness Code card says what is still in English, and fits the screen (${lang})`, async ({ page }) => {
     await use(page, lang, 'member', true, { code_of_conduct: true, kindness_cards_split: true });
     await page.goto('/connections');
     const dialog = page.getByRole('dialog').filter({ has: page.getByTestId('kc-photo') });
-    const line = dialog.getByText(lang === 'fa' ? 'فعلاً به انگلیسی هستند' : 'están en inglés');
+    const line = dialog.getByText(words);
     await page.evaluate(() => document.fonts.ready);
     for (let i = 0; i < 3; i++) {
       await expect(line).toHaveCount(0);
-      await dialog.getByRole('button', { name: lang === 'fa' ? 'ادامه' : 'Continuar', exact: true }).click();
+      await dialog.getByRole('button', { name: next, exact: true }).click();
     }
     await expect(line).toBeVisible();
     await settled(page);
     expect(await dialog.evaluate((d) => d.scrollHeight - d.clientHeight)).toBeLessThanOrEqual(0);
+<<<<<<< HEAD
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/kindness-${lang}-${test.info().project.name}.jpg`, type: 'jpeg', quality: 45 });
+=======
+    // The agree button stays inside the card, with the card's own margin beside it.
+    const card = (await dialog.locator('.kc-screen').boundingBox())!;
+    const agree = (await dialog.locator('button[type="submit"]').boundingBox())!;
+    expect(agree.x).toBeGreaterThanOrEqual(card.x + 8);
+    expect(agree.x + agree.width).toBeLessThanOrEqual(card.x + card.width - 8);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/kindness-${lang}-${test.info().project.name}.png` });
+>>>>>>> agent/claude-duet/lang-016-persian
   });
 }
 

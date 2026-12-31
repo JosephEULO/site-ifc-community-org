@@ -348,8 +348,9 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
         )}
       </section>
 
-      {/* The footer: Back on the left, the dashes and "n of 4" in the middle, Continue (or the agree button) on the right. */}
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-t border-white/15 bg-black/25 px-5 py-4 sm:gap-3 sm:px-11 sm:py-6">
+      {/* The footer: Back on the left, the dashes and "n of 4" in the middle, Continue (or the agree button) on the right.
+          The agree words are long in some languages: on a phone they take two lines rather than run off the card. */}
+      <div className={`grid ${isLast ? 'grid-cols-[auto_1fr_auto] sm:grid-cols-[1fr_auto_1fr]' : 'grid-cols-[1fr_auto_1fr]'} items-center gap-2 border-t border-white/15 bg-black/25 px-5 py-4 sm:gap-3 sm:px-11 sm:py-6`}>
         <div className="flex">
           {step > 0 && (
             <button type="button" onClick={() => go(step - 1)}
@@ -362,7 +363,7 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
         <div className="flex justify-end">
           {isLast ? (
             <button type="submit" form={agreeFormId} disabled={!agreement.ticked || agreement.busy}
-              className="inline-flex items-center gap-2.5 whitespace-nowrap rounded-xl bg-[var(--kc-gold)] px-4 py-3 text-[15px] font-bold text-[#141006] transition hover:brightness-110 active:brightness-95 disabled:cursor-not-allowed disabled:opacity-55 sm:px-7 sm:py-3.5 sm:text-lg">
+              className="inline-flex items-center gap-2.5 rounded-xl text-start sm:whitespace-nowrap bg-[var(--kc-gold)] px-4 py-3 text-[15px] font-bold text-[#141006] transition hover:brightness-110 active:brightness-95 disabled:cursor-not-allowed disabled:opacity-55 sm:px-7 sm:py-3.5 sm:text-lg">
               {agreement.busy ? t('Agree.saving') : <>{t(updated ? 'Agree.agree' : 'Steps.agreeJoin')}<LineIcon d={ICON.right} className="size-[18px]" /></>}
             </button>
           ) : (
