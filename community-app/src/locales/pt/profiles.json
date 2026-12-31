@@ -144,6 +144,13 @@
     "use": "Usar estes",
     "preview": "Prévia do vídeo, {{item}}"
   },
+  "ReelKind": {
+    "label": "Tipo de vídeo",
+    "own": "Escrever o seu…",
+    "ownLabel": "Com suas palavras",
+    "ownExample": "Reel de lutas",
+    "ownHelp": "Até {{max}} caracteres. Se ficar vazio, aparece “{{name}}”."
+  },
   "PortfolioSectionEditor": {
     "count": "{{count}} de {{max}}",
     "mockMedia": "Mídia simulada",

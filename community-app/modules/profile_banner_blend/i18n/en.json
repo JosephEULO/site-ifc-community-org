@@ -1,0 +1,34 @@
+{
+  "module": {
+    "label": "Profile banner: badge row and connections",
+    "description": "Changes how the member banner (New profile banner, which must be on) is laid out: one row for badges, Founding Member and festival laurels, a line with how many connections a member has and their faces, and one gold button. Signed-in members then see who a member is connected with, which until now only the two people could; each member can hide theirs in Settings, Privacy. Visitors never see connections. Needs its database update first. Starts off."
+  },
+  "banner": {
+    "connections_one": "connection",
+    "connections_other": "connections",
+    "faces": "Some of {{name}}’s connections",
+    "hiddenToOthers": "Only you see this",
+    "awards": "Badges and laurels",
+    "featured": "Featured",
+    "earned": "Earned {{date}}",
+    "joinedBefore": "Joined before 2027",
+    "seeAll": "See all {{count}}",
+    "seeAllLabel": "See all {{count}} badges and laurels",
+    "details": "Details",
+    "firstBadge": "Your first badge: {{badge}}",
+    "pinTitle": "Show a badge here",
+    "pinHint": "Pin one of your badges on Home, and it shows on your banner.",
+    "share": "Share",
+    "shareLabel": "Share {{name}}’s profile"
+  },
+  "sheet": {
+    "laurels": "Festival laurels",
+    "summary": "What {{name}} has earned and shows on their profile."
+  },
+  "settings": {
+    "title": "Show my connections",
+    "on": "Signed-in members see who you’re connected with, on your profile banner and theirs. Visitors never do.",
+    "off": "Nobody else sees who you’re connected with, and you don’t show on other members’ banners.",
+    "failed": "That didn’t save. Try again."
+  }
+}

@@ -144,6 +144,13 @@
     "use": "Usar estos",
     "preview": "Vista previa del video, {{item}}"
   },
+  "ReelKind": {
+    "label": "Tipo de video",
+    "own": "Escribir el tuyo…",
+    "ownLabel": "Con tus palabras",
+    "ownExample": "Reel de peleas",
+    "ownHelp": "Hasta {{max}} caracteres. Si lo dejas vacío, se muestra «{{name}}»."
+  },
   "PortfolioSectionEditor": {
     "count": "{{count}} de {{max}}",
     "mockMedia": "Contenido simulado",

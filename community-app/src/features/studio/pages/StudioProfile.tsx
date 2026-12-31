@@ -12,6 +12,8 @@ import type { Member } from '@/core/types';
 import { ButtonLink, EmptyState, Skeleton } from '@/design-system';
 import { goldButton, outlineButton, StudioCard, StudioTabs, useStudioPhoto } from '../kit';
 import { isModuleOn } from '@/core/api';
+import { bannerBlendOn } from '@/core/profileBanner/blend';
+import { VisitorBanner } from '../../profiles/banner/VisitorBanner';
 import { ProfileBannerV2 } from '../../profiles/banner/ProfileBannerV2';
 import { ConnectButton } from '@/features/connections/ConnectButton';
 import { MessageButton } from '@/features/collab/MessageButton';
@@ -136,7 +138,7 @@ export function StudioProfile() {
       {/* One row that scrolls sideways on a phone, so the tabs stay on the first screen. */}
       <StudioTabs tabs={shown.map((id) => ({ id, label: t(`Page.tabs.${id}`) }))} current={current} onChange={setTab} label={t('Page.tabsLabel', { name: member.displayName })} scrollOnPhone />
 
-      {current === 'overview' && <div {...panel('overview')}>{!isOwner && <EngagementCard memberId={member.id} className="mb-5" />}<PinnedBadges memberId={member.id} className="mb-5" /><ProfileChapters memberId={member.id} isOwner={isOwner} className="mb-5" /><ProfileOverview member={member} isOwner={isOwner} editTo={editTo} projects={projects} onTab={setTab} canArrange={canEdit} hideLinksOnPhone={bannerV2} startArranging={params.get('arrange') === '1'} /></div>}
+      {current === 'overview' && <div {...panel('overview')}>{!isOwner && <EngagementCard memberId={member.id} className="mb-5" />}{!bannerBlendOn() && <PinnedBadges memberId={member.id} className="mb-5" />}<ProfileChapters memberId={member.id} isOwner={isOwner} className="mb-5" /><ProfileOverview member={member} isOwner={isOwner} editTo={editTo} projects={projects} onTab={setTab} canArrange={canEdit} hideLinksOnPhone={bannerV2} startArranging={params.get('arrange') === '1'} /></div>}
       {current === 'projects' && <div {...panel('projects')}><ProjectsPanel projects={projects} isOwner={isOwner} /></div>}
       {current === 'work' && (
         <div {...panel('work')}>
@@ -161,9 +163,12 @@ export function StudioProfile() {
  */
 function VisitorCard({ member }: { member: Member }) {
   const { t } = useT('studioProfile');
+  const cover = useStudioPhoto('profile-cover');
   return (
     <div className="flex flex-col gap-5">
-      <ProfileHeader member={member} isOwner={false} canEditProfile={false} superAdmin={false} cardOnly />
+      {bannerBlendOn()
+        ? <VisitorBanner member={member} fallbackBanner={cover.src} />
+        : <ProfileHeader member={member} isOwner={false} canEditProfile={false} superAdmin={false} cardOnly />}
       <StudioCard as="section" aria-labelledby="sign-in-title" className="flex flex-col items-start gap-4 p-6 sm:p-8">
         <h2 id="sign-in-title" className="font-display text-3xl">{t('Visitor.title')}</h2>
         <p className="max-w-xl text-text/85">{t('Visitor.body', { name: member.displayName.split(' ')[0] })}</p>

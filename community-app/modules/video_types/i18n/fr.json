@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Type de vidéo",
+    "description": "Les membres choisissent dans un menu ce qu’est chaque vidéo des travaux à la une (bande démo, bande de montage, bande de jeu, etc.) ou l’écrivent eux-mêmes. Une vidéo sans choix garde son libellé actuel. Désactivé : le menu est masqué et chaque vidéo affiche de nouveau le nom de sa section ; les choix sont conservés. Aucune modification de la base de données. Désactivé au départ."
+  }
+}

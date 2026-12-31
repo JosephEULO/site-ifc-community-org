@@ -34,7 +34,7 @@ async function withReels(page: Page, count: number) {
     const { store } = await import(/* @vite-ignore */ path) as { store: { byId(id: string): { portfolio: object }; upsert(m: object): void } };
     const maya = store.byId('m-maya');
     store.upsert({ ...maya, portfolio: { ...maya.portfolio, 'demo-reel': Array.from({ length: n }, (_, i) => ({
-      id: `reel-${i}`, values: { video: 'https://youtu.be/abcDEF12345', title: i % 2 ? 'Short one' : 'A longer sample title that needs more than one line', length: '1:05' },
+      id: `reel-${i}`, values: { video: 'https://youtu.be/abcDEF12345', title: i % 2 ? 'Short one' : 'A longer sample title that needs more than one line', length: '7:18', ...(i % 2 ? { kind: 'Fight scenes, sword work and close combat' } : {}) },
     })) } });
   }, count);
   await page.reload();
@@ -44,7 +44,7 @@ async function withReels(page: Page, count: number) {
 }
 
 test('Featured Work: the words are under each video, two fit side by side when there is room, and nothing runs off the screen', async ({ page }) => {
-  await start(page);
+  await start(page, { video_types: true });
   for (const count of [1, 2, 3]) {
     const card = await withReels(page, count);
     for (const { name, width, height } of SIZES) {
@@ -62,6 +62,8 @@ test('Featured Work: the words are under each video, two fit side by side when t
           const video = (await items.nth(i).locator('iframe').boundingBox())!;
           const title = (await items.nth(i).getByRole('heading').boundingBox())!;
           expect(title.y, name).toBeGreaterThanOrEqual(video.y + video.height);
+          await expect(items.nth(i).getByRole('heading')).toContainText('(7:18)');
+          await expect(items.nth(i).getByText(i ? 'Fight scenes, sword work and close comba' : 'Demo reel', { exact: true })).toBeVisible();
           expect(video.width, name).toBeGreaterThanOrEqual(210);
         }
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), name).toBeLessThanOrEqual(1);
@@ -94,4 +96,26 @@ test('the reel form fills in the title, then the length its player tells', async
   await expect(box('Length')).toHaveValue('1:35');
   await expect(box('Title')).toHaveValue('My own title');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/reel-form-${test.info().project.name}.png` });
+});
+
+test('a member picks what a video is, or writes it, and their profile says so', async ({ page }) => {
+  await start(page, { video_types: true });
+  await page.goto('/me/edit');
+  const menu = page.getByRole('combobox', { name: /^Type of video.*Demo reel item 1$/ });
+  const own = page.getByRole('textbox', { name: /^Your own words.*Demo reel item 1$/ });
+  for (const { name, width, height } of SIZES) {
+    await test.step(name, async () => {
+      await page.setViewportSize({ width, height });
+      await menu.selectOption('Edit reel');
+      await expect(own).toHaveCount(0);
+      await menu.selectOption('Write your own…');
+      await own.fill('Fight scenes');
+      for (const box of [await menu.boundingBox(), await own.boundingBox()]) { expect(box!.width, name).toBeGreaterThanOrEqual(200); expect(box!.height, name).toBeGreaterThanOrEqual(40); }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), name).toBeLessThanOrEqual(1);
+      if (SHOTS) { await menu.scrollIntoViewIfNeeded(); await page.screenshot({ path: `${SHOTS}/reel-type-${name}-${test.info().project.name}.png` }); }
+    });
+  }
+  await page.getByRole('button', { name: 'Save profile' }).click();
+  await page.waitForURL(/\/members\//);
+  await expect(page.getByRole('region', { name: 'Featured Work' }).getByText('Fight scenes', { exact: true })).toBeVisible();
 });
