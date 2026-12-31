@@ -195,3 +195,8 @@ Example (illustrative): P2-004 | branch [actual] | tests pending | next agent mu
 - New kit module beta_admin (Pilot desk, build step 8), switch off. Tester of the Phase month = builder_rewards level tester_of_phase.
 - BUILD-LOG.md and CURRENT-STATUS.md are left to the build log keeper (Dec 30 coordination rule).
 - Not done: real-browser check of the page; Admin link to /admin/pilot-desk (asked the integration lead); owner's OK for merge, migrations 0090 and 0390, switches.
+
+## 2026-12-31T02:22:00-05:00 | Claude Duet | SIDEMENU-002 + REFERRAL-CREDIT-001 | branch agent/claude-duet/menu-bubbles-invite-credit-1hzvuo
+- Both fixes from the Dec 30 independent review are built and recorded; draft pull request, not merged, not released. No database, switch or other-repository change.
+- Next: independent review of the exact commit, then the owner's OK to merge and release. The invite credit also needs the main site's `invite-welcome` on (site-ifc-landing-org pull request 48).
+- Open: the two small faults behind the five failing browser tests (BROWSERTESTS-001) and the low notes (REVIEW-CLEANUP-001), each waiting for the owner's OK. Not checked: real phones, Safari, live pages. CURRENT-STATUS.md left alone: nothing live changed. The memory vault was not read or written by this session.
