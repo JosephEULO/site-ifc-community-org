@@ -48,7 +48,7 @@ export function TryIt({ api }: { api: Api }) {
       {turns.length === 0 && (
         <div className="flex flex-col gap-2">
           <p className="text-sm font-medium">{t('try.examples')}</p>
-          <div className="flex flex-wrap gap-2">{EXAMPLES.map((k) => <Button key={k} type="button" size="sm" variant="secondary" disabled={asking} onClick={() => void ask(t(`examples.${k}`))}>{t(`examples.${k}`)}</Button>)}</div>
+          <div className="flex flex-wrap gap-2">{EXAMPLES.map((k) => <Button key={k} type="button" size="sm" variant="secondary" className="as-written" disabled={asking} onClick={() => void ask(t(`examples.${k}`))}>{t(`examples.${k}`)}</Button>)}</div>
         </div>
       )}
       <ol className="flex flex-col gap-4" aria-live="polite">
@@ -72,7 +72,7 @@ export function TryIt({ api }: { api: Api }) {
       <form className="flex max-w-2xl flex-col gap-2" onSubmit={(e) => { e.preventDefault(); void ask(); }}>
         <label className="text-sm font-medium" htmlFor={id}>{t('try.label')}</label>
         <textarea id={id} ref={box} rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder={t('try.example')}
-          className="rounded-lg border border-line bg-surface px-3 py-2 text-text" />
+          className="as-written rounded-lg border border-line bg-surface px-3 py-2 text-text" />
         <div><Button type="submit" disabled={asking}>{t(asking ? 'try.asking' : 'try.ask')}</Button></div>
       </form>
     </div>
