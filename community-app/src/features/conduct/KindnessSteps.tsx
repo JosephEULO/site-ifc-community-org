@@ -186,7 +186,8 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
   const go = (n: number) => { stop(); moved.current = true; setStep(n); };
 
   // The footer's progress: four dashes (done and current ones gold) and "n of 4 · 1 min read" ("4 of 4" on the last card);
-  // decorative, as the live "Step n of 4" says it. On a phone the words sit above the dashes.
+  // decorative, as the live "Step n of 4" says it. On a phone the words sit above the dashes,
+  // and break before the dot where a language needs the room, so Continue stays inside the card.
   const progress = (
     <div className="flex flex-col-reverse items-center gap-1.5 sm:flex-row sm:gap-4">
       <ol aria-hidden="true" className="flex gap-1.5 sm:gap-2">
@@ -194,9 +195,9 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
           <li key={i} className={`h-[3px] w-4 rounded-full sm:h-1 sm:w-6 ${i === step || (step === TOTAL - 1) ? 'bg-[var(--kc-gold)]' : 'bg-white/20'}`} />
         ))}
       </ol>
-      <span aria-hidden="true" className="whitespace-nowrap text-xs text-[var(--kc-muted)] sm:text-sm">
-        <span>{t('Steps.count', { step: step + 1, total: TOTAL })}</span>
-        {step < TOTAL - 1 && <span> · {t('Steps.readTime')}</span>}
+      <span aria-hidden="true" className="text-center text-xs text-[var(--kc-muted)] sm:whitespace-nowrap sm:text-sm">
+        <span className="whitespace-nowrap">{t('Steps.count', { step: step + 1, total: TOTAL })}</span>
+        {step < TOTAL - 1 && <>{' '}<span className="whitespace-nowrap">· {t('Steps.readTime')}</span></>}
       </span>
     </div>
   );
