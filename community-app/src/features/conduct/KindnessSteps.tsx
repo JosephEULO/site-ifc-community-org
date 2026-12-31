@@ -356,7 +356,7 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
         <div className="flex">
           {step > 0 && (
             <button type="button" onClick={() => go(step - 1)}
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg py-2 pe-2 text-[15px] font-bold transition-colors hover:text-[var(--kc-gold)] sm:gap-2.5 sm:text-lg">
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg py-2 pe-2 max-[23.7rem]:pe-0 text-[15px] font-bold transition-colors hover:text-[var(--kc-gold)] sm:gap-2.5 sm:text-lg">
               <LineIcon d={ICON.left} className="size-[18px]" />{t('Steps.back')}
             </button>
           )}
