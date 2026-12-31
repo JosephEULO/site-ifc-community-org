@@ -1,7 +1,8 @@
 {
   "Picker": {
     "label": "Sprache",
-    "notSaved": "Deine Sprache wird hier angezeigt, konnte aber nicht in deinem Konto gespeichert werden. Versuch es noch mal."
+    "notSaved": "Deine Sprache wird hier angezeigt, konnte aber nicht in deinem Konto gespeichert werden. Versuch es noch mal.",
+    "stillEnglish": "Unsere Richtlinien, der vollständige Freundlichkeitskodex und einige E-Mails, zum Beispiel mit Anmeldecodes, sind vorerst auf Englisch."
   },
   "Settings": {
     "title": "Sprache",

@@ -68,6 +68,13 @@ describe('the picker', () => {
     await waitFor(() => expect(currentLanguage()).toBe('pt'));
     const viewer = buildViewer('m-maya');
     await waitFor(async () => expect((await getMyLanguage(viewer))?.language).toBe('pt'));
+    // What stays in English is said once another language shows, and only then.
+    expect(await screen.findByText(/estão em inglês/)).toBeInTheDocument();
+    await user.selectOptions(screen.getByRole('combobox', { name: /Idioma/ }), 'en');
+    await waitFor(() => expect(currentLanguage()).toBe('en'));
+    expect(screen.queryByText(/in English for now/)).toBeNull();
+    await user.selectOptions(screen.getByRole('combobox', { name: /Language/ }), 'pt');
+    await waitFor(async () => expect((await getMyLanguage(viewer))?.language).toBe('pt'));
     await user.click(await screen.findByRole('switch', { name: 'Traduzir publicações automaticamente' }));
     await waitFor(async () => expect((await getMyLanguage(viewer))?.autoTranslate).toBe(false));
   });

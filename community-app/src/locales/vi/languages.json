@@ -1,7 +1,8 @@
 {
   "Picker": {
     "label": "Ngôn ngữ",
-    "notSaved": "Trang đang hiển thị bằng ngôn ngữ của bạn, nhưng chưa lưu được vào tài khoản. Hãy thử lại."
+    "notSaved": "Trang đang hiển thị bằng ngôn ngữ của bạn, nhưng chưa lưu được vào tài khoản. Hãy thử lại.",
+    "stillEnglish": "Hiện tại, các chính sách, toàn văn Bộ Quy tắc Tử tế và một số email, như email mã đăng nhập, vẫn bằng tiếng Anh."
   },
   "Settings": {
     "title": "Ngôn ngữ",

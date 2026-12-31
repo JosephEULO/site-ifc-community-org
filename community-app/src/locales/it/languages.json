@@ -1,7 +1,8 @@
 {
   "Picker": {
     "label": "Lingua",
-    "notSaved": "Qui vedi la tua lingua, ma non è stato possibile salvarla nel tuo account. Riprova."
+    "notSaved": "Qui vedi la tua lingua, ma non è stato possibile salvarla nel tuo account. Riprova.",
+    "stillEnglish": "Per ora i nostri documenti legali, il testo completo del Codice della Gentilezza e alcune email, come quelle con i codici di accesso, sono in inglese."
   },
   "Settings": {
     "title": "Lingua",

@@ -1,7 +1,8 @@
 {
   "Picker": {
     "label": "Idioma",
-    "notSaved": "Tu idioma se muestra aquí, pero no se pudo guardar en tu cuenta. Inténtalo de nuevo."
+    "notSaved": "Tu idioma se muestra aquí, pero no se pudo guardar en tu cuenta. Inténtalo de nuevo.",
+    "stillEnglish": "Por ahora, nuestras políticas, el Kindness Code completo y algunos correos, como los de códigos para entrar, están en inglés."
   },
   "Settings": {
     "title": "Idioma",
