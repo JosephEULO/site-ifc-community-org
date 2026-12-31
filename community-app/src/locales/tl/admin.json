@@ -547,6 +547,10 @@
       "label": "Site ng IndieMDb",
       "description": "Ang IndieMDb film database. Naka-on bilang default. Hindi pa ito tumatawag sa data service, kaya walang epekto ang switch na ito hanggang mangyari iyon; pagkatapos, kapag naka-off, tinatanggihan ang bawat tawag mula sa site na iyon."
     },
+    "app_actors_studio": {
+      "label": "App na Actors Studio",
+      "description": "Ang Actors Studio (actorsstudio.theindiefilmcollective.org) ay app para sa mga aktor; Line Learner ang unang tool nito. Hiwalay ito sa Studio site at sa Actors’ Studio Room. Kapag naka-on: puwedeng mag-sign in dito ang mga miyembro gamit ang account nila sa komunidad. Kapag naka-off: tinatanggihan ng data service ang bawat tawag mula rito; walang nade-delete. Naka-off sa simula."
+    },
     "front_site": {
       "label": "Panel ng front site",
       "description": "Admin, Front site: isang switch para sa bawat seksyon ng pampublikong front site (www.theindiefilmcollective.org), mula sa Ang aming layunin hanggang sa Sumali. Kapag in-off ito, ang panel lang ang itinatago; pinapanatili ng front site ang huling na-save na mga pinili. Naka-on sa simula."

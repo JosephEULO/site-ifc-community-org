@@ -530,6 +530,10 @@
       "label": "IndieMDb 网站",
       "description": "IndieMDb 电影数据库。默认开启。它目前还没有向数据服务发送请求，因此这个开关暂时不起作用；接通之后，关闭开关会拒绝来自该网站的所有请求。"
     },
+    "app_actors_studio": {
+      "label": "Actors Studio 应用",
+      "description": "Actors Studio（actorsstudio.theindiefilmcollective.org）是面向演员的应用，Line Learner 是它的第一个工具。它与 Studio 网站以及 Actors’ Studio 房间相互独立。开启时：成员可以用自己的社区账号登录。关闭时：数据服务会拒绝来自该应用的所有请求；不会删除任何内容。默认关闭。"
+    },
     "front_site": {
       "label": "公开网站面板",
       "description": "“管理后台 › 公开网站”：公开网站（www.theindiefilmcollective.org）从“我们的宗旨”到“加入”的每个版块各有一个开关。关闭此项只会隐藏这个面板；公开网站会保留上次保存的选择。默认开启。"

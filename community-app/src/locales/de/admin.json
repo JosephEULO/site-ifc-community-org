@@ -547,6 +547,10 @@
       "label": "IndieMDb-Website",
       "description": "Die Filmdatenbank IndieMDb. Standardmäßig an. Sie ruft den Datendienst noch nicht auf, deshalb hat dieser Schalter bis dahin keine Wirkung. Danach gilt: Aus lehnt jeden Aufruf dieser Website ab."
     },
+    "app_actors_studio": {
+      "label": "App Actors Studio",
+      "description": "Das Actors Studio (actorsstudio.theindiefilmcollective.org) ist eine App für Schauspielende; Line Learner ist ihr erstes Werkzeug. Sie ist unabhängig von der Studio-Website und vom Raum Actors’ Studio. An: Mitglieder können sich dort mit ihrem Community-Konto anmelden. Aus: Der Datendienst lehnt jeden Aufruf dieser App ab, es wird nichts gelöscht. Anfangs ausgeschaltet."
+    },
     "front_site": {
       "label": "Bereich „Öffentliche Website“",
       "description": "Admin, Öffentliche Website: ein Schalter für jeden Abschnitt der öffentlichen Website (www.theindiefilmcollective.org), von „Wofür wir da sind“ bis „Beitreten“. Beim Ausschalten wird nur dieser Bereich ausgeblendet, die öffentliche Website behält die zuletzt gespeicherte Auswahl. Anfangs eingeschaltet."

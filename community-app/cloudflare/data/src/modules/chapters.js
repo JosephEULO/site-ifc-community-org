@@ -34,7 +34,7 @@ export const CHAPTER_LANGUAGES = Object.freeze([...FIRST_LANGUAGES, 'zh', 'ja', 
 export const RESERVED_SUBDOMAINS = Object.freeze([
   'www', 'api', 'api-dev', 'api-staging', 'app', 'admin', 'community', 'staging', 'dev', 'mail', 'email', 'smtp', 'festival',
   'festivals', 'lab', 'help', 'support', 'status', 'cdn', 'media', 'static', 'assets', 'auth', 'login', 'blog', 'shop', 'docs',
-  'ns1', 'ns2',
+  'ns1', 'ns2', 'actorsstudio',
 ]);
 /** The pages a chapter's site can switch on or off, by the site's menu id (src/core/modules/registry.ts). */
 export const CHAPTER_MODULE_IDS = Object.freeze([
