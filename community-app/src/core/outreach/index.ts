@@ -22,6 +22,7 @@ export const cancelNewsletter = api.cancelNewsletter;
 export const myNewsletter = api.myNewsletter;
 export const setNewsletterOptIn = api.setNewsletterOptIn;
 export const unsubscribeNewsletter = api.unsubscribeNewsletter;
+export const unsubscribeNoticeEmails = api.unsubscribeNoticeEmails;
 export const newsletterSignupConfig = api.newsletterSignupConfig;
 export const signUpForNewsletter = api.signUpForNewsletter;
 export const confirmNewsletterSignup = api.confirmNewsletterSignup;

@@ -7,6 +7,7 @@
 import { teenSwitchRefusal } from './teen.js';
 import { SEEDED_OFF } from '../moduleGate.js';
 import { MODULE_CATALOG } from '../moduleCatalog.js';
+import { appStartsOff } from '../apps.js';
 import { anyone, superAdmin } from '../policies.js';
 import { serviceModuleReady } from './services.js';
 import { appleSetUp } from './signinMore.js';
@@ -131,9 +132,9 @@ const SERVICE_MODULE_NEEDS = {
   realtime_video: 'Save the Cloudflare Realtime app ID and app secret in Admin, API keys first.',
 };
 
-// Switches that read columns their own migration adds (0091, FOUNDER-001). Turned on before it, settings saves and handle
+// Switches that read columns their own migration adds (0091, FOUNDER-001; 0079, NOTICE-001). Turned on before it, settings saves and handle
 // changes would fail, so they wait for their row, which the same migration makes. Off is refused too: it would make the row.
-const NEEDS_MIGRATION_FIRST = new Set(['quiet_online_dot', 'chat_icon_setting', 'handle_choice']);
+const NEEDS_MIGRATION_FIRST = new Set(['quiet_online_dot', 'chat_icon_setting', 'handle_choice', 'member_notice_emails']);
 
 /** setCommunityModule: "super-admin switches modules", with the triggers on community_modules: guard_service_module
  *  (a free service needs its keys saved first), audit_settings ("Turned on/off <id>") and demo_guides_follow_module. */
@@ -144,9 +145,10 @@ async function setCommunityModule({ env, actor, params, request }) {
     if (!/^[a-z][a-z0-9_]{1,59}$/.test(id)) refuse('Unknown module.');
     const row = await env.DB.prepare('select enabled from community_modules where id = ?1').bind(id).first();
     // A missing row reads as on (private.module_on), except Demo content, which reads as off (private.demo_on), and a
-    // switch seeded off by a migration (moduleGate.js SEEDED_OFF), whose routes stay closed until its row exists. So
-    // turning one of those on with no row is a real change: it is audited, and the teen interlock below sees it.
-    const was = row ? row.enabled === 1 : !(id === 'demo_content' || SEEDED_OFF.has(id));
+    // switch seeded off by a migration (moduleGate.js SEEDED_OFF), whose routes stay closed until its row exists, and a
+    // satellite app that starts off (apps.js). So turning one of those on with no row is a real change: it is audited,
+    // and the teen interlock below sees it.
+    const was = row ? row.enabled === 1 : !(id === 'demo_content' || SEEDED_OFF.has(id) || appStartsOff(id));
     const next = Boolean(on);
     if (!row && NEEDS_MIGRATION_FIRST.has(id)) refuse('This switch needs its database update first.');
     // guard_service_module: a free service is switched on only with its keys saved (a missing row counts as off here).

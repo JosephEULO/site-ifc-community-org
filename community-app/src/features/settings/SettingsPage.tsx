@@ -12,6 +12,7 @@ import { OutreachSettings } from '@/features/outreach/OutreachSettings';
 import { Button, ButtonLink, EmptyState, ErrorList, Icon, MockBadge, PageHeader, Skeleton, Switch, inputClass } from '@/design-system';
 import { useRefreshSession } from '../account/SessionSync';
 import { DataSection, SignInSection } from './AccountSections';
+import { ShowConnectionsRow } from './ShowConnectionsRow';
 import { Row, Section, selectClass } from './SettingsParts';
 import { BlockedMembers } from '@/features/collab/MessagesPage';
 import { ACCENTS, DEFAULT_ACCENT, useAccentPickerShown } from '@/core/settings/accent';
@@ -156,8 +157,9 @@ const AUDIENCES: Audience[] = ['everyone', 'shared', 'nobody'];
 function NotificationsSection({ settings, save }: { settings: MemberSettings; save: (patch: (s: MemberSettings) => MemberSettings) => void }) {
   const { t } = useT('settings');
   const n = settings.notifications;
-  const set = (key: keyof Omit<MemberSettings['notifications'], 'digest'>) => (v: boolean) => save((s) => ({ ...s, notifications: { ...s.notifications, [key]: v } }));
+  const set = (key: keyof Omit<MemberSettings['notifications'], 'digest' | 'reachedOut'>) => (v: boolean) => save((s) => ({ ...s, notifications: { ...s.notifications, [key]: v } }));
   const digestId = useId();
+  const reachedOutId = useId();
   const L = (k: string) => t(`NotificationsSection.${k}`);
   return (
     <Section anchor="notifications" title={L('title')} description={L('description')} badge={<MockBadge>{L('badge')}</MockBadge>}>
@@ -176,6 +178,17 @@ function NotificationsSection({ settings, save }: { settings: MemberSettings; sa
           <option value="off">{L('digestOff')}</option>
         </select>
       </Row>
+      {/* member_notice_emails (NOTICE-001): hidden while the switch is off, and the choice is kept. */}
+      {isModuleOn('member_notice_emails') && (
+        <Row label={L('reachedOut')} hint={L('reachedOutHint')}>
+          <label htmlFor={reachedOutId} className="sr-only">{L('reachedOut')}</label>
+          <select id={reachedOutId} value={n.reachedOut} onChange={(e) => save((s) => ({ ...s, notifications: { ...s.notifications, reachedOut: e.target.value as MemberSettings['notifications']['reachedOut'] } }))} className={selectClass}>
+            <option value="all">{L('reachedOutAll')}</option>
+            <option value="no_likes">{L('reachedOutNoLikes')}</option>
+            <option value="off">{L('digestOff')}</option>
+          </select>
+        </Row>
+      )}
     </Section>
   );
 }
@@ -224,6 +237,7 @@ function PrivacySection({ settings, save }: { settings: MemberSettings; save: (p
       <Row label={L('blocked')} hint={L('blockedHint')}><BlockedMembers /></Row>
       <Row label={L('showLocation')}><Switch label={L('showLocation')} checked={p.showLocation} onChange={(v) => setP('showLocation', v)} /></Row>
       <Row label={L('showOnline')}><Switch label={L('showOnline')} checked={p.showOnline} onChange={(v) => setP('showOnline', v)} /></Row>
+      <ShowConnectionsRow />
     </Section>
   );
 }
@@ -246,12 +260,13 @@ function useAccountSettings(member: Member, loaded: MemberSettings) {
 
   const save = (patch: (s: MemberSettings) => MemberSettings) => {
     const next = patch(settings);
+    const changed = { reachedOut: next.notifications.reachedOut !== settings.notifications.reachedOut };
     setSettings(next);
     setErrors([]);
     setStatus('saving');
     keepInBrowser(member.id, (s) => ({ ...s, theme: next.theme, accent: next.accent }));
     queue.current = queue.current.then(async () => {
-      const result = await saveMySettings(viewer, next);
+      const result = await saveMySettings(viewer, next, changed);
       if (result.ok) {
         lastSaved.current = result.value;
         // The online dot and the chat button read this browser's copy on every page: keep it in step with the account.

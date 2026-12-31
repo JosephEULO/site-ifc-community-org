@@ -77,6 +77,15 @@
     "button": "Unsubscribe",
     "askBody": "You’ll stop getting the Indie Film Collective newsletter. Nothing else changes."
   },
+  "NoticeUnsubscribe": {
+    "askTitle": "Stop these emails?",
+    "askBody": "You won’t get an email when someone messages you, asks to connect, comments or likes something of yours. You’ll still see it all on the site.",
+    "button": "Stop these emails",
+    "working": "Stopping…",
+    "doneTitle": "Done. No more of these emails",
+    "doneBody": "Everything still waits for you on the site, and you can turn the emails back on in Settings anytime.",
+    "brokenBody": "It may be incomplete. Try the link from the email again, or turn these emails off in Settings, under Notifications."
+  },
   "OutreachSettings": {
     "notReady": "Phone and browser notifications aren’t ready yet. Try again later.",
     "unsupported": "This browser can’t show notifications. On an iPhone, add the site to your Home Screen first (Share, Add to Home Screen), then open it from there.",

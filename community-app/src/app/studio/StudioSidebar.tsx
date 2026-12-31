@@ -14,7 +14,7 @@ import { useT } from '@/core/i18n';
 import { adminStore } from '@/core/api/adminStore';
 import { useLayoutStore } from '@/core/layout';
 import { useNavHint } from '@/features/tour/NavHint';
-import { groupedStudioMenu, STUDIO_LABELS, studioActiveId, studioMenuGroups, type StudioMenuVariant } from './studioMenu';
+import { groupedStudioMenu, STUDIO_LABELS, studioActiveId, studioMenuGroups, withoutTabs, type StudioMenuVariant } from './studioMenu';
 
 function useCounts() {
   const { viewer, account } = useViewer();
@@ -67,7 +67,8 @@ function StudioItem({ module, active, badge, badgeLabel, dot, onNavigate }: { mo
 }
 
 /** The Studio layout's side menu: logo, then the menu in Joey's order, in groups split by thin rules. */
-export function StudioNav({ modules, activeId, label, onNavigate, variant = 'desktop' }: { modules: FeatureModule[]; activeId: string | undefined; label?: string; onNavigate?: () => void; variant?: StudioMenuVariant }) {
+/** `tabIds`: on a phone, the tab bar's pages, left out of More because they are already one tap away (pass all `modules`). */
+export function StudioNav({ modules, activeId, label, onNavigate, variant = 'desktop', tabIds = [] }: { modules: FeatureModule[]; activeId: string | undefined; label?: string; onNavigate?: () => void; variant?: StudioMenuVariant; tabIds?: readonly string[] }) {
   const { viewer } = useViewer();
   const { t } = useT('studio');
   const counts = useCounts();
@@ -87,9 +88,9 @@ export function StudioNav({ modules, activeId, label, onNavigate, variant = 'des
     </li>
   );
   if (adminStore.isModuleOn('grouped_menu')) {
-    return <GroupedNav groups={groupedStudioMenu(modules, Boolean(viewer.member), variant)} current={current} label={label ?? t('Sidebar.main')} variant={variant} item={item} />;
+    return <GroupedNav groups={withoutTabs(groupedStudioMenu(modules, Boolean(viewer.member), variant), tabIds)} current={current} label={label ?? t('Sidebar.main')} variant={variant} item={item} />;
   }
-  const groups = studioMenuGroups(modules, Boolean(viewer.member));
+  const groups = withoutTabs(studioMenuGroups(modules, Boolean(viewer.member)), tabIds);
   return (
     <nav aria-label={label ?? t('Sidebar.main')} className="flex flex-col">
       {groups.map((g, i) => (

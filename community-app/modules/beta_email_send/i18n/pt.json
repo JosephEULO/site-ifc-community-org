@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Enviar e-mails do piloto",
+    "description": "Permite ao Super Admin enviar o e-mail 7 dos Fundadores, O piloto começa, em Admin › E-mails do piloto: só com as palavras aprovadas, só para Membros Fundadores, uma vez cada um e só quando o Super Admin aperta Enviar. Desligar para os que ainda esperam. Os membros só veem o e-mail. Precisa de E-mails do piloto ligado. Começa desligado."
+  }
+}

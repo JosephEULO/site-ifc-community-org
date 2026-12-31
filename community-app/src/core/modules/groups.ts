@@ -42,7 +42,7 @@ const kitIn = (group: ModuleGroupId): CommunityModuleId[] =>
 
 const SITE_GROUPS: readonly ModuleGroup[] = [
   { id: 'everyday', label: 'Everyday', menuLabel: null,
-    moduleIds: ['discovery', 'near_me', 'messages', 'message_member_search', 'messenger_notifications_help', 'delete_notifications_messages', 'lounge_chat', 'polls', 'comment_reactions', 'docked_desktop_chat', 'messenger_chat_heads', 'messenger_group_calls', 'messenger_call_push', 'chat_icon_setting', 'chat_photos', 'message_reactions', 'read_receipts'],
+    moduleIds: ['discovery', 'near_me', 'messages', 'message_member_search', 'messenger_notifications_help', 'delete_notifications_messages', 'lounge_chat', 'polls', 'comment_reactions', 'docked_desktop_chat', 'messenger_chat_heads', 'messenger_group_calls', 'messenger_call_push', 'chat_icon_setting', 'member_notice_emails', 'chat_photos', 'message_reactions', 'read_receipts'],
     menuIds: ['feed', 'lounge', 'discover', 'near-me'] },
   { id: 'people', label: 'People',
     moduleIds: ['members', 'member_location', 'member_card_links', 'search_member_cards', 'online_dots', 'quiet_online_dot', 'talent', 'independent_crews', 'connections', 'role_colors', 'badges', 'luminary_badge', 'collective_fellow', 'founding_member_badge', 'member_score'],
@@ -60,10 +60,10 @@ const SITE_GROUPS: readonly ModuleGroup[] = [
     moduleIds: ['lab_applications', 'lab_page_look', 'film_icons', 'logo_hover', 'resources', 'distributor_report_card'],
     menuIds: ['lab', 'resources'] },
   { id: 'you', label: 'You',
-    moduleIds: ['link_hints', 'guided_tour', 'beta_builder_scorecard', 'beta_points', 'collective_plus', 'feature_suggestions', 'feedback_card', 'bug_report_v2', 'profile_required', 'handle_choice', 'saved_everything', 'member_perks', 'member_card', 'profile_banner_v2', 'report_bug', 'bug_screenshots', 'push_notifications', 'languages', 'member_accent', 'role_categories_v2', 'member_themes'],
+    moduleIds: ['link_hints', 'guided_tour', 'beta_builder_scorecard', 'beta_points', 'beta_rewards', 'collective_plus', 'feature_suggestions', 'feedback_card', 'bug_report_v2', 'profile_required', 'handle_choice', 'saved_everything', 'member_perks', 'member_card', 'profile_banner_v2', 'report_bug', 'bug_screenshots', 'push_notifications', 'languages', 'member_accent', 'role_categories_v2', 'member_themes'],
     menuIds: ['saved', 'perks', 'help', 'report-bug', 'ideas'] },
   { id: 'staff', label: 'Staff & site', menuLabel: 'Staff',
-    moduleIds: ['account_hibernation', 'member_actions', 'member_activity_page', 'staff_message_anyone', 'admin_in_profile_menu', 'admin_overview_look', 'mobile_layout_v2', 'view_as', 'member_levels_editor', 'front_site', 'app_festivals', 'app_member_cards', 'app_studio', 'app_indiemdb', 'ai_failover', 'guide_skills', 'guide_memory', 'demo_content'],
+    moduleIds: ['account_hibernation', 'member_actions', 'member_activity_page', 'staff_message_anyone', 'admin_in_profile_menu', 'admin_overview_look', 'mobile_layout_v2', 'view_as', 'member_levels_editor', 'front_site', 'app_festivals', 'app_member_cards', 'app_studio', 'app_indiemdb', 'app_actors_studio', 'ai_failover', 'guide_skills', 'guide_memory', 'demo_content'],
     menuIds: ['moderation', 'support', 'feedback', 'admin'] },
   { id: 'signin', label: 'Sign-in & safety',
     moduleIds: ['code_of_conduct', 'kindness_code_v2', 'kindness_cards_split', 'teen_membership', 'teen_jurisdiction_rules', 'signin_passkeys', 'signin_apple', 'signin_linking', 'facebook_email_fallback', 'turnstile', 'legal_policies'],

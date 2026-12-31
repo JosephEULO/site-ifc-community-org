@@ -1,0 +1,15 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "video_types",
+  "kind": "feature",
+  "parent": "core_profiles",
+  "group": "you",
+  "label": "Type of video",
+  "description": "Members pick what each video in Featured Work is from a menu (Demo reel, Edit reel, Acting reel and so on) or write their own. A video nobody has set keeps the label it has today. Switched off: the menu is hidden and every video shows its section's name again; what members picked is kept. Needs no database change. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "min": "community",
+    "below": "locked"
+  },
+  "tables": []
+}

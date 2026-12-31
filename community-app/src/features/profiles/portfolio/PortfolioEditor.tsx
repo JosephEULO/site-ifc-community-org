@@ -1,5 +1,6 @@
 import clsx from 'clsx';
-import { useId, useRef, useState } from 'react';
+import { Fragment, useId, useRef, useState } from 'react';
+import { isModuleOn } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
 import { videoValueError } from '@/core/profile/schema';
@@ -8,6 +9,8 @@ import { useT } from '@/core/i18n';
 import type { PortfolioEntry } from '@/core/types';
 import { Button, MockBadge, Still } from '@/design-system';
 import { RichTextField } from '@/features/richtext';
+import { ReelAutofill } from './ReelAutofill';
+import { ReelKindField } from './ReelKindField';
 
 let tempSeq = 0;
 const newEntry = (): PortfolioEntry => ({ id: `pe-draft-${Date.now().toString(36)}-${++tempSeq}`, values: {} });
@@ -115,8 +118,12 @@ export function PortfolioSectionEditor({ section, entries, onChange }: { section
   const atLimit = entries.length >= section.maxItems;
   const compact = section.fields.length === 1;
 
-  function update(id: string, key: string, value: string) {
-    onChange(entries.map((e) => (e.id === id ? { ...e, values: { ...e.values, [key]: value } } : e)));
+  // Reels only: a section with a video, a title and a length (switch video_autofill, off until the Super Admin turns it on).
+  const autofill = ['video', 'title', 'length'].every((k) => section.fields.some((f) => f.key === k)) && isModuleOn('video_autofill');
+  const kinds = section.layout === 'reel' && isModuleOn('video_types');
+
+  function patch(id: string, values: PortfolioEntry['values']) {
+    onChange(entries.map((e) => (e.id === id ? { ...e, values: { ...e.values, ...values } } : e)));
   }
 
   return (
@@ -135,8 +142,14 @@ export function PortfolioSectionEditor({ section, entries, onChange }: { section
             <li key={entry.id} className="border border-line/70 p-3">
               <div className={clsx('grid gap-3', !compact && 'sm:grid-cols-2')}>
                 {section.fields.map((f) => (
-                  <FieldInput key={f.key} sectionId={section.id} field={f} entryLabel={entryLabel} value={entry.values[f.key] ?? ''} onChange={(v) => update(entry.id, f.key, v)} />
+                  <Fragment key={f.key}>
+                    <FieldInput sectionId={section.id} field={f} entryLabel={entryLabel} value={entry.values[f.key] ?? ''} onChange={(v) => patch(entry.id, { [f.key]: v })} />
+                    {autofill && f.key === 'video' && (
+                      <ReelAutofill url={entry.values.video ?? ''} title={entry.values.title ?? ''} length={entry.values.length ?? ''} itemLabel={entryLabel} onFill={(v) => patch(entry.id, v)} />
+                    )}
+                  </Fragment>
                 ))}
+                {kinds && <ReelKindField section={section} value={entry.values.kind ?? ''} onChange={(kind) => patch(entry.id, { kind })} entryLabel={entryLabel} inputClass={inputClass} />}
               </div>
               <button
                 type="button"

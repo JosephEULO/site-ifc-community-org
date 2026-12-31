@@ -149,7 +149,7 @@ export function ChatDock() {
   const helperName = help?.helperName ?? t('SupportChats.defaultHelper');
 
   return (
-    <div data-chat-dock data-open={open || undefined} className={clsx('ifc-chat-dock fixed z-40 flex flex-col items-end gap-3', docked ? 'bottom-0 right-[5.5rem]' : 'bottom-20 right-3 sm:right-5 lg:bottom-5')}>
+    <div data-chat-dock data-open={open || undefined} className={clsx('ifc-chat-dock fixed z-40 flex flex-col items-end gap-3', docked ? 'bottom-0 right-[5.5rem]' : 'bottom-[calc(var(--ifc-tabbar-h)+env(safe-area-inset-bottom)+0.75rem)] right-3 sm:right-5 lg:bottom-5')}>
       <AnimatePresence>
         {open && (
           <m.div

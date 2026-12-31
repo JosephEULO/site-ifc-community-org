@@ -547,6 +547,10 @@
       "label": "Site do IndieMDb",
       "description": "O banco de dados de filmes IndieMDb. Ligado por padrão. Ele ainda não chama o serviço de dados, então esta chave não tem efeito até que chame; aí, desligada recusa todas as chamadas desse site."
     },
+    "app_actors_studio": {
+      "label": "App Actors Studio",
+      "description": "The Actors Studio (actorsstudio.theindiefilmcollective.org), um app para atores; Line Learner é a primeira ferramenta. É separado do site do Studio e da Sala Actors’ Studio. Ligado, os membros podem entrar nele com a conta da comunidade. Desligado: o serviço de dados recusa todas as chamadas dele; nada é apagado. Começa desligado."
+    },
     "front_site": {
       "label": "Painel do site público",
       "description": "Administração, Site público: um interruptor para cada seção do site público (www.theindiefilmcollective.org), de Nosso propósito a Participe. Desligar só esconde o painel; o site público mantém as últimas escolhas salvas. Começa ligado."
@@ -979,6 +983,10 @@
       "label": "Pontos Piloto (regras 2027)",
       "description": "Precisa dos pontos Pilot Builder ativados. Muda o placar para os pontos Piloto 2027 aprovados: ganham-se testando, nunca com a atividade na comunidade. Um bug confirmado vale 5, 10 ou 20 conforme o nível definido pela equipe (menor, maior, crítico ou de segurança), +3 por passos claros, uma captura ou um vídeo; uma duplicata vale 1; uma ideia aceita vale 5, e +5 quando é lançada. Os multiplicadores aumentam os pontos de teste, nunca os meses, e só o maior conta: ×2 no dispositivo da fase, ×2 durante um bug bash que você anunciar, ×2 na versão candidata, ×1,5 por testar todas as semanas da fase. Posts, comentários, eventos e votos viram pontos de comunidade (só reconhecimento). O Super Admin define as datas das fases e os bug bashes pelo serviço de dados, tudo no registro de auditoria; a página no Admin vem com as ferramentas do Super Admin. Enquanto estiver ativado, os níveis e meses grátis anteriores não são dados; as recompensas 2027 vêm a seguir. Começa desativado."
     },
+    "beta_rewards": {
+      "label": "Recompensas do Collective+ por testar",
+      "description": "Precisa dos pontos Pilot Builder e dos pontos Piloto (regras de 2027) ligados. O motor de recompensas: os pontos Piloto alcançam degraus (25, 60, 100, 150, 200, 260, 320, 390, 460, 540, 620 e 700 pontos), cada um sendo um mês grátis da opção do Collective+ que o membro escolheu (Emerging, Talent, Creator ou Talent & Creator). Membros Fundadores têm 12 degraus, Pilot Testers 6; depois, até 4 degraus bônus a cada 100 pontos e mais um mês por testar em todas as fases; nunca mais de 18 meses no total para Membros Fundadores nem 12 para Pilot Testers. Você aprova ou recusa cada mês em Admin, Beta Builders. Assim que você aprova um, ele começa na hora: Talent ou Creator como extra do Collective+, Emerging na concessão de nível do membro. Nunca encurta uma concessão mais longa que o membro já tenha (de Fundador ou outra); soma-se depois dela. Você pode reverter um mês aprovado informando o motivo. Cada decisão fica no registro de auditoria. Começa desligado."
+    },
     "guided_tour": {
       "label": "Tour guiado",
       "description": "Depois das etapas de boas-vindas, um tour curto na tela leva cada novo membro pela comunidade, parada por parada: o feed, os membros, Espaços e eventos, mensagens, os botões Relatar um bug e Sugerir um recurso, os pontos Pilot Builder (quando ligados), e Ajuda e Configurações. Cada parada destaca a parte da página de que trata, com Próximo, Voltar, Pular e pontos de progresso. Começa sozinho uma vez, pode ser pulado, continua de onde o membro parou e pode ser revisto em Ajuda. Membros podem desligá-lo em Configurações (Mostrar o tour guiado). Admin, Fluxo de boas-vindas conta quem o concluiu. Começa desligado."
@@ -1022,6 +1030,10 @@
     "handle_choice": {
       "label": "Escolher o nome de usuário no cadastro",
       "description": "Novos membros veem o nome de usuário criado a partir do nome enquanto completam o perfil, e podem escolher outro ali. Essa escolha conta como a mudança deles, então os 30 dias começam. Cada membro também tem uma mudança antecipada dentro dos 30 dias, uma única vez, para corrigir um nome que não ficou bom. Depois, uma vez a cada 30 dias, como antes. Links antigos do perfil funcionam por 90 dias. Começa desligado."
+    },
+    "member_notice_emails": {
+      "label": "E-mails quando alguém procura você",
+      "description": "Envia um e-mail a um membro que está fora quando alguém manda uma mensagem, pede para se conectar, comenta ou responde a uma publicação, menciona o membro, deixa um comentário sobre um filme ou curte algo dele. Um só e-mail reúne tudo, no máximo a cada quatro horas e três por dia; curtidas sozinhas vão uma vez por dia. Nunca sai enquanto o site está aberto, nunca atravessa um bloqueio e nunca é sobre um guia de IA. Diz quem e o quê, e nunca as palavras de uma mensagem. Cada membro escolhe tudo, tudo menos curtidas ou nada nas Configurações, e todo e-mail tem um link para cancelar. Começa desligado."
     }
   },
   "spaceModules": {

@@ -238,11 +238,11 @@ describe('Studio Discover for the Super Admin and visitors', () => {
     expect(screen.getAllByRole('button', { name: /Change photo/ }).length).toBeGreaterThan(0);
   });
 
-  it('shows visitors Join free, and no casting or job tiles', async () => {
+  it('shows visitors Request an invite, and no casting or job tiles', async () => {
     useSession.setState({ accountId: 'visitor' });
     renderAt('/discover');
     await featuredNow();
-    expect(screen.getAllByRole('link', { name: 'Join free' }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('link', { name: 'Request an invite' }).length).toBeGreaterThan(0);
     expect(screen.queryByRole('button', { name: /Auditions & Roles/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Work & Paid Gigs/ })).not.toBeInTheDocument();
   });

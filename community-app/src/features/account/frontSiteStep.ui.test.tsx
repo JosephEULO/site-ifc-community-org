@@ -72,7 +72,7 @@ describe('the emailed code', () => {
     show('/sign-in');
     await typeCode();
     await offer();
-    expect(screen.getByRole('link', { name: 'Request an Invite' })).toHaveAttribute('href', MAIN);
+    expect(screen.getByRole('link', { name: 'Request an invite' })).toHaveAttribute('href', MAIN);
     fireEvent.click(screen.getByRole('button', { name: 'Sign in another way' }));
     expect(await screen.findByRole('button', { name: 'Email me a code' })).toBeInTheDocument();
     expect(h.leave).not.toHaveBeenCalled();
@@ -192,11 +192,11 @@ describe('passkeys and the link under Sign in', () => {
 
   it('“New here?” leads to the main site only while the switch is on', async () => {
     show('/sign-in');
-    expect(await screen.findByRole('link', { name: 'Join the Collective, free' })).toHaveAttribute('href', '/join');
+    expect(await screen.findByRole('link', { name: 'Request an invite' })).toHaveAttribute('href', '/join');
     cleanup();
     adminStore.setModule('onboarding', true);
     adminStore.setModule('signin_to_front_site', true);
     show('/sign-in');
-    expect(await screen.findByRole('link', { name: 'Request an Invite' })).toHaveAttribute('href', MAIN);
+    expect(await screen.findByRole('link', { name: 'Request an invite' })).toHaveAttribute('href', MAIN);
   });
 });

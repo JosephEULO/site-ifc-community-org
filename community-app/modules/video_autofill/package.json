@@ -1,0 +1,11 @@
+{
+  "name": "@ifc-module/video_autofill",
+  "private": true,
+  "type": "module",
+  "description": "Kit module video_autofill. Its tests run with the app's (`pnpm test` and the data Worker's `npm test`); these scripts run only this module's.",
+  "scripts": {
+    "test": "pnpm --dir ../.. exec vitest run --project video_autofill",
+    "test:worker": "cd ../../cloudflare/data && node --test ../../modules/video_autofill/tests/worker/lookup.test.mjs test/video-autofill.test.mjs",
+    "check": "node ../../scripts/modules/check.mjs"
+  }
+}

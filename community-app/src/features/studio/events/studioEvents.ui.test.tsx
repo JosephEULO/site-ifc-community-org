@@ -118,7 +118,7 @@ describe('Studio Events (Joey’s mockup 09)', () => {
     await listTitles();
     await userEvent.click(screen.getByRole('button', { name: 'List view' }));
     const list = await screen.findByRole('list', { name: 'Upcoming Events' }, W);
-    expect(within(list).getAllByRole('link', { name: /Join to register/ })[0]).toHaveAttribute('href', '/join');
+    expect(within(list).getAllByRole('link', { name: /Request an invite to register/ })[0]).toHaveAttribute('href', '/join');
     expect(screen.queryByRole('region', { name: 'My Events' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /an Event/ })).not.toBeInTheDocument();
   });

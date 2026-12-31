@@ -75,7 +75,11 @@
     "digest": "Résumé par e-mail",
     "daily": "Quotidien",
     "weekly": "Hebdomadaire",
-    "digestOff": "Désactivé"
+    "digestOff": "Désactivé",
+    "reachedOut": "M’écrire quand quelqu’un me fait signe",
+    "reachedOutHint": "Seulement pendant votre absence, et jamais plus d’un e-mail toutes les quelques heures. Les mots de vos messages ne vont jamais dans un e-mail.",
+    "reachedOutAll": "Messages, demandes, commentaires et mentions J’aime",
+    "reachedOutNoLikes": "Tout sauf les mentions J’aime"
   },
   "ChatButtonSection": {
     "title": "Bouton de discussion",

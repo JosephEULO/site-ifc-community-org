@@ -251,14 +251,17 @@ export const getMySettings: typeof Mock.getMySettings = async () => {
   return r.ok && r.value ? toSettings(r.value) : DEFAULT_SETTINGS;
 };
 
-export const saveMySettings: typeof Mock.saveMySettings = async (_claimed, settings) => {
+export const saveMySettings: typeof Mock.saveMySettings = async (_claimed, settings, changed) => {
   const problems = settingsProblems(settings);
   if (problems.length) return { ok: false, errors: problems };
   // The accent colour is saved on Cloudflare only (account_settings.accent, D1 migration 0012); toSettingsRow stays
   // as Supabase has it, so a rollback to Supabase doesn't send a column it lacks.
   const r = await call<SettingsRow>('/settings', { method: 'PUT', body: { ...toSettingsRow(settings), accent: settings.accent,
     // The chat button setting: only while its switch is on (migration 0091); the data service checks the switch too.
-    ...(adminStore.isModuleOn('chat_icon_setting') ? { chat_icon_messages_only: settings.chat.iconOnlyInMessages } : {}) } });
+    ...(adminStore.isModuleOn('chat_icon_setting') ? { chat_icon_messages_only: settings.chat.iconOnlyInMessages } : {}),
+    // Emails about who reached out: the same, with migration 0079, and only when the member just picked it. This page may
+    // have been open since before they unsubscribed from an email, and saving the theme must not turn the emails back on.
+    ...(changed?.reachedOut && adminStore.isModuleOn('member_notice_emails') ? { email_notices: settings.notifications.reachedOut } : {}) } });
   return r.ok ? { ok: true, value: toSettings(r.value) } : fail(r.error);
 };
 

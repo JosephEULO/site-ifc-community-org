@@ -82,6 +82,8 @@
     },
     "skills": "Habilidades",
     "noLinks": "Todavía no hay enlaces. Esta sección aparecerá cuando haya alguno.",
+    "addLinksPrompt": "Añade tu sitio web, tu enlace en la biografía y tus redes sociales para que los miembros encuentren tu trabajo. Solo tú ves esto hasta que añadas alguno.",
+    "addLinks": "Añadir enlaces",
     "nothingShared": "Todavía no se ha compartido nada aquí",
     "aboutMember": "Acerca de este miembro",
     "moveLabel": "Mover {{name}}",
@@ -127,6 +129,26 @@
     "chooseFile": "Elige un archivo de video para el reel",
     "wrongType": "Elige un archivo MP4, WebM o MOV.",
     "mockUpload": "Solo Super Admin · subida de prueba"
+  },
+  "ReelAutofill": {
+    "looking": "Buscando el título y la duración…",
+    "both": "Título y duración completados desde {{site}}. Puedes cambiarlos.",
+    "title": "Título completado desde {{site}}. Puedes cambiarlo.",
+    "length": "Duración completada desde {{site}}. Puedes cambiarla.",
+    "needLength": "YouTube comparte la duración cuando empieza su reproductor. Reproduce el video de abajo un segundo o escríbela.",
+    "typeLength": "{{site}} no comparte la duración aquí. Escríbela.",
+    "hidden": "{{site}} no comparte los datos de este video. Puede ser privado, estar eliminado o no permitirse en otros sitios. Comprueba que se reproduzca y escribe el título y la duración.",
+    "unavailable": "No pudimos buscar este video en este momento. Escribe el título y la duración.",
+    "offer": "{{site}} tiene otros datos: {{details}}",
+    "use": "Usar estos",
+    "preview": "Vista previa del video, {{item}}"
+  },
+  "ReelKind": {
+    "label": "Tipo de video",
+    "own": "Escribir el tuyo…",
+    "ownLabel": "Con tus palabras",
+    "ownExample": "Reel de peleas",
+    "ownHelp": "Hasta {{max}} caracteres. Si lo dejas vacío, se muestra «{{name}}»."
   },
   "PortfolioSectionEditor": {
     "count": "{{count}} de {{max}}",
