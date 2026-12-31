@@ -56,13 +56,13 @@ test('Featured Work: the words are under each video, two fit side by side when t
         const first = (await items.nth(0).boundingBox())!;
         const second = (await items.nth(1).boundingBox())!;
         const inside = (await card.locator('ul').boundingBox())!.width;
-        if (inside >= 512) { expect(Math.abs(first.y - second.y), name).toBeLessThan(1); expect(second.x, name).toBeGreaterThanOrEqual(first.x + first.width); }
+        if (inside >= 448) { expect(Math.abs(first.y - second.y), name).toBeLessThan(1); expect(second.x, name).toBeGreaterThanOrEqual(first.x + first.width); }
         else expect(second.y, name).toBeGreaterThanOrEqual(first.y + first.height);
         for (let i = 0; i < Math.min(count, 2); i++) {
           const video = (await items.nth(i).locator('iframe').boundingBox())!;
           const title = (await items.nth(i).getByRole('heading').boundingBox())!;
           expect(title.y, name).toBeGreaterThanOrEqual(video.y + video.height);
-          expect(video.width, name).toBeGreaterThanOrEqual(230);
+          expect(video.width, name).toBeGreaterThanOrEqual(210);
         }
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), name).toBeLessThanOrEqual(1);
       });

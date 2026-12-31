@@ -8,7 +8,7 @@ beside it on a member's profile; fill in the title and length once a member past
 
 - [2026-12-31T01:03:00-05:00 | Claude Duet | Anthropic cloud session | model not recorded | REEL-002 | In progress] Branch agent/claude-duet/featured-work-two-up-oqrzzd from main d15de252.
 - **Layout (no switch: a direct layout fix the owner asked for).** Only `FeaturedWork` in `ProfileOverview.tsx` changes.
-  - The width that counts is the card's own (container query): from 512 px two across, narrower one above the other. The card can be moved to the narrow column, and a folding phone changes width while the page is open.
+  - The width that counts is the card's own (container query): from 448 px two across, narrower one above the other. That keeps two across on a small laptop, where the right-hand column takes 24 rem, and on a phone turned sideways. The card can be moved to the narrow column, and a folding phone changes width while the page is open.
   - Three or more videos: pages of two with a dot for each pair under the videos (44 px to tap). "View all work" opens all of them, as before. Sections hold up to 6 reels each.
   - One video: visitors see it larger; its owner sees "Add a second video" in the free place, which opens Edit profile.
   - `ReelPlayer` and its import are untouched, so REEL-001 (#174) still merges into this file.

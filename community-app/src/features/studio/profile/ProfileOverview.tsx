@@ -105,11 +105,11 @@ function FeaturedWork({ member, isOwner, onAll }: { member: Member; isOwner: boo
     <StudioCard aria-labelledby="featured-work" className="flex flex-col gap-4 p-5" aria-roledescription={pages > 1 ? 'carousel' : undefined}>
       <CardTitle id="featured-work" action={<TabJump label={t('Overview.viewAllWork')} onClick={onAll} />}>{t('Overview.featuredWork')}</CardTitle>
       <div className="@container">
-        <ul aria-live={pages > 1 ? 'polite' : undefined} className={clsx('grid gap-5', alone ? 'mx-auto max-w-3xl' : '@lg:grid-cols-2')}>
+        <ul aria-live={pages > 1 ? 'polite' : undefined} className={clsx('grid gap-5', alone ? 'mx-auto max-w-3xl' : '@md:grid-cols-2')}>
           {shown.map((item) => <li key={item.entry.id} className="min-w-0"><FeaturedReel item={item} /></li>)}
           {reels.length === 1 && isOwner && (
             <li className="min-w-0">
-              <Link to="/me/edit" className="grid min-h-16 w-full place-items-center rounded-lg border border-dashed border-line p-4 text-center text-sm text-text/85 hover:border-tungsten hover:text-tungsten @lg:aspect-video">{t('Overview.addSecond')}</Link>
+              <Link to="/me/edit" className="grid min-h-16 w-full place-items-center rounded-lg border border-dashed border-line p-4 text-center text-sm text-text/85 hover:border-tungsten hover:text-tungsten @md:aspect-video">{t('Overview.addSecond')}</Link>
             </li>
           )}
         </ul>
