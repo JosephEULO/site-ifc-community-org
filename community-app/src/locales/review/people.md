@@ -35,3 +35,5 @@ Strings I was unsure of. One line each: namespace.key, the English, my translati
 - profiles.RoleSlotPicker.nowYour / addedAs / choosing — "{{role}} is now your {{slot}}." — pt uses "sua" because "função" is feminine; es "tu", fr "votre".
 - profiles.StartChat.aiWrites — "An AI writes the replies." — kept as its own sentence (shown only while the AI tag is on), not common:aiReplies, because the guides test expects it to disappear when the tag is off.
 - es (all files) — Latin American Spanish per the lead note: "agregar" (not "añadir"), "video", "en vivo", "locaciones", "sonidista".
+- community.ActorsCrewPage.unionAgree | "Yes, keep my union status and show it..." | as in the files | PRIV-001, machine draft: a consent line, so a native speaker should confirm that it reads as agreeing.
+- outreach (newsletterHintAsk, bodyAsk), admin (Onboarding.removedBefore, removedAsk) | the ask-first newsletter lines and the note on a removed member | as in the files | PRIV-001, machine drafts; no native speaker has checked them.
