@@ -351,14 +351,19 @@ body {
   .ifc-side-menu[data-state='open'] { animation: side-menu-in 220ms ease-out both; }
   .ifc-side-menu-backdrop[data-state='open'] { animation: fade-in 200ms ease-out both; }
 }
-/* The More tab shares the right edge with up to four waiting chat bubbles (SIDEMENU-002; DockedChats), which reach 25rem up
-   from the bottom. In the middle (SideMenu.tsx) it clears them only on a tall screen; on a shorter one it moves up just
-   enough: 28rem from the bottom to its own middle, and never under the top bar. */
-@media (max-width: 1023.98px) and (max-height: 56rem) {
-  [data-side-menu-tab] { top: max(calc(var(--view-as-h, 0px) + 6.875rem), calc(100% - 28rem)); }
+/* The More tab shares the right edge with waiting chat bubbles (SIDEMENU-002; DockedChats): up to four, 62px each, stacked
+   from 10rem above the bottom. The tab stays in the middle of the edge (SideMenu.tsx) unless they reach it; then it moves up
+   just enough to clear them, and never under the top bar. */
+body:has(.ifc-chat-head) { --chat-heads: 1; }
+body:has(.ifc-chat-head:nth-child(2)) { --chat-heads: 2; }
+body:has(.ifc-chat-head:nth-child(3)) { --chat-heads: 3; }
+body:has(.ifc-chat-head:nth-child(4)) { --chat-heads: 4; }
+body:has(.ifc-chat-head) [data-side-menu-tab] {
+  top: max(calc(var(--view-as-h, 0px) + 6.875rem), min(50%, calc(100% - 12.25rem - var(--chat-heads) * 3.875rem)));
 }
 /* Too short for the tab above a stack of four (a phone on its side): the bubbles go side by side, along the bottom. */
 @media (max-width: 1023.98px) and (max-height: 34.75rem) {
+  body:has(.ifc-chat-head) { --chat-heads: 1 !important; }
   nav:has(> .ifc-chat-head) { flex-direction: row-reverse; }
   nav > .ifc-chat-head-beside ~ .ifc-chat-head-beside { display: none; }
 }

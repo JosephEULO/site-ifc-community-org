@@ -108,9 +108,23 @@ for (const size of SIZES) {
   });
 }
 
-test('on a tall phone the More tab stays in the middle of the edge', async ({ page }) => {
+const middle = async (page: Page) => { const box = (await tab(page).boundingBox())!; return Math.round(box.y + box.height / 2); };
+
+test('the More tab stays in the middle of the edge while nothing reaches it', async ({ page }) => {
   await page.setViewportSize({ width: 440, height: 956 });
   await openWithWaiting(page, 2);
-  const box = (await tab(page).boundingBox())!;
-  expect(Math.round(box.y + box.height / 2)).toBe(478);
+  expect(await middle(page)).toBe(478);
+});
+
+test('on the closed iPhone Duo it stays in the middle with no chat waiting', async ({ page }) => {
+  await page.setViewportSize({ width: 382, height: 580 });
+  await openWithWaiting(page, 0);
+  expect(await middle(page)).toBe(290);
+});
+
+test('on the closed iPhone Duo two waiting chats move it up only as far as they need', async ({ page }) => {
+  await page.setViewportSize({ width: 382, height: 580 });
+  await openWithWaiting(page, 2);
+  expect(await middle(page)).toBeGreaterThanOrEqual(255);
+  await expectClear(page);
 });
