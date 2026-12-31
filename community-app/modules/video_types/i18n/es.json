@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Tipo de video",
+    "description": "Los miembros eligen en un menú qué es cada video de Trabajo destacado (demo reel, reel de edición, reel de actuación, etc.) o lo escriben ellos. Un video sin elegir conserva la etiqueta que tiene hoy. Apagado: el menú se oculta y cada video vuelve a mostrar el nombre de su sección; lo elegido se conserva. No necesita cambios en la base de datos. Empieza apagado."
+  }
+}

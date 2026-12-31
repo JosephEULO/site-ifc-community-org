@@ -5,7 +5,7 @@
  * stay as chosen unless they are one of the built-in titles (Actor / Actress).
  */
 import { t } from '@/core/i18n';
-import { categories as configCategories, categoriesV2 as configCategoriesV2, departments as configDepartments, portfolioSections as configSections, roles as configRoles, rolesV2 as configRolesV2, type FieldDef } from './config';
+import { categories as configCategories, categoriesV2 as configCategoriesV2, departments as configDepartments, portfolioSections as configSections, roles as configRoles, rolesV2 as configRolesV2, VIDEO_KIND_MAX, VIDEO_KINDS, type FieldDef } from './config';
 import type { MemberGroup, MemberGroupPart } from './groups';
 
 const builtInRole = (id: string) => configRoles.find((r) => r.id === id) ?? configRolesV2.find((r) => r.id === id);
@@ -86,6 +86,17 @@ const BUILT_IN_OPTIONS = new Set(configSections.flatMap((s) => s.fields.flatMap(
 export function optionText(value: string): string {
   if (!BUILT_IN_OPTIONS.has(value)) return value;
   return t(`taxonomy:options.${keyOf(value)}`, { defaultValue: value });
+}
+
+/** A type of video from the menu, in the language on screen; anything else is the member's own words, as written. */
+export function videoKindText(value: string): string {
+  if (!VIDEO_KINDS.includes(value)) return value;
+  return t(`taxonomy:videoKinds.${keyOf(value)}`, { defaultValue: value });
+}
+
+/** The type a member gave a video (switch video_types), or '' when they gave none: then its section's name says it. */
+export function reelKindText(values: { kind?: string }): string {
+  return videoKindText([...(values.kind ?? '').trim()].slice(0, VIDEO_KIND_MAX).join(''));
 }
 
 /** The people groups on Discover and Members (Actors, Above-the-Line, Below-the-Line). */

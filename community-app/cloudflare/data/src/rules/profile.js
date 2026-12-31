@@ -89,10 +89,16 @@ export function linksProblems(links) {
   return uniq(problems);
 }
 
-/** private.clean_portfolio */
+/** The type a member wrote for a video: one line, at most this many characters (VIDEO_KIND_MAX in the app's taxonomy). */
+export const VIDEO_KIND_MAX = 40;
+/** Control characters and the marks that flip text direction become spaces, so a type can't break the line it shows on. */
+export const cleanVideoKind = (v) => [...v.replace(/[\p{Cc}\u2028\u2029\u202A-\u202E\u2066-\u2069]/gu, ' ').replace(/\s+/g, ' ').trim()].slice(0, VIDEO_KIND_MAX).join('').trim();
+
+/** private.clean_portfolio, and a video's type (values.kind, REEL-002) cleaned and kept short. */
 export function cleanPortfolio(p) {
+  const values = (v) => (typeof v?.kind === 'string' ? { ...v, kind: cleanVideoKind(v.kind) } : v);
   const out = {};
-  for (const [k, v] of Object.entries(p ?? {})) out[k] = (Array.isArray(v) ? v : []).map((e) => ({ id: e?.id, values: e?.values }));
+  for (const [k, v] of Object.entries(p ?? {})) out[k] = (Array.isArray(v) ? v : []).map((e) => ({ id: e?.id, values: values(e?.values) }));
   return out;
 }
 

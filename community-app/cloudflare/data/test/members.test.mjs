@@ -117,6 +117,21 @@ test('saving a profile: every rule, then the save, roles and all (save_profile)'
   assert.equal((await w.db.prepare("select count(*) as n from audit_log where target_id = ?1").bind(p.id).first()).n, 0);
 });
 
+test('the type of a video (video_types): kept with the reel, one line, at most 40 characters; other values stay as sent', async () => {
+  const p = await person({ name: 'Ana Reyes' });
+  const save = async (kind) => {
+    const saved = await w.call('/profile/save', { method: 'POST', token: p.token, body: { profile: base({ portfolio: { 'demo-reel': [{ id: 'a', values: { title: ' Film ', length: '7:18', ...(kind === undefined ? {} : { kind }) } }] } }) } });
+    assert.equal(saved.status, 200, JSON.stringify(saved.body));
+    return saved.body.portfolio['demo-reel'][0].values;
+  };
+  assert.deepEqual(await save('Edit reel'), { title: ' Film ', length: '7:18', kind: 'Edit reel' });
+  assert.equal((await save('  Fight\n\tscenes \u202E ')).kind, 'Fight scenes');
+  assert.equal((await save('é'.repeat(2000))).kind, 'é'.repeat(40));
+  assert.equal((await save('🎬'.repeat(60))).kind, '🎬'.repeat(40), 'never cut inside a character');
+  assert.equal((await save('   ')).kind, '');
+  assert.deepEqual(await save(undefined), { title: ' Film ', length: '7:18' }, 'a video without a type gets none');
+});
+
 test('staff edits: a moderator may edit a member (logged with what changed), never the Super Admin (can_edit_profile)', async () => {
   const p = await person({ name: 'Bea Member' });
   const modToken = await tokenOf(MOD);

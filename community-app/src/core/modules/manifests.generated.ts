@@ -151,5 +151,20 @@ export const MANIFEST_MODULES = [
       "below": "locked"
     },
     "sample": false
+  },
+  {
+    "id": "video_types",
+    "label": "Type of video",
+    "description": "Members pick what each video in Featured Work is from a menu (Demo reel, Edit reel, Acting reel and so on) or write their own. A video nobody has set keeps the label it has today. Switched off: the menu is hidden and every video shows its section's name again; what members picked is kept. Needs no database change. Starts off.",
+    "kind": "feature",
+    "parent": "core_profiles",
+    "group": "you",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
   }
 ] as const;
