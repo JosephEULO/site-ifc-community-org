@@ -52,7 +52,7 @@ export function CastingCard({ call: c, project, saved, layout = 'grid' }: { call
       <li className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-line bg-surface p-3">
         <Link to={`/casting/${c.id}`} className="block h-20 w-32 shrink-0 overflow-hidden rounded-lg" tabIndex={-1} aria-hidden><CallPhoto call={c} project={project} /></Link>
         <div className="min-w-[12rem] flex-1 basis-56">
-          <h3 className="break-words text-lg font-medium leading-tight"><Link to={`/casting/${c.id}`} className="hover:text-tungsten">{c.title}</Link></h3>
+          <h3 className="break-words text-lg font-medium leading-tight"><Link to={`/casting/${c.id}`} className="hover:text-tungsten as-written">{c.title}</Link></h3>
           <p className="break-words text-sm text-text/85">{castingLine(c)}</p>
           {pay}
         </div>
@@ -72,7 +72,7 @@ export function CastingCard({ call: c, project, saved, layout = 'grid' }: { call
         <span className="absolute end-2 top-2 z-10"><SaveListingButton target={{ castingCallId: c.id }} saved={saved} title={c.title} /></span>
         <div className="absolute inset-x-3 bottom-2">
           <p className="studio-eyebrow text-[11px]">{t('Casting.eyebrow')}</p>
-          <h3 className="line-clamp-2 text-lg font-medium leading-tight"><Link to={`/casting/${c.id}`} className="after:absolute after:inset-0 hover:text-tungsten">{c.title}</Link></h3>
+          <h3 className="line-clamp-2 text-lg font-medium leading-tight"><Link to={`/casting/${c.id}`} className="after:absolute after:inset-0 hover:text-tungsten as-written">{c.title}</Link></h3>
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-2 p-3">
@@ -101,7 +101,7 @@ function Spotlight({ calls, projects }: { calls: CastingCall[]; projects: Projec
               <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r rtl:bg-gradient-to-l from-ink via-ink/75 to-transparent" />
               <div className="flex max-w-sm flex-col justify-end gap-2 p-5">
                 <Pill tone="goldSolid" className="self-start">{t('Common.spotlight')}</Pill>
-                <h3 className="font-display text-2xl leading-tight"><Link to={`/casting/${c.id}`} className="after:absolute after:inset-0 hover:text-tungsten">{c.title}</Link></h3>
+                <h3 className="font-display text-2xl leading-tight"><Link to={`/casting/${c.id}`} className="after:absolute after:inset-0 hover:text-tungsten as-written">{c.title}</Link></h3>
                 <p className="text-sm text-text/85">{castingLine(c)}</p>
               </div>
             </li>

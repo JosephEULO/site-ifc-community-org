@@ -72,7 +72,7 @@ function ProjectTile({ project }: { project: ProjectPreview }) {
       <div className="absolute inset-0 -z-10"><PhotoImg photo={photo} /></div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/75 to-ink/5" />
       <div className="flex flex-col gap-1.5 p-4">
-        <h3 className="font-display text-2xl leading-tight">{project.title}</h3>
+        <h3 className="font-display text-2xl leading-tight as-written">{project.title}</h3>
         <p className="text-xs text-text/85">{[challenge ? t('Sections.kindChallenge') : t('Sections.kindProject'), stageText(project.stage)].filter(Boolean).join(' • ')}</p>
         <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
           {project.lookingFor.length > 0
@@ -172,8 +172,8 @@ function SpaceTile({ space }: { space: Space }) {
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3">
-        <h3 className="text-lg font-medium leading-tight"><Link to={`/spaces/${space.slug}`} className="hover:text-tungsten">{space.name}</Link></h3>
-        <p className="line-clamp-2 text-xs text-text/85">{space.tagline}</p>
+        <h3 className="text-lg font-medium leading-tight"><Link to={`/spaces/${space.slug}`} className="hover:text-tungsten as-written">{space.name}</Link></h3>
+        <p className="line-clamp-2 text-xs text-text/85 as-written">{space.tagline}</p>
         <div className="pt-2"><SpaceAction space={space} /></div>
       </div>
     </li>
@@ -236,7 +236,7 @@ function EventRow({ event }: { event: CommunityEvent }) {
     <li className="flex items-center gap-3 border-t border-line pt-3 first:border-t-0 first:pt-0">
       <DateChip iso={event.startsAt} eventId={event.id} />
       <div className="min-w-0 flex-1">
-        <h3 className="break-words text-sm font-medium"><Link to={`/events/${event.id}`} className="hover:text-tungsten">{event.title}</Link></h3>
+        <h3 className="break-words text-sm font-medium"><Link to={`/events/${event.id}`} className="hover:text-tungsten as-written">{event.title}</Link></h3>
         <p className="flex items-center gap-1 break-words text-xs text-text/85"><MiniIcon name="pin" className="size-3.5 shrink-0" />{event.location}</p>
         <p className="flex items-center gap-1 break-words text-xs text-text/85"><MiniIcon name="calendar" className="size-3.5" />{whenLabel(event.startsAt)}</p>
       </div>
@@ -298,7 +298,7 @@ function LearningRow({ item }: { item: LearningItem }) {
   if (item.kind === 'resource') {
     const r = item.resource;
     return (
-      <Row photo={fallback} title={r.title} line={t('Sections.resourceLibrary', { category: RESOURCE_CATEGORIES.find((c) => c.id === r.categoryId)?.label ?? t('Sections.resource') })} detail={r.description ? <span className="truncate">{r.description}</span> : null}
+      <Row photo={fallback} title={r.title} line={t('Sections.resourceLibrary', { category: RESOURCE_CATEGORIES.find((c) => c.id === r.categoryId)?.label ?? t('Sections.resource') })} detail={r.description ? <span dir="auto" className="truncate as-written">{r.description}</span> : null}
         to="/resources" action={t('Sections.openLibrary')} />
     );
   }

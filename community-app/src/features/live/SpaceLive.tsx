@@ -66,7 +66,7 @@ function SessionCard({ session: s }: { session: LiveSession }) {
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3">
-        <Link to={`/live/${s.id}`} className="line-clamp-2 text-sm font-medium leading-snug after:absolute after:inset-0 hover:text-tungsten">{s.title}</Link>
+        <Link to={`/live/${s.id}`} className="line-clamp-2 text-sm font-medium leading-snug after:absolute after:inset-0 hover:text-tungsten as-written">{s.title}</Link>
         <span className="text-xs text-muted">{isLive ? <span className="inline-flex items-center gap-1.5"><LiveDot />{sessionWhen(s)}</span> : sessionWhen(s)}</span>
         {/* The host's name opens their profile (Joey: member photos and names lead to the profile), above the card's stream link. */}
         {host && (memberHref(host)

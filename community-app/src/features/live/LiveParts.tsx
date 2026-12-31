@@ -42,11 +42,11 @@ export function LiveNowBar() {
   // Consistent phone and tablet layout: a slim 48px strip on every page but Home, which keeps the full card.
   if (v2 && pathname !== '/') return (
     <section aria-label={t('LiveNowBar.label')} data-live-strip
-      className="relative mb-4 flex h-12 items-center gap-3 rounded-xl border border-line bg-[linear-gradient(100deg,rgba(220,24,32,0.14),rgba(220,24,32,0.04)_40%,transparent_75%)] ps-2 pe-1 shadow-[inset_3px_0_0_var(--live-red)]">
+      className="relative mb-4 flex h-12 items-center gap-3 rounded-xl border border-line bg-[linear-gradient(100deg,rgba(220,24,32,0.14),rgba(220,24,32,0.04)_40%,transparent_75%)] ps-2 pe-1 shadow-[inset_3px_0_0_var(--live-red)] rtl:bg-[linear-gradient(-100deg,rgba(220,24,32,0.14),rgba(220,24,32,0.04)_40%,transparent_75%)] rtl:shadow-[inset_-3px_0_0_var(--live-red)]">
       {s.host && <span className="shrink-0"><Avatar member={s.host} size="sm" /></span>}
       <p className="flex min-w-0 flex-1 items-center gap-2 text-sm">
         <span className="label-caps inline-flex shrink-0 items-center gap-1.5 text-[11px] text-live-text"><LiveDot />{t('LiveNowBar.label')}</span>
-        <span className="truncate font-medium">{s.title}</span>
+        <span dir="auto" className="truncate font-medium as-written">{s.title}</span>
       </p>
       {others.length > 0 && <span className="hidden shrink-0 text-xs sm:inline"><MoreLive sessions={others} /></span>}
       <Link to={`/live/${s.id}`} className="ifc-hit inline-flex h-9 shrink-0 items-center rounded-lg border border-text/40 px-3 text-sm font-medium hover:border-tungsten hover:text-tungsten">
@@ -57,13 +57,13 @@ export function LiveNowBar() {
   return (
     <section
       aria-label={t('LiveNowBar.label')}
-      className="relative mb-6 flex flex-col gap-4 overflow-visible rounded-xl border border-line bg-[linear-gradient(100deg,rgba(220,24,32,0.14),rgba(220,24,32,0.04)_40%,transparent_75%)] p-4 shadow-[inset_3px_0_0_var(--live-red)] sm:flex-row sm:items-center sm:gap-5 sm:p-5"
+      className="relative mb-6 flex flex-col gap-4 overflow-visible rounded-xl border border-line bg-[linear-gradient(100deg,rgba(220,24,32,0.14),rgba(220,24,32,0.04)_40%,transparent_75%)] p-4 shadow-[inset_3px_0_0_var(--live-red)] rtl:bg-[linear-gradient(-100deg,rgba(220,24,32,0.14),rgba(220,24,32,0.04)_40%,transparent_75%)] rtl:shadow-[inset_-3px_0_0_var(--live-red)] sm:flex-row sm:items-center sm:gap-5 sm:p-5"
     >
       <div className="flex min-w-0 flex-1 items-center gap-4 sm:gap-5">
         {s.host && <span className="shrink-0 pb-2"><Avatar member={s.host} size="feature" to={memberHref(s.host)} /></span>}
         <div className="flex min-w-0 flex-col gap-1">
           <span className="label-caps inline-flex items-center gap-2 text-[11px] text-live-text"><LiveDot />{t('LiveNowBar.label')}</span>
-          <p className="truncate font-display text-xl font-semibold leading-snug sm:text-[1.35rem]">{s.title}</p>
+          <p dir="auto" className="truncate font-display text-xl font-semibold leading-snug sm:text-[1.35rem] as-written">{s.title}</p>
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
             <span>{s.host?.displayName ?? t('LivePage.aHost')}</span>
             <span aria-hidden>·</span>
@@ -109,7 +109,7 @@ function MoreLive({ sessions }: { sessions: LiveSession[] }) {
               <Link to={`/live/${x.id}`} onClick={() => setOpen(false)} className="flex items-center gap-3 px-3 py-2.5 hover:bg-surface-2">
                 {x.host && <span className="shrink-0 pb-1.5"><Avatar member={x.host} size="sm" /></span>}
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium text-text">{x.title}</span>
+                  <span dir="auto" className="block truncate text-sm font-medium text-text as-written">{x.title}</span>
                   <span className="block truncate text-xs text-muted">{x.host?.displayName ?? t('LivePage.aHost')} · {x.space.name}</span>
                 </span>
               </Link>

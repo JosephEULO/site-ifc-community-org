@@ -196,8 +196,8 @@ export function FeaturedSpaces({ spaces }: { spaces: DirSpace[] }) {
                 <LockBadge space={s} />
               </Link>
               <div className="flex flex-1 flex-col gap-1.5 p-3">
-                <h3 className="font-display text-lg leading-tight"><Link to={spacePath(s)} className="hover:text-tungsten">{s.name}</Link></h3>
-                <p className="line-clamp-2 text-sm text-text/85">{s.tagline}</p>
+                <h3 className="font-display text-lg leading-tight"><Link to={spacePath(s)} className="hover:text-tungsten as-written">{s.name}</Link></h3>
+                <p className="line-clamp-2 text-sm text-text/85 as-written">{s.tagline}</p>
                 <div className="mt-auto pt-1"><Faces space={s} /></div>
               </div>
             </StudioCard>
@@ -292,7 +292,7 @@ export function MySpacesCard({ spaces, onViewAll }: { spaces: DirSpace[]; onView
             <li key={s.id} className="flex items-center gap-3 py-2.5">
               <Still still={s.cover} className="size-12 shrink-0 rounded-md" decorative />
               <div className="min-w-0 flex-1">
-                <Link to={spacePath(s)} className="block break-words font-medium hover:text-tungsten">{s.name}</Link>
+                <Link to={spacePath(s)} className="block break-words font-medium hover:text-tungsten as-written">{s.name}</Link>
                 <p className="text-xs text-text/85">{t('Parts.members', { count: spaceMemberCount(s), n: formatCount(spaceMemberCount(s)) })}</p>
               </div>
               {s.dir?.hasNew && <span className="size-2.5 shrink-0 rounded-full bg-tungsten" role="img" aria-label={t('Mine.newPosts')} />}
@@ -329,7 +329,7 @@ export function UpcomingSpaceEvents({ spaces, mine }: { spaces: Space[]; mine: S
             <Link to={`/events/${e.id}`} className="flex items-center gap-3 py-2.5 hover:text-tungsten">
               <DateTile iso={e.startsAt} eventId={e.id} />
               <span className="min-w-0 flex-1">
-                <span className="block break-words font-medium">{e.title}</span>
+                <span className="block break-words font-medium as-written">{e.title}</span>
                 <span className="block truncate text-xs text-text/85">{named.get(e.spaceId!)}</span>
                 <span className="block text-xs text-text/85">{fmtDateTime(e.startsAt)}</span>
               </span>
@@ -412,10 +412,10 @@ export function MyRequestsList({ requests }: { requests: SpaceRequest[] }) {
           <li key={r.id}>
             <StudioCard as="article" className="flex flex-col gap-1 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-display text-xl">{r.name}</h3>
+                <h3 className="font-display text-xl as-written">{r.name}</h3>
                 <span className={clsx('rounded-full px-2.5 py-0.5 text-xs', r.status === 'approved' ? 'bg-success/20 text-success' : r.status === 'declined' ? 'bg-danger/15 text-danger' : 'bg-tungsten/15 text-tungsten')}>{t(`Requests.status.${r.status}`)}</span>
               </div>
-              <p className="text-sm text-text/85">{r.tagline}</p>
+              <p className="text-sm text-text/85 as-written">{r.tagline}</p>
               {r.note && <p className="text-sm">{t('Requests.teamSaid', { note: r.note })}</p>}
               {r.spaceSlug && <Link to={`/spaces/${r.spaceSlug}`} className="text-sm text-tungsten hover:underline">{t('Requests.open')}</Link>}
             </StudioCard>

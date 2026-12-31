@@ -100,7 +100,7 @@ export function CinematicEventCard({ event: e, onEdit, locked = false }: { event
               {e.approval === 'pending' && <Pill tone="tungsten">{t('EventCard.pending')}</Pill>}
               {e.approval === 'declined' && <Pill className="border-danger/60 text-danger">{e.approvalNote ? t('EventCard.declinedNote', { note: e.approvalNote }) : t('EventCard.declined')}</Pill>}
             </div>
-            <h1 id={`event-title-${e.id}`} className="mt-3 font-display text-4xl leading-[0.98] text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.5)] [text-wrap:balance] sm:text-5xl lg:text-6xl">{e.title}</h1>
+            <h1 id={`event-title-${e.id}`} className="mt-3 font-display text-4xl leading-[0.98] text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.5)] [text-wrap:balance] sm:text-5xl lg:text-6xl as-written">{e.title}</h1>
             <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-[15px] text-white/90">
               <span className="inline-flex items-center gap-2"><Icon name="calendar" className="size-4 text-tungsten" />{fmtDateTime(e.startsAt)}</span>
               <span className="inline-flex items-center gap-2"><Icon name={e.online ? 'globe' : 'pin'} className="size-4 text-tungsten" />{e.location}</span>

@@ -66,7 +66,7 @@ export function StudioJob() {
                 {job.archived && <Pill tone="neutral">{t('Parts.archived')}</Pill>}
               </div>
               <p className="studio-eyebrow">{deptText(job.department)}</p>
-              <h1 className="font-display text-4xl leading-tight sm:text-5xl">{job.title}</h1>
+              <h1 className="font-display text-4xl leading-tight sm:text-5xl as-written">{job.title}</h1>
               <p className="text-lg font-semibold text-tungsten">{job.rate}{job.payType ? ` · ${payTypeText(job.payType)}` : ''}</p>
             </div>
           </header>
@@ -77,7 +77,7 @@ export function StudioJob() {
             <dl className="grid gap-3 text-sm sm:grid-cols-4">
               {facts.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt className="text-text/85">{k}</dt><dd className="font-medium">{v}</dd></div>)}
             </dl>
-            <p className="whitespace-pre-line">{job.description}</p>
+            <p className="whitespace-pre-line as-written">{job.description}</p>
             {job.postedBy && <div className="text-sm"><MemberChip member={job.postedBy} note={t('Common.posted', { date: shortDate(job.createdAt) })} /></div>}
           </StudioCard>
 

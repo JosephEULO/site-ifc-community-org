@@ -55,7 +55,7 @@ function FeaturedCard({ item }: { item: FeaturedItem }) {
         <div className="min-w-0 flex-1">
           <p className="studio-eyebrow text-[11px]">{t(`V2.kinds.${item.kind}`)}</p>
           <h3 className="break-words text-lg font-medium leading-snug">
-            <Link to={item.to} className="after:absolute after:inset-0 hover:text-tungsten">{item.title}</Link>
+            <Link to={item.to} className="after:absolute after:inset-0 hover:text-tungsten as-written">{item.title}</Link>
           </h3>
           {item.line && <p className="break-words text-xs text-text/85">{item.line}</p>}
         </div>
@@ -356,7 +356,7 @@ function ProjectRow({ project }: { project: ProjectPreview }) {
       <div className="h-14 w-24 shrink-0 overflow-hidden rounded-md"><PhotoImg photo={photo} /></div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="min-w-0 break-words text-sm font-medium"><Link to={to} className="after:absolute after:inset-0 hover:text-tungsten">{project.title}</Link></h3>
+          <h3 className="min-w-0 break-words text-sm font-medium"><Link to={to} className="after:absolute after:inset-0 hover:text-tungsten as-written">{project.title}</Link></h3>
           {project.stage && <Pill tone={toneFor(project.stage)}>{stageText(project.stage)}</Pill>}
         </div>
         <p className="break-words text-xs text-text/85">{[project.kind === 'Challenge' ? t('V2.challenge') : '', needs].filter(Boolean).join(' • ') || t('V2.openProject')}</p>
@@ -381,7 +381,7 @@ function EventLine({ event }: { event: CommunityEvent }) {
     <li className="relative flex items-center gap-3 border-t border-line pt-3 first:border-t-0 first:pt-0">
       <DateChip iso={event.startsAt} eventId={event.id} />
       <div className="min-w-0 flex-1">
-        <h3 className="break-words text-sm font-medium"><Link to={`/events/${event.id}`} className="after:absolute after:inset-0 hover:text-tungsten">{event.title}</Link></h3>
+        <h3 className="break-words text-sm font-medium"><Link to={`/events/${event.id}`} className="after:absolute after:inset-0 hover:text-tungsten as-written">{event.title}</Link></h3>
         <p className="break-words text-xs text-text/85">{[event.location, whenLabel(event.startsAt)].filter(Boolean).join(' • ')}</p>
       </div>
       <MiniIcon name="chevronRight" className="size-4 shrink-0 text-tungsten" />
@@ -397,7 +397,7 @@ function EventPictureCard({ event }: { event: CommunityEvent }) {
     <li className="relative flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface-2">
       <EventPhotoWithTile event={event} to={to} place="corner" bare className="h-32" />
       <div className="min-w-0 px-3 pb-3 pt-9">
-        <h3 className="break-words text-sm font-medium leading-snug"><Link to={to} className="after:absolute after:inset-0 hover:text-tungsten">{event.title}</Link></h3>
+        <h3 className="break-words text-sm font-medium leading-snug"><Link to={to} className="after:absolute after:inset-0 hover:text-tungsten as-written">{event.title}</Link></h3>
         <p className="break-words text-xs text-text/85">{[event.location, whenLabel(event.startsAt)].filter(Boolean).join(' • ')}</p>
       </div>
     </li>

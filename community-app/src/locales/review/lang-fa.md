@@ -8,6 +8,7 @@ through before a Super Admin turns it on in Admin, Modules. Tone and plural form
 - **Dates and numbers.** Months are the Gregorian ones and figures are 0 to 9 («31 دسامبر 2026»), as the rest of the site and
   its Arabic have them. A reader in Iran may expect the Solar Hijri calendar and the figures ۰ to ۹. `src/locales/fa/_meta.json`
   (`intl`) and `NEW_LOCALES` in `cloudflare/data/src/words/index.js` decide it, together.
+- **The week.** The events calendar starts on Sunday in every language. A week in Iran starts on Saturday.
 - **Which Persian.** The standard written Persian of Iran, everyday rather than formal, with «شما». Readers in Afghanistan and
   Tajikistan use other words for some things (and Tajik another alphabet).
 - **Lists a member types.** The site separates a list (skills, gear, roles, festivals, topics) at the Latin comma (,), while a

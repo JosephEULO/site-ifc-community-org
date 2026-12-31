@@ -27,7 +27,7 @@ export function CastingCallCard({ call: c, still }: { call: CastingCall; still?:
       <Poster still={listingStill(c.id, t('CastingCallCard.posterAlt', { role: c.roleName }), still)} icon="casting" className="h-28" />
       <div className="p-4">
         <p className="label-caps text-tungsten">{count > 1 ? t('CastingCallCard.roles', { count }) : c.roleName}</p>
-        <p className="mt-1 font-medium">{c.title}</p>
+        <p className="mt-1 font-medium as-written">{c.title}</p>
         <p className="mt-1 text-sm text-muted">{[c.paid ? c.pay : t('CastingCallCard.unpaid'), c.remote ? t('JobCard.remote') : c.location].filter(Boolean).join(' · ')}</p>
         {c.applyBy && <p className="mt-1 text-xs text-muted">{t('JobCard.applyBy', { date: shortDate(c.applyBy) })}</p>}
       </div>
@@ -84,9 +84,9 @@ export function CastingCallPage() {
         <div className="p-6">
           <div className="flex flex-wrap gap-2"><Pill tone="tungsten">{call.paid ? call.pay : t('CastingCallCard.unpaid')}</Pill>{call.remote && <Pill>{t('JobCard.remote')}</Pill>}{closed && <Pill>{t('JobPage.closed')}</Pill>}</div>
           <p className="mt-3 label-caps text-tungsten">{call.roleName}</p>
-          <h1 className="mt-1 font-display text-4xl">{call.title}</h1>
+          <h1 className="mt-1 font-display text-4xl as-written">{call.title}</h1>
           {project && <p className="mt-1 text-sm text-muted"><Trans t={t} i18nKey="CastingCallPage.forProject" values={{ title: project.title }} components={{ a: <Link to={`/projects/${project.id}`} className="text-text hover:underline" /> }} /></p>}
-          <p className="mt-4 whitespace-pre-line">{call.description}</p>
+          <p className="mt-4 whitespace-pre-line as-written">{call.description}</p>
           <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-3">
             {call.shootDates && <div><dt className="text-muted">{t('CastingCallPage.shootDates')}</dt><dd>{call.shootDates}</dd></div>}
             {(call.location || call.remote) && <div><dt className="text-muted">{t('JobPage.where')}</dt><dd>{call.remote ? t('JobCard.remote') : call.location}</dd></div>}
@@ -99,7 +99,7 @@ export function CastingCallPage() {
             <DeleteListingButton target={{ castingCallId: call.id }} canDelete={isPoster} title={call.title} />
           </div>
           {callRoles(call).length > 1 && (
-            <ul className="mt-4 flex flex-col gap-1 text-sm">{callRoles(call).map((r) => <li key={r.id}><span className="font-medium">{r.name}</span>{[r.ageRange, r.gender].filter(Boolean).length ? <span className="text-muted"> · {[r.ageRange, r.gender].filter(Boolean).join(' · ')}</span> : null}</li>)}</ul>
+            <ul className="mt-4 flex flex-col gap-1 text-sm">{callRoles(call).map((r) => <li key={r.id}><span className="font-medium as-written">{r.name}</span>{[r.ageRange, r.gender].filter(Boolean).length ? <span className="text-muted"> · {[r.ageRange, r.gender].filter(Boolean).join(' · ')}</span> : null}</li>)}</ul>
           )}
           <AuditionPanel callId={call.id} roles={callRoles(call)} canEdit={canEdit} />
           <ApplicationsPanel target={{ castingCallId: call.id }} isPoster={isPoster} roles={callRoles(call)} />

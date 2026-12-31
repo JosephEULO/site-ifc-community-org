@@ -97,3 +97,16 @@ test('picking English turns the page round again', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
+
+test('the events calendar names the days without running them together, and English titles keep their order', async ({ page }) => {
+  test.skip(test.info().project.name !== 'computer', 'the calendar stands beside the events on a computer');
+  await use(page, 'fa');
+  await page.goto('/events');
+  const days = page.locator('table th[scope="col"]');
+  await expect(days).toHaveCount(7);
+  for (const day of await days.all()) expect(await day.evaluate((th) => th.scrollWidth - th.clientWidth)).toBeLessThanOrEqual(0);
+  // "30-Day Short Film Challenge": the number stays in front of the words, on the page's side.
+  const title = page.locator('.as-written', { hasText: /^30-Day/ }).first();
+  await expect(title).toHaveCSS('unicode-bidi', 'plaintext');
+  await expect(title).toHaveCSS('text-align', 'right');
+});

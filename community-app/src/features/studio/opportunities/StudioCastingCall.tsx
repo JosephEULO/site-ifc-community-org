@@ -91,7 +91,7 @@ export function StudioCastingCall() {
                 {call.archived && <Pill tone="neutral">{t('Parts.archived')}</Pill>}
               </div>
               <p className="studio-eyebrow">{t('Casting.eyebrow')}</p>
-              <h1 className="font-display text-4xl leading-tight sm:text-5xl">{call.title}</h1>
+              <h1 className="font-display text-4xl leading-tight sm:text-5xl as-written">{call.title}</h1>
               {project && <p className="text-sm text-text/85"><Trans t={t} i18nKey="Call.forProject" values={{ title: project.title }} components={{ a: <Link to={`/projects/${project.id}`} className="text-text underline-offset-2 hover:underline" /> }} /></p>}
             </div>
           </header>
@@ -100,7 +100,7 @@ export function StudioCastingCall() {
             <dl className="grid gap-3 text-sm sm:grid-cols-3">
               {facts.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt className="text-text/85">{k}</dt><dd className="font-medium">{v}</dd></div>)}
             </dl>
-            <p className="whitespace-pre-line">{call.description}</p>
+            <p className="whitespace-pre-line as-written">{call.description}</p>
             {call.postedBy && <div className="text-sm"><MemberChip member={call.postedBy} note={t('Common.posted', { date: shortDate(call.createdAt) })} /></div>}
           </StudioCard>
 

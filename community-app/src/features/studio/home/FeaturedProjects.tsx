@@ -24,7 +24,7 @@ function Slide({ project, id, hidden }: { project: ProjectPreview; id: string; h
     <div id={id} role="group" aria-roledescription="slide" aria-label={project.title} hidden={hidden} className="flex flex-col">
       <div className="aspect-[16/10] overflow-hidden rounded-lg border border-line"><PhotoImg photo={photo} /></div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Link to={`/projects/${project.id}`} className="font-display text-xl leading-tight hover:text-tungsten">{project.title}</Link>
+        <Link to={`/projects/${project.id}`} className="font-display text-xl leading-tight hover:text-tungsten as-written">{project.title}</Link>
         {project.stage && <Pill tone={toneFor(project.stage)}>{stageText(project.stage)}</Pill>}
       </div>
       <p className="mt-1 line-clamp-2 text-sm leading-snug text-text">{projectBlurb(project)}</p>

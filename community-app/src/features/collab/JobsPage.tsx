@@ -27,7 +27,7 @@ function JobCard({ job: j }: { job: Job }) {
         : <Poster still={listingStill(j.id, t('JobCard.posterAlt', { department: L.department(j.department) }))} icon="jobs" className="h-24" />}
       <div className="p-4">
         <p className="label-caps text-tungsten">{L.department(j.department)} · {t(`JobKind.${j.kind}`)}</p>
-        <p className="mt-1 font-medium">{j.title}</p>
+        <p className="mt-1 font-medium as-written">{j.title}</p>
         <p className="mt-1 text-sm text-muted">{[j.rate, j.remote ? t('JobCard.remote') : j.location].filter(Boolean).join(' · ')}</p>
         {j.applyBy && <p className="mt-1 text-xs text-muted">{t('JobCard.applyBy', { date: shortDate(j.applyBy) })}</p>}
       </div>
@@ -86,9 +86,9 @@ export function JobPage() {
         <div className="p-6">
           <div className="flex flex-wrap gap-2"><Pill tone="tungsten">{job.rate}</Pill><Pill>{t(`JobKind.${job.kind}`)}</Pill>{job.remote && <Pill>{t('JobCard.remote')}</Pill>}{job.status !== 'open' && <Pill>{job.status === 'filled' ? t('JobPage.filled') : t('JobPage.closed')}</Pill>}</div>
           <p className="mt-3 label-caps text-tungsten">{L.department(job.department)}</p>
-          <h1 className="mt-1 font-display text-4xl">{job.title}</h1>
+          <h1 className="mt-1 font-display text-4xl as-written">{job.title}</h1>
           <JobGallery job={job} className="mt-4" />
-          <p className="mt-4 whitespace-pre-line">{job.description}</p>
+          <p className="mt-4 whitespace-pre-line as-written">{job.description}</p>
           <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-3">
             {job.dates && <div><dt className="text-muted">{t('JobPage.dates')}</dt><dd>{job.dates}</dd></div>}
             {(job.location || job.remote) && <div><dt className="text-muted">{t('JobPage.where')}</dt><dd>{job.remote ? t('JobCard.remote') : job.location}</dd></div>}
