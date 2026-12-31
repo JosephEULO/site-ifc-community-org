@@ -25,18 +25,21 @@ const WINDOW_DAYS = 3;
 export const TOPICS = {
   S1: ['violence', 'violence or threats'], S3: ['sexual', 'sexual violence'], S4: ['sexual', 'a child’s safety'], S7: ['privacy', 'private information'],
   S9: ['violence', 'weapons'], S10: ['hate', 'hate or discrimination'], S11: ['other', 'someone who may be at risk of hurting themselves'], S12: ['sexual', 'sexual content'],
+  S0: ['other', 'something it gave no reason for'],
 };
 /** The order a flag takes its reason from when there are several: a person's safety first. */
-const FIRST = ['S4', 'S11', 'S3', 'S1', 'S9', 'S10', 'S7', 'S12'];
+const FIRST = ['S4', 'S11', 'S3', 'S1', 'S9', 'S10', 'S7', 'S12', 'S0'];
 
 /** The model's answer as topics: [] for safe, null for an answer we can't read (nothing is flagged; it's tried again). */
 export function readVerdict(answer) {
   const r = answer?.response ?? answer;
-  if (r && typeof r === 'object' && typeof r.safe === 'boolean') return r.safe ? [] : (Array.isArray(r.categories) ? r.categories : []).map((c) => String(c).toUpperCase());
+  // Unsafe without a topic still goes to a person.
+  const named = (list) => (list.length ? [...new Set(list.map((c) => String(c).toUpperCase()))] : ['S0']);
+  if (r && typeof r === 'object' && typeof r.safe === 'boolean') return r.safe ? [] : named(Array.isArray(r.categories) ? r.categories : []);
   const t = String(typeof r === 'string' ? r : '').trim().toLowerCase();
   if (t === 'safe') return [];
   if (!t.startsWith('unsafe')) return null;
-  return [...new Set((t.match(/s\d{1,2}/g) ?? []).map((c) => c.toUpperCase()))];
+  return named(t.match(/s\d{1,2}/g) ?? []);
 }
 
 const CANDIDATES = `select x.*, case when k.checked_at >= x.at then k.tries else 0 end as tries from (

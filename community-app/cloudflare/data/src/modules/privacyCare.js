@@ -45,10 +45,13 @@ const FRONT_SQL = {
   cards: ['onboarding_signups', `delete from onboarding_signups where lower(email) ${IN_LIST} and max(julianday(created_at), julianday(updated_at)) <= julianday(?2)`],
   newsletter: ['newsletter_subscribers', `delete from newsletter_subscribers where lower(email) ${IN_LIST} and julianday(created_at) <= julianday(?2) and ${NO_CARD('newsletter_subscribers')}`],
   code: ['signup_kindness_code', `delete from signup_kindness_code where lower(email) ${IN_LIST} and julianday(agreed_at) <= julianday(?2) and ${NO_CARD('signup_kindness_code')}`],
-  events: ['signup_events', `delete from signup_events where lower(email) ${IN_LIST} and julianday(created_at) <= julianday(?2) and ${NO_CARD('signup_events')}`],
+  // The log's lines, also those written since (an email that was still on its way), except about a message sent since.
+  events: ['signup_events', `delete from signup_events where lower(email) ${IN_LIST} and (julianday(created_at) <= julianday(?2) or event not like 'contact%') and ${NO_CARD('signup_events')}`],
   // A message sent as a concern may be about someone's safety: a person decides about those, not this job.
   messages: ['contact_messages', `delete from contact_messages where lower(email) ${IN_LIST} and julianday(created_at) <= julianday(?2) and topic <> 'concern'`],
   oldMessages: ['contact_messages', "delete from contact_messages where julianday(created_at) < julianday(?1) and topic <> 'concern'"],
+  // The log's lines about a message, once the message is gone: "#12 topic". Those about a concern stay with it.
+  oldContactLines: ['signup_events', "delete from signup_events where event like 'contact%' and julianday(created_at) < julianday(?1) and not exists (select 1 from contact_messages m where signup_events.detail || ' ' like '#' || m.id || ' %')"],
 };
 /** In this order: the card first, because the rest ask whether one is left. */
 const PERSON = ['cards', 'newsletter', 'code', 'events', 'messages'];
@@ -60,25 +63,39 @@ async function frontRun(env, name, ...binds) {
   return (await env.FRONT_DB.prepare(entry[1]).bind(...binds).run()).meta?.changes ?? 0;
 }
 
+const frontHasPhotos = async (env) => Boolean(await frontRead(env.FRONT_DB).prepare("select 1 as ok from pragma_table_info('onboarding_signups') where name = 'photo_key'").first());
+
 /** The website's sign-up photo keys for these addresses, on cards no newer than a moment (the column came with its migration 0004). */
 async function frontPhotoKeys(env, emails, before) {
-  const front = frontRead(env.FRONT_DB);
-  if (!(await hasTable(front, 'onboarding_signups'))) return [];
-  const cols = (await front.prepare("select name from pragma_table_info('onboarding_signups')").all()).results.map((r) => r.name);
-  if (!cols.includes('photo_key')) return [];
-  return (await front.prepare(`select photo_key from onboarding_signups where lower(email) ${IN_LIST} and max(julianday(created_at), julianday(updated_at)) <= julianday(?2) and photo_key is not null`)
+  if (!(await frontHasPhotos(env))) return [];
+  return (await frontRead(env.FRONT_DB).prepare(`select photo_key from onboarding_signups where lower(email) ${IN_LIST} and max(julianday(created_at), julianday(updated_at)) <= julianday(?2) and photo_key is not null`)
     .bind(JSON.stringify(emails), before).all()).results.map((r) => r.photo_key);
 }
 
-/** A sign-up photo in MEDIA goes; a failure throws, so a deletion isn't marked done while its photo is still there. */
-async function dropPhoto(env, key) {
-  if (env.MEDIA && typeof key === 'string' && PHOTO_KEY.test(key)) await env.MEDIA.delete(key);
+/**
+ * Sign-up photos go, from MEDIA and the nightly backup, except one another card still shows: the website and the community
+ * share the file, and a renewed card keeps its photo. gone: the community cards (ids) and website cards (emails) on their
+ * way out, which don't count. A failure throws, so a deletion isn't marked done while its photo is still there.
+ */
+async function dropPhotos(env, keys, { ids = [], emails = [] } = {}) {
+  const mine = [...new Set(keys)].filter((k) => typeof k === 'string' && PHOTO_KEY.test(k));
+  if (!mine.length) return;
+  if (!env.MEDIA) throw new Error('waiting: no media storage here');
+  const list = JSON.stringify(mine);
+  const kept = new Set((await env.DB.prepare(`select photo_key from onboarding_signups where photo_key ${IN_LIST} and id not in (select value from json_each(?2))`).bind(list, JSON.stringify(ids)).all()).results.map((r) => r.photo_key));
+  if (env.FRONT_DB && (await frontHasPhotos(env))) {
+    for (const r of (await frontRead(env.FRONT_DB).prepare(`select photo_key from onboarding_signups where photo_key ${IN_LIST} and lower(email) not in (select value from json_each(?2))`).bind(list, JSON.stringify(emails)).all()).results) kept.add(r.photo_key);
+  }
+  const free = mine.filter((k) => !kept.has(k));
+  for (let i = 0; i < free.length; i += 1000) {
+    const some = free.slice(i, i + 1000);
+    await env.MEDIA.delete(some);
+    if (env.MEDIA_BACKUP) await env.MEDIA_BACKUP.delete(some.map((k) => `current/${k}`));
+  }
 }
 
 async function clearWebsite(env, email, before) {
-  const photos = await frontPhotoKeys(env, [email], before);
-  if (photos.length && !env.MEDIA) throw new Error('waiting: no media storage here');
-  for (const key of photos) await dropPhoto(env, key);
+  await dropPhotos(env, await frontPhotoKeys(env, [email], before), { emails: [email] });
   for (const name of PERSON) await frontRun(env, name, JSON.stringify([email]), before);
 }
 
@@ -116,16 +133,17 @@ export async function queueErasureStatements(env, id, email) {
   const projects = (await env.DB.prepare('select id from projects where owner_id = ?1').bind(id).all()).results.map((r) => r.id);
   const photos = (await env.DB.prepare(`select photo_key from onboarding_signups where ${OWN_CARD} and photo_key is not null`).bind(id, mail).all())
     .results.map((r) => r.photo_key);
-  // Challenge scripts are filed by challenge, so no folder of theirs holds them: each by its own name.
-  const files = (await env.DB.prepare('select script_path from challenge_entries where entrant_id = ?1 and script_path is not null').bind(id).all())
-    .results.map((r) => `challenge-scripts/${r.script_path}`);
   const add = (job, detail) => env.DB.prepare('insert into privacy_erasures (id, job, detail, created_at, next_try_at) values (?1, ?2, ?3, ?4, ?4)')
     .bind(crypto.randomUUID(), job, JSON.stringify(detail), at);
+  // The address they sign in with is theirs in Brevo, whoever's old card also has it; any other only if nobody else's has.
+  const theirs = [...new Set([...addresses.website, ...addresses.account.filter((a) => a === mail)])];
   return [
     ...addresses.website.map((a) => add('website', { email: a })),
-    ...addresses.account.map((a) => add('brevo', { email: a })),
+    ...theirs.map((a) => add('brevo', { email: a })),
     add('onesignal', { id }),
-    add('uploads', { id, projects, photos, files }),
+    add('uploads', { id, projects, photos }),
+    // The community's own newsletter list, under every address of theirs (the erase itself clears the sign-in address).
+    env.DB.prepare('delete from newsletter_subscribers where lower(email) in (select value from json_each(?1))').bind(JSON.stringify(theirs)),
     // The community's copy of a sign-up card with their address that was never tied to an account.
     env.DB.prepare('delete from onboarding_signups where profile_id is null and lower(email) = ?1').bind(mail),
   ];
@@ -160,24 +178,19 @@ const RUN = {
   uploads: async (env, d) => {
     if (!env.MEDIA) throw new Error('waiting: no media storage here');
     const prefixes = mediaPrefixes(d.id, d.projects ?? []);
-    const files = (d.files ?? []).filter((k) => SCRIPT_KEY.test(k));
+    // challenge-scripts/<challenge>/<member>/<file>: every one of theirs, also one an entry no longer names.
+    const theirs = (key) => prefixes.some((p) => key.startsWith(p)) || (key.startsWith('challenge-scripts/') && key.split('/')[2] === d.id);
     for (const prefix of prefixes) await dropPrefix(env.MEDIA, prefix);
-    for (const key of files) await env.MEDIA.delete(key);
-    for (const key of d.photos ?? []) await dropPhoto(env, key);
+    await dropPrefix(env.MEDIA, 'challenge-scripts/', theirs);
+    await dropPhotos(env, d.photos ?? []);
     // The backup's copies too (mediaBackup.js: current/<key>, and versions/<day>/<key> for what an upload replaced).
     // Only after the originals, so a night's copy can't bring one back.
     if (!env.MEDIA_BACKUP) return;
     for (const prefix of prefixes) await dropPrefix(env.MEDIA_BACKUP, `current/${prefix}`);
-    for (const key of files) await env.MEDIA_BACKUP.delete(`current/${key}`);
-    await dropPrefix(env.MEDIA_BACKUP, 'versions/', (key) => {
-      const original = key.split('/').slice(2).join('/');
-      return prefixes.some((p) => original.startsWith(p)) || files.includes(original);
-    });
+    await dropPrefix(env.MEDIA_BACKUP, 'current/challenge-scripts/', (key) => theirs(key.slice('current/'.length)));
+    await dropPrefix(env.MEDIA_BACKUP, 'versions/', (key) => theirs(key.split('/').slice(2).join('/')));
   },
 };
-
-/** challenge-scripts/<challenge>/<member>/<name>.pdf, the media Worker's own shape. */
-const SCRIPT_KEY = /^challenge-scripts\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/[A-Za-z0-9_-]{8,64}\.pdf$/;
 
 /** Everything under a prefix goes, or only the keys that match. */
 async function dropPrefix(bucket, prefix, match = null) {
@@ -247,20 +260,21 @@ const OLD_CARD = `profile_id is null and status <> 'joined'
   and (invite_token is null or invite_expires_at is null or julianday(invite_expires_at) < julianday(?2))
   and not exists (select 1 from profiles p where lower(p.email) = lower(onboarding_signups.email) and p.deleted_at is null)`;
 const PER_PAGE = 500;
-const MAX_PAGES = 20; // 10,000 of the website's old cards looked at in a run; the rest wait for the next day
+const MAX_PAGES = 100; // 50,000 of the website's old cards looked at in a run
+const MAX_CARDS = 10_000; // community cards in a run; the rest wait for the next day
 
-/** Of these website addresses, the ones still in use here: a member's (sign-in or card), or on a card that isn't due yet. */
-async function stillUsed(env, emails) {
+/** Of these website addresses, the ones still in use here: a member's (sign-in or card), or on a card other than those in going. */
+async function stillUsed(env, emails, going) {
   const list = JSON.stringify(emails);
   const rows = [
     ...(await env.DB.prepare(`select lower(email) as a, null as b from profiles where deleted_at is null and lower(email) ${IN_LIST}`).bind(list).all()).results,
-    ...(await env.DB.prepare(`select lower(email) as a, lower(website_email) as b from onboarding_signups where lower(email) ${IN_LIST} or lower(website_email) ${IN_LIST}`).bind(list).all()).results,
+    ...(await env.DB.prepare(`select id, lower(email) as a, lower(website_email) as b from onboarding_signups where lower(email) ${IN_LIST} or lower(website_email) ${IN_LIST}`).bind(list).all()).results.filter((r) => !going.has(r.id)),
   ];
   return new Set(rows.flatMap((r) => [r.a, r.b]).filter(Boolean));
 }
 
 /** The website's addresses past the limit that nobody here uses any more, page by page. */
-async function* oldWebsiteAddresses(env, cut, ignore = new Set()) {
+async function* oldWebsiteAddresses(env, cut, going) {
   const front = frontRead(env.FRONT_DB);
   if (!(await hasTable(front, 'onboarding_signups'))) return;
   let after = 0;
@@ -269,11 +283,24 @@ async function* oldWebsiteAddresses(env, cut, ignore = new Set()) {
       and max(julianday(created_at), julianday(updated_at)) < julianday(?2) order by id limit ${PER_PAGE}`).bind(after, cut).all()).results;
     if (!rows.length) return;
     after = rows[rows.length - 1].id;
-    const used = await stillUsed(env, rows.map((r) => r.email));
-    const due = rows.map((r) => r.email).filter((e) => !used.has(e) || ignore.has(e));
+    const used = await stillUsed(env, rows.map((r) => r.email), going);
+    const due = rows.map((r) => r.email).filter((e) => !used.has(e));
     if (due.length) yield due;
     if (rows.length < PER_PAGE) return;
   }
+}
+
+/**
+ * The community's cards whose time is up. The website renews its card in place when someone signs up again, and the copy here
+ * keeps its old dates (frontSiteSync.js copies new cards only), so one whose website card is newer than the limit stays.
+ */
+async function oldCards(env, cut, moment) {
+  const cards = (await env.DB.prepare(`select id, lower(email) as email, lower(website_email) as website, photo_key from onboarding_signups where ${OLD_CARD} order by created_at limit ${MAX_CARDS}`).bind(cut, moment).all()).results;
+  if (!cards.length || !env.FRONT_DB || !(await hasTable(frontRead(env.FRONT_DB), 'onboarding_signups'))) return cards;
+  const list = JSON.stringify([...new Set(cards.flatMap((c) => [c.email, c.website]).filter(Boolean))]);
+  const renewed = new Set((await frontRead(env.FRONT_DB).prepare(`select lower(email) as email from onboarding_signups where lower(email) ${IN_LIST} and max(julianday(created_at), julianday(updated_at)) >= julianday(?2)`)
+    .bind(list, cut).all()).results.map((r) => r.email));
+  return cards.filter((c) => !renewed.has(c.email) && !renewed.has(c.website));
 }
 
 /**
@@ -286,9 +313,9 @@ export async function runTimeLimits(env, at = null, { dry = false } = {}) {
   const cut = ago(LIMITS.signupDays * DAY, now);
   const contactCut = ago(LIMITS.contactDays * DAY, now);
   const moment = new Date(now).toISOString();
-  const cards = (await env.DB.prepare(`select id, lower(email) as email, photo_key from onboarding_signups where ${OLD_CARD} order by created_at limit ${dry ? 10_000 : PER_PAGE}`).bind(cut, moment).all()).results;
+  const cards = await oldCards(env, cut, moment);
   if (!dry && cards.length) {
-    for (const c of cards) await dropPhoto(env, c.photo_key);
+    await dropPhotos(env, cards.map((c) => c.photo_key), { ids: cards.map((c) => c.id) });
     const ids = JSON.stringify(cards.map((c) => c.id));
     // As the Super Admin's own Remove does (onboardingCards.js): the card's email events and copies go with it.
     await env.DB.batch([
@@ -299,11 +326,11 @@ export async function runTimeLimits(env, at = null, { dry = false } = {}) {
   }
   let website = 0; let messages = 0;
   if (env.FRONT_DB) {
-    // A dry run still finds the cards that would have gone above: they don't keep their website copy.
-    for await (const due of oldWebsiteAddresses(env, cut, dry ? new Set(cards.map((c) => c.email)) : undefined)) {
+    // In a dry run the cards above are still there: they don't keep their website copy.
+    for await (const due of oldWebsiteAddresses(env, cut, new Set(cards.map((c) => c.id)))) {
       if (dry) { website += due.length; continue; }
       const list = JSON.stringify(due);
-      for (const key of await frontPhotoKeys(env, due, cut)) await dropPhoto(env, key);
+      await dropPhotos(env, await frontPhotoKeys(env, due, cut), { emails: due });
       website += await frontRun(env, 'cards', list, cut);
       // Lines written later about a card that is gone (an email that was sent) go too; a renewed card keeps its own.
       await frontRun(env, 'events', list, moment);
@@ -313,13 +340,22 @@ export async function runTimeLimits(env, at = null, { dry = false } = {}) {
       const front = frontRead(env.FRONT_DB);
       messages = (await hasTable(front, 'contact_messages'))
         ? (await front.prepare("select count(*) as n from contact_messages where julianday(created_at) < julianday(?1) and topic <> 'concern'").bind(contactCut).first())?.n ?? 0 : 0;
-    } else messages = await frontRun(env, 'oldMessages', contactCut);
+    } else {
+      messages = await frontRun(env, 'oldMessages', contactCut);
+      await frontRun(env, 'oldContactLines', contactCut);
+    }
   }
   return { signups: cards.length, website, messages };
 }
 
-/** For the upkeep preview: what the time limits would remove today, also while they are off. Counts only. */
+/** For the upkeep preview: what the time limits would remove today, also while they are off. Counts only; null if it can't tell. */
 export async function previewTimeLimits(env) {
+  try { return await countTimeLimits(env); } catch (e) {
+    console.error('time limits: the counts could not be made', { error: e?.name ?? 'Error' });
+    return null;
+  }
+}
+async function countTimeLimits(env) {
   const staffLog = (await env.DB.prepare('select count(*) as n from audit_log where coalesce(at, created_at) < ?1').bind(ago(LIMITS.auditDays * DAY)).first())?.n ?? 0;
   return { on: await kitModuleOn(env, 'data_time_limits'), ...(await runTimeLimits(env, null, { dry: true })), staffLog };
 }

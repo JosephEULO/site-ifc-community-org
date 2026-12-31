@@ -17,7 +17,7 @@ When the team removes a member, their address is kept scrambled, with the reason
 - **It informs and never blocks.** The card can be invited like any other.
 - No address, name or id is kept, only an HMAC made with the service's own secret. A changed secret makes old records unmatchable.
 - The Delete dialog asks for the reason. A removal from the trash asks for none and is kept as Other.
-- Someone who deletes their own account is never recorded.
+- Someone who deletes their own account is never recorded, and neither is an invite nobody accepted.
 
 ## Before switching it on
 

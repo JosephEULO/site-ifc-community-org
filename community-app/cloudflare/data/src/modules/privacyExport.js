@@ -60,6 +60,7 @@ const DROP_IN = {
   tier_grants: ['note'], builder_points: ['note', 'reverse_note'], collective_plus_extras: ['note'], beta_testers_of_phase: ['note'], builder_rewards: ['decision_note'],
   fiscal_applications: ['decision_note'], reports: ['resolution_note'], report_card_reviews: ['hidden_reason'], rough_cut_event_entries: ['host_note'], member_activity: ['exempt_reason'],
   member_status: ['sanction_id', 'acted_by_ai'], beta_reward_grants: ['prior'], auth_identities: ['subject'], passkeys: ['credential_id', 'public_key', 'sign_count'], feedback_card_context: ['errors'], message_reports: ['body', 'author_id'], newsletter_deliveries: ['provider_message_id', 'last_error'],
+  notifications: ['actor_id'], bug_reports: ['duplicate_of', 'confirmed_level', 'device_class'],
   email_outbox: ['data', 'last_error', 'provider_message_id', 'attempts'], push_outbox: ['last_error', 'attempts'], email_events: ['message_id'], email_sent_copies: ['message_id'], client_errors: ['stack'],
 };
 const MAX_ROWS = 10_000;

@@ -55,7 +55,7 @@ const gone = () => new Response(null, { status: 204 });
 const FRONT = [
   "create table onboarding_signups (id integer primary key autoincrement, email text not null unique, first_name text not null default '', photo_key text, ip_hash text not null default 'x', created_at text not null, updated_at text not null)",
   'create table newsletter_subscribers (id integer primary key autoincrement, email text not null unique, created_at text not null)',
-  'create table signup_events (id integer primary key autoincrement, email text not null, created_at text not null)',
+  `create table signup_events (id integer primary key autoincrement, email text not null, event text not null default 'x', detail text not null default '', created_at text not null)`,
   'create table signup_kindness_code (id integer primary key autoincrement, email text not null, agreed_at text not null)',
   'create table contact_messages (id integer primary key autoincrement, email text not null, topic text not null, message text not null, created_at text not null)',
 ];
@@ -196,16 +196,47 @@ test('erase everywhere: challenge scripts and the backup’s copies go with the 
   await on('erase_everywhere');
   await w.db.prepare('delete from privacy_erasures').run();
   const p = await person(); const other = await person(); const ch = crypto.randomUUID();
-  const mine = `challenge-scripts/${ch}/${p.id}/abcdefgh12.pdf`; const others = `challenge-scripts/${ch}/${other.id}/abcdefgh12.pdf`;
+  const mine = `challenge-scripts/${ch}/${p.id}/no-entry-names-it.pdf`; const others = `challenge-scripts/${ch}/${other.id}/abcdefgh12.pdf`;
   const pic = `pictures/profile/${p.id}/avatar/800/a.jpg`; const otherPic = `pictures/profile/${other.id}/avatar/800/a.jpg`;
   const backup = new Map([mine, others, pic, otherPic].flatMap((k) => [[`current/${k}`, 1], [`versions/2026-12-01/${k}`, 1]]));
   for (const k of [mine, others, pic, otherPic]) kv.set(k, 1);
   await w.db.prepare("insert into privacy_erasures (id, job, detail, created_at, next_try_at) values (?1, 'uploads', ?2, ?3, ?3)")
-    .bind(crypto.randomUUID(), JSON.stringify({ id: p.id, projects: [], photos: [], files: [mine, 'challenge-scripts/../secret'] }), ago(0)).run();
+    .bind(crypto.randomUUID(), JSON.stringify({ id: p.id, projects: [], photos: [] }), ago(0)).run();
   const { out } = await outside(gone, () => runErasures(env({ MEDIA_BACKUP: bucket(backup) })));
   assert.deepEqual(out, { done: 1, waiting: 0 });
   assert.ok(!kv.has(mine) && !kv.has(pic) && kv.has(others) && kv.has(otherPic));
   assert.deepEqual([...backup.keys()].sort(), [others, otherPic].flatMap((k) => [`current/${k}`, `versions/2026-12-01/${k}`]).sort());
+});
+
+test('erase everywhere: a renewed card keeps its photo, and the community newsletter list lets go of every address', async () => {
+  await on('erase_everywhere');
+  await w.db.prepare('delete from privacy_erasures').run();
+  const p = await person(); const photo = await onWebsite(p.email, ago(30)); const old = `signup/${crypto.randomUUID()}.jpg`; kv.set(old, 1);
+  const id = await card(p.email, 30, { status: 'joined', profile: p.id }); await w.db.prepare('update onboarding_signups set photo_key = ?2 where id = ?1').bind(id, photo).run();
+  const two = await card('second-card@example.test', 30, { status: 'joined', profile: p.id }); await w.db.prepare('update onboarding_signups set photo_key = ?2 where id = ?1').bind(two, old).run();
+  await w.db.prepare('insert into newsletter_subscribers (id, email, consented_at, confirmed_at) values (?1, ?2, ?3, ?3)').bind(crypto.randomUUID(), 'second-card@example.test', ago(30)).run();
+  await post(p, '/account/delete', { confirmHandle: p.handle });
+  assert.equal(await count("select count(*) as n from newsletter_subscribers where email = 'second-card@example.test'"), 0);
+  await front.prepare('update onboarding_signups set updated_at = ?2 where email = ?1').bind(p.email, new Date(Date.now() + 1000).toISOString()).run();
+  await outside(gone, () => runErasures(env()));
+  assert.ok(kv.has(photo) && !kv.has(old));
+});
+
+test('erase everywhere: the Super Admin’s Delete leaves a card that is another member’s', async () => {
+  await setModule('member_actions', true); await on('erase_everywhere');
+  const p = await person(); const other = await person();
+  const id = await card(p.email, 40, { status: 'joined', profile: other.id });
+  assert.equal((await post(boss, `/admin/members/${p.id}/delete`, { confirm_text: 'DELETE' })).status, 200);
+  assert.equal(await count('select count(*) as n from onboarding_signups where id = ?1', id), 1);
+});
+
+test('erase everywhere: a line logged after the delete goes with the card', async () => {
+  await on('erase_everywhere');
+  const p = await person(); await onWebsite(p.email, ago(3));
+  await post(p, '/account/delete', { confirmHandle: p.handle });
+  await front.prepare("insert into signup_events (email, event, created_at) values (?1, 'email_sent', ?2)").bind(p.email, new Date(Date.now() + 1000).toISOString()).run();
+  await outside(gone, () => runErasures(env()));
+  assert.deepEqual(await websiteRows(p.email), NONE);
 });
 
 // Time limits ---------------------------------------------------------------------------------------------------------
@@ -274,6 +305,38 @@ test('time limits: the counts are there before switching on, and match what then
   assert.deepEqual([left.on, left.signups, left.website, left.messages], [true, 0, 0, 0]);
 });
 
+test('time limits: someone who signed up again on the website keeps their card here and their photo', async () => {
+  await on('data_time_limits');
+  for (const [mail, site] of [['again@example.test', 'again@example.test'], ['corrected@example.test', 'typed-first@example.test']]) {
+    const photo = await onWebsite(site, ago(400)); const id = await card(mail, 400, { website: site });
+    await w.db.prepare('update onboarding_signups set photo_key = ?2 where id = ?1').bind(id, photo).run();
+    await front.prepare('update onboarding_signups set updated_at = ?2 where email = ?1').bind(site, ago(1)).run();
+    await runTimeLimits(env());
+    assert.equal(await cardsLeft(mail), 1); assert.ok(kv.has(photo));
+    await front.prepare('update onboarding_signups set updated_at = ?2 where email = ?1').bind(site, ago(400)).run();
+    const dry = await runTimeLimits(env(), null, { dry: true });
+    assert.deepEqual([dry.signups, dry.website], [1, 1]);
+    assert.deepEqual(await runTimeLimits(env()), dry);
+    assert.ok(!kv.has(photo));
+  }
+});
+
+test('time limits: the log lets go of an address when its message goes, and not for a concern', async () => {
+  await on('data_time_limits');
+  const line = async (mail, topic) => { await onWebsite(mail, ago(400), topic); const m = await front.prepare('select id from contact_messages where email = ?1').bind(mail).first();
+    await front.prepare("insert into signup_events (email, event, detail, created_at) values (?1, 'contact_sent', ?2, ?3)").bind(mail, `#${m.id} ${topic}`, ago(400)).run();
+    await front.prepare('delete from onboarding_signups where email = ?1').bind(mail).run(); await front.prepare("delete from signup_events where email = ?1 and event = 'x'").bind(mail).run(); };
+  await line('asked@example.test', 'general'); await line('worried@example.test', 'concern');
+  await runTimeLimits(env());
+  assert.deepEqual([(await websiteRows('asked@example.test')).signup_events, (await websiteRows('worried@example.test')).signup_events], [0, 1]);
+});
+
+test('time limits: the preview still answers when the website’s database doesn’t', async () => {
+  const broken = { prepare: () => { throw new Error('no'); } };
+  const p = await previewUpkeep(env({ FRONT_DB: broken }));
+  assert.equal(p.timeLimits, null); assert.ok(p.wouldRemove);
+});
+
 // The full copy -------------------------------------------------------------------------------------------------------
 
 test('full copy: every table and column named exists, and no staff or security column can come through', async () => {
@@ -335,7 +398,10 @@ test('full copy: emails, sign-ins and listing dates are in it; keys and codes ar
     w.db.prepare("insert into email_sent_copies (id, signup_id, series, email, sent_at) values (?1, 'gone', '1', ?2, ?3)").bind(crypto.randomUUID(), p.email, ago(3)),
     w.db.prepare("insert into passkeys (credential_id, profile_id, public_key, alg, name, created_at) values ('cred-secret', ?1, 'key-secret', -7, 'My phone', ?2)").bind(p.id, ago(3)),
   ]);
+  const staff = await person();
+  await w.db.prepare("insert into notifications (profile_id, kind, actor_id, created_at) values (?1, 'film_review', ?2, ?3)").bind(p.id, staff.id, ago(1)).run();
   const more = (await get(p, '/account/export')).body.everythingElse;
+  assert.equal(more.notifications.length, 1); assert.ok(!JSON.stringify(more).includes(staff.id), 'not who decided');
   assert.equal(more.email_sent_copies.length, 1);
   assert.deepEqual(Object.keys(more.sessions[0]).filter((k) => /hash/.test(k)), []);
   assert.equal(more.passkeys[0].name, 'My phone');
@@ -438,12 +504,22 @@ test('removal record: a removal from the trash is one too', async () => {
   assert.equal(await count("select count(*) as n from privacy_removals where reason = 'other'"), 1);
 });
 
+test('removal record: an invite nobody accepted is not a removed member', async () => {
+  await setModule('member_actions', true); await on('removal_record'); await w.db.prepare('delete from privacy_removals').run();
+  const p = await person();
+  await w.db.prepare('insert into member_invites (profile_id, created_at, expires_at, cancelled_at) values (?1, ?2, ?3, ?2)').bind(p.id, ago(3), ago(-3)).run();
+  const t = await post(boss, '/trash', { kind: 'member', item: p.id });
+  assert.equal((await post(boss, `/trash/${t.body}/purge`, {})).status, 200);
+  assert.equal(await count('select count(*) as n from privacy_removals'), 0);
+});
+
 // The AI Moderator -----------------------------------------------------------------------------------------------------
 
 test('AI Moderator: reads the model’s answers, and flags nothing it can’t read', () => {
   assert.deepEqual(readVerdict({ response: 'safe' }), []);
   assert.deepEqual(readVerdict({ response: '\n\nunsafe\nS1,S10' }), ['S1', 'S10']);
   assert.deepEqual(readVerdict({ response: { safe: false, categories: ['S7'] } }), ['S7']);
+  assert.deepEqual(readVerdict({ response: 'unsafe' }), ['S0'], 'unsafe without a topic still goes to a person');
   assert.equal(readVerdict({ response: 'I think so' }), null);
 });
 

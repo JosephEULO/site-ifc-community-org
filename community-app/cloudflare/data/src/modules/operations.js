@@ -347,7 +347,9 @@ async function purgeStatements(env, t, at) {
     out.push(translationsOf(env, 'comment', '?1', id), env.DB.prepare('delete from comments where id = ?1').bind(id));
   } else if (t.kind === 'member') {
     // removal_record (PRIV-001): the trash is the team's removal too. It asks for no reason, so it is kept as Other.
-    const address = (await env.DB.prepare('select email from profiles where id = ?1 and deleted_at is null').bind(id).first())?.email;
+    // An invite cancelled before anyone accepted it also goes this way, and was never a member.
+    const address = (await env.DB.prepare(`select email from profiles where id = ?1 and deleted_at is null
+      and not exists (select 1 from member_invites i where i.profile_id = ?1 and i.accepted_at is null and i.cancelled_at is not null)`).bind(id).first())?.email;
     out.push(...(await removalStatements(env, address, null)), ...(await eraseStatements(env, id)));
   }
   out.push(env.DB.prepare(`update trash_items set purged_at = ?2, snapshot = '{"removed":true}' where id = ?1`).bind(t.id, at));

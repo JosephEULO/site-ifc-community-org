@@ -14,14 +14,15 @@ Information goes when its time is up: sign-ups who never joined and contact mess
 ## How it is built
 
 - Limits: `LIMITS` in `privacyCare.js`. The staff log's limit fills in only when the Super Admin hasn't set one; the daily upkeep removes those lines as it does today.
-- A card's time counts from the newest thing on it: signed up, signed up again, edited or invited. One with an invite link that still works stays.
+- A card's time counts from the newest thing on it: signed up, signed up again (here or on the website), edited or invited. One with an invite link that still works stays.
 - A sign-up belonging to a member is never touched, under any address on their card: it goes with their account.
-- The website's cards are read in pages of 500, up to 10,000 a day; the rest wait for the next day.
+- A run takes up to 10,000 cards here and reads up to 50,000 of the website's.
+- The website's log lines about a message go with the message.
 - Contact messages sent as a concern are left for a person.
 
 ## Before switching it on
 
-**The first run removes everything already past its limit, and that can't be undone.** `GET /upkeep/preview` counts what would go (`timeLimits`), also while this is off. Show the owner those numbers, and check the backup, first.
+**The first run removes everything already past its limit, and that can't be undone.** `GET /upkeep/preview` counts what would go (`timeLimits`), also while this is off. It says nothing (`null`) when the website's database can't be read. Show the owner those numbers, and check the backup, first.
 
 ## Turning it off again
 

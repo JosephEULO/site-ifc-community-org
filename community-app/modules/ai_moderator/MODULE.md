@@ -13,10 +13,11 @@ Reads new public and members-only posts and comments, and puts the ones a person
 
 ## How it is built
 
-- `cloudflare/data/src/modules/aiModerator.js`, every 10 minutes, with Llama Guard on Cloudflare's own Workers AI. Only the words are sent, with no name, handle or id.
+- `cloudflare/data/src/modules/aiModerator.js`, every 10 minutes, with Llama Guard on Cloudflare's own Workers AI. Only the words are sent, without who wrote them. A name typed in the text goes with it.
 - It never hides, removes, warns or restricts. A test compares the posts, members and sanctions before and after.
 - Never read: private messages, posts inside spaces, and what the guides write.
 - At most 300 calls a day, every try counted (`ai_moderator_days`), inside the free allowance; the rest wait up to three days. Each version is read once.
+- Unsafe with no topic named still goes to a person.
 - One it can't answer is tried again later and later, behind everything not read yet.
 - Only the first 6,000 characters are read. A post with only a picture isn't sent.
 - It can be wrong, and it reads some languages better than others.

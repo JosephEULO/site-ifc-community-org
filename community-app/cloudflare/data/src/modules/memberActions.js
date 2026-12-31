@@ -21,6 +21,7 @@
 // moderator, admin and Super Admin in the app (one alert each). A member can appeal a sanction within APPEAL_DAYS; someone other than whoever
 // applied it decides, and an AI sanction always goes to a person. Suspending a Super Admin waits for a second Super Admin.
 import { superAdmin, moderator, anyone, member } from '../policies.js';
+import { kitModuleOn } from '../entitlements.js';
 import { removalStatements } from './privacyCare.js';
 import { json, readJson, nowIso, HttpError } from '../http.js';
 import { auditStatement } from '../audit.js';
@@ -604,7 +605,9 @@ async function removeMember(env, actor, p, confirmText, reason = null) {
   const address = (await env.DB.prepare('select email from profiles where id = ?1').bind(id).first())?.email;
   const name = btrim(p.display_name ?? '') || 'Member';
   const owned = (await env.DB.prepare('select id from projects where owner_id = ?1').bind(id).all()).results.map((r) => r.id);
-  const cards = (await env.DB.prepare('select photo_key from onboarding_signups where profile_id = ?1 or lower(email) = (select lower(email) from profiles where id = ?1)').bind(id).all()).results;
+  // erase_everywhere (PRIV-001): a card tied to another member's account is theirs, even with this address on it.
+  const ownOnly = (await kitModuleOn(env, 'erase_everywhere')) ? ' and (profile_id is null or profile_id = ?1)' : '';
+  const cards = (await env.DB.prepare(`select photo_key from onboarding_signups where (profile_id = ?1 or lower(email) = (select lower(email) from profiles where id = ?1))${ownOnly}`).bind(id).all()).results;
   const counts = {
     posts: (await env.DB.prepare('select count(*) as n from posts where author_id = ?1').bind(id).first()).n,
     comments: (await env.DB.prepare('select count(*) as n from comments where author_id = ?1').bind(id).first()).n,
@@ -624,7 +627,7 @@ async function removeMember(env, actor, p, confirmText, reason = null) {
     // removal_record (PRIV-001): the address scrambled, the reason and the date, for two years. Never blocks a new sign-up.
     ...(await removalStatements(env, address, reason)),
     ...extras,
-    env.DB.prepare('delete from onboarding_signups where lower(email) = (select lower(email) from profiles where id = ?1)').bind(id),
+    env.DB.prepare(`delete from onboarding_signups where lower(email) = (select lower(email) from profiles where id = ?1)${ownOnly}`).bind(id),
     ...erase,
     activity(env, actor.id, ACTIVITY.removed, id, { level: 5, by: 'staff', ...counts, media_folders: prefixes.length, card_photos: cards.filter((c) => c.photo_key).length }),
   ]);
