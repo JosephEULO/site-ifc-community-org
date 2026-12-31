@@ -55,7 +55,8 @@ const OURS = 'indie film collective';
 
 /**
  * A member's laurels, newest year first, the same one once: [{ award, festival, year }].
- *   - the festivals and awards on listed Screening Room films they submitted or are credited on (screening_film_details),
+ *   - the festivals and awards on listed Screening Room films they submitted or are credited on (screening_film_details);
+ *     a credit from someone they have blocked, or who blocked them, gives none,
  *   - the awards the Super Admin gave their listed films,
  *   - the awards their challenge entries won, once the results are published.
  * Only from films this reader may watch, and only while each feature is on.
@@ -64,7 +65,8 @@ export async function profileLaurels(env, actor, memberId, limit) {
   const v = await viewerOf(env, actor);
   const c = await watcher(env, v);
   const [details, challenges] = await Promise.all([filmDetailsOn(env), moduleOn(env, 'challenges')]);
-  const credited = "exists (select 1 from json_each(case when json_valid(f.film_people) then f.film_people else '[]' end) x where json_extract(x.value, '$.member_id') = ?8)";
+  const credited = `exists (select 1 from json_each(case when json_valid(f.film_people) then f.film_people else '[]' end) x where json_extract(x.value, '$.member_id') = ?8)
+    and not exists (select 1 from member_blocks b where (b.blocker_id = ?8 and b.blocked_id = f.owner_id) or (b.blocker_id = f.owner_id and b.blocked_id = ?8))`;
   const films = await readableFilms(env, c, `f.status = 'listed' and (f.owner_id = ?8${details ? ` or (f.kind = 'screening' and ${credited})` : ''})`, [memberId]);
   const out = [];
   if (details) {

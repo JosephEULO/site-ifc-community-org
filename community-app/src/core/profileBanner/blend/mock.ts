@@ -17,7 +17,7 @@ async function laurelsOf(viewer: Viewer, memberId: string): Promise<FilmLaurel[]
   const films = (await Promise.all([listFilms(viewer, 'screening'), listFilms(viewer, 'rough_cut')])).flat().filter((f) => f.status === 'listed');
   const own = (f: (typeof films)[number]) => f.owner.id === memberId;
   const all: FilmLaurel[] = [
-    ...films.filter((f) => own(f) || f.details?.people.some((p) => p.member?.id === memberId)).flatMap((f) => f.details?.laurels ?? []),
+    ...films.filter((f) => own(f) || (!blockedBetween(memberId, f.owner.id) && f.details?.people.some((p) => p.member?.id === memberId))).flatMap((f) => f.details?.laurels ?? []),
     ...films.filter(own).flatMap((f) => f.awards.map((a) => ({ award: a.title, festival: OURS, year: new Date(f.listedAt ?? f.createdAt).getUTCFullYear() }))),
     ...wonChallengeAwards(memberId),
   ];

@@ -191,4 +191,12 @@ describe('Show my connections', () => {
     expect((await getBannerBlend(buildViewer('m-rosa'), 'm-maya')).connections).toBeNull();
     expect((await getBannerBlend(maya(), 'm-rosa')).connections).toBeNull();
   });
+
+  it('a film credit across a block gives no laurel', async () => {
+    adminStore.setModule('screening_film_details', true);
+    const rosas = async () => (await getBannerBlend(maya(), 'm-rosa')).laurels.map((l) => l.festival);
+    expect(await rosas()).toContain('Hudson Shorts Night'); // Amara's film credits her
+    await setBlocked(buildViewer('m-rosa'), 'm-amara', true);
+    expect(await rosas()).not.toContain('Hudson Shorts Night');
+  });
 });

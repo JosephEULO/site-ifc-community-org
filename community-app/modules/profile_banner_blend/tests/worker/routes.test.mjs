@@ -154,6 +154,16 @@ test('laurels: festivals on listed films they made or are credited on, awards fr
   await challenge('48 Hours', 1); await challenge('Still judging', 0);
   const said = async () => (await banner(stranger, maya)).body.laurels.map((l) => `${l.award}|${l.festival}|${l.year}`);
   assert.deepEqual(await said(), ['Best Short|Night Bus Fest|2026', 'Official Selection|Hudson Shorts Night|2025', 'Audience Award|indie film collective|2024', 'Best Film|48 Hours|2023', '|Test Fest|null']);
+  // A credit across a block, whoever blocked whom, puts nothing on their banner, for them or anyone else. Their own film and the community's awards stay.
+  for (const [i, from] of [true, false].entries()) {
+    const other = await session(`Foe ${i}`);
+    await film(other, `Foe film ${i}`, [{ festival: `Foe Fest ${i}`, award: 'Anything at all', year: 2027 }], [{ role: 'dop', name: '', member_id: maya.id }]);
+    assert.ok((await said()).includes(`Anything at all|Foe Fest ${i}|2027`));
+    await (from ? block(other, maya) : block(maya, other));
+    assert.deepEqual((await said()).filter((l) => l.includes('Foe Fest')), []);
+    assert.deepEqual((await banner(maya, maya)).body.laurels.filter((l) => l.festival.startsWith('Foe Fest')), []);
+    assert.ok((await banner(stranger, other)).body.laurels.some((l) => l.festival === `Foe Fest ${i}`));
+  }
   // Each feature's own switch still decides: no film details, no festival names; no challenges, none of their awards.
   await turn('screening_film_details', false);
   assert.deepEqual(await said(), ['Audience Award|indie film collective|2024', 'Best Film|48 Hours|2023']);

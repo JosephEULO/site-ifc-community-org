@@ -37,6 +37,9 @@ Read from what is already on the site; nothing new is typed in: the festivals on
 submitted or is credited on (`screening_film_details`), awards the Super Admin gave their listed films, and the awards their
 challenge entries won once results are published. Only from films this reader may watch.
 
+A credit gives a laurel without the credited member's say, because the site has no way to accept or refuse a film credit
+yet. A credit from someone they have a block with, in either direction, gives none.
+
 ## Switch, database and level
 
 - Switch: `profile_banner_blend`, starts **off**; a missing row reads off. It needs `profile_banner_v2` on, which the app
