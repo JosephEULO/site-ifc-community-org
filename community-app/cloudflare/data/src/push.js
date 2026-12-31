@@ -57,6 +57,7 @@ export const PUSH_TEXT = {
     live_now: (who) => who + ' is live now',
     listing_contact: (who) => who + ' got in touch about your listing',
     invite_accepted: (who) => who + ' accepted your invite',
+    guide_crisis: () => 'Urgent: a message to the Support Guide needs you',
     other: () => 'You have a new notification',
   },
   es: {
@@ -84,6 +85,7 @@ export const PUSH_TEXT = {
     live_now: (who) => who + ' está en vivo ahora',
     listing_contact: (who) => who + ' te escribió por tu anuncio',
     invite_accepted: (who) => who + ' aceptó tu invitación',
+    guide_crisis: () => 'Urgente: un mensaje a la Guía de soporte te necesita',
     other: () => 'Tienes una nueva notificación',
   },
   fr: {
@@ -111,6 +113,7 @@ export const PUSH_TEXT = {
     live_now: (who) => who + ' est en direct',
     listing_contact: (who) => who + ' vous a écrit au sujet de votre annonce',
     invite_accepted: (who) => who + ' a accepté votre invitation',
+    guide_crisis: () => 'Urgent : un message au Guide d\'assistance vous attend',
     other: () => 'Vous avez une nouvelle notification',
   },
   pt: {
@@ -138,6 +141,7 @@ export const PUSH_TEXT = {
     live_now: (who) => who + ' está ao vivo agora',
     listing_contact: (who) => who + ' entrou em contato sobre seu anúncio',
     invite_accepted: (who) => who + ' aceitou seu convite',
+    guide_crisis: () => 'Urgente: uma mensagem ao Guia de suporte precisa de você',
     other: () => 'Você tem uma nova notificação',
   },
 };
