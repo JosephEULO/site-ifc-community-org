@@ -40,6 +40,12 @@ challenge entries won once results are published. Only from films this reader ma
 A credit gives a laurel without the credited member's say, because the site has no way to accept or refuse a film credit
 yet. A credit from someone they have a block with, in either direction, gives none.
 
+## The buttons
+
+Share and ⋯ are one piece (`data-banner-pair`), so ⋯ is always right beside Share on the same line. On a phone Share is
+inside ⋯, so ⋯ stays beside the last button. `e2e/blended-banner.spec.ts` checks it for every kind of profile, in every live
+language, from 320 to 1600 px.
+
 ## Switch, database and level
 
 - Switch: `profile_banner_blend`, starts **off**; a missing row reads off. It needs `profile_banner_v2` on, which the app
