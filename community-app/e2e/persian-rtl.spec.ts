@@ -167,7 +167,7 @@ test('the video type menu is in Persian, and what a member picks shows under the
     await menu.scrollIntoViewIfNeeded();
     await settled(page);
     expect(await sideways(page)).toBeLessThanOrEqual(1);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-video-type-${size.width}.png` });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-video-type-${size.width}.jpg`, type: 'jpeg', quality: 45 });
   }
   await page.getByRole('button', { name: 'ذخیرهٔ پروفایل' }).click();
   await page.waitForURL(/\/members\//);
@@ -177,6 +177,6 @@ test('the video type menu is in Persian, and what a member picks shows under the
     await page.setViewportSize(size);
     await kind.scrollIntoViewIfNeeded();
     await settled(page);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-featured-work-${size.width}.png` });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-featured-work-${size.width}.jpg`, type: 'jpeg', quality: 45 });
   }
 });
