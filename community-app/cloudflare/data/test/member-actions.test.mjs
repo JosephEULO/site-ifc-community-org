@@ -301,7 +301,7 @@ test('suspension email: not sent while unapproved; once approved, L3 and L4 queu
   for (const line of ['is suspended until', 'Why: Kindness Code violation, under our Kindness Code.', '/community-standards',
     "While you're suspended, you can't post or send messages, and your profile won't appear in the community. Your work, credits and profile are kept safe.",
     'A person on our team will review it, and it won\'t be the person who made this decision.',
-    'When the suspension ends, your account comes back automatically.', 'With care,', 'The IFC Community Team']) {
+    'When the suspension ends, your account comes back automatically.', 'With care,', 'The tifc Community Team']) {
     assert.ok(mail.textContent.includes(line), line);
   }
   await post(boss, '/admin/member-action-emails/member_suspended', { approved: true });

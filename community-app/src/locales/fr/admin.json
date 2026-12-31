@@ -581,7 +581,7 @@
     },
     "engagement_tracker": {
       "label": "Engagement Tracker",
-      "description": "L’enregistrement aux événements en personne. Chaque événement en personne a un code QR que ses hôtes affichent ou impriment (Code d’enregistrement, sur la page de l’événement) et peuvent remplacer par un nouveau. Les membres le scannent avec l’appli de carte de membre IFC, ou avec l’appareil photo de leur téléphone sur le site, et sont enregistrés une fois, avec l’heure et, s’ils l’acceptent, à peu près où ils étaient. L’appli de carte signale aussi au site quand un membre partage sa carte de contact, et avec qui. Les membres voient leurs enregistrements, leurs partages et qui ils ont rencontré dans Paramètres, et peuvent arrêter de garder leur position. Les hôtes voient qui s’est enregistré à leurs événements ; Admin, Participation montre tout par événement, membre et mois (Super Admin seulement). Nécessite le service de données Cloudflare. Désactivé au départ."
+      "description": "L’enregistrement aux événements en personne. Chaque événement en personne a un code QR que ses hôtes affichent ou impriment (Code d’enregistrement, sur la page de l’événement) et peuvent remplacer par un nouveau. Les membres le scannent avec l’appli de carte de membre tifc, ou avec l’appareil photo de leur téléphone sur le site, et sont enregistrés une fois, avec l’heure et, s’ils l’acceptent, à peu près où ils étaient. L’appli de carte signale aussi au site quand un membre partage sa carte de contact, et avec qui. Les membres voient leurs enregistrements, leurs partages et qui ils ont rencontré dans Paramètres, et peuvent arrêter de garder leur position. Les hôtes voient qui s’est enregistré à leurs événements ; Admin, Participation montre tout par événement, membre et mois (Super Admin seulement). Nécessite le service de données Cloudflare. Désactivé au départ."
     },
     "comment_reactions": {
       "label": "Réactions aux commentaires",
@@ -781,7 +781,7 @@
     },
     "member_card": {
       "label": "Carte de membre",
-      "description": "Ajoute « Carte de membre » au menu sous la photo de chaque membre, en haut à droite, sur ordinateur et téléphone. Il ouvre sa propre carte dans l’app de cartes de membre IFC, dans un nouvel onglet, à l’adresse de l’app suivie de son identifiant. Tant que cette adresse n’est pas réglée sur le site (quand vous aurez choisi le domaine de l’app), l’option affiche Bientôt et ne fait rien. Rien d’autre ne change et rien n’est partagé. Désactivé au départ."
+      "description": "Ajoute « Carte de membre » au menu sous la photo de chaque membre, en haut à droite, sur ordinateur et téléphone. Il ouvre sa propre carte dans l’app de cartes de membre tifc, dans un nouvel onglet, à l’adresse de l’app suivie de son identifiant. Tant que cette adresse n’est pas réglée sur le site (quand vous aurez choisi le domaine de l’app), l’option affiche Bientôt et ne fait rien. Rien d’autre ne change et rien n’est partagé. Désactivé au départ."
     },
     "report_bug": {
       "label": "Signaler un bug",
@@ -881,7 +881,7 @@
     },
     "profile_banner_v2": {
       "label": "Nouvelle bannière de profil",
-      "description": "Une nouvelle bannière en haut de chaque profil : l’image de bannière avec un voile sombre, la photo en carré arrondi avec une bordure dorée (et le point vert quand la personne est en ligne, si elle l’affiche), son nom, l’année où elle a rejoint, ses rôles et sa ville et son état en liens (vers le chapitre de ce lieu quand un chapitre actif le couvre, sinon vers les membres de là-bas), un badge mis en avant avec « +N badges » pour les autres, et ses liens en petites icônes de marque, en commençant par sa carte de membre IFC. Tout le reste est dans un menu ⋯ : les membres y changent, recadrent et assombrissent leur bannière et leur photo et choisissent leur badge mis en avant ; les visiteurs n’ont que Partager et Copier le lien. Désactivé : l’ancienne bannière, inchangée. Désactivé au départ."
+      "description": "Une nouvelle bannière en haut de chaque profil : l’image de bannière avec un voile sombre, la photo en carré arrondi avec une bordure dorée (et le point vert quand la personne est en ligne, si elle l’affiche), son nom, l’année où elle a rejoint, ses rôles et sa ville et son état en liens (vers le chapitre de ce lieu quand un chapitre actif le couvre, sinon vers les membres de là-bas), un badge mis en avant avec « +N badges » pour les autres, et ses liens en petites icônes de marque, en commençant par sa carte de membre tifc. Tout le reste est dans un menu ⋯ : les membres y changent, recadrent et assombrissent leur bannière et leur photo et choisissent leur badge mis en avant ; les visiteurs n’ont que Partager et Copier le lien. Désactivé : l’ancienne bannière, inchangée. Désactivé au départ."
     },
     "chapter_elections": {
       "label": "Élections d’antenne",
@@ -913,7 +913,7 @@
     },
     "code_of_conduct": {
       "label": "Acceptation du Collective Kindness Code",
-      "description": "Chaque membre connecté, nouveau ou existant, qui n’a pas accepté le Collective Kindness Code en vigueur (le Code de conduite de l’IFC) doit d’abord le lire : ce qu’il faut faire et ne pas faire, une case à cocher (« J’ai lu The Collective Kindness Code et j’accepte de le respecter ») et un bouton J’accepte. Tant qu’il n’a pas accepté, il peut seulement lire le Kindness Code et les politiques, ouvrir Paramètres et Aide, ou se déconnecter. Le Kindness Code est aussi sur /code-of-conduct, avec un lien en pied de page et dans l’Aide. Changer la version du Kindness Code demande à tout le monde de l’accepter à nouveau. Admin, Parcours d’accueil montre combien l’ont accepté pour chaque version et l’entonnoir d’accueil (chiffres seulement). Désactivé : personne n’est sollicité. Désactivé au départ."
+      "description": "Chaque membre connecté, nouveau ou existant, qui n’a pas accepté le Collective Kindness Code en vigueur (le Code de conduite de tifc) doit d’abord le lire : ce qu’il faut faire et ne pas faire, une case à cocher (« J’ai lu The Collective Kindness Code et j’accepte de le respecter ») et un bouton J’accepte. Tant qu’il n’a pas accepté, il peut seulement lire le Kindness Code et les politiques, ouvrir Paramètres et Aide, ou se déconnecter. Le Kindness Code est aussi sur /code-of-conduct, avec un lien en pied de page et dans l’Aide. Changer la version du Kindness Code demande à tout le monde de l’accepter à nouveau. Admin, Parcours d’accueil montre combien l’ont accepté pour chaque version et l’entonnoir d’accueil (chiffres seulement). Désactivé : personne n’est sollicité. Désactivé au départ."
     },
     "profile_required": {
       "label": "Profil obligatoire",

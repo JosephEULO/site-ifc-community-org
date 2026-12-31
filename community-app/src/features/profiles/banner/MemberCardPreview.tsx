@@ -1,5 +1,5 @@
 /**
- * The member card preview from the banner's first link tile (owner-approved mockup): the member's IFC card, with the same
+ * The member card preview from the banner's first link tile (owner-approved mockup): the member's tifc card, with the same
  * picture crop as the banner. When the card app's address is set (VITE_MEMBER_CARD_URL) it links to their card there,
  * in a new tab; until then it's the preview only.
  */
