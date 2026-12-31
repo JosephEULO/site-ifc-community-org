@@ -81,7 +81,7 @@ describe('chapter banner', () => {
     await openPage('admin', true, '/admin?tab=chapters');
     const user = userEvent.setup();
     const panel = await screen.findByRole('region', { name: 'Chapters' }, W);
-    await user.click(await within(panel).findByRole('button', { name: `Cover for the ${TESTVILLE_NAME} chapter` }, W));
+    await user.click(await within(panel).findByRole('button', { name: new RegExp(`^Cover\\s*for the ${TESTVILLE_NAME} chapter$`) }, W));
     const dialog = await screen.findByRole('dialog', { name: 'Change banner' });
     expect(within(dialog).getByText(ADVICE)).toBeInTheDocument();
     expect(dialog.querySelector(`img[src="${PIC.src}"]`)!.parentElement).toHaveClass('aspect-[3/1]');
