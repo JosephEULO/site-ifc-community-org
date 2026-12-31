@@ -234,6 +234,12 @@ export const MEMBER_LINKS = {
   'private_human_passes.profile_id': 'delete',
   // The blended banner (0470_profile_banner_blend.sql, BANNER-001): the member's own "Show my connections".
   'profile_banner_blend_settings.profile_id': 'delete',
+  // Photos on a profile (0480_profile_photos.sql, PHOTOS-001): their photos, and the reports about them or by them, go;
+  // the moderator who closed a report on someone else's photo is only a link.
+  'profile_photo_reports.owner_id': 'delete',
+  'profile_photo_reports.reporter_id': 'delete',
+  'profile_photo_reports.resolved_by': 'null',
+  'profile_photos.profile_id': 'delete',
   'profile_reels.profile_id': 'delete',
   'profile_roles.profile_id': 'delete',
   'project_bookmarks.profile_id': 'delete',
@@ -320,7 +326,7 @@ export const KEPT = {
 /** Columns that look member-linked by name but don't hold a profile id (checked by the test, so a new one gets a decision). */
 export const NOT_MEMBER_LINKS = ['account_settings.profile_visible_to', 'audit_log.target_id', 'auth_identities.subject', 'casting_calls.apply_by',
   'chapter_coordinators.made_space_member', 'email_wording_versions.subject', 'facebook_pending.subject', 'jobs.apply_by', 'member_status.hid_profile', 'newsletter_issues.subject',
-  'oauth_states.redirect_to', 'support_conversations.subject', 'support_conversations.wants_person', 'talent_listings.available_from',
+  'oauth_states.redirect_to', 'profile_photos.visible_to', 'support_conversations.subject', 'support_conversations.wants_person', 'talent_listings.available_from',
   // teen_place_rules: reviewed_by is the reviewing lawyer's name as typed (free text, 120 characters), review_by is a
   // re-review due date; neither holds a profile id.
   'teen_place_rules.review_by', 'teen_place_rules.reviewed_by'];

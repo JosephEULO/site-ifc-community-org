@@ -38,3 +38,6 @@ export { betaRewardsOn, giveTesterOfPhase, withdrawTesterOfPhase, pendingRewards
 // The blended member banner (profile_banner_blend, BANNER-001): a member's connections and laurels under the site's own
 // rules for who sees whom and which films (src/modules/bannerBlend.js).
 export { shownProfile, profileConnections, profileLaurels } from './modules/bannerBlend.js';
+// Photos on a profile (profile_photos, PHOTOS-001): who sees which photo, the same rule the media service uses for the
+// files, and removing a photo's files for good (src/modules/profilePhotos.js).
+export { photosSeenBy, photoSeenBy, photoFileStored, deletePhotoFiles } from './modules/profilePhotos.js';

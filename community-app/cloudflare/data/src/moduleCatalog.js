@@ -2181,6 +2181,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "profile_photos",
+      "label": "Photos on profiles",
+      "description": "Adds a Photos section to member profiles. A member adds up to 40 photos (JPG, PNG or WebP, up to 10 MB each), sorts them into Headshots, Stills and On set, puts them in order, writes a description, and chooses who sees each one: anyone who can see their profile, signed-in members only, or only them. Location data is taken out before a photo leaves the member's device. Members can report a photo, and moderators hide it or leave it up on the Moderation page. Removing a photo deletes its files. Needs its database update first. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-PROFILE-PHOTOS",
+      "parent": "core_profiles",
+      "gate": null
+    },
+    {
       "id": "video_autofill",
       "label": "Fill in video details",
       "description": "When a member pastes a YouTube or Vimeo link in Edit profile, fills in the reel's title and length. They can change both, and nothing they typed is replaced. The data service asks YouTube or Vimeo for the public details of that link, with no key and at no cost, and keeps nothing. YouTube gives its length only once its player starts. Profile reels only, never auditions. Starts off.",
