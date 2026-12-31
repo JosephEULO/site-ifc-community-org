@@ -63,6 +63,65 @@ for (const width of [320, 344, 390, 653, 720, 834, 1024, 1280, 1600]) {
   }
 }
 
+/**
+ * ⋯ stays beside Share, on the same line (owner, Dec 31, 2026: "the ... in the circle should always be next to the share
+ * button on the same line"). On a phone Share is inside ⋯, so ⋯ stays beside the last button there. Every kind of
+ * profile the buttons differ on, in every language that is live, from a small phone to a wide computer.
+ */
+const ROWS = {
+  'your own': [],
+  'a stranger': [],
+  'a request you sent': [{ id: 'conn-x', requesterId: 'm-maya', addresseeId: 'm-amara', status: 'pending', createdAt: AT }],
+  'a request to answer': [{ id: 'conn-x', requesterId: 'm-amara', addresseeId: 'm-maya', status: 'pending', createdAt: AT }],
+  'a connection': [{ id: 'conn-x', requesterId: 'm-amara', addresseeId: 'm-maya', status: 'accepted', createdAt: AT, respondedAt: AT }],
+};
+for (const [who, rows] of Object.entries(ROWS)) {
+  for (const lang of ['en', 'es', 'fr', 'pt']) {
+    test(`⋯ sits right beside Share: ${who}, ${lang}`, async ({ page }) => {
+      await page.addInitScript((r) => {
+        localStorage.setItem('ifc-demo-session', JSON.stringify({ state: { accountId: 'member', joinedMemberId: null }, version: 0 }));
+        localStorage.setItem('ifc-demo-admin-v1', JSON.stringify({ modules: { profile_banner_v2: true, profile_banner_blend: true, badges: true, short_referral_links: true } }));
+        localStorage.setItem('ifc-demo-connections-v1', JSON.stringify({ rows: r, sends: [] }));
+        // Amara takes messages from everyone, so a stranger's row has all its buttons: the widest it gets.
+        localStorage.setItem('ifc-demo-settings-v1', JSON.stringify({ state: { byMember: { 'm-amara': { privacy: { whoCanMessage: 'everyone' } } } }, version: 0 }));
+      }, rows);
+      await page.goto(who === 'your own' ? '/members/maya-okafor' : '/members/amara-lin');
+      const row = page.locator('[data-banner-actions]');
+      const menu = row.locator('button[aria-haspopup="menu"]');
+      await expect(menu).toBeVisible();
+      // Everyone else's row has two buttons or a label before Share and ⋯ (Connect, Pending, Accept or Connected; Message).
+      if (who !== 'your own') await expect(row.locator('button', { hasText: 'Amara Lin' })).toBeVisible();
+      await page.evaluate(async (code) => {
+        const path = '/src/core/i18n/index.ts';
+        const { showLanguage } = await import(/* @vite-ignore */ path) as { showLanguage(c: string): Promise<string> };
+        await showLanguage(code);
+      }, lang);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      const phoneProject = test.info().project.name === 'phone';
+      for (const width of phoneProject ? [320, 344, 360, 390, 430] : [640, 653, 720, 768, 834, 1024, 1100, 1180, 1280, 1440, 1600]) {
+        await page.setViewportSize({ width, height: 900 });
+        const share = row.locator('[data-banner-share]');
+        await expect(share, `${width}px: Share is ${width < 640 ? 'in ⋯' : 'a button'}`).toHaveCount(width < 640 ? 0 : 1);
+        if (SHOTS) await row.locator('xpath=ancestor::section[1]').screenshot({ path: `${SHOTS}/menu-${who.replaceAll(' ', '-')}-${lang}-${width}.png` });
+        const dots = (await menu.boundingBox())!;
+        const frame = (await page.locator('[data-profile-banner]').boundingBox())!;
+        // The button just before ⋯: Share, or the last button on a phone.
+        const beside = (await (width < 640 ? row.locator('button').nth(-2) : share).boundingBox())!;
+        expect(Math.abs((dots.y + dots.height / 2) - (beside.y + beside.height / 2)), `${width}px: on the same line`).toBeLessThanOrEqual(1);
+        expect(dots.x - (beside.x + beside.width), `${width}px: right beside it`).toBeGreaterThanOrEqual(0);
+        expect(dots.x - (beside.x + beside.width), `${width}px: right beside it`).toBeLessThanOrEqual(12);
+        expect(dots.x + dots.width, `${width}px: inside the banner`).toBeLessThanOrEqual(frame.x + frame.width + 0.5);
+        // From 640px there is room for all of them, so another member's row reads like your own: one line.
+        if (width >= 640) {
+          const middles = await row.locator('button').evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return r.y + r.height / 2; }));
+          expect(Math.max(...middles) - Math.min(...middles), `${width}px: one line`).toBeLessThanOrEqual(1);
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${width}px: nothing runs off the side`).toBe(true);
+      }
+    });
+  }
+}
+
 /** The banner and Featured Work's two videos (REEL-002) share one profile, so they are looked at together. */
 test('with two videos in Featured Work: both fit, one under the other, at every width', async ({ page }) => {
   await page.route(/^https:\/\/(www\.youtube-nocookie\.com|i\.ytimg\.com)\//, (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Video</title>' }));
