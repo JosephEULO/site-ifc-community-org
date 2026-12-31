@@ -207,6 +207,29 @@ test('a phone turned or unfolded with the card open stays on the same reel', asy
   await showsReel(page, 4);
 });
 
+test('on a slow device, Next and Previous still land on the next reel and stay there', async ({ page }) => {
+  test.slow();
+  const work = await openGallery(page, 5);
+  const cdp = await page.context().newCDPSession(page);
+  for (const [width, height] of [[1024, 1366], [360, 780]] as const) {
+    await page.setViewportSize({ width, height });
+    await work.getByRole('button', { name: 'Play the reel: Reel 1' }).click();
+    await showsReel(page, 1);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+    for (const [label, reels] of [['Next video', [2, 3, 4, 5]], ['Previous video', [4, 3]]] as const) {
+      for (const n of reels) {
+        await page.getByRole('button', { name: label }).click();
+        await showsReel(page, n);
+        await page.waitForTimeout(500);
+        await showsReel(page, n);
+      }
+    }
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  }
+});
+
 test('a long title is all there to read, and the card still fits', async ({ page }) => {
   await openGallery(page, 5);
   const long = 'The Long Night of the Harbor Lights, a feature documentary in three parts: the directors’ cut with the new ending';

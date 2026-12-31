@@ -91,6 +91,8 @@ const forward = (el: Element) => (getComputedStyle(el).direction === 'rtl' ? 'Ar
 
 /** How long the row has to be still before we count the move as finished. */
 const SETTLE_MS = 120;
+/** How often to put the row back on the reel they asked for before giving up, so nothing can hold it there for good. */
+const MAX_TRIES = 10;
 /** How far a finger goes on the card's own title or buttons, or on the dark page around it, to count as a swipe. */
 const SWIPE_PX = 40;
 
@@ -126,7 +128,8 @@ function ReelCard({ reels, start }: { reels: readonly CardReel[]; start: number 
   }, []);
 
   // When the row comes to rest, the reel in view is the one that plays. After a button or a key it is the reel they asked
-  // for (goal), whatever else moved the row meanwhile; after a swipe it is the nearest one.
+  // for (goal), whatever else moved the row meanwhile; after a swipe it is the nearest one. The goal holds until the row is
+  // still and really there: on a busy screen the smooth scroll can start late, or run on after we put the row in place.
   const count = reels.length;
   const goal = useRef<number | null>(null);
   const rest = useRef(() => {});
@@ -134,12 +137,15 @@ function ReelCard({ reels, start }: { reels: readonly CardReel[]; start: number 
     const el = row.current;
     if (!el || count < 2) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let tries = 0;
     const settled = () => {
       const away = Array.from(el.children, (_, n) => Math.abs(distance(el, n)));
       const n = goal.current ?? away.indexOf(Math.min(...away));
-      goal.current = null;
-      if ((away[n] ?? 0) > 1) el.scrollLeft += distance(el, n);
+      const inPlace = (away[n] ?? 0) <= 1;
+      if (!inPlace) el.scrollLeft += distance(el, n);
       show(n);
+      if (goal.current === null) return;
+      if (inPlace || tries >= MAX_TRIES) { goal.current = null; tries = 0; } else { tries += 1; rest.current(); }
     };
     rest.current = () => { clearTimeout(timer); timer = setTimeout(settled, SETTLE_MS); };
     // Where the browser says when scrolling ends, a finger that holds still halfway is not the end of a swipe.

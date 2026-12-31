@@ -246,6 +246,30 @@ describe('swiping to the other reels in the card (Joseph, 2026-12-31)', () => {
     } finally { restore(); }
   });
 
+  it('after Next, a row that is slow to move, or slips back, is put on that reel again; the card doesn’t go back by itself', async () => {
+    if (!('onscrollend' in window)) Object.assign(window, { onscrollend: null });
+    const card = await openAt('Director reel');
+    let on = 0; // the reel the row is really at
+    Array.from(row(card).children).forEach((slide, n) => vi.spyOn(slide, 'getBoundingClientRect').mockImplementation(() => ({ left: (n - on) * 300 }) as DOMRect));
+    const wait = (ms: number) => new Promise((done) => { setTimeout(done, ms); });
+    await userEvent.click(within(card).getByRole('button', { name: 'Next video' }));
+    for (let i = 0; i < 3; i += 1) {
+      await wait(150);
+      fireEvent.scroll(row(card));
+      fireEvent(row(card), new Event('scrollend'));
+    }
+    await wait(150);
+    expect(card).toHaveAccessibleName('Color reel');
+    on = 1;
+    await wait(300);
+    expect(card).toHaveAccessibleName('Color reel');
+    // Once it is there, the next swipe counts again.
+    on = 2;
+    fireEvent.scroll(row(card));
+    fireEvent(row(card), new Event('scrollend'));
+    await waitFor(() => expect(within(card).getByText(/^3 of 3/)).toBeInTheDocument());
+  });
+
   it('a swipe on the title or on the dark page around the card moves too; a short or a downward one doesn’t', async () => {
     const card = await openAt('Director reel');
     const swipe = (on: HTMLElement, x: number, y = 0) => {
