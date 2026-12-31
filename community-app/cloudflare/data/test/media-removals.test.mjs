@@ -28,6 +28,9 @@ const leave = (who) => w.call('/account/delete', { method: 'POST', token: who.to
 /** The storage on a bad day: it lists, and refuses to delete. */
 const refusing = () => ({ list: (o) => media.list(o), delete: async () => { throw new Error('storage says no'); } });
 
+const gone = (who) => w.db.prepare('update profiles set deleted_at = ?2 where id = ?1').bind(who.id, new Date().toISOString()).run();
+const waiting = async (folders) => { for (const s of await removalStatements({ DB: w.db }, folders)) await s.run(); };
+
 before(async () => {
   w = await startWorker({ bindings: { AUTH_SECRET: 'test-secret-that-is-long-enough-0123456789' }, r2: ['MEDIA'] });
   media = await w.mf.getR2Bucket('MEDIA');
@@ -68,6 +71,7 @@ test('what the storage refuses stays written down and is tried again until it is
   const xan = await session('Xan');
   await store(xan);
   const folders = portfolioFolders(xan.id);
+  await gone(xan);
   await w.db.batch(await removalStatements({ DB: w.db }, folders));
   assert.deepEqual(await removeFiles({ DB: w.db, MEDIA: refusing() }, folders), { files: 0, left: 2 });
   assert.deepEqual((await noted()).map((r) => r.tries), [1, 1]);
@@ -88,6 +92,40 @@ test('the folders are written down in the same batch as the erase, so a run cut 
   assert.deepEqual([await stored(zed), await noted()], [0, []]);
 });
 
+test('a member whose rows were put back by hand keeps their files, and the waiting folders are crossed off', async () => {
+  const ada = await session('Ada');
+  await store(ada);
+  await w.db.batch(await eraseStatements({ DB: w.db }, ada.id));
+  await w.db.prepare('update profiles set deleted_at = null, trashed_at = null where id = ?1').bind(ada.id).run();
+  assert.equal((await noted()).length, 2);
+  assert.deepEqual((await runMediaRemovals({ DB: w.db, MEDIA: media })).body, { folders: 2, files: 0, left: 0 });
+  assert.deepEqual([await stored(ada), await noted()], [2, []]);
+});
+
+test('a folder of a member or project that is there is never emptied, asked for or not', async () => {
+  const project = crypto.randomUUID();
+  await w.db.prepare("insert into projects (id, kind, title, stage, summary, owner_id) values (?1, 'project', 'Short', 'idea', 'One', ?2)").bind(project, theo.id).run();
+  const folders = [`portfolio/${theo.id}/`, `post-images/${theo.id}/`, `pictures/profile/${theo.id}/`, `originals/pictures/project/${project}/`];
+  for (const f of folders) await media.put(`${f}keptfile0001.webp`, 'x');
+  await waiting(folders);
+  assert.deepEqual(await removeFiles({ DB: w.db, MEDIA: media }, folders), { files: 0, left: 0 });
+  for (const f of folders) assert.ok(await media.head(`${f}keptfile0001.webp`), f);
+  assert.deepEqual(await noted(), []);
+  await w.db.prepare('delete from projects where id = ?1').bind(project).run();
+  await waiting(folders.slice(3));
+  assert.deepEqual(await removeFiles({ DB: w.db, MEDIA: media }, folders.slice(3)), { files: 1, left: 0 });
+});
+
+test('when the database can’t say whether a folder is in use, nothing is deleted', async () => {
+  const bea = await session('Bea');
+  await store(bea); await gone(bea);
+  await waiting(portfolioFolders(bea.id));
+  const DB = { prepare: (sql) => w.db.prepare(sql), batch: async () => { throw new Error('busy'); } };
+  assert.deepEqual(await removeFiles({ DB, MEDIA: media }, portfolioFolders(bea.id)), { files: 0, left: 2 });
+  assert.deepEqual([await stored(bea), (await noted()).length], [2, 2]);
+  assert.equal((await runMediaRemovals({ DB: w.db, MEDIA: media })).body.files, 2);
+});
+
 test('only a member’s or a project’s own folder is ever emptied', async () => {
   await store(theo);
   const before = await stored(theo);
@@ -101,11 +139,23 @@ test('only a member’s or a project’s own folder is ever emptied', async () =
   assert.equal(await stored(theo), before);
 });
 
+test('without the photos module’s tables the rest works the same', async () => {
+  const cal = await session('Cal');
+  await store(cal); await gone(cal);
+  const DB = { batch: (l) => w.db.batch(l), prepare: (sql) => { assert.ok(!/from profile_photos/.test(sql)); const s = w.db.prepare(sql); return { bind: (...a) => (a[0] === 'profile_photos' ? { first: async () => null } : s.bind(...a)) }; } };
+  const one = [`portfolio/${cal.id}/${FILE}.`];
+  await waiting([...one, ...portfolioFolders(cal.id)]);
+  assert.deepEqual(await removeFiles({ DB, MEDIA: media }, one), { files: 1, left: 0 });
+  assert.deepEqual(await removeFiles({ DB, MEDIA: media }, portfolioFolders(cal.id)), { files: 1, left: 0 });
+});
+
 test('before its table exists, deleting an account still works and still deletes the files', async () => {
   await w.db.exec('drop table media_removals');
   const yan = await session('Yan');
   await store(yan);
   assert.equal((await leave(yan)).status, 200);
   assert.equal(await stored(yan), 0);
+  await store(theo);
+  assert.deepEqual(await removeFiles({ DB: w.db, MEDIA: media }, portfolioFolders(theo.id)), { files: 0, left: 0 }, 'a live account keeps its files here too');
   assert.deepEqual((await runMediaRemovals({ DB: w.db, MEDIA: media })).body, { skipped: 'no table yet' });
 });

@@ -53,13 +53,16 @@ Admin can open. That is how every upload on the site already works.
   removing says so.
 - A stored photo keeps its picture: every upload has a name of its own, and a name that is taken is refused.
 - When an account is deleted, by its member, by the Super Admin or from the trash, its photos go: the rows with the account, the
-  files right after. What the storage refuses is written down (`media_removals`) and tried again every ten minutes.
+  files right after. What the storage refuses is written down (`media_removals`) and tried again every ten minutes. Just before
+  each deletion it is asked again whether the member's account is there or the file is a photo on a profile; then it stays.
 
 ## Switch, database and level
 
 - Switch: `profile_photos`, starts **off**; a missing row reads off.
 - A new photo starts as **Signed-in members**; the other two choices are beside it, one tap each.
-- **Apply `0480_profile_photos.sql` and `0078_media_removals.sql` before switching it on.** Before that, the section stays empty and adding is refused.
+- **Apply `0480_profile_photos.sql` and `0078_media_removals.sql` before switching it on, and release both
+  services first: the data service, then the media service** (`cloudflare/media`), which keeps a stored file from being
+  written over. Without the tables the section stays empty and adding is refused.
 - Member level: `{ "min": "community" }`.
 
 ## How it is built

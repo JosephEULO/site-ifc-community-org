@@ -11,7 +11,7 @@
 //   GET    /m/profile-photos/reports            open reports by photo, oldest first. Moderators
 //   POST   /m/profile-photos/photos/:id/review  { action: 'hide' | 'keep' }: closes its open reports (audited). Moderators
 import {
-  anyone, auditStatement, deletePhotoFiles, dropPhotoFiles, json, member, moderator, nowIso, photoFileStored, photoSeenBy, photosSeenBy, readJson, requireLevel,
+  anyone, auditStatement, deletePhotoFiles, json, member, moderator, nowIso, photoFileStored, photoSeenBy, photosSeenBy, placePhoto, readJson, requireLevel,
 } from '../../../cloudflare/data/src/public.js';
 
 const ID = 'profile_photos';
@@ -25,6 +25,7 @@ export const REASONS = ['spam', 'harassment', 'hate', 'sexual', 'violence', 'pri
 
 const refused = (message, status = 400) => json({ error: 'refused', errors: [message] }, status);
 const NOT_HERE = () => refused('That photo isn\'t here.', 404);
+const NOT_ARRIVED = 'That photo didn\'t arrive. Try adding it again.';
 const chars = (s) => [...s].length;
 /** One line of plain text: no control characters, no doubled spaces. */
 const tidy = (s) => s.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').replace(/ {2,}/g, ' ').trim();
@@ -70,18 +71,12 @@ const add = guarded(async ({ env, actor }, d) => {
   // The uploader names files {member}/{file}.webp; anything else isn't theirs, or isn't a JPG, PNG or WebP photo.
   const m = typeof d.path === 'string' ? /^([0-9a-f-]{36})\/[A-Za-z0-9_-]{8,64}\.webp$/.exec(d.path) : null;
   if (!m || m[1] !== actor.id) return refused('Add a photo you uploaded: a JPG, PNG or WebP picture.');
-  if (await env.DB.prepare('select 1 from profile_photos where path = ?1').bind(d.path).first()) return refused('That photo is already on your profile.');
-  if (!(await photoFileStored(env, d.path))) return refused('That photo didn\'t arrive. Try adding it again.');
+  if (!(await photoFileStored(env, d.path))) return refused(NOT_ARRIVED);
   const id = crypto.randomUUID();
-  // The limit is part of the insert, so two adds at once can't both take the last place.
-  const r = await env.DB.prepare(`insert into profile_photos (id, profile_id, path, collection, description, visible_to, position, created_at, updated_at)
-    select ?1, ?2, ?3, ?4, ?5, ?6, (select coalesce(max(position), -1) + 1 from profile_photos where profile_id = ?2), ?7, ?7
-    where (select count(*) from profile_photos where profile_id = ?2) < ?8`)
-    .bind(id, actor.id, d.path, d.collection, tidy(d.description ?? ''), d.visibleTo, nowIso(), MAX_PHOTOS).run();
-  if (!r.meta.changes) {
-    await dropPhotoFiles(env, d.path); // no place for it, so its files don't stay behind
-    return refused(`Your profile holds up to ${MAX_PHOTOS} photos. Remove one to add another.`);
-  }
+  const done = await placePhoto(env, { id, profileId: actor.id, path: d.path, collection: d.collection, description: tidy(d.description ?? ''), visibleTo: d.visibleTo }, MAX_PHOTOS);
+  if (done === 'there') return refused('That photo is already on your profile.');
+  if (done === 'gone') return refused(NOT_ARRIVED);
+  if (done === 'full') return refused(`Your profile holds up to ${MAX_PHOTOS} photos. Remove one to add another.`);
   return json(photoOut(await mineById(env, actor, id), true), 201);
 }, { body: true });
 

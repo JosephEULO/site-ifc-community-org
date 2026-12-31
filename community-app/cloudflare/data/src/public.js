@@ -39,5 +39,5 @@ export { betaRewardsOn, giveTesterOfPhase, withdrawTesterOfPhase, pendingRewards
 // rules for who sees whom and which films (src/modules/bannerBlend.js).
 export { shownProfile, profileConnections, profileLaurels } from './modules/bannerBlend.js';
 // Photos on a profile (profile_photos, PHOTOS-001): who sees which photo, the same rule the media service uses for the
-// files, and removing a photo's files for good (src/modules/profilePhotos.js).
-export { photosSeenBy, photoSeenBy, photoFileStored, deletePhotoFiles, dropPhotoFiles } from './modules/profilePhotos.js';
+// files, putting an upload on a profile, and removing a photo's files for good (src/modules/profilePhotos.js).
+export { photosSeenBy, photoSeenBy, photoFileStored, deletePhotoFiles, placePhoto } from './modules/profilePhotos.js';

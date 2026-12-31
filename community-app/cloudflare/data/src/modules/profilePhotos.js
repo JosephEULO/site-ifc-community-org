@@ -17,7 +17,8 @@ import { kitModuleOn } from '../entitlements.js';
 import { superAdminPasses } from '../policies.js';
 import { blockedBetween } from './people.js';
 import { shownProfile } from './bannerBlend.js';
-import { removalStatements, removeFiles } from '../mediaRemovals.js';
+import { nowIso } from '../http.js';
+import { REMOVAL_MS, removalStatements, removalsNoted, removeFiles } from '../mediaRemovals.js';
 
 const ID = 'profile_photos';
 /** The role is already the lower one while the Super Admin views the site as someone else (actor.js applyViewAs). */
@@ -114,11 +115,46 @@ export async function deletePhotoFiles(env, path) {
   return keys.length;
 }
 
-/** Deletes the files of an upload that never became a photo; what the storage refuses now, the 10-minute job deletes. */
-export async function dropPhotoFiles(env, path) {
-  const m = /^([0-9a-f-]{36}\/[A-Za-z0-9_-]{8,64})\.webp$/.exec(path);
-  if (!m) return;
-  const files = [`portfolio/${m[1]}.`, `originals/portfolio/${m[1]}.`];
+/** An upload's two places in the storage, whatever their endings: the file that is shown, and the copy as it came in. */
+const filesOf = (path) => [`portfolio/${path.replace(/webp$/, '')}`, `originals/portfolio/${path.replace(/webp$/, '')}`];
+
+/**
+ * Puts an uploaded file on its member's profile. Answers 'added'; 'full' (it holds `max` already, and the upload is deleted);
+ * 'there' (that file is a photo already, from another tab say, and keeps its files); or 'gone' (its files are being deleted,
+ * or have been). The limit, the file's own name and a deletion under way are all part of the one insert, so requests at the
+ * same moment can't slip past each other, and a deletion still waiting for this file is crossed off with it.
+ */
+export async function placePhoto(env, p, max) {
+  const noted = await removalsNoted(env);
+  const files = filesOf(p.path);
+  const at = nowIso();
+  const [r] = await env.DB.batch([
+    env.DB.prepare(`insert into profile_photos (id, profile_id, path, collection, description, visible_to, position, created_at, updated_at)
+      select ?1, ?2, ?3, ?4, ?5, ?6, (select coalesce(max(position), -1) + 1 from profile_photos where profile_id = ?2), ?7, ?7
+      where (select count(*) from profile_photos where profile_id = ?2) < ?8 and not exists (select 1 from profile_photos where path = ?3)
+      ${noted ? 'and not exists (select 1 from media_removals where prefix in (?9, ?10) and started_at > ?11)' : ''}`)
+      .bind(p.id, p.profileId, p.path, p.collection, p.description, p.visibleTo, at, max, ...(noted ? [...files, new Date(Date.now() - REMOVAL_MS).toISOString()] : [])),
+    ...(noted ? [env.DB.prepare('delete from media_removals where prefix in (?1, ?2) and exists (select 1 from profile_photos where path = ?3)').bind(...files, p.path)] : []),
+  ]);
+  if (r.meta.changes) {
+    // From here on nothing deletes the files, so this look is the last word on whether they are there.
+    if (await photoFileStored(env, p.path)) return 'added';
+    await env.DB.prepare('delete from profile_photos where id = ?1').bind(p.id).run();
+    return 'gone';
+  }
+  if (await env.DB.prepare('select 1 from profile_photos where path = ?1').bind(p.path).first()) return 'there';
+  const { n } = await env.DB.prepare('select count(*) as n from profile_photos where profile_id = ?1').bind(p.profileId).first();
+  if (n < max) return 'gone';
+  await dropPhotoFiles(env, p.path);
+  return 'full';
+}
+
+/**
+ * Deletes the files of an upload that never became a photo; what the storage refuses now, the 10-minute job deletes. When
+ * it is a photo after all, its files stay (mediaRemovals.js asks just before deleting).
+ */
+async function dropPhotoFiles(env, path) {
+  const files = filesOf(path);
   const notes = await removalStatements(env, files);
   if (notes.length) await env.DB.batch(notes);
   await removeFiles(env, files);
