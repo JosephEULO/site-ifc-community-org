@@ -28,7 +28,7 @@ describe('module catalog', () => {
     }
     // Safe defaults that must never flip by accident.
     const byId = new Map(modules.map((m) => [m.id, m]));
-    for (const id of ['signin_apple', 'signin_passkeys', 'facebook_email_fallback', 'demo_content']) expect(byId.get(id)?.defaultOn, id).toBe(false);
+    for (const id of ['signin_apple', 'signin_passkeys', 'facebook_email_fallback', 'demo_content', 'app_actors_studio']) expect(byId.get(id)?.defaultOn, id).toBe(false);
     expect(byId.get('signin_linking')?.defaultOn).toBe(true);
   });
 

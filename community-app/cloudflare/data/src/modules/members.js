@@ -11,7 +11,7 @@ import { json, readJson, HttpError, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { staffMayEditProfile } from '../policies.js';
 import { tellPresence } from '../presence.js';
-import { chatIconSettingOn, handleChoiceOn, moduleOn } from '../modules.js';
+import { chatIconSettingOn, handleChoiceOn, memberNoticeEmailsOn, moduleOn } from '../modules.js';
 import { LOOK_COLUMNS, lookJson, bannerBadgesJson } from './profileBanner.js';
 import { PROFILE_COLUMNS, fromRow, rolesOf, loadProfileRow, demoOn, seesFullProfile, profileIsPublic, memberCards, locationFor } from '../profiles.js';
 import {
@@ -387,7 +387,7 @@ async function saveOnboardingStep({ env, request, actor }) {
 const SETTINGS_BOOL = ['notify_mentions', 'notify_comments', 'notify_events', 'notify_space_activity', 'show_location', 'show_online', 'notify_messages', 'notify_live', 'guide_mention', 'guide_introduce', 'guide_message', 'guide_email', 'chat_icon_messages_only'];
 // Accent colours (Joey, 2026-11-27; migration 0012_member_accent): the same list as src/core/settings/accentColors.ts.
 const ACCENTS = ['gold', 'amber', 'rose', 'violet', 'blue', 'cyan', 'emerald', 'silver'];
-const SETTINGS_TEXT = { accent: ACCENTS, theme: ['dark', 'light', 'system'], email_digest: ['off', 'daily', 'weekly'], profile_visible_to: ['everyone', 'members'], who_can_tag: ['everyone', 'shared', 'nobody'], who_can_message: ['everyone', 'shared', 'nobody'] };
+const SETTINGS_TEXT = { accent: ACCENTS, theme: ['dark', 'light', 'system'], email_digest: ['off', 'daily', 'weekly'], email_notices: ['all', 'no_likes', 'off'], profile_visible_to: ['everyone', 'members'], who_can_tag: ['everyone', 'shared', 'nobody'], who_can_message: ['everyone', 'shared', 'nobody'] };
 // Members can change these; the guide columns stay as they are (20261115130000_guide_always_on).
 const SETTINGS_EDITABLE = ['theme', 'accent', 'notify_mentions', 'notify_comments', 'notify_events', 'notify_space_activity', 'email_digest', 'profile_visible_to', 'who_can_tag', 'who_can_message', 'show_location', 'show_online', 'notify_messages', 'notify_live'];
 const settingsOut = (r) => { const o = { ...r }; delete o.profile_id; for (const k of SETTINGS_BOOL) if (k in o) o[k] = o[k] === 1; return o; };
@@ -403,7 +403,9 @@ async function saveSettings({ env, request, actor }) {
   const sets = []; const vals = [];
   // The chat button setting (chat_icon_setting, FOUNDER-001) is saved only while its switch is on; before its migration
   // there is no column, and an unknown column would refuse every settings save.
-  const editable = 'chat_icon_messages_only' in b && (await chatIconSettingOn(env)) ? [...SETTINGS_EDITABLE, 'chat_icon_messages_only'] : SETTINGS_EDITABLE;
+  const editable = 'chat_icon_messages_only' in b && (await chatIconSettingOn(env)) ? [...SETTINGS_EDITABLE, 'chat_icon_messages_only'] : [...SETTINGS_EDITABLE];
+  // The same for "Email me when someone reaches out" (member_notice_emails, NOTICE-001, migration 0079).
+  if ('email_notices' in b && (await memberNoticeEmailsOn(env))) editable.push('email_notices');
   for (const k of editable) {
     if (!(k in b)) continue;
     const v = b[k];

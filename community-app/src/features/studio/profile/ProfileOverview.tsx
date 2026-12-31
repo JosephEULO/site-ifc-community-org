@@ -65,9 +65,33 @@ function ReelPlayer({ item }: { item: ReelItem }) {
   );
 }
 
+/** How many reels show at once: two across when the card is wide enough, one above the other when it isn't. */
+const REELS_SHOWN = 2;
+
+/** One reel in Featured Work: the video, then its title, then "Demo reel • 1:05" (Joseph, Dec 31: the words go under the video). */
+function FeaturedReel({ item }: { item: ReelItem }) {
+  const { t } = useT('studioProfile');
+  const { video, title, length } = item.entry.values;
+  const playable = Boolean(video?.trim() && embedFromUrl(video.trim()));
+  return (
+    <>
+      <ReelPlayer item={item} />
+      <h3 className="mt-3 break-words font-display text-xl leading-tight">{title || t('Overview.untitled')}</h3>
+      <p className="mt-1 break-words text-sm text-text/85">{[item.section.label, length].filter(Boolean).join(' • ')}</p>
+      {!playable && <p className="mt-1 text-xs text-text/85">{t('Overview.sample')}</p>}
+    </>
+  );
+}
+
+/**
+ * Featured Work: two videos side by side with the words under each, and no arrows. A member with three or more reels gets
+ * a dot for each pair, under the videos; "View all work" opens them all. With one reel, visitors see it larger and the
+ * owner sees where a second one goes. The width that counts is the card's (a container query), not the screen's: the card
+ * can be moved to the narrow column, and a folding phone changes width while the page is open.
+ */
 function FeaturedWork({ member, isOwner, onAll }: { member: Member; isOwner: boolean; onAll: () => void }) {
   const reels = reelsOf(member);
-  const [i, setI] = useState(0);
+  const [page, setPage] = useState(0);
   const { t } = useT('studioProfile');
   if (!reels.length) {
     if (!isOwner) return null;
@@ -78,30 +102,29 @@ function FeaturedWork({ member, isOwner, onAll }: { member: Member; isOwner: boo
       </StudioCard>
     );
   }
-  const at = Math.min(i, reels.length - 1);
-  const item = reels[at]!;
-  const playable = Boolean(item.entry.values.video?.trim() && embedFromUrl(item.entry.values.video.trim()));
-  const go = (d: number) => setI((at + d + reels.length) % reels.length);
+  const pages = Math.ceil(reels.length / REELS_SHOWN);
+  const at = Math.min(page, pages - 1);
+  const shown = reels.slice(at * REELS_SHOWN, (at + 1) * REELS_SHOWN);
+  const alone = reels.length === 1 && !isOwner;
   return (
-    <StudioCard aria-labelledby="featured-work" className="flex flex-col gap-4 p-5" aria-roledescription="carousel">
+    <StudioCard aria-labelledby="featured-work" className="flex flex-col gap-4 p-5" aria-roledescription={pages > 1 ? 'carousel' : undefined}>
       <CardTitle id="featured-work" action={<TabJump label={t('Overview.viewAllWork')} onClick={onAll} />}>{t('Overview.featuredWork')}</CardTitle>
-      <div className="flex items-center gap-3">
-        {reels.length > 1 && <button type="button" onClick={() => go(-1)} className="hidden size-10 shrink-0 place-items-center rounded-full border border-line hover:border-tungsten hover:text-tungsten sm:grid"><MiniIcon name="chevronLeft" /><span className="sr-only">{t('Overview.prevReel')}</span></button>}
-        <div className="grid min-w-0 flex-1 gap-5 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]" aria-live="polite">
-          <ReelPlayer item={item} />
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <h3 className="font-display text-2xl leading-tight">{item.entry.values.title || t('Overview.untitled')}</h3>
-            <p className="text-sm text-text/85">{[item.section.label, item.entry.values.length].filter(Boolean).join(' • ')}</p>
-            {!playable && <p className="text-xs text-text/85">{t('Overview.sample')}</p>}
-          </div>
-        </div>
-        {reels.length > 1 && <button type="button" onClick={() => go(1)} className="hidden size-10 shrink-0 place-items-center rounded-full border border-line hover:border-tungsten hover:text-tungsten sm:grid"><MiniIcon name="chevronRight" /><span className="sr-only">{t('Overview.nextReel')}</span></button>}
+      <div className="@container">
+        <ul aria-live={pages > 1 ? 'polite' : undefined} className={clsx('grid gap-5', alone ? 'mx-auto max-w-3xl' : '@md:grid-cols-2')}>
+          {shown.map((item) => <li key={item.entry.id} className="min-w-0"><FeaturedReel item={item} /></li>)}
+          {reels.length === 1 && isOwner && (
+            <li className="min-w-0">
+              <Link to="/me/edit" className="grid min-h-16 w-full place-items-center rounded-lg border border-dashed border-line p-4 text-center text-sm text-text/85 hover:border-tungsten hover:text-tungsten @md:aspect-video">{t('Overview.addSecond')}</Link>
+            </li>
+          )}
+        </ul>
       </div>
-      {reels.length > 1 && (
-        <div className="flex justify-center gap-2">
-          {reels.map((r, n) => (
-            <button key={r.entry.id} type="button" aria-current={n === at} onClick={() => setI(n)} className={clsx('size-2.5 rounded-full', n === at ? 'bg-tungsten' : 'bg-text/40 hover:bg-text/70')}>
-              <span className="sr-only">{t('Overview.reelN', { n: n + 1, title: r.entry.values.title })}</span>
+      {pages > 1 && (
+        <div className="-my-2 flex flex-wrap justify-center">
+          {Array.from({ length: pages }, (_, n) => (
+            <button key={n} type="button" aria-current={n === at ? 'true' : undefined} onClick={() => setPage(n)} className="group grid size-11 place-items-center rounded-full">
+              <span aria-hidden className={clsx('size-2.5 rounded-full', n === at ? 'bg-tungsten' : 'bg-text/40 group-hover:bg-text/70')} />
+              <span className="sr-only">{t('Overview.reelPage', { n: n + 1, total: pages })}</span>
             </button>
           ))}
         </div>

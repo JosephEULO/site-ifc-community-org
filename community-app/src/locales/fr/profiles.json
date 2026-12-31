@@ -82,6 +82,8 @@
     },
     "skills": "Compétences",
     "noLinks": "Pas encore de liens. Cette section s’affichera dès qu’il y en aura.",
+    "addLinksPrompt": "Ajoutez votre site web, votre lien en bio et vos réseaux sociaux pour que les membres trouvent votre travail. Vous seul voyez ceci tant que vous n’en avez pas ajouté.",
+    "addLinks": "Ajouter des liens",
     "nothingShared": "Rien de partagé ici pour l’instant",
     "aboutMember": "À propos de ce membre",
     "moveLabel": "Déplacer {{name}}",
@@ -127,6 +129,19 @@
     "chooseFile": "Choisir un fichier vidéo pour la bande démo",
     "wrongType": "Choisissez un fichier MP4, WebM ou MOV.",
     "mockUpload": "Super Admin uniquement · envoi fictif"
+  },
+  "ReelAutofill": {
+    "looking": "Recherche du titre et de la durée…",
+    "both": "Titre et durée remplis depuis {{site}}. Vous pouvez les modifier.",
+    "title": "Titre rempli depuis {{site}}. Vous pouvez le modifier.",
+    "length": "Durée remplie depuis {{site}}. Vous pouvez la modifier.",
+    "needLength": "YouTube donne la durée quand son lecteur démarre. Lancez la vidéo ci-dessous une seconde, ou écrivez la durée.",
+    "typeLength": "{{site}} ne donne pas la durée ici. Écrivez-la.",
+    "hidden": "{{site}} ne partage pas les détails de cette vidéo. Elle est peut-être privée, supprimée ou interdite sur d’autres sites. Vérifiez qu’elle se lit, puis écrivez le titre et la durée.",
+    "unavailable": "Impossible de chercher cette vidéo pour le moment. Écrivez le titre et la durée.",
+    "offer": "{{site}} indique d’autres détails : {{details}}",
+    "use": "Utiliser ceux-ci",
+    "preview": "Aperçu de la vidéo, {{item}}"
   },
   "PortfolioSectionEditor": {
     "count": "{{count}} sur {{max}}",

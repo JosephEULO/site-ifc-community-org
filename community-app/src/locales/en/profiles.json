@@ -65,7 +65,7 @@
   "ProfileCardView": {
     "signInTitle": "Sign in to see the full profile",
     "shares": "{{name}} shares their profile with Collective members: their bio, portfolio and posts. Membership is free.",
-    "joinFree": "Join the Collective, free"
+    "joinFree": "Request an invite"
   },
   "ProfileSections": {
     "names": {
@@ -82,6 +82,8 @@
     },
     "skills": "Skills",
     "noLinks": "No links yet. This section shows once there are some.",
+    "addLinksPrompt": "Add your website, link-in-bio and social media so members can find your work. Only you see this until you add some.",
+    "addLinks": "Add links",
     "nothingShared": "Nothing shared here yet",
     "aboutMember": "About this member",
     "moveLabel": "Move {{name}}",
@@ -127,6 +129,19 @@
     "chooseFile": "Choose a reel video file",
     "wrongType": "Choose an MP4, WebM or MOV file.",
     "mockUpload": "Super Admin only · mock upload"
+  },
+  "ReelAutofill": {
+    "looking": "Looking up the title and length…",
+    "both": "Title and length filled in from {{site}}. You can change them.",
+    "title": "Title filled in from {{site}}. You can change it.",
+    "length": "Length filled in from {{site}}. You can change it.",
+    "needLength": "YouTube shares the length once its player starts. Press play below for a second, or type it in.",
+    "typeLength": "{{site}} doesn’t share the length here. Type it in.",
+    "hidden": "{{site}} doesn’t share this video’s details. It may be private, removed, or not allowed on other sites. Check that it plays, then type the title and length yourself.",
+    "unavailable": "We couldn’t look this video up just now. Type the title and length yourself.",
+    "offer": "{{site}} has different details: {{details}}",
+    "use": "Use these",
+    "preview": "Video preview, {{item}}"
   },
   "PortfolioSectionEditor": {
     "count": "{{count}} of {{max}}",
@@ -181,7 +196,7 @@
   },
   "ProfileEditorPage": {
     "joinTitle": "Join to create your profile",
-    "joinCollective": "Join the Collective",
+    "joinCollective": "Request an invite",
     "joinBody": "Profiles are for Collective members. Membership is free.",
     "cantEdit": "You can't edit this profile",
     "backToProfile": "Back to the profile",

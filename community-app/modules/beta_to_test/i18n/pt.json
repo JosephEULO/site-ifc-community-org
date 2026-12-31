@@ -1,0 +1,85 @@
+{
+  "module": {
+    "label": "Pilot HQ: Para testar",
+    "description": "Pilot HQ › Para testar: o que testar em cada fase, com Funciona, Encontrei um problema e Pular, em cada tipo de aparelho que o membro usa. Com os pontos Pilot (regras de 2027) ligados, um item concluído vale 2 pontos, mais 2 quando ninguém o tinha testado naquele aparelho, e 10 por concluir uma fase inteira em um aparelho, com o multiplicador em vigor e até 20 por dia. Vem com uma lista inicial para a fase 1 (Computador); você adiciona, altera e retira itens na página. Começa desligado."
+  },
+  "hq": {
+    "eyebrow": "Programa piloto",
+    "title": "Pilot HQ",
+    "intro": "Teste a comunidade, conte o que quebra e ganhe meses grátis de Collective+. A associação é sempre gratuita.",
+    "tabs": "Seções do Pilot HQ",
+    "toTest": "Para testar",
+    "scorecard": "Meu placar"
+  },
+  "phase": {
+    "desktop": "Computador",
+    "mobile": "Celular",
+    "tablet": "Tablet",
+    "release_candidate": "Versão candidata",
+    "pick": "Fase de testes",
+    "dates": "{{from}} a {{to}}",
+    "now": "Agora",
+    "soon": "Começa em {{date}}"
+  },
+  "device": {
+    "pick": "Estou testando em",
+    "desktop": "Computador",
+    "tablet": "Tablet",
+    "mobile": "Celular",
+    "desktopA": "um computador",
+    "tabletA": "um tablet",
+    "mobileA": "um celular"
+  },
+  "summary": "{{done}} de {{total}} feitos em {{device}}",
+  "today": "{{used}} de {{cap}} pontos de Para testar hoje",
+  "notYet": "Os pontos começam a contar quando o piloto começar. Suas respostas já ficam salvas.",
+  "untested": "Ninguém testou isto em {{device}} ainda: +2",
+  "testers_one": "{{count}} pessoa testou até agora",
+  "testers_other": "{{count}} pessoas testaram até agora",
+  "open": "Abrir",
+  "answer": {
+    "group": "Sua resposta para “{{title}}”",
+    "works": "Funciona",
+    "problem": "Encontrei um problema",
+    "skip": "Pular"
+  },
+  "note": {
+    "label": "O que deu errado? (opcional)",
+    "hint": "Onde você estava, o que tocou e o que aconteceu. Para um problema maior, use também Relatar um bug.",
+    "save": "Salvar nota",
+    "report": "Relatar um bug"
+  },
+  "saved": {
+    "works": "Salvo: funciona.",
+    "problem": "Salvo: problema anotado. Obrigado!",
+    "skip": "Pulado.",
+    "points": "+{{count}} pontos Pilot",
+    "phaseDone": "Você concluiu todos os itens desta fase em {{device}}: +10"
+  },
+  "empty": {
+    "title": "Ainda não há nada para testar nesta fase",
+    "body": "A equipe adiciona o que testar antes de cada fase começar."
+  },
+  "failed": "Sua resposta não foi salva. Tente de novo.",
+  "loadFailed": "Não foi possível carregar Para testar. Tente de novo em um instante.",
+  "retry": "Tentar de novo",
+  "signIn": {
+    "title": "Entre para começar a testar",
+    "body": "Para testar é para membros do Coletivo.",
+    "action": "Entrar"
+  },
+  "admin": {
+    "heading": "Gerenciar esta fase",
+    "add": "Adicionar um item",
+    "edit": "Editar",
+    "retire": "Retirar",
+    "restore": "Recolocar",
+    "retired": "Retirado",
+    "title": "Título",
+    "steps": "O que fazer",
+    "link": "Página inicial (opcional, como /settings)",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "failed": "Não foi salvo."
+  }
+}

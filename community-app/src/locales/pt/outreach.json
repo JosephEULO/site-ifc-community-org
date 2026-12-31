@@ -77,6 +77,15 @@
     "button": "Cancelar inscrição",
     "askBody": "Você vai deixar de receber a newsletter do Indie Film Collective. Nada mais muda."
   },
+  "NoticeUnsubscribe": {
+    "askTitle": "Parar estes e-mails?",
+    "askBody": "Você não vai receber um e-mail quando alguém escrever para você, pedir para se conectar, comentar ou curtir algo seu. Você continua vendo tudo no site.",
+    "button": "Parar estes e-mails",
+    "working": "Parando…",
+    "doneTitle": "Pronto. Estes e-mails pararam",
+    "doneBody": "Tudo continua esperando por você no site, e você pode ativar os e-mails de novo nas Configurações quando quiser.",
+    "brokenBody": "Ele pode estar incompleto. Tente o link do e-mail de novo ou desative estes e-mails nas Configurações, em Notificações."
+  },
   "OutreachSettings": {
     "notReady": "As notificações no celular e no navegador ainda não estão prontas. Tente mais tarde.",
     "unsupported": "Este navegador não consegue mostrar notificações. No iPhone, primeiro adicione o site à Tela de Início (Compartilhar, Adicionar à Tela de Início) e depois abra por lá.",

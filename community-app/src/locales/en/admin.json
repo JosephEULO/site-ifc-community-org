@@ -547,6 +547,10 @@
       "label": "IndieMDb site",
       "description": "The IndieMDb film database. On by default. It doesn’t call the data service yet, so this switch has no effect until it does; then, off refuses every call from that site."
     },
+    "app_actors_studio": {
+      "label": "Actors Studio app",
+      "description": "The Actors Studio (actorsstudio.theindiefilmcollective.org), an app for actors; Line Learner is its first tool. It’s separate from the Studio site and from the Actors’ Studio Room. On, members can sign in to it with their community account. Off: the data service refuses every call from it; nothing is deleted. Starts off."
+    },
     "front_site": {
       "label": "Front site panel",
       "description": "Admin, Front site: a switch for each section of the public front site (www.theindiefilmcollective.org), from Our purpose to Join. Turning this off only hides the panel; the front site keeps the last saved choices. Starts on."
@@ -975,6 +979,10 @@
       "label": "Pilot points (2027 rules)",
       "description": "Needs Pilot Builder points on. Switches the scorecard to the approved 2027 Pilot points: testing earns them, community activity never does. A confirmed bug earns 5, 10 or 20 by the level the team sets (minor, major, critical or security), +3 for clear steps, a screenshot or a video; a duplicate earns 1; an idea the team accepts earns 5 and +5 when it ships. Multipliers raise testing points, never months, and only the biggest one counts: ×2 on this phase's device, ×2 during a bug bash you announce, ×2 in the release candidate, ×1.5 for testing every week of the phase. Posts, comments, events and upvotes become community points (recognition only). Phase dates and bug bashes are set through the data service by the Super Admin, all in the Audit log; their Admin page comes with the Super Admin tools. While it is on, the earlier levels and free months are not given; the 2027 rewards come next. Starts off."
     },
+    "beta_rewards": {
+      "label": "Collective+ rewards for testing",
+      "description": "Needs Pilot Builder points and Pilot points (2027 rules) on. The rewards engine: Pilot points reach steps (25, 60, 100, 150, 200, 260, 320, 390, 460, 540, 620 and 700 points), each one free month of the Collective+ option the member chose (Emerging, Talent, Creator, or Talent & Creator). Founding Members have 12 steps, Pilot Testers 6, then up to 4 bonus steps every 100 points and one more month for testing in every phase; never more than 18 months in all for Founding Members or 12 for Pilot Testers. You approve or decline each month in Admin, Pilot Builders. Once you approve one it starts right away: Talent or Creator as a Collective+ extra, Emerging on the member’s level grant. It never shortens a longer grant the member already has (a Founding grant or any other); it adds on after it. You can reverse an approved month with a reason. Every decision is in the Audit log. Starts off."
+    },
     "guided_tour": {
       "label": "Guided tour",
       "description": "After the welcome steps, a short on-screen tour walks each new member through the community stop by stop: the feed, members, Spaces and events, messages, the Report a bug and Suggest a feature buttons, Pilot Builder points (when that is on), and Help and Settings. Each stop highlights the part of the page it is about, with Next, Back and Skip and progress dots. It starts by itself once, can be skipped, picks up where the member left off, and can be replayed from Help. Members can turn it off in Settings (Show the guided tour). Admin, Welcome flow counts members who finished it. Starts off."
@@ -1018,6 +1026,10 @@
     "handle_choice": {
       "label": "Choose a handle at sign-up",
       "description": "New members see the handle made from their name while they set up their profile, and can choose another one there. Choosing one counts as their handle change, so the 30 days start. Every member also gets one early change inside the 30 days, once, to fix a handle that isn’t right. After that, once every 30 days, as before. Old profile links keep working for 90 days. Starts off."
+    },
+    "member_notice_emails": {
+      "label": "Emails when someone reaches out",
+      "description": "Emails a member who is away when someone messages them, asks to connect, comments on or answers a post, mentions them, leaves feedback on a film, or likes something of theirs. One email gathers everything, at most every four hours and three a day; likes alone go once a day. It never goes while they have the site open, never crosses a block, and is never about an AI guide. It says who and what, and never the words of a message. Members choose all, everything but likes, or none in Settings, and every email has an unsubscribe link. Starts off."
     }
   },
   "spaceModules": {

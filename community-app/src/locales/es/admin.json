@@ -547,6 +547,10 @@
       "label": "Sitio de IndieMDb",
       "description": "La base de datos de películas IndieMDb. Activado por defecto. Todavía no llama al servicio de datos, así que este interruptor no tiene efecto hasta que lo haga; entonces, desactivado rechaza todas las llamadas de ese sitio."
     },
+    "app_actors_studio": {
+      "label": "App Actors Studio",
+      "description": "The Actors Studio (actorsstudio.theindiefilmcollective.org), una app para actores; Line Learner es su primera herramienta. Es distinta del sitio de Studio y de la Sala Actors’ Studio. Activado, los miembros pueden iniciar sesión en ella con su cuenta de la comunidad. Desactivado: el servicio de datos rechaza todas sus llamadas; no se borra nada. Empieza desactivado."
+    },
     "front_site": {
       "label": "Panel del sitio público",
       "description": "Administración, Sitio público: un interruptor para cada sección del sitio público (www.theindiefilmcollective.org), desde Nuestro propósito hasta Únete. Apagarlo solo oculta el panel; el sitio público conserva las últimas opciones guardadas. Empieza encendido."
@@ -975,6 +979,10 @@
       "label": "Puntos Piloto (reglas 2027)",
       "description": "Necesita los puntos Pilot Builder activados. Cambia el marcador a los puntos Piloto 2027 aprobados: se ganan probando, nunca con la actividad de la comunidad. Un error confirmado da 5, 10 o 20 según el nivel que fija el equipo (menor, mayor, crítico o de seguridad), +3 por pasos claros, una captura o un video; un duplicado da 1; una idea aceptada da 5 y +5 cuando se lanza. Los multiplicadores suben los puntos de prueba, nunca los meses, y solo cuenta el mayor: ×2 en el dispositivo de la fase, ×2 durante un bug bash que anuncies, ×2 en la versión candidata, ×1.5 por probar cada semana de la fase. Publicaciones, comentarios, eventos y votos pasan a ser puntos de comunidad (solo reconocimiento). El Super Admin fija las fechas de las fases y los bug bashes a través del servicio de datos, todo en el registro de auditoría; su página en Admin llega con las herramientas del Super Admin. Mientras está activado no se dan los niveles ni los meses gratis anteriores; las recompensas 2027 llegan después. Empieza desactivado."
     },
+    "beta_rewards": {
+      "label": "Recompensas de Collective+ por probar",
+      "description": "Necesita los puntos Pilot Builder y los puntos Piloto (reglas de 2027) activados. El motor de recompensas: los puntos Piloto alcanzan escalones (25, 60, 100, 150, 200, 260, 320, 390, 460, 540, 620 y 700 puntos), y cada uno es un mes gratis de la opción de Collective+ que eligió el miembro (Emerging, Talent, Creator o Talent & Creator). Los Miembros Fundadores tienen 12 escalones y los Pilot Testers 6; después, hasta 4 escalones extra cada 100 puntos y un mes más por probar en todas las fases; nunca más de 18 meses en total para los Miembros Fundadores ni 12 para los Pilot Testers. Tú apruebas o rechazas cada mes en Admin, Beta Builders. En cuanto apruebas uno, empieza enseguida: Talent o Creator como extra de Collective+, Emerging en la concesión de nivel del miembro. Nunca acorta una concesión más larga que el miembro ya tenga (de Fundador u otra); se suma después de ella. Puedes revertir un mes aprobado indicando el motivo. Cada decisión queda en el registro de auditoría. Empieza desactivado."
+    },
     "guided_tour": {
       "label": "Recorrido guiado",
       "description": "Después de los pasos de bienvenida, un breve recorrido en pantalla lleva a cada miembro nuevo por la comunidad parada por parada: el inicio, los miembros, Espacios y eventos, mensajes, los botones Reportar un error y Sugerir una función, los puntos Pilot Builder (si están activados), y Ayuda y Ajustes. Cada parada resalta la parte de la página de la que trata, con Siguiente, Atrás y Saltar y puntos de progreso. Empieza sola una vez, se puede saltar, sigue donde el miembro lo dejó y se puede repetir desde Ayuda. Los miembros pueden desactivarlo en Ajustes (Mostrar el recorrido guiado). Admin, Flujo de bienvenida cuenta quién lo terminó. Empieza apagado."
@@ -1018,6 +1026,10 @@
     "handle_choice": {
       "label": "Elegir el nombre de usuario al registrarse",
       "description": "Los miembros nuevos ven el nombre de usuario creado a partir de su nombre mientras completan su perfil, y pueden elegir otro ahí. Elegir uno cuenta como su cambio, así que empiezan los 30 días. Cada miembro tiene además un cambio anticipado dentro de los 30 días, una sola vez, para corregirlo si no está bien. Después, una vez cada 30 días, como antes. Los enlaces antiguos al perfil funcionan 90 días. Empieza apagado."
+    },
+    "member_notice_emails": {
+      "label": "Correos cuando alguien te busca",
+      "description": "Envía un correo a un miembro que no está cuando alguien le escribe, quiere conectar, comenta o responde una publicación, lo menciona, deja comentarios sobre una película o le gusta algo suyo. Un solo correo lo reúne todo, como máximo cada cuatro horas y tres al día; los me gusta solos van una vez al día. Nunca sale mientras tiene el sitio abierto, nunca cruza un bloqueo y nunca es sobre un guía de IA. Dice quién y qué, y nunca las palabras de un mensaje. Cada miembro elige todo, todo menos los me gusta o nada en Configuración, y cada correo tiene un enlace para darse de baja. Empieza apagado."
     }
   },
   "spaceModules": {

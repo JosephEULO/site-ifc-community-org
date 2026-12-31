@@ -26,6 +26,15 @@ export async function moduleOn(env, id) {
   return (row ? row.enabled === 1 : true) && (await gateOpen(env, id));
 }
 
+/** What a switch with no row reads as: the catalog's default, the same as both Super Admin screens show. */
+export const startsOn = (id) => DEFAULT_ON.get(id) !== false;
+
+/** A satellite app's switch (src/apps.js): its row, else its default, so an app that starts off is off until switched on. */
+export async function appSwitchOn(env, id) {
+  const row = await env.DB.prepare('select enabled from community_modules where id = ?1').bind(id).first();
+  return row ? row.enabled === 1 : startsOn(id);
+}
+
 /**
  * The founding member feedback switches (FOUNDER-001, migrations/0091_founder_feedback.sql): a missing row means off, so
  * nothing below reads a column the migration hasn't made yet.
@@ -40,6 +49,8 @@ export const quietOnlineDotOn = (env) => startsOffOn(env, 'quiet_online_dot');
 export const chatIconSettingOn = (env) => startsOffOn(env, 'chat_icon_setting');
 /** Members choose their handle while setting up, and get one early change inside the 30 days. */
 export const handleChoiceOn = (env) => startsOffOn(env, 'handle_choice');
+/** Emails to members who are away when someone reaches out (NOTICE-001, migrations/0079_member_notice_emails.sql). */
+export const memberNoticeEmailsOn = (env) => startsOffOn(env, 'member_notice_emails');
 
 /**
  * Reactions on comments (migrations/0010_comment_reactions.sql). Unlike most switches a missing row means off: this

@@ -75,7 +75,11 @@
     "digest": "Resumo por e-mail",
     "daily": "Diário",
     "weekly": "Semanal",
-    "digestOff": "Desativado"
+    "digestOff": "Desativado",
+    "reachedOut": "Avise-me por e-mail quando alguém me procurar",
+    "reachedOutHint": "Só enquanto você está fora, e nunca mais de um a cada poucas horas. Não colocamos as palavras das suas mensagens em um e-mail.",
+    "reachedOutAll": "Mensagens, pedidos, comentários e curtidas",
+    "reachedOutNoLikes": "Tudo menos curtidas"
   },
   "ChatButtonSection": {
     "title": "Botão de chat",
