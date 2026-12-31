@@ -35,12 +35,12 @@ jobs:
           CI: "true"
           E2E_REQUIRED: "1"
           SHOTS: ${{ runner.temp }}/shots
-        run: mkdir -p "$SHOTS" && pnpm exec playwright test -c e2e/playwright.config.ts persian-rtl kindness -g "HELPER|Kindness|card"
+        run: mkdir -p "$SHOTS" && pnpm exec playwright test -c e2e/playwright.config.ts persian-rtl kindness -g "HELPER|Kindness|card|Support Guide"
       - name: Pictures
         if: always()
         run: |
           cd "$RUNNER_TEMP/shots"
-          for f in kindness-de-phone.jpg kindness-tl-phone.jpg kindness-es-phone.jpg card2-fr-phone.jpg card2-en-phone.jpg; do echo "PIC $f"; base64 -w 4000 "$f"; echo "END $f"; done
+          for f in fold2-fr.jpg fold3-tl.jpg fold4-de.jpg fold4-tl.jpg persian-guide-1280.jpg; do echo "PIC $f"; base64 -w 4000 "$f"; echo "END $f"; done
   data:
     runs-on: ubuntu-latest
     timeout-minutes: 40

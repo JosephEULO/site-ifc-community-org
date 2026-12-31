@@ -71,7 +71,8 @@ export function TryIt({ api }: { api: Api }) {
       {error && <div role="alert" className="flex max-w-2xl flex-col gap-2 text-sm"><p className="text-danger">{error}</p>{!error.includes('988') && <p>{t('try.lines')}</p>}</div>}
       <form className="flex max-w-2xl flex-col gap-2" onSubmit={(e) => { e.preventDefault(); void ask(); }}>
         <label className="text-sm font-medium" htmlFor={id}>{t('try.label')}</label>
-        <textarea id={id} ref={box} rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder={t('try.example')}
+        {/* The example is English on every page: the two marks keep its own reading order, so its question mark stays at its end. */}
+        <textarea id={id} ref={box} rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder={`\u2068${t('try.example')}\u2069`}
           className="as-written rounded-lg border border-line bg-surface px-3 py-2 text-text" />
         <div><Button type="submit" disabled={asking}>{t(asking ? 'try.asking' : 'try.ask')}</Button></div>
       </form>
