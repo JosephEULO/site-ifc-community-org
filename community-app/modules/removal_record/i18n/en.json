@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Removed-member record",
+    "description": "When the team removes a member, keeps their address scrambled, with the reason and the date, for two years. If that address signs up again, the Super Admin sees it on the card and can ask what has changed. It never blocks anyone. Starts off."
+  }
+}

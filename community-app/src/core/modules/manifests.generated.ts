@@ -18,6 +18,21 @@ export const MANIFEST_MODULES = [
     "sample": true
   },
   {
+    "id": "ai_moderator",
+    "label": "AI Moderator",
+    "description": "Reads new public and members-only posts and comments with Cloudflare’s own AI and flags the ones a person should look at. It only flags: a moderator decides every time. Private messages and space posts are never read. Needs the AI connection on the data service, and the privacy policy has to name it first. Starts off.",
+    "kind": "module",
+    "parent": null,
+    "group": "staff",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
     "id": "beta_admin",
     "label": "Pilot desk",
     "description": "The Pilot desk, for the Super Admin: one page to confirm bug reports and set how serious they are, name a Tester of the Phase for each testing phase (worth one free month of Collective+, approved like every other month), announce bug bash weekends, and approve or decline the months members have earned. Members see nothing from it. Needs Pilot points (2027 rules) on. Starts off.",
@@ -108,12 +123,132 @@ export const MANIFEST_MODULES = [
     "sample": false
   },
   {
+    "id": "data_time_limits",
+    "label": "Time limits",
+    "description": "Each day, deletes sign-ups who never joined and contact messages after 12 months, and staff activity lines after 3 years (or the limit you set yourself). Messages sent as a concern are left for a person. Deleted for good. Starts off.",
+    "kind": "feature",
+    "parent": "privacy_care",
+    "group": "staff",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "erase_everywhere",
+    "label": "Delete everywhere",
+    "description": "When an account is deleted, also clears the website’s sign-up lists, Brevo, OneSignal and the member’s uploads. Anything that can’t be reached is tried again and shows in Site health after a day. Messages sent as a concern are left for a person. Starts off.",
+    "kind": "feature",
+    "parent": "privacy_care",
+    "group": "staff",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "full_data_copy",
+    "label": "Full copy of my information",
+    "description": "A member’s download holds everything kept about them, on the community and the website, not only their profile and posts. Notes written by the team stay out. Starts off.",
+    "kind": "feature",
+    "parent": "privacy_care",
+    "group": "staff",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "newsletter_ask_first",
+    "label": "Newsletter: ask first",
+    "description": "Only members who chose the newsletter get it. Members who never chose stop getting it until they switch it on, in their setup or in Settings. Starts off.",
+    "kind": "feature",
+    "parent": "privacy_care",
+    "group": "staff",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "privacy_care",
+    "label": "Privacy care",
+    "description": "The switches for looking after members’ information: deleting everywhere, time limits, full downloads and more. Each part below has its own switch and starts off; with this one off, none of them runs. Starts off.",
+    "kind": "module",
+    "parent": null,
+    "group": "staff",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
     "id": "profile_banner_blend",
     "label": "Profile banner: badge row and connections",
     "description": "Changes how the member banner (New profile banner, which must be on) is laid out: one row for badges, Founding Member and festival laurels, a line with how many connections a member has and their faces, and one gold button. Signed-in members then see who a member is connected with, which until now only the two people could; each member can hide theirs in Settings, Privacy. Visitors never see connections. Needs its database update first. Starts off.",
     "kind": "feature",
     "parent": "core_profiles",
     "group": "you",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "regional_email_tracking",
+    "label": "No email tracking in the EU and UK",
+    "description": "Opens and clicks aren’t tied to anyone in the EU, the EEA or the UK, or to anyone whose country isn’t known. Everyone else is tracked as before. Needs per-contact tracking consent switched on in Brevo. Starts off.",
+    "kind": "feature",
+    "parent": "privacy_care",
+    "group": "staff",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "removal_record",
+    "label": "Removed-member record",
+    "description": "When the team removes a member, keeps their address scrambled, with the reason and the date, for two years. If that address signs up again, the Super Admin sees it on the card and can ask what has changed. It never blocks anyone. Starts off.",
+    "kind": "feature",
+    "parent": "privacy_care",
+    "group": "staff",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
+    "id": "union_status_consent",
+    "label": "Union status: ask first",
+    "description": "A union status on an Actors & Crew listing is kept only when the member ticks a box agreeing to it. One saved before stays hidden until they agree. Starts off.",
+    "kind": "feature",
+    "parent": "privacy_care",
+    "group": "staff",
     "defaultOn": false,
     "rule": {
       "kind": "min",

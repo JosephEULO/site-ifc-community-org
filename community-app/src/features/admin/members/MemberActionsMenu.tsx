@@ -27,16 +27,17 @@ export function MemberActionsMenu({ member: m, status, onDone }: { member: Membe
   const [level, setLevel] = useState<Level>(2);
   const [reason, setReason] = useState<Reason>('kindness_code');
   const [note, setNote] = useState('');
+  const [removedFor, setRemovedFor] = useState<Reason>('other');
   const [typed, setTyped] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
-  const close = () => { setAsk(null); setTyped(''); setNote(''); };
+  const close = () => { setAsk(null); setTyped(''); setNote(''); setRemovedFor('other'); };
   const done = (message: string) => { close(); setNotice(message); onDone?.(); };
   const hibernate = useAdminMutation(() => hibernateMember(viewer, m.id), () => done(t('done.hibernated', { name: m.displayName })));
   const wake = useAdminMutation(() => wakeHibernatedMember(viewer, m.id), () => done(t('done.woken', { name: m.displayName })));
   const suspend = useAdminMutation(() => suspendMember(viewer, m.id, { level, reason, note }),
     (r) => done(r.status === 'pending_confirm' ? t('done.pendingConfirm', { name: m.displayName }) : t(`done.level${level}`, { name: m.displayName })));
   const lift = useAdminMutation(() => liftSuspension(viewer, m.id), () => done(t('done.lifted', { name: m.displayName })));
-  const remove = useAdminMutation(() => deleteMember(viewer, m.id, typed), () => done(t('done.deleted', { name: m.displayName })));
+  const remove = useAdminMutation(() => deleteMember(viewer, m.id, typed, removedFor), () => done(t('done.deleted', { name: m.displayName })));
   if (viewer.member?.id === m.id) return null;
   const superAdmin = m.platformRole === 'super_admin';
   const reasons = level === 4 ? REASONS.filter((r) => L4_REASONS.includes(r)) : REASONS;
@@ -112,6 +113,11 @@ export function MemberActionsMenu({ member: m, status, onDone }: { member: Membe
           busy={busy || !confirmsDelete(typed, m.displayName)} onClose={close} onConfirm={() => remove.run(undefined)}>
           <label className={`${labelClass} mt-4`}>{t('delete.typeLabel')}
             <input className={inputClass} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" data-testid="delete-confirm-input" />
+          </label>
+          <label className={`${labelClass} mt-3`}>{t('suspend.reason')}
+            <select className={inputClass} value={removedFor} onChange={(e) => setRemovedFor(e.target.value as Reason)} data-testid="delete-reason">
+              {REASONS.map((r) => <option key={r} value={r}>{t(`reasons.${r}`)}</option>)}
+            </select>
           </label>
           <div className="mt-3"><Errors errors={remove.errors} /></div>
         </ConfirmDialog>

@@ -2452,6 +2452,8 @@
   },
   "Onboarding": {
     "title": "Onboarding",
+    "removedBefore": "The team removed someone with this address on {{date}}. Reason: {{reason}}.",
+    "removedAsk": "Before you invite them, ask: “What has changed since then, and how can you show it?”",
     "intro": "Sign-up cards from the public website, newest first. Invite emails the person a link to join that fills in their name and email; when they sign in with that email, their card fills the rest of their profile and turns Joined.",
     "off": "Onboarding sign-ups are off, so the website’s sign-up card isn’t saved yet.",
     "openModules": "Turn it on in Modules",

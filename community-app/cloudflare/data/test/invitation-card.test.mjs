@@ -353,7 +353,8 @@ test('review M1: bulk invite of 20 cards reads the shared settings once (stateme
     const first = sqls.findIndex((q) => q.startsWith('update onboarding_signups set send_claimed_at'));
     const before = sqls.slice(0, first);
     // 9: email_insights (EMAILSEND-003) adds one read of its switch, once per run (never per card).
-    assert.ok(before.length <= 9, `the run's one-off reads: ${before.length}`);
+    // 10: regional_email_tracking (PRIV-001) adds one read of its switch, once per run (never per card while it is off).
+    assert.ok(before.length <= 10, `the run's one-off reads: ${before.length}`);
     const later = sqls.slice(first);
     assert.equal(later.filter((q) => /newsletter_daily where day|email_outbox where status|email_template_v2|email_settings|id = 'email_tracking'/.test(q)).length, 0, 'no shared setting read per card');
     const perCard = (later.length - 1) / 20; // the run's one audit line comes last

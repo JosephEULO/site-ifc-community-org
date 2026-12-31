@@ -1,0 +1,25 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "privacy_care",
+  "kind": "module",
+  "parent": null,
+  "group": "staff",
+  "label": "Privacy care",
+  "description": "The switches for looking after members’ information: deleting everywhere, time limits, full downloads and more. Each part below has its own switch and starts off; with this one off, none of them runs. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "min": "community",
+    "below": "locked"
+  },
+  "migrations": {
+    "block": [
+      490,
+      499
+    ]
+  },
+  "tables": [
+    "privacy_erasures",
+    "privacy_union_consent",
+    "privacy_removals"
+  ]
+}

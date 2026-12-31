@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Registre des membres exclus",
+    "description": "Quand l’équipe exclut un membre, conserve son adresse brouillée, avec le motif et la date, pendant deux ans. Si cette adresse s’inscrit à nouveau, le Super Admin le voit sur la fiche et peut demander ce qui a changé. Cela ne bloque jamais personne. Désactivé au départ."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Sem rastreamento de e-mails na UE e no Reino Unido",
+    "description": "Aberturas e cliques não são ligados a ninguém na UE, no EEE ou no Reino Unido, nem a quem tem país desconhecido. Para os demais, o rastreamento segue como antes. Precisa do consentimento de rastreamento por contato ativado no Brevo. Começa desligado."
+  }
+}

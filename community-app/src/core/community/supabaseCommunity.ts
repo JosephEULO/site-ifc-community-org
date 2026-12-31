@@ -138,6 +138,7 @@ const fromListing = (l: TalentListing) => ({
   experience: l.experience, gear: l.gear, day_rate: l.dayRate.trim(),
 });
 
+export const getUnionAsk: typeof Mock.getUnionAsk = async () => ({ ask: false, agreed: false });
 export const getMyListing: typeof Mock.getMyListing = async (claimed) => {
   const me = uid(claimed);
   if (!me) return null;

@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Excluir em todos os lugares",
+    "description": "Quando uma conta é excluída, também limpa as listas de inscrição do site, o Brevo, o OneSignal e os arquivos enviados pelo membro. O que não puder ser alcançado é tentado de novo e aparece no estado do site depois de um dia. Mensagens enviadas como uma preocupação ficam para uma pessoa. Começa desligado."
+  }
+}

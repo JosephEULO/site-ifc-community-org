@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Durées de conservation",
+    "description": "Chaque jour, supprime les inscriptions de ceux qui n’ont jamais rejoint et les messages de contact après 12 mois, et les lignes d’activité de l’équipe après 3 ans (ou la durée que vous fixez). Les messages envoyés comme une préoccupation sont laissés à une personne. Suppression définitive. Désactivé au départ."
+  }
+}

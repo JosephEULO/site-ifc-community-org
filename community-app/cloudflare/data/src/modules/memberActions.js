@@ -21,6 +21,8 @@
 // moderator, admin and Super Admin in the app (one alert each). A member can appeal a sanction within APPEAL_DAYS; someone other than whoever
 // applied it decides, and an AI sanction always goes to a person. Suspending a Super Admin waits for a second Super Admin.
 import { superAdmin, moderator, anyone, member } from '../policies.js';
+import { kitModuleOn } from '../entitlements.js';
+import { removalStatements } from './privacyCare.js';
 import { json, readJson, nowIso, HttpError } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { notifyStatements } from '../notify.js';
@@ -335,7 +337,7 @@ async function confirmSanction({ env, actor, request, params }) {
     const typed = btrim(typeof b.confirm_text === 'string' ? b.confirm_text : '');
     if (!(typed === 'DELETE' || (typed && typed.toLowerCase() === btrim(p.display_name ?? '').toLowerCase()))) return refused('Type the member’s name, or DELETE, to confirm.');
     await activity(env, actor.id, ACTIVITY.proposalConfirmed, p.id, { sanction_id: s.id, level: 5 }).run();
-    return removeMember(env, actor, p, typed);
+    return removeMember(env, actor, p, typed, s.reason_key);
   }
   await activity(env, actor.id, ACTIVITY.proposalConfirmed, p.id, { sanction_id: s.id, level: s.level }).run();
   if (s.level === 1) {
@@ -594,15 +596,18 @@ async function removalExtras(env, id, name) {
   ];
 }
 
-async function removeMember(env, actor, p, confirmText) {
+async function removeMember(env, actor, p, confirmText, reason = null) {
   const typed = btrim(typeof confirmText === 'string' ? confirmText : '');
   if (!(typed === 'DELETE' || (typed && typed.toLowerCase() === btrim(p.display_name ?? '').toLowerCase()))) {
     return refused('Type the member’s name, or DELETE, to confirm.');
   }
   const id = p.id;
+  const address = (await env.DB.prepare('select email from profiles where id = ?1').bind(id).first())?.email;
   const name = btrim(p.display_name ?? '') || 'Member';
   const owned = (await env.DB.prepare('select id from projects where owner_id = ?1').bind(id).all()).results.map((r) => r.id);
-  const cards = (await env.DB.prepare('select photo_key from onboarding_signups where profile_id = ?1 or lower(email) = (select lower(email) from profiles where id = ?1)').bind(id).all()).results;
+  // erase_everywhere (PRIV-001): a card tied to another member's account is theirs, even with this address on it.
+  const ownOnly = (await kitModuleOn(env, 'erase_everywhere')) ? ' and (profile_id is null or profile_id = ?1)' : '';
+  const cards = (await env.DB.prepare(`select photo_key from onboarding_signups where (profile_id = ?1 or lower(email) = (select lower(email) from profiles where id = ?1))${ownOnly}`).bind(id).all()).results;
   const counts = {
     posts: (await env.DB.prepare('select count(*) as n from posts where author_id = ?1').bind(id).first()).n,
     comments: (await env.DB.prepare('select count(*) as n from comments where author_id = ?1').bind(id).first()).n,
@@ -619,8 +624,10 @@ async function removeMember(env, actor, p, confirmText) {
   // The erase and its audit line in one batch (R-003): a crash after it can't leave a Delete unrecorded. The uploads go
   // after, best effort; their counts are in the answer.
   await env.DB.batch([
+    // removal_record (PRIV-001): the address scrambled, the reason and the date, for two years. Never blocks a new sign-up.
+    ...(await removalStatements(env, address, reason)),
     ...extras,
-    env.DB.prepare('delete from onboarding_signups where lower(email) = (select lower(email) from profiles where id = ?1)').bind(id),
+    env.DB.prepare(`delete from onboarding_signups where lower(email) = (select lower(email) from profiles where id = ?1)${ownOnly}`).bind(id),
     ...erase,
     activity(env, actor.id, ACTIVITY.removed, id, { level: 5, by: 'staff', ...counts, media_folders: prefixes.length, card_photos: cards.filter((c) => c.photo_key).length }),
   ]);
@@ -639,7 +646,7 @@ async function remove({ env, actor, request, params }) {
   const no = NOT_FOR(actor, p);
   if (no) return refused(...no);
   if (p.platform_role === 'super_admin') return refused('A Super Admin can’t be deleted. Change their role first.');
-  return removeMember(env, actor, p, b.confirm_text);
+  return removeMember(env, actor, p, b.confirm_text, REASONS.includes(b.reason) ? b.reason : null);
 }
 
 // Super Admin board ---------------------------------------------------------------------------------------------------

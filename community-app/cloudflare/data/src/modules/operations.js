@@ -32,6 +32,7 @@ import { demoOn } from '../profiles.js';
 import { byIds } from '../posts.js';
 import { Problems, btrim } from '../rules/profile.js';
 import { memberSweepStatements } from '../memberLinks.js';
+import { erasuresStuck, previewTimeLimits, queueErasureStatements, removalStatements, withTimeLimits } from './privacyCare.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -186,6 +187,8 @@ export async function eraseStatements(env, target) {
   ] : [];
   // email_insights: the copies of emails sent to the account's and its cards' addresses (once migration 0074 ran).
   if (await sentCopiesExist(env)) mail.push(...forgetAccountCopiesStatements(env, target, p.email));
+  // erase_everywhere: the work outside this database (the website, Brevo, OneSignal, uploads), queued in this same batch.
+  const everywhere = await queueErasureStatements(env, target, p.email);
   return [
     // Credits on other people's projects keep the member's name as plain text (owner, 2026-12-19), with nothing that
     // points at the account; the rows that did point at it go with the sweep below.
@@ -204,6 +207,7 @@ export async function eraseStatements(env, target) {
     ...ifTable('email_codes', env.DB.prepare('delete from email_codes where lower(email) = lower(?1)').bind(p.email)),
     ...ifTable('newsletter_subscribers', env.DB.prepare('delete from newsletter_subscribers where lower(email) = lower(?1)').bind(p.email)),
     ...mail,
+    ...everywhere,
     translationsOf(env, 'comment', 'select c.id from comments c join posts x on x.id = c.post_id where x.author_id = ?1', target),
     translationsOf(env, 'post', 'select id from posts where author_id = ?1', target),
     translationsOf(env, 'comment', 'select id from comments where author_id = ?1', target),
@@ -342,7 +346,11 @@ async function purgeStatements(env, t, at) {
   } else if (t.kind === 'comment') {
     out.push(translationsOf(env, 'comment', '?1', id), env.DB.prepare('delete from comments where id = ?1').bind(id));
   } else if (t.kind === 'member') {
-    out.push(...(await eraseStatements(env, id)));
+    // removal_record (PRIV-001): the trash is the team's removal too. It asks for no reason, so it is kept as Other.
+    // An invite cancelled before anyone accepted it also goes this way, and was never a member.
+    const address = (await env.DB.prepare(`select email from profiles where id = ?1 and deleted_at is null
+      and not exists (select 1 from member_invites i where i.profile_id = ?1 and i.accepted_at is null and i.cancelled_at is not null)`).bind(id).first())?.email;
+    out.push(...(await removalStatements(env, address, null)), ...(await eraseStatements(env, id)));
   }
   out.push(env.DB.prepare(`update trash_items set purged_at = ?2, snapshot = '{"removed":true}' where id = ?1`).bind(t.id, at));
   return out;
@@ -577,6 +585,7 @@ async function healthJson(env) {
     bugsOpen: await one("select count(*) as v from bug_reports where status in ('new', 'looking')"),
     supportWaiting: await one("select count(*) as v from support_conversations where status = 'open' and wants_person = 1"),
     trashItems: await one('select count(*) as v from trash_items where restored_at is null and purged_at is null'),
+    deletionsUnfinished: await erasuresStuck(env),
     // On Cloudflare the Stripe secret is a data-service secret the owner sets in the dashboard; nothing of it is read.
     stripeConnected: typeof env.STRIPE_SECRET_KEY === 'string' && env.STRIPE_SECRET_KEY.trim() !== '',
     helperOn: ((await one('select helper_on as v from support_settings order by id desc limit 1')) ?? 0) === 1,
@@ -590,6 +599,7 @@ function healthAlerts(h) {
     h.errors24h >= 50 ? `${h.errors24h} errors reported in the last day.` : null,
     h.emailsFailed7d > 0 ? `${h.emailsFailed7d} emails failed to send this week.` : null,
     longAgo(h.emailsOldestWaitingAt, DAY) ? 'Emails have been waiting to send for over a day.' : null,
+    h.deletionsUnfinished > 0 ? 'A deleted account hasn’t been cleared everywhere after a day. It keeps trying.' : null,
     h.lastBackupAt == null ? 'No nightly backup has been recorded yet.' : longAgo(h.lastBackupAt, 36 * 3600e3) ? 'The last good backup is more than a day and a half old.' : null,
     h.lastUpkeepAt == null || longAgo(h.lastUpkeepAt, 36 * 3600e3) ? 'The daily upkeep hasn\'t run in the last day and a half.' : null,
   ].filter(Boolean);
@@ -693,7 +703,7 @@ export function retentionSweeps(r, now = Date.now()) {
  * what changes in between, and notifications are counted by both rules (a read notification past 365 days is in both).
  */
 export async function previewUpkeep(env) {
-  const r = await retentionRow(env);
+  const r = await withTimeLimits(env, await retentionRow(env));
   const at = nowIso();
   const due = (await env.DB.prepare(`select kind, count(*) as n from trash_items where restored_at is null and purged_at is null and purge_after <= ?1
     group by kind order by kind`).bind(at).all()).results;
@@ -705,7 +715,9 @@ export async function previewUpkeep(env) {
     rules.push({ key: s.key, table: s.table, olderThan: s.binds[0], n });
   }
   const { id: _i, updated_by: _u, ...retention } = r;
-  return { at, retention, wouldRemove, trashDueByKind: Object.fromEntries(due.map((row) => [row.kind, Number(row.n)])), rules };
+  return { at, retention, wouldRemove, trashDueByKind: Object.fromEntries(due.map((row) => [row.kind, Number(row.n)])), rules,
+    // data_time_limits (PRIV-001): what its limits would remove today, counted also while the switch is off.
+    timeLimits: await previewTimeLimits(env) };
 }
 
 /** GET /upkeep/preview: the dry run, for the Super Admin only. A read: it changes nothing and works while paused. */
@@ -723,7 +735,7 @@ async function previewUpkeepNow({ env, actor }) {
  * Exported for the scheduled upkeep once it moves (byHand false, no actor).
  */
 export async function runUpkeep(env, { byHand = false, actorId = null } = {}) {
-  const r = await retentionRow(env);
+  const r = await withTimeLimits(env, await retentionRow(env));
   const at = nowIso();
   const due = (await env.DB.prepare('select * from trash_items where restored_at is null and purged_at is null and purge_after <= ?1').bind(at).all()).results;
   const out = [];

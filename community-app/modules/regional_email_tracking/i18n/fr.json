@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Aucun suivi des e-mails dans l’UE et au Royaume-Uni",
+    "description": "Les ouvertures et les clics ne sont associés à personne dans l’UE, l’EEE ou au Royaume-Uni, ni à une personne dont le pays est inconnu. Pour les autres, le suivi reste comme avant. Le consentement au suivi par contact doit être activé dans Brevo. Désactivé au départ."
+  }
+}

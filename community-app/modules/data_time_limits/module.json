@@ -1,0 +1,15 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "data_time_limits",
+  "kind": "feature",
+  "parent": "privacy_care",
+  "group": "staff",
+  "label": "Time limits",
+  "description": "Each day, deletes sign-ups who never joined and contact messages after 12 months, and staff activity lines after 3 years (or the limit you set yourself). Messages sent as a concern are left for a person. Deleted for good. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "min": "community",
+    "below": "locked"
+  },
+  "tables": []
+}

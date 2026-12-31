@@ -95,6 +95,7 @@
     "errorsTitle": "Não foi alterado:",
     "newsletter": "Newsletter da comunidade",
     "newsletterHint": "Novidades do Collective por e-mail, de vez em quando. Todo membro recebe, a menos que desative aqui, e cada e-mail tem um link para cancelar a inscrição com um clique.",
+    "newsletterHintAsk": "Novidades do Collective por e-mail, de vez em quando. Você só recebe se ativar aqui, e cada e-mail tem um link para cancelar a inscrição com um clique.",
     "push": "Notificações no celular e no navegador",
     "pushHint": "Respostas, menções, mensagens e pedidos, neste dispositivo, seguindo suas escolhas acima. Elas dizem quem fez o quê, nunca as palavras de uma publicação ou mensagem. Esta opção vale para este dispositivo: em um celular ou navegador novo, ou se outra pessoa usou este, ative de novo aqui.",
     "descriptionBoth": "A newsletter fica ativada a menos que você a desative. As notificações no celular e no navegador ficam desativadas até você ativá-las. Você pode mudar qualquer uma delas quando quiser.",
@@ -217,6 +218,7 @@
   "NewsletterOnboardingCard": {
     "title": "A newsletter da comunidade",
     "body": "Você vai recebê-la por e-mail de vez em quando: o que os membros estão fazendo, oficinas e eventos. Desative aqui se preferir não receber, ou quando quiser nas Configurações.",
+    "bodyAsk": "Quer receber? Ela chega por e-mail de vez em quando: o que os membros estão fazendo, oficinas e eventos. Ative aqui ou quando quiser nas Configurações.",
     "switch": "Newsletter da comunidade",
     "errorsTitle": "Não foi alterado:"
   },

@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Statut syndical : demander d’abord",
+    "description": "Le statut syndical d’une fiche Acteurs et équipe n’est conservé que si le membre coche une case pour l’accepter. Celui enregistré avant reste masqué jusqu’à son accord. Désactivé au départ."
+  }
+}

@@ -2452,6 +2452,8 @@
   },
   "Onboarding": {
     "title": "Boas-vindas",
+    "removedBefore": "A equipe removeu alguém com este endereço em {{date}}. Motivo: {{reason}}.",
+    "removedAsk": "Antes de convidar, pergunte: “O que mudou desde então, e como você pode mostrar isso?”",
     "intro": "Cartões de cadastro do site público, do mais recente ao mais antigo. Convidar envia à pessoa um link para entrar que preenche o nome e o e-mail; quando ela entra com esse e-mail, o cartão completa o resto do perfil e passa para Entrou.",
     "off": "Os cadastros de boas-vindas estão desligados, então o cartão do site ainda não é guardado.",
     "openModules": "Ligue em Módulos",

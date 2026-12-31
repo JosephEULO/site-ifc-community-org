@@ -15,6 +15,7 @@ import { viewerOf, canModerateSpace, looksAfterSpace, readablePostSql, readableP
 import { chapterWriteRefusal } from './chapters.js';
 import { tierMeets, ruleAllows } from './collectivePlus.js';
 import { placeText } from './overview.js';
+import { unionAgreed, unionConsent, unionConsentStatements } from './privacyCare.js';
 
 export const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 export const run = async (fn) => {
@@ -321,12 +322,23 @@ const listingRow = (r) => (r ? {
   skills: parse(r.skills) ?? [], reel_url: r.reel_url, playing_age_min: r.playing_age_min, playing_age_max: r.playing_age_max, union_status: r.union_status,
   experience: r.experience, gear: parse(r.gear) ?? [], day_rate: r.day_rate, updated_at: r.updated_at, lang: r.lang ?? null,
 } : null);
+/** union_status_consent (PRIV-001): the member's own listing also says whether they agreed. As before while it is off. */
+const ownListing = async (env, id, r) => {
+  const row = listingRow(r);
+  const c = row ? await unionConsent(env, id) : null;
+  return c?.ask ? { ...row, union_agreed: c.agreed } : row;
+};
+/** Whether the form asks before keeping a union status, for a member with or without a listing. */
+async function unionAsk({ env, actor }) {
+  const v = await viewerOf(env, actor);
+  return json(v.signedIn ? await unionConsent(env, v.id) : { ask: false, agreed: false });
+}
 
 /** The "see your own listing" row rule (hidden while Actors & Crew is switched off, except for the team). */
 async function myListing({ env, actor }) {
   const v = await viewerOf(env, actor);
   if (!v.signedIn || !(await moduleOpen(env, v, 'talent'))) return json(null);
-  return json(listingRow(await env.DB.prepare('select * from talent_listings where profile_id = ?1').bind(v.id).first()));
+  return json(await ownListing(env, v.id, await env.DB.prepare('select * from talent_listings where profile_id = ?1').bind(v.id).first()));
 }
 
 const AVAILABILITY = ['open', 'from', 'booked'];
@@ -366,10 +378,12 @@ async function saveListing({ env, actor, request }) {
     if (chars(d.day_rate ?? '') > 60) problems.push('Keep the day rate to 60 characters.');
     if ((d.travel != null && !TRAVEL.includes(d.travel)) || (d.availability != null && !AVAILABILITY.includes(d.availability))
       || (d.union_status != null && !UNIONS.includes(d.union_status)) || (d.experience != null && !EXPERIENCE.includes(d.experience))) problems.push("That isn't one of the choices.");
+    const now = nowIso();
+    const union = await unionConsentStatements(env, v.id, d.union_status ?? null, d.union_agreed, now);
+    if (union.problem) problems.push(union.problem);
     if (problems.length) throw new Problems([...new Set(problems)]);
     const lang = detectLang(headline);
-    const now = nowIso();
-    const out = [env.DB.prepare(`insert into talent_listings (profile_id, listed, headline, availability, available_from, travel, skills, reel_url,
+    const out = [...(union.statements ?? []), env.DB.prepare(`insert into talent_listings (profile_id, listed, headline, availability, available_from, travel, skills, reel_url,
         playing_age_min, playing_age_max, union_status, experience, gear, day_rate, updated_at, lang)
       values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)
       on conflict (profile_id) do update set listed = ?2, headline = ?3, availability = ?4, available_from = ?5, travel = ?6, skills = ?7, reel_url = ?8,
@@ -380,7 +394,7 @@ async function saveListing({ env, actor, request }) {
       out.push(env.DB.prepare("delete from content_translations where kind = 'listing' and item_id = ?1").bind(v.id));
     }
     await env.DB.batch(out);
-    return json(listingRow(await env.DB.prepare('select * from talent_listings where profile_id = ?1').bind(v.id).first()));
+    return json(await ownListing(env, v.id, await env.DB.prepare('select * from talent_listings where profile_id = ?1').bind(v.id).first()));
   });
 }
 
@@ -392,6 +406,7 @@ async function removeListing({ env, actor }) {
     if (await moduleOpen(env, v, 'talent')) {
       await env.DB.batch([
         env.DB.prepare('delete from talent_listings where profile_id = ?1').bind(v.id),
+        ...((await unionConsentStatements(env, v.id, null, false, nowIso())).statements),
         env.DB.prepare("delete from content_translations where kind = 'listing' and item_id = ?1").bind(v.id),
       ]);
     }
@@ -430,11 +445,13 @@ async function findTalent({ env, actor, request }) {
     }
     const roles = await rolesOf(env, rows.map((r) => r.profile_id));
     const actors = side === 'actors';
+    // union_status_consent: only the status of members who agreed (null: the switch is off, shown as before).
+    const agreed = actors ? await unionAgreed(env, rows.map((r) => r.profile_id)) : null;
     return json(rows.map((r) => ({
       profile_id: r.profile_id, handle: r.handle, display_name: r.display_name, avatar: parse(r.avatar), location: r.show_location === 1 ? r.raw_location : '',
       roles: (roles.get(r.profile_id) ?? []).map((x) => ({ roleId: x.role_id, rank: x.rank, displayLabel: x.display_label })),
       headline: r.headline, availability: r.availability, available_from: r.available_from, travel: r.travel, skills: parse(r.skills) ?? [], reel_url: r.reel_url,
-      playing_age_min: actors ? r.playing_age_min : null, playing_age_max: actors ? r.playing_age_max : null, union_status: actors ? r.union_status : null,
+      playing_age_min: actors ? r.playing_age_min : null, playing_age_max: actors ? r.playing_age_max : null, union_status: actors && (!agreed || agreed.has(r.profile_id)) ? r.union_status : null,
       experience: actors ? null : r.experience, gear: actors ? [] : parse(r.gear) ?? [], day_rate: actors ? '' : r.day_rate, updated_at: r.updated_at,
     })));
   });
@@ -772,6 +789,7 @@ export const communityRoutes = [
   { method: 'POST', path: '/saved-posts', module: 'feed', allow: anyone, handler: setSaved },
   { method: 'GET', path: '/talent/access', module: 'talent', allow: anyone, handler: talentAccess },
   { method: 'GET', path: '/talent/listing', module: 'talent', allow: anyone, handler: myListing },
+  { method: 'GET', path: '/talent/union-ask', module: 'talent', allow: anyone, handler: unionAsk },
   { method: 'POST', path: '/talent/listing', module: 'talent', allow: anyone, handler: saveListing },
   { method: 'POST', path: '/talent/listing/remove', module: 'talent', allow: anyone, handler: removeListing },
   { method: 'POST', path: '/talent/find', module: 'talent', allow: member, handler: findTalent },

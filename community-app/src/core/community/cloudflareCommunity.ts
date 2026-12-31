@@ -15,7 +15,7 @@ import { discussionProblems, listingProblems, pollProblems, resourceEditProblems
 import { toListing } from './supabaseCommunity';
 import type {
   DiscoverySection, DiscussionCategory, DiscussionThread, NearbyMember, Poll, PostKind, QuestionState, Resource, ResourceVersion,
-  SearchResults, TalentAccess, TalentContact, TalentListing,
+  SearchResults, TalentAccess, TalentContact, TalentListing, UnionAsk,
 } from './types';
 
 export { discussionProblems, listingProblems, pollProblems, tagsIn };
@@ -74,8 +74,15 @@ type ListingRow = Parameters<typeof toListing>[0];
 const fromListing = (l: TalentListing) => ({
   listed: l.listed, headline: l.headline.trim(), availability: l.availability, available_from: l.availability === 'from' ? l.availableFrom : null, travel: l.travel,
   skills: l.skills, reel_url: l.reelUrl?.trim() || null, playing_age_min: l.playingAgeMin, playing_age_max: l.playingAgeMax, union_status: l.unionStatus,
-  experience: l.experience, gear: l.gear, day_rate: l.dayRate.trim(),
+  experience: l.experience, gear: l.gear, day_rate: l.dayRate.trim(), ...(l.unionAgreed === undefined ? {} : { union_agreed: l.unionAgreed }),
 });
+
+/** GET /talent/union-ask; a site without it yet (or a failed read) doesn't ask, and the data service still refuses if it must. */
+export const getUnionAsk: typeof Mock.getUnionAsk = async (claimed) => {
+  if (!uid(claimed)) return { ask: false, agreed: false };
+  const a = await quiet<Partial<UnionAsk>>('/talent/union-ask', {});
+  return { ask: a.ask === true, agreed: a.agreed === true };
+};
 
 export const getMyListing: typeof Mock.getMyListing = async (claimed) => {
   if (!uid(claimed)) return null;

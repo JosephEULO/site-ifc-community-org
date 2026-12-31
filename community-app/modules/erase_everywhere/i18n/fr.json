@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Supprimer partout",
+    "description": "Quand un compte est supprimé, efface aussi les listes d’inscription du site web, Brevo, OneSignal et les fichiers envoyés par le membre. Ce qui ne peut pas être joint est réessayé et apparaît dans l’état du site après un jour. Les messages envoyés comme une préoccupation sont laissés à une personne. Désactivé au départ."
+  }
+}

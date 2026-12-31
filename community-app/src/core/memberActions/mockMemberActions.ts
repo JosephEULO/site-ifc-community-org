@@ -8,7 +8,7 @@ import { store } from '../api/store';
 import { isSuperAdmin } from '../permissions';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
-import { L3_FIRST_DAYS, L3_REPEAT_DAYS, L4_REASONS, confirmsDelete, type MemberActionsBoard, type MemberStatus, type SuspendInput, type SuspendResult } from './types';
+import { L3_FIRST_DAYS, L3_REPEAT_DAYS, L4_REASONS, confirmsDelete, type MemberActionsBoard, type MemberStatus, type Reason, type SuspendInput, type SuspendResult } from './types';
 
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 60;
 const delay = <T,>(v: T): Promise<T> => new Promise((r) => setTimeout(() => r(v), LATENCY_MS));
@@ -90,7 +90,8 @@ export function liftSuspension(claimed: Viewer, id: string): Promise<WriteResult
   return delay({ ok: true, value: { state: null } });
 }
 
-export function deleteMember(claimed: Viewer, id: string, confirmText: string): Promise<WriteResult<{ deleted: true }>> {
+/** The reason only goes on the data service's removal record; the preview keeps none. */
+export function deleteMember(claimed: Viewer, id: string, confirmText: string, _reason?: Reason): Promise<WriteResult<{ deleted: true }>> {
   const no = guard(claimed, id);
   if (no) return fail(no);
   const m = getMemberById(id)!;

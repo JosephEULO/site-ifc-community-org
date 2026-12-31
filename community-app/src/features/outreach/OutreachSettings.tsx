@@ -65,7 +65,7 @@ export function OutreachSettings() {
       : news?.available ? t('OutreachSettings.descriptionNews') : t('OutreachSettings.descriptionPush')}>
       <ErrorList errors={errors} title={t('OutreachSettings.errorsTitle')} />
       {news?.available && (
-        <Row label={t('OutreachSettings.newsletter')} hint={t('OutreachSettings.newsletterHint')}>
+        <Row label={t('OutreachSettings.newsletter')} hint={t(news.askFirst ? 'OutreachSettings.newsletterHintAsk' : 'OutreachSettings.newsletterHint')}>
           <Switch label={t('OutreachSettings.newsletter')} checked={news.optIn} onChange={(v) => void toggleNews(v)} />
         </Row>
       )}

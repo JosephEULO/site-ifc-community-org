@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Registro de miembros retirados",
+    "description": "Cuando el equipo retira a un miembro, guarda su dirección cifrada, con el motivo y la fecha, durante dos años. Si esa dirección se registra de nuevo, el Super Admin lo ve en la ficha y puede preguntar qué ha cambiado. Nunca bloquea a nadie. Empieza apagado."
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "erase_everywhere",
+  "kind": "feature",
+  "parent": "privacy_care",
+  "group": "staff",
+  "label": "Delete everywhere",
+  "description": "When an account is deleted, also clears the website’s sign-up lists, Brevo, OneSignal and the member’s uploads. Anything that can’t be reached is tried again and shows in Site health after a day. Messages sent as a concern are left for a person. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "min": "community",
+    "below": "locked"
+  },
+  "tables": []
+}

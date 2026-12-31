@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Newsletter: ask first",
+    "description": "Only members who chose the newsletter get it. Members who never chose stop getting it until they switch it on, in their setup or in Settings. Starts off."
+  }
+}
