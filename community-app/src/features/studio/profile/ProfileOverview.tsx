@@ -5,13 +5,14 @@
  * cards (Joey, Nov 16: "Yes, draggable"): drag by the handle, or Up, Down and the column button; everyone sees that order.
  */
 import clsx from 'clsx';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { embedFromUrl } from '@/core/richtext';
 import { linkLabel, type ProfileLink } from '@/core/profile/links';
 import type { Member } from '@/core/types';
 import { Icon, Still } from '@/design-system';
-import { MediaEmbed, ReelGallery, ReelPopupTile, reelPlayable, useReelPopupOn } from '@/features/richtext';
+import { MediaEmbed, ReelPopupTile, reelPlayable, useReelPopupOn } from '@/features/richtext';
+import { MemberReels } from '@/features/profiles/portfolio/MemberReels';
 import { ReelTitle } from '@/features/profiles/portfolio/ReelTitle';
 import { iconKindFor, SocialIcon } from '@/features/profiles/SocialIcon';
 import { PhotoImg, photoOr, Pill, StudioCard, toneFor, useStudioPhoto } from '../kit';
@@ -19,7 +20,7 @@ import { poolPhoto } from '../photos';
 import { MiniIcon } from '../discover/bits';
 import { reelsOf, skillsEditLink, skillsOf, type MemberProject, type ReelItem } from './profileData';
 import { isModuleOn, saveProfileCardOrder } from '@/core/api';
-import { reelKindText, sectionText } from '@/core/taxonomy';
+import { portfolioSectionsFor, reelKindText, sectionText } from '@/core/taxonomy';
 import { useViewer } from '@/core/auth/useViewer';
 import { useAfterWrite } from '@/core/useAfterWrite';
 import { cardLabel, DEFAULT_CARD_ORDER, isDefaultCardOrder, moveCardAcross, moveCardWithin, normalizeCardOrder, sameCardOrder, type CardId, type CardOrder } from '@/core/profile/cardOrder';
@@ -48,7 +49,7 @@ function TabJump({ label, onClick }: { label: string; onClick: () => void }) {
 /**
  * One reel: a real player when the link is YouTube, Vimeo or a video file, otherwise its still (as the classic page does).
  * With the reel_popup switch on (Joey, 2026-11-26), a playable reel is a picture that opens in a pop-up card, which
- * swipes to the member's other reels (the ReelGallery around Featured Work, below).
+ * swipes to the member's other reels (the MemberReels around Featured Work, below).
  */
 function ReelPlayer({ item }: { item: ReelItem }) {
   const video = item.entry.values.video?.trim();
@@ -260,7 +261,6 @@ export function ProfileOverview({ member, isOwner, editTo, projects, onTab, canA
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const order = draft ?? saved;
-  const reels = useMemo(() => reelsOf(member).map((r) => r.entry), [member]);
   const cards: Record<CardId, React.ReactNode> = {
     about: (
       <StudioCard aria-labelledby="about" className="flex flex-col gap-3 p-5">
@@ -270,7 +270,7 @@ export function ProfileOverview({ member, isOwner, editTo, projects, onTab, canA
           : <p className="text-sm text-text/85">{isOwner ? <>{t('Overview.bioPrompt')} <Link to="/me/edit" className="text-tungsten hover:underline">{t('Overview.addBio')}</Link></> : t('Overview.noBio')}</p>}
       </StudioCard>
     ),
-    work: <ReelGallery entries={reels} untitled={t('Overview.reel')}><FeaturedWork member={member} isOwner={isOwner} onAll={() => onTab('work')} /></ReelGallery>,
+    work: <MemberReels member={member} sections={portfolioSectionsFor(member.roles)}><FeaturedWork member={member} isOwner={isOwner} onAll={() => onTab('work')} /></MemberReels>,
     projects: <RecentProjects projects={projects} onAll={() => onTab('projects')} />,
     glance: <Glance member={member} />,
     roles: <RolesSkillsCard member={member} editTo={editTo} />,

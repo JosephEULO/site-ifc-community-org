@@ -119,7 +119,7 @@ async function touchSwipe(page: Page, x: number, y: number, dx: number) {
 }
 /** The card shows reel n of 5: its title, its player and no other, sitting exactly in the card. */
 async function showsReel(page: Page, n: number) {
-  const card = page.getByRole('dialog', { name: `Reel ${n}`, exact: true });
+  const card = page.getByRole('dialog', { name: `Reel ${n} (1:05)`, exact: true });
   await expect(card).toBeVisible();
   await expect(card.getByText(new RegExp(`^${n} of 5`))).toBeVisible();
   await expect(card.locator('iframe')).toHaveCount(1);
@@ -205,6 +205,37 @@ test('a phone turned or unfolded with the card open stays on the same reel', asy
   await showsReel(page, 4);
   await page.setViewportSize({ width: 657, height: 416 });
   await showsReel(page, 4);
+});
+
+test('a long title is all there to read, and the card still fits', async ({ page }) => {
+  await openGallery(page, 5);
+  const long = 'The Long Night of the Harbor Lights, a feature documentary in three parts: the directors’ cut with the new ending';
+  await page.evaluate(async (title) => {
+    const path = '/src/core/api/store.ts';
+    const { store } = await import(/* @vite-ignore */ path) as { store: { byId(id: string): { portfolio: object }; upsert(m: object): void } };
+    const maya = store.byId('m-maya');
+    store.upsert({ ...maya, portfolio: { ...maya.portfolio, 'demo-reel': [1, 2].map((n) => ({ id: `reel-${n}`, values: { video: `https://youtu.be/abcDEF1234${n}`, title: `${title} ${n}`, length: '1:05' } })) } });
+  }, long);
+  await page.reload();
+  const work = page.getByRole('region', { name: 'Featured Work' });
+  for (const { name, width, height } of SIZES) {
+    await test.step(name, async () => {
+      await page.setViewportSize({ width, height });
+      await work.getByRole('button', { name: `Play the reel: ${long} 1` }).click();
+      const card = page.getByRole('dialog', { name: `${long} 1 (1:05)` });
+      await expect(card).toBeVisible();
+      const box = (await card.boundingBox())!;
+      expect(box.y, name).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height, name).toBeLessThanOrEqual(height);
+      expect(await card.getByRole('heading').evaluate((el) => el.scrollWidth <= el.clientWidth && getComputedStyle(el).textOverflow !== 'ellipsis'), name).toBe(true);
+      // The type (here the section's name) is the last line: on the shortest screens it is a scroll away.
+      await card.getByText('Demo reel', { exact: true }).scrollIntoViewIfNeeded();
+      await expect(card.getByText('Demo reel', { exact: true })).toBeInViewport();
+      await expect(card.getByRole('button', { name: 'Next video' })).toBeInViewport();
+      await card.getByRole('button', { name: 'Close the reel' }).click();
+      await expect(card).toHaveCount(0);
+    });
+  }
 });
 
 test('in a language read right to left, the left arrow goes on', async ({ page }) => {

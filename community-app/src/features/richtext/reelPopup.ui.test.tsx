@@ -6,7 +6,7 @@ import { buildModuleCatalog } from '@/core/modules/catalog';
 import { portfolioSections } from '@/core/taxonomy';
 import type { PortfolioEntry } from '@/core/types';
 import { sectionRenderers } from '@/features/profiles/portfolio/renderers';
-import { ReelLink, reelPlayable } from './ReelPopup';
+import { ReelGallery, ReelLink, reelPlayable } from './ReelPopup';
 
 const YT = 'https://youtu.be/dQw4w9WgXcQ';
 const demoReel = portfolioSections.find((s) => s.id === 'demo-reel')!;
@@ -162,7 +162,8 @@ describe('swiping to the other reels in the card (Joseph, 2026-12-31)', () => {
   const row = (card: HTMLElement) => card.querySelector<HTMLElement>('.snap-x')!;
   const players = (card: HTMLElement) => card.querySelectorAll('iframe, video');
   async function openAt(name: string, list = four) {
-    render(<Reel section={demoReel} entries={list} />);
+    const reels = list.map(({ id, values }) => ({ id, url: values.video, title: values.title || 'Reel' }));
+    render(<ReelGallery reels={reels}><Reel section={demoReel} entries={list} /></ReelGallery>);
     await userEvent.click(screen.getByRole('button', { name: `Play the reel: ${name}` }));
     return screen.findByRole('dialog');
   }

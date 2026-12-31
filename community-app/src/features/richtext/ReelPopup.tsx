@@ -8,11 +8,11 @@
  */
 import * as Dialog from '@radix-ui/react-dialog';
 import clsx from 'clsx';
-import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { adminStore } from '@/core/api/adminStore';
 import { useSession } from '@/core/auth/session';
 import { embedFromUrl, type EmbedInfo } from '@/core/richtext';
-import type { MockStill, PortfolioEntry } from '@/core/types';
+import type { MockStill } from '@/core/types';
 import { Icon, Still } from '@/design-system';
 import { useT } from '@/core/i18n';
 import { Player } from './MediaEmbed';
@@ -47,21 +47,23 @@ export function reelPlayable(url: string | null | undefined): EmbedInfo | null {
   return info && info.media === 'video' && (info.player === 'iframe' || info.player === 'video') ? info : null;
 }
 
+/** A reel the page shows: `heading` and `kind` are the words the page puts under it, so the card can say the same. */
+export interface GalleryReel { id: string; url?: string; title: string; heading?: React.ReactNode; kind?: string; still?: MockStill }
 /** One reel the card can play. */
-interface CardReel { id: string; info: EmbedInfo; title: string; still?: MockStill }
+interface CardReel extends GalleryReel { info: EmbedInfo }
 
 const GalleryReels = createContext<readonly CardReel[]>([]);
 
 /**
- * The reels one card swipes through: every playable one of these entries, in this order, whether or not its picture is on
- * the page right now. Pictures (ReelPopupTile) inside find themselves in it by their entry's id.
+ * The reels one card swipes through: every one of these it can play, in this order, whether or not its picture is on the
+ * page right now. Pictures (ReelPopupTile) inside find themselves in it by their entry's id.
  */
-export function ReelGallery({ entries, untitled, children }: { entries: readonly PortfolioEntry[]; untitled: string; children: React.ReactNode }) {
-  const reels = useMemo(() => entries.flatMap((e): CardReel[] => {
-    const info = reelPlayable(e.values.video);
-    return info ? [{ id: e.id, info, title: e.values.title || untitled, still: e.still }] : [];
-  }), [entries, untitled]);
-  return <GalleryReels.Provider value={reels}>{children}</GalleryReels.Provider>;
+export function ReelGallery({ reels, children }: { reels: readonly GalleryReel[]; children: React.ReactNode }) {
+  const playable = reels.flatMap((reel): CardReel[] => {
+    const info = reelPlayable(reel.url);
+    return info ? [{ ...reel, info }] : [];
+  });
+  return <GalleryReels.Provider value={playable}>{children}</GalleryReels.Provider>;
 }
 
 /** The card and the button that opens it (`children`); focus goes back to that button when the card closes. */
@@ -93,8 +95,8 @@ const SETTLE_MS = 120;
 const SWIPE_PX = 40;
 
 /**
- * The card: the reel's title, the player (starting at once, since they just asked for it), a link to its site and, with
- * more than one reel, the way to the others: a swipe, Previous and Next, or the arrow keys.
+ * The card: the reel's title, length and type as under it on the page, the player (starting at once, since they just
+ * asked for it), a link to its site and, with more than one reel, the way to the others: a swipe, Previous and Next, or the arrow keys.
  *
  * The swipe is the browser's own sideways scroll, stopping at each reel, not a touch handler: a YouTube or Vimeo player is
  * another site's page, so this page never hears a finger on it, but the browser can still scroll the row under it. A
@@ -185,7 +187,7 @@ function ReelCard({ reels, start }: { reels: readonly CardReel[]; start: number 
 
   const shown = reels[at];
   if (!shown) return null;
-  const { info, title } = shown;
+  const { info, title, heading, kind } = shown;
   return (<>
     <Dialog.Overlay {...swipe} data-testid="reel-popup-overlay" className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm" />
     <Dialog.Content
@@ -195,7 +197,11 @@ function ReelCard({ reels, start }: { reels: readonly CardReel[]; start: number 
       className="fixed left-1/2 top-1/2 z-50 flex w-[min(94vw,1100px,calc((100dvh_-_9rem)*16/9))] min-w-[min(94vw,280px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border border-line bg-surface text-text shadow-2xl"
     >
       <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
-        <Dialog.Title className="min-w-0 truncate font-display text-xl leading-tight">{title}</Dialog.Title>
+        {/* A long title wraps. On a short, wide screen, where the video needs the height, more than two lines scroll. */}
+        <div className="max-h-[20dvh] min-w-0 overflow-y-auto landscape:max-h-[3.75rem]">
+          <Dialog.Title className="break-words text-sm font-medium">{heading ?? title}</Dialog.Title>
+          {kind && <p className="break-words text-xs text-text/85">{kind}</p>}
+        </div>
         <Dialog.Close className={roundButton} aria-label={t('ReelPopup.close')}>
           <Icon name="plus" className="size-5 rotate-45" />
         </Dialog.Close>

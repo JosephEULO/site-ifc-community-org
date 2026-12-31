@@ -6,7 +6,7 @@ import { isModuleOn } from '@/core/api';
 import { fieldText, optionText, reelKindText, sectionText, type PortfolioSectionDef, type SectionLayout } from '@/core/taxonomy';
 import { useT } from '@/core/i18n';
 import { embedFromUrl } from '@/core/richtext';
-import { MediaEmbed, ReelGallery, ReelPopupTile, reelPlayable, RichText, useReelPopupOn } from '@/features/richtext';
+import { MediaEmbed, ReelPopupTile, reelPlayable, RichText, useReelPopupOn } from '@/features/richtext';
 import type { PortfolioEntry } from '@/core/types';
 import { Icon, Still } from '@/design-system';
 import { ReelTitle } from './ReelTitle';
@@ -44,13 +44,12 @@ function ReelWords({ values }: { values: PortfolioEntry['values'] }) {
 /**
  * Reels side by side (Joey, 2026-11-12): a player for each YouTube or Vimeo link, or an uploaded file. With the
  * reel_popup switch on (Joey, 2026-11-26), each playable reel is a picture that opens and plays in a pop-up card, which
- * swipes to the section's other reels.
+ * swipes to the member's other reels (MemberReels, around the sections).
  */
 function Reel({ entries }: RendererProps) {
   const { t } = useT('profiles');
   const popup = useReelPopupOn();
   return (
-    <ReelGallery entries={entries} untitled={t('Reel.reel')}>
     <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {entries.map((e) => {
         const video = e.values.video?.trim();
@@ -93,7 +92,6 @@ function Reel({ entries }: RendererProps) {
         );
       })}
     </ul>
-    </ReelGallery>
   );
 }
 
