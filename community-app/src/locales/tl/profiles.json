@@ -130,6 +130,19 @@
     "wrongType": "Pumili ng MP4, WebM, o MOV na file.",
     "mockUpload": "Super Admin lang · mock na pag-upload"
   },
+  "ReelAutofill": {
+    "looking": "Hinahanap ang pamagat at haba…",
+    "both": "Nilagyan ng pamagat at haba mula sa {{site}}. Puwede mong baguhin ang mga ito.",
+    "title": "Nilagyan ng pamagat mula sa {{site}}. Puwede mo itong baguhin.",
+    "length": "Nilagyan ng haba mula sa {{site}}. Puwede mo itong baguhin.",
+    "needLength": "Ibinibigay lang ng YouTube ang haba kapag nagsimula na ang player nito. I-play sa ibaba nang isang segundo, o i-type ang haba.",
+    "typeLength": "Hindi ibinibigay ng {{site}} ang haba rito. I-type mo na lang.",
+    "hidden": "Hindi ibinabahagi ng {{site}} ang mga detalye ng video na ito. Baka naka-private ito, inalis na, o hindi pinapayagan sa ibang site. Tingnan kung nagpe-play ito, saka mo i-type ang pamagat at haba.",
+    "unavailable": "Hindi namin mahanap ang video na ito sa ngayon. I-type mo na lang ang pamagat at haba.",
+    "offer": "Iba ang mga detalye sa {{site}}: {{details}}",
+    "use": "Gamitin ang mga ito",
+    "preview": "Preview ng video, {{item}}"
+  },
   "PortfolioSectionEditor": {
     "count": "{{count}} sa {{max}}",
     "mockMedia": "Mock na media",

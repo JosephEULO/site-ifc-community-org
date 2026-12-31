@@ -129,6 +129,19 @@
     "wrongType": "Chọn tệp MP4, WebM hoặc MOV.",
     "mockUpload": "Chỉ Super Admin · tải lên mô phỏng"
   },
+  "ReelAutofill": {
+    "looking": "Đang tìm tiêu đề và thời lượng…",
+    "both": "Đã điền tiêu đề và thời lượng từ {{site}}. Bạn có thể thay đổi.",
+    "title": "Đã điền tiêu đề từ {{site}}. Bạn có thể thay đổi.",
+    "length": "Đã điền thời lượng từ {{site}}. Bạn có thể thay đổi.",
+    "needLength": "YouTube chỉ cho biết thời lượng khi trình phát bắt đầu chạy. Hãy bấm phát bên dưới một giây, hoặc tự nhập thời lượng.",
+    "typeLength": "{{site}} không cho biết thời lượng ở đây. Hãy tự nhập.",
+    "hidden": "{{site}} không chia sẻ thông tin của video này. Video có thể ở chế độ riêng tư, đã bị xóa hoặc không được phép phát trên trang khác. Hãy kiểm tra xem video có phát được không, rồi tự nhập tiêu đề và thời lượng.",
+    "unavailable": "Hiện chúng tôi chưa tìm được thông tin video này. Hãy tự nhập tiêu đề và thời lượng.",
+    "offer": "{{site}} có thông tin khác: {{details}}",
+    "use": "Dùng thông tin này",
+    "preview": "Xem trước video, {{item}}"
+  },
   "PortfolioSectionEditor": {
     "count": "{{count}} trên {{max}}",
     "mockMedia": "Nội dung mô phỏng",

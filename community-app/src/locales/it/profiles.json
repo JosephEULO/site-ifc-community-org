@@ -131,6 +131,19 @@
     "wrongType": "Scegli un file MP4, WebM o MOV.",
     "mockUpload": "Solo Super Admin · caricamento simulato"
   },
+  "ReelAutofill": {
+    "looking": "Cerco titolo e durata…",
+    "both": "Titolo e durata compilati da {{site}}. Puoi modificarli.",
+    "title": "Titolo compilato da {{site}}. Puoi modificarlo.",
+    "length": "Durata compilata da {{site}}. Puoi modificarla.",
+    "needLength": "YouTube comunica la durata solo quando il player parte. Premi play qui sotto per un secondo, oppure scrivila tu.",
+    "typeLength": "{{site}} non comunica la durata qui. Scrivila tu.",
+    "hidden": "{{site}} non condivide i dettagli di questo video. Potrebbe essere privato, rimosso o non consentito su altri siti. Controlla che si riproduca, poi scrivi tu titolo e durata.",
+    "unavailable": "Al momento non siamo riusciti a cercare questo video. Scrivi tu titolo e durata.",
+    "offer": "{{site}} riporta dettagli diversi: {{details}}",
+    "use": "Usa questi",
+    "preview": "Anteprima del video, {{item}}"
+  },
   "PortfolioSectionEditor": {
     "count": "{{count}} di {{max}}",
     "mockMedia": "Contenuti fittizi",

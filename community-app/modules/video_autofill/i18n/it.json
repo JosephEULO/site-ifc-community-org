@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Compila i dettagli del video",
+    "description": "Quando un membro incolla un link YouTube o Vimeo in Modifica profilo, compila il titolo e la durata dello showreel. Può modificarli entrambi, e nulla di ciò che ha scritto viene sostituito. Il servizio dati chiede a YouTube o Vimeo i dettagli pubblici di quel link, senza chiave e senza costi, e non conserva nulla. YouTube comunica la durata solo quando il suo player parte. Solo per gli showreel del profilo, mai per i provini. All’inizio è disattivato."
+  }
+}

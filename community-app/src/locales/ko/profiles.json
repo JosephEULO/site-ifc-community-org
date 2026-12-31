@@ -129,6 +129,19 @@
     "wrongType": "MP4, WebM 또는 MOV 파일을 선택하세요.",
     "mockUpload": "최고 관리자 전용 · 모의 업로드"
   },
+  "ReelAutofill": {
+    "looking": "제목과 길이를 찾고 있어요…",
+    "both": "{{site}}에서 제목과 길이를 채웠어요. 바꿀 수 있어요.",
+    "title": "{{site}}에서 제목을 채웠어요. 바꿀 수 있어요.",
+    "length": "{{site}}에서 길이를 채웠어요. 바꿀 수 있어요.",
+    "needLength": "YouTube는 플레이어가 시작되어야 길이를 알려 줘요. 아래에서 1초만 재생하거나 직접 입력하세요.",
+    "typeLength": "{{site}}는 여기에서 길이를 알려 주지 않아요. 직접 입력하세요.",
+    "hidden": "{{site}}에서 이 영상의 정보를 공유하지 않아요. 비공개이거나, 삭제되었거나, 다른 사이트에서 허용되지 않는 영상일 수 있어요. 재생되는지 확인한 다음 제목과 길이를 직접 입력하세요.",
+    "unavailable": "지금은 이 영상을 찾아볼 수 없었어요. 제목과 길이를 직접 입력하세요.",
+    "offer": "{{site}}의 정보는 달라요: {{details}}",
+    "use": "이 정보 사용",
+    "preview": "영상 미리보기, {{item}}"
+  },
   "PortfolioSectionEditor": {
     "count": "{{count}} / {{max}}",
     "mockMedia": "모의 미디어",

@@ -1,0 +1,38 @@
+# LANG-016: Persian (Farsi) on the community site, and the languages work brought up to today's main
+
+Records for this task, kept in one file because other open pull requests edit the shared logs (as REEL-002 and ROLL-210 do).
+Owner's ask, Dec 31, 2026: "add this language to the list of languages Persian (Farsi) on both community and landing pages".
+This is the community half. BUILD-LOG.md and CURRENT-STATUS.md are left to the build log keeper.
+
+## BUILD-PLAN supplement: scope and impact
+
+- [2026-12-31T01:50:20-05:00 | Claude Duet | Anthropic cloud session | model not recorded | LANG-016 | In progress] Branch agent/claude-duet/lang-016-persian, made from the head of pull request #166 (LANG-015, 43e9cf0e) with main merged in (67f10e43, then df1ca502). #166's own branch is left as it was; its history is kept here, so this pull request can replace it.
+- **Persian, code fa, right to left**: every word of the site, the kit modules, the emails and notifications; fonts, plurals, dates and lists; the language pickers; the message shown when the page can't load; chapters' languages; telling Persian from Arabic, Urdu, Pashto and Kurdish for "Translate".
+- **The eleven other newer languages** got the words that reached main after #166 (member notice emails, Pilot HQ, Pilot emails, Featured Work and more).
+- **Right to left**: the phone side menu opens from the reading side in Arabic and Persian; three Pilot screens use start and end instead of left and right.
+- Off to start: the site still offers English, Spanish, French and Portuguese. A Super Admin turns each other language on in Admin › Languages.
+- Affected: src/locales, modules/*/i18n, src/core/i18n, src/core/translate, src/app/SideMenu.tsx, index.html, cloudflare/data (words, notice emails, content rules, chapters, translate), migration 0082_chapter_languages.sql (from #166, never run on production; its allowed list gains fa).
+- Risk: low for the four languages offered today; their emails and notifications were compared with main and are the same.
+- Rollback: revert the merge. A chapter or a member saved with a newer language falls back to English.
+
+## MODULE-REGISTRY supplement
+
+- [2026-12-31T01:50:20-05:00 | Claude Duet | Anthropic cloud session | model not recorded | LANG-016 | Proposed] No new module or switch. languages (existing): 16 languages available, the original four offered by default. chapters (existing): a chapter's language may be any of the 16, once migration 0082 has run.
+
+## BUILD-LOG supplement
+
+- [2026-12-31T01:50:20-05:00 | Claude Duet | Anthropic cloud session | model not recorded | LANG-016 | In progress] Recovery point before merging main: 43e9cf0e. Clashes were settled by keeping both sides (log files, the data worker's test list).
+
+## VERIFICATION-LOG supplement
+
+- [2026-12-31T01:50:20-05:00 | Claude Duet | Anthropic cloud session | model not recorded | LANG-016 | Self-check, not independent] Language check: 0 translation file problems, 35 plural forms worth a second look (the hard-coded words part of that check needs the app's packages, so it runs on GitHub). Module kit check: 0 problems. new-languages.test.mjs: 67 passed. Compared with main in English, Spanish, French and Portuguese: 264 emails and 600 member notice emails, 0 different. The app's packages are not installed in this session, so types, build, app, data and browser tests run on GitHub.
+
+## HANDOFF supplement
+
+- Waiting for: GitHub's full run; an independent review of the exact commit; then the owner's own yes for each of these: merge, migration 0082 (before the release that lets chapters pick a newer language), release, and turning a language on.
+- Not checked: no native speaker has read the Persian. Notes and questions for one: community-app/src/locales/review/lang-fa.md.
+- Known limit, not changed here: lists that members type (skills, gear, roles) split at the Latin comma only, not at the Persian and Arabic comma.
+
+## CHANGELOG supplement
+
+- [2026-12-31T01:50:20-05:00 | Claude Duet | Anthropic cloud session | LANG-016 | Proposed (pending review and merge)] The site, its emails and its notifications can be read in Persian (Farsi), right to left. With it there are 16 languages; English, Spanish, French and Portuguese are offered as before and the other 12 start off.

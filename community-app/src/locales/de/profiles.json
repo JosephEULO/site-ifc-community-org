@@ -130,6 +130,19 @@
     "wrongType": "Wähle eine MP4-, WebM- oder MOV-Datei.",
     "mockUpload": "Nur Super Admin · simulierter Upload"
   },
+  "ReelAutofill": {
+    "looking": "Titel und Länge werden gesucht…",
+    "both": "Titel und Länge von {{site}} übernommen. Du kannst beides ändern.",
+    "title": "Titel von {{site}} übernommen. Du kannst ihn ändern.",
+    "length": "Länge von {{site}} übernommen. Du kannst sie ändern.",
+    "needLength": "YouTube nennt die Länge erst, wenn der Player startet. Drück unten kurz auf Play oder trag sie selbst ein.",
+    "typeLength": "{{site}} nennt die Länge hier nicht. Trag sie bitte selbst ein.",
+    "hidden": "{{site}} gibt die Angaben zu diesem Video nicht weiter. Vielleicht ist es privat, gelöscht oder auf anderen Seiten nicht erlaubt. Prüf, ob es läuft, und trag Titel und Länge dann selbst ein.",
+    "unavailable": "Wir konnten dieses Video gerade nicht nachschlagen. Trag Titel und Länge bitte selbst ein.",
+    "offer": "{{site}} hat andere Angaben: {{details}}",
+    "use": "Diese übernehmen",
+    "preview": "Videovorschau, {{item}}"
+  },
   "PortfolioSectionEditor": {
     "count": "{{count}} von {{max}}",
     "mockMedia": "Beispielmedien",

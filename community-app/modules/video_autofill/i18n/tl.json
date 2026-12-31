@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Paglalagay ng mga detalye ng video",
+    "description": "Kapag nag-paste ang isang miyembro ng link ng YouTube o Vimeo sa I-edit ang profile, nilalagyan ng pamagat at haba ang reel. Puwede nilang baguhin ang dalawa, at walang papalitan sa mga na-type nila. Hinihingi ng data service sa YouTube o Vimeo ang mga pampublikong detalye ng link na iyon, nang walang key at walang bayad, at wala itong itinatago. Ibinibigay lang ng YouTube ang haba kapag nagsimula na ang player nito. Para lang sa mga reel sa profile, hindi kailanman sa mga audition. Naka-off sa simula."
+  }
+}

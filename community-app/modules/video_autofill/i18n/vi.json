@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Điền thông tin video",
+    "description": "Khi thành viên dán link YouTube hoặc Vimeo trong mục Chỉnh sửa hồ sơ, tiêu đề và thời lượng của reel được điền sẵn. Họ có thể thay đổi cả hai, và không nội dung nào họ đã nhập bị thay thế. Dịch vụ dữ liệu hỏi YouTube hoặc Vimeo thông tin công khai của link đó, không cần khóa, không tốn phí và không lưu lại gì. YouTube chỉ cho biết thời lượng khi trình phát của họ bắt đầu chạy. Chỉ dành cho reel trong hồ sơ, không bao giờ dùng cho buổi thử vai. Ban đầu tắt."
+  }
+}

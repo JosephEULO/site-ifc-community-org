@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Videoangaben ausfüllen",
+    "description": "Wenn ein Mitglied unter „Profil bearbeiten“ einen Link von YouTube oder Vimeo einfügt, werden Titel und Länge des Reels ausgefüllt. Beides lässt sich ändern, und nichts Selbstgeschriebenes wird ersetzt. Der Datendienst fragt YouTube oder Vimeo nach den öffentlichen Angaben zu diesem Link, ohne Schlüssel und ohne Kosten, und speichert nichts. YouTube nennt die Länge erst, wenn der Player startet. Nur für Reels im Profil, nie für Castings. Anfangs ausgeschaltet."
+  }
+}
