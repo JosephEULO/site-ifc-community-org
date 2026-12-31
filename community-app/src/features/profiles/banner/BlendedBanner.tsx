@@ -163,7 +163,7 @@ function Actions({ member, isOwner, phone, onShare }: BlendedBannerProps) {
   const canConnect = on && Boolean(me) && !(member.isAi && !member.isDemo);
   // On a phone Share is in ⋯, so two buttons and ⋯ fit beside the picture on the narrowest screen.
   const share = !phone && (
-    <button type="button" onClick={onShare} aria-label={t('banner.shareLabel', { name: member.displayName })} className={clsx(BTN, SIZE.wide, DARK.wide)}>
+    <button type="button" data-banner-share onClick={onShare} aria-label={t('banner.shareLabel', { name: member.displayName })} className={clsx(BTN, SIZE.wide, DARK.wide)}>
       <Icon name="send" className="size-4" />{t('banner.share')}
     </button>
   );

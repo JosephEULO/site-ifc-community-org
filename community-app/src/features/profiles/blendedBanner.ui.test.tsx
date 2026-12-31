@@ -146,6 +146,28 @@ describe('the blended banner: laurels, buttons and phones', () => {
     await waitFor(() => expect(line()).toHaveTextContent('1 connection'), W);
   });
 
+  // The row may break onto a second line when it's crowded; Share and ⋯ (on a phone, the last button and ⋯) go together.
+  // Their places on screen are checked in a real browser: e2e/blended-banner.spec.ts.
+  it.each([['your own profile', 'maya-okafor', 'Maya Okafor'], ['another member’s', 'amara-lin', 'Amara Lin']])('⋯ is held beside Share: %s', T, async (_who, handle, name) => {
+    renderAt(`/members/${handle}`, 'member');
+    const b = await banner(name);
+    const dots = within(b).getByRole('button', { name: 'More' });
+    expect(dots.previousElementSibling).toBe(within(b).getByRole('button', { name: `Share ${name}’s profile` }));
+    expect(dots.parentElement).toHaveAttribute('data-banner-pair');
+    expect(dots.parentElement).not.toHaveClass('flex-wrap');
+  });
+
+  it('on a phone ⋯ is held beside the last button', T, async () => {
+    screenWidth(344);
+    renderAt('/members/amara-lin', 'member');
+    const b = await banner('Amara Lin');
+    const message = await within(b).findByRole('button', { name: 'Message Amara Lin' }, W);
+    const pair = within(b).getByRole('button', { name: 'More' }).parentElement as HTMLElement;
+    expect(pair).toHaveAttribute('data-banner-pair');
+    expect(pair).toContainElement(message);
+    expect(within(pair).getAllByRole('button')).toHaveLength(2);
+  });
+
   it('staff links are in ⋯, not beside the gold button', T, async () => {
     renderAt('/members/maya-okafor', 'admin');
     const b = await banner();
