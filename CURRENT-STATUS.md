@@ -14,23 +14,25 @@ Updated: 2026-12-30T12:48:00-05:00 | Claude Duet | Anthropic cloud session | LOG
 Updated: 2026-12-30T13:00:00-05:00 | Claude Duet | Anthropic cloud session | LOGKEEP-001 | every open build PR approved and ready to merge
 Updated: 2026-12-31T02:16:00-05:00 | Claude Duet | Anthropic cloud session | REEL-002 | #215 released; live version, switches and migrations read again; the build board's other rows not re-checked
 Updated: 2026-12-31T02:20:00-05:00 | Claude Duet | Anthropic cloud session | REEL-002 | video_autofill turned on
+Updated: 2026-12-31T02:56:00-05:00 | Claude Duet | Anthropic cloud session | LOGKEEP-001 | #105 noted as merged with #196
+Updated: 2026-12-31T03:21:00-05:00 | Claude Duet | Anthropic cloud session | BANNER-001 | #216 (and #211 with it) released, migration 0470 applied, profile_banner_blend turned on
 
 This file says what is actually running in the live app right now. Unlike the logs, it is **replaced in place**: keep only the current state, under about 100 lines. The history of how it got there stays in BUILD-LOG.md and CHANGELOG.md.
 
-Last checked: 2026-12-31, 2:10 to 2:15 AM ET (07:10 to 07:15 UTC) | Claude Duet | REEL-002. How: GitHub's merge and workflow run records, a read of Cloudflare's live deployments, reads of the production database (`community_modules`, `d1_migrations`), and the live site opened signed out in a browser. "Observed" means seen there; "reported" names who said it. Lines marked Dec 29 or Dec 30 were not re-checked.
+Last checked: 2026-12-31, 3:14 to 3:20 AM ET (08:14 to 08:20 UTC) | Claude Duet | BANNER-001. How: GitHub's merge and workflow run records, reads of the production database (`community_modules`, `d1_migrations`), and the live site opened signed out in a browser. "Observed" means seen there; "reported" names who said it. Lines marked Dec 29 or Dec 30 were not re-checked.
 
 ## Live app
-- Status: Live (observed: deploy-production run 52921314685 succeeded, 2026-12-31 07:11 UTC, 2:11 AM ET).
-- Deployed version: there are no release tags; the commit is the version. Live commit `df1ca502` (main after PR #215 REEL-002), observed on Pages `ifc-community-prod`, with new versions of the Workers `ifc-data-prod` and `ifc-media-prod` from the same run.
+- Status: Live (observed: deploy-production run 52929809205 succeeded, 2026-12-31 08:17 UTC, 3:17 AM ET).
+- Deployed version: there are no release tags; the commit is the version. Live commit `94d7737a` (main after PR #216 BANNER-001), observed in that run's log: Pages `ifc-community-prod` (deployment `0d1e57da`) and new versions of the Workers `ifc-data-prod` (`18498e80`) and `ifc-media-prod` (`c0718c58`).
 - Super Admin site: Pages `ifc-superadmin` on `8c36f380` from 2026-12-13 as of the Dec 29 check (not re-checked).
-- Merged to main since the live commit, **not released**: #211 ACTORS-APP-001 (`7267a23d`, 07:17 UTC Dec 31), as of 2:20 AM ET (observed: no deploy run after `df1ca502`).
-- Previous live commit, for a rollback: `d15de252` (main after #196, deploy run 52891871721, 2026-12-31 03:12 UTC), observed. Before that `92cd997b` (main after #208, run 52847962594, 2026-12-30 21:56 UTC), which also carried #193 and #204.
-- Tests on `df1ca502`: whole data service list 1,418 of 1,418 (reported by the separate reviewer thread). On the reviewed branch commit `d9c57059`, whose content is the same: app 3,003 passed, 17 skipped; browser 239 passed, 5 failed, and the same 5 fail on `d15de252` (GitHub runs, observed).
-- Smoke test (16 read-only checks, signed out): passed on `df1ca502` (run 52921507230, 07:11 UTC) and on `d15de252` (run 52892067527), observed. By eye, signed out: the home page and one member profile load, with the new Featured Work card. Not seen: a profile with two videos, a video playing, any signed-in page, so not the fill-in itself in Edit profile.
-- Database `ifc-community-prod`: 92 migrations applied (observed). Newest: `0090_beta_rewards.sql` and `0390_beta_admin.sql`, 2026-12-31 03:10 UTC, then `0380_beta_to_test.sql`, Dec 30. #215 has no migration.
+- Merged to main since the live commit, **not released**: nothing, as of 3:19 AM ET. This release also carried #211 ACTORS-APP-001 (`7267a23d`), with its switch off, on the owner's word.
+- Previous live commit, for a rollback: `df1ca502` (main after #215, deploy run 52921314685, 2026-12-31 07:11 UTC), observed. Release that commit again; migration 0470 only adds a table and can stay. For the banner alone, switch off `profile_banner_blend`. Before that `d15de252` (main after #196, run 52891871721, 2026-12-31 03:12 UTC), then `92cd997b` (main after #208, run 52847962594, 2026-12-30 21:56 UTC), which also carried #193 and #204.
+- Tests on the reviewed branch commit `72ec94a2` (`94d7737a` adds only records from main): whole data service list 1,433 of 1,433 (reported by the review test thread); app 3,021 passed, 17 skipped; browser 269 passed, 5 failed, and the same 5 fail on main without it (GitHub run 52925863871, observed).
+- Smoke test (16 read-only checks, signed out): passed on `94d7737a` (run 52930005183, 08:17 UTC), observed. By eye, signed out, after the switch: the home page and one member profile load, with the new banner at computer width and at 500 px; no connections show, and the banner's data address answers "sign in needed". Not seen: any signed-in page, so not the connections line, the Settings row or the member's own banner on the live site; a real phone or foldable; a profile with two videos.
+- Database `ifc-community-prod`: 93 migrations applied (observed). Newest: `0470_profile_banner_blend.sql`, 2026-12-31 08:15 UTC (one new, empty table), then `0090_beta_rewards.sql` and `0390_beta_admin.sql`, 2026-12-31 03:10 UTC, then `0380_beta_to_test.sql`, Dec 30. No migration in the repo is waiting.
 
 ## Turned on right now
-Read from `community_modules` on 2026-12-31 at 07:18 UTC: 155 rows, 149 on, 6 off. Change switches in Admin > Modules or on the Super Admin site.
+Read from `community_modules` on 2026-12-31 at 08:18 UTC: 156 rows, 150 on, 6 off. Change switches in Admin > Modules or on the Super Admin site.
 
 | Module or feature | State | Changed |
 |---|---|---|
@@ -47,6 +49,8 @@ Read from `community_modules` on 2026-12-31 at 07:18 UTC: 155 rows, 149 on, 6 of
 | `beta_emails` (Pilot emails in Admin), `beta_email_send` (send email 7 to Founding Members) | on | 2026-12-30 22:50 UTC |
 | `beta_rewards` (#196) | **off** | never changed |
 | `video_autofill` (fills in a video's title and length from its link, #215) | on | 2026-12-31 07:18 UTC |
+| `profile_banner_blend` (the blended member banner; signed-in members see a member's connections, each member can hide theirs in Settings, #216) | on | 2026-12-31 08:18 UTC |
+| `app_actors_studio` (the Actors Studio as a connected app, #211) | **off**, no row (catalog default off) | never changed |
 | Every other switch with a row | on | |
 
 - Google and Facebook sign-in are on in the production build (`VITE_OAUTH_PROVIDERS: google,facebook` in deploy-production.yml). Apple and passkeys are on by the switches above.
@@ -66,7 +70,7 @@ Read from `community_modules` on 2026-12-31 at 07:18 UTC: 155 rows, 149 on, 6 of
 - Phone tabs, side menu and sign-in buttons not checked on a real iPhone (#185, #187, #188).
 
 ## Build board (Dec 30 builds)
-Kept by the build log thread (LOGKEEP-001), the only agent editing this file and BUILD-LOG.md during the Dec 30 builds. States: **Live** (released and seen in a deploy run), **Merged, not released**, **Ready to merge** (reviewer approved, checks pass, waiting for the owner's OK), **Changes needed**, **Building**, **Waiting for owner**. Reviewer verdicts and the testing agent's test drives are summarised from their notes. Release states in this table were updated Dec 31 for #193, #196, #204, #208, #211 and #215 only; the other rows are as of Dec 30, 1 PM ET. None of the open PRs below was merged or live then. "Pending the data worker suite result" means the reviewer had not yet seen the full data worker test run for that PR.
+Kept by the build log thread (LOGKEEP-001), the only agent editing this file and BUILD-LOG.md during the Dec 30 builds. States: **Live** (released and seen in a deploy run), **Merged, not released**, **Ready to merge** (reviewer approved, checks pass, waiting for the owner's OK), **Changes needed**, **Building**, **Waiting for owner**. Reviewer verdicts and the testing agent's test drives are summarised from their notes. Release states in this table were updated Dec 31 for #193, #196, #204, #208, #211, #215 and #216 only; the other rows are as of Dec 30, 1 PM ET. None of the open PRs below was merged or live then. "Pending the data worker suite result" means the reviewer had not yet seen the full data worker test run for that PR.
 
 | Workstream | PR | State | Switches | Reviewer verdict |
 |---|---|---|---|---|
@@ -75,9 +79,9 @@ Kept by the build log thread (LOGKEEP-001), the only agent editing this file and
 | Pilot emails as drafts in Admin (BETA-EMAILS-001) | #193 | **Live** since `92cd997b`, Dec 30 21:56 UTC | `beta_emails`, on since Dec 30 22:50 UTC (observed) | Approved on re-check at `ba56b563`; test drive: works, small issues only |
 | Pilot emails: send Founding email 7 from Admin, behind its own switch (BETA-EMAILS-002) | #208 | **Live** in `92cd997b`, Dec 30 21:56 UTC | `beta_email_send`, on since Dec 30 22:50 UTC (observed); whether the email was sent was not checked | Approved at `2f322fb5`, including the fix that leaves out members who hibernated themselves; one-click unsubscribe added; test drive passed |
 | Pilot HQ follow-ups: To test answers open on a phase's first day, a comment thread on each item, /beta layout fix (PILOT-HQ-002) | #209 | **Ready to merge**, waiting for the owner's OK | comments switch off | Approved at `378f53cc` (the two privacy fixes made). Test drive: works, two low items |
-| Actors Studio as a connected app, for Line Learner sign-in (ACTORS-APP-001) | #211 | **Merged, not released** (`7267a23d`, 07:17 UTC Dec 31) | `app_actors_studio`, off | Approve |
+| Actors Studio as a connected app, for Line Learner sign-in (ACTORS-APP-001) | #211 | **Live** in `94d7737a`, Dec 31 08:17 UTC, switched off | `app_actors_studio`, off | Approve |
 | Pilot HQ Leaderboard with cheers + public /changelog (PILOT-LB-001, PILOT-CL-001) | #195 | **Ready to merge**, waiting for the owner's OK | switches off | Approved at `4787e073` after the two privacy fixes (7a80484b); migrations safe (second reviewer). Test drive: works, one switch-order problem noted before release |
-| Rewards engine + Pilot desk (REWARDS-001, BETA-ADMIN-001) | #196 (replaces #105, which is still open) | **Live** in `d15de252`, Dec 31 03:12 UTC; migrations 0090 and 0390 applied | `beta_rewards` and the desk's switches, off | Re-approved at `d0a95839` (first approval at `8885c4e3`: app 2,950 and data worker 1,388 passed). Release condition: export the database and confirm 0090 and 0390 are not applied before running migration 0090 |
+| Rewards engine + Pilot desk (REWARDS-001, BETA-ADMIN-001) | #196 (replaces #105; GitHub marks #105 merged too, as #196 carries its commits) | **Live** in `d15de252`, Dec 31 03:12 UTC; migrations 0090 and 0390 applied | `beta_rewards` and the desk's switches, off | Re-approved at `d0a95839` (first approval at `8885c4e3`: app 2,950 and data worker 1,388 passed). Release condition: export the database and confirm 0090 and 0390 are not applied before running migration 0090 |
 | Learning set: learning paths, masterclasses, mentorship (LEARN-001..003) | #198 | **Ready to merge**, waiting for the owner's OK (head `8a3df040` adds only main merges and regenerated files after the approval) | all off | Approve at `bb120cc3`; clean rerun of the whole data worker suite 1,377 passed. Test drive: a problem was found and fixed; works now |
 | IndieMDb connector, enhanced profile and project pages (INDIEMDB-001) | #199 | **Ready to merge**, waiting for the owner's OK | all off | Approved at `5cd3cefd`; second reviewer re-checked after the main merge and the approval holds at `cb422d57`. Test drive: works; the IndieMDb site switch did not hide these pages before #204 |
 | Beginners welcome, collaboration matching (COLLAB-001) | #200 | **Ready to merge**, waiting for the owner's OK (head `3ea22141` adds only a main merge after the approval) | `collab_matching`, off | Approve; whole data worker suite 1,370 passed at `3400a450`. Test drive: works, small issues only |
@@ -86,6 +90,7 @@ Kept by the build log thread (LOGKEEP-001), the only agent editing this file and
 | Talent and crew tools: table reads, résumé builder, availability calendar (TALENT-001) | #206 | **Ready to merge**, waiting for the owner's OK | switches off | Approved (whole data worker suite 1,376 passed at `fce33bc3`); approval holds at `a8aed197` after the main merge (second reviewer). Test drive: works (UI side) |
 | Parent switches turn kit modules off at every level (SWITCH-CHAIN-001, integration lead) | #204 | **Live** since `92cd997b`, Dec 30 21:56 UTC | no switch change; no live effect today | Approve at `a212311e`; no migration. Fixes #191's review finding 5 |
 | Featured Work: two videos side by side; video details filled in from the link (REEL-002) | #215 | **Live** in `df1ca502`, Dec 31 07:11 UTC | `video_autofill`, on since Dec 31 07:18 UTC | Approved at `d9c57059` with six small notes for later |
+| The blended member banner: badges, festival laurels and connections in one card (BANNER-001) | #216 | **Live** in `94d7737a`, Dec 31 08:17 UTC; migration 0470 applied | `profile_banner_blend`, on since Dec 31 08:18 UTC (observed) | Pass with notes at `72ec94a2` (reported). Left for later: a member can credit someone on a listed film with an award nobody checks |
 
 - Other open PRs, none live: #175, #174 (draft), #173 (draft), #166, #163, #161, #151, #150, #149, #130, #100, #86 (draft), #176, #180 (draft, replaced by merged #189).
 - The invite form opening by itself on the main site lives in site-ifc-landing-org (PR #53), reported live by the coordinating session; not checked here.

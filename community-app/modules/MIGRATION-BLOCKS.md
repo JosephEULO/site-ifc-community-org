@@ -54,3 +54,4 @@ Blocks reserved on Dec 18, 2026 for every Wave 1–3 module, in the order of the
 | `beta_leaderboard_cheers` | 0400–0409 | owner request, Dec 30, 2026 (Pilot HQ Leaderboard cheers; 0390–0399 left for work running at the same time) | PILOT-LB-001 | 2026-12-30 |
 | `changelog` | 0410–0419 | owner request, Dec 30, 2026 (public /changelog) | PILOT-CL-001 | 2026-12-30 |
 | `changelog_comments` | 0420–0429 | owner request, Dec 30, 2026 (/changelog comments, 👏, Works for me) | PILOT-CL-001 | 2026-12-30 |
+| `profile_banner_blend` | 0470–0479 | owner request, Dec 31, 2026 (blended member banner); 0400 to 0469 are used or claimed on open branches | BANNER-001 | 2026-12-31 |

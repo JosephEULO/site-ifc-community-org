@@ -246,6 +246,8 @@ export const MEMBER_LINKS = {
   'posts.trashed_by': 'null',
   'private_handle_holds.profile_id': 'keep',
   'private_human_passes.profile_id': 'delete',
+  // The blended banner (0470_profile_banner_blend.sql, BANNER-001): the member's own "Show my connections".
+  'profile_banner_blend_settings.profile_id': 'delete',
   'profile_reels.profile_id': 'delete',
   'profile_roles.profile_id': 'delete',
   'project_bookmarks.profile_id': 'delete',

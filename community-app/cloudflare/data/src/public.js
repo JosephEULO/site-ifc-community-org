@@ -43,3 +43,6 @@ export { stillWanted } from './moduleEmail.js';
 // Rewards engine (beta_rewards, REWARDS-001) for the Pilot desk (modules/beta_admin): the Tester of the Phase month and
 // the months waiting for approval. Approve, decline and reverse stay at /admin/builder/rewards/:id (builder.js, betaRewards.js).
 export { betaRewardsOn, giveTesterOfPhase, withdrawTesterOfPhase, pendingRewards, phaseTesters } from './modules/betaRewards.js';
+// The blended member banner (profile_banner_blend, BANNER-001): a member's connections and laurels under the site's own
+// rules for who sees whom and which films (src/modules/bannerBlend.js).
+export { shownProfile, profileConnections, profileLaurels } from './modules/bannerBlend.js';
