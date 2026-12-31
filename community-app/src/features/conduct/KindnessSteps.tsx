@@ -235,9 +235,10 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
       {/* "Step n of 4", read aloud on every move; the dashes and "n of 4" in the footer are what shows. */}
       <p aria-live="polite" aria-atomic="true" className="sr-only">{t('Steps.progress', { step: step + 1, total: TOTAL })}</p>
 
-      {/* The language picker at the top right (only while Languages is on). No close button: agreeing is the only way on. */}
+      {/* The language picker at the top right (only while Languages is on). What is still in English is said on the last card,
+          where members agree: on the others the words must fit one phone screen. No close button: agreeing is the only way on. */}
       <div className="flex min-h-[3.25rem] justify-end px-5 pt-4 sm:min-h-[4.5rem] sm:px-11 sm:pt-6">
-        <QuietBoundary name="KindnessLanguage"><LanguagePicker variant="card" /></QuietBoundary>
+        <QuietBoundary name="KindnessLanguage"><LanguagePicker variant="card" englishNote={isLast} /></QuietBoundary>
       </div>
 
       {/* The one audio element for every card's recording: nothing loads before Listen, nothing plays by itself. */}

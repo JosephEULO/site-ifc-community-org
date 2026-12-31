@@ -40,7 +40,7 @@ jobs:
         if: always()
         run: |
           cd "$RUNNER_TEMP/shots"
-          for f in persian-guide-390.jpg persian-guide-1280.jpg persian-footer-390.jpg persian-footer-1280.jpg kindness-es-1-phone.jpg kindness-fa-1-phone.jpg kindness-es-1-computer.jpg kindness-es-3-phone.jpg; do echo "PIC $f"; base64 -w 4000 "$f"; echo "END $f"; done
+          for f in persian-guide-390.jpg persian-footer-390.jpg kindness-es-phone.jpg kindness-fa-phone.jpg kindness-es-computer.jpg; do echo "PIC $f"; base64 -w 4000 "$f"; echo "END $f"; done
   data:
     runs-on: ubuntu-latest
     timeout-minutes: 40

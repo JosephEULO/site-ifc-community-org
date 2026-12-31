@@ -1,7 +1,8 @@
 /**
  * The language picker (Languages module): in Settings, the site footer and onboarding. Each language is listed by its
  * own name ("Español", "Français"), so anyone can find theirs. Members' choice is saved to their account; visitors'
- * in this browser. A line under it says what is still in English (LANG-016), once another language is showing. A native select: it never cuts a name off and works with every screen reader and phone.
+ * in this browser. A line under it says what is still in English (LANG-016), once another language is showing;
+ * `englishNote={false}` leaves it out where there is no room. A native select: it never cuts a name off and works with every screen reader and phone.
  */
 import clsx from 'clsx';
 import { useId, useState } from 'react';
@@ -10,7 +11,7 @@ import { saveVisitorLanguage, setMyLanguage } from '@/core/languages';
 import { useViewer } from '@/core/auth/useViewer';
 import { useLanguageConfig, useRefreshLanguages } from './useLanguages';
 
-export function LanguagePicker({ variant = 'field', className, onChosen }: { variant?: 'field' | 'compact' | 'card'; className?: string; onChosen?: (code: string) => void }) {
+export function LanguagePicker({ variant = 'field', className, englishNote = true, onChosen }: { variant?: 'field' | 'compact' | 'card'; className?: string; englishNote?: boolean; onChosen?: (code: string) => void }) {
   const { t, i18n } = useT('languages');
   const { config } = useLanguageConfig();
   const { viewer } = useViewer();
@@ -21,7 +22,7 @@ export function LanguagePicker({ variant = 'field', className, onChosen }: { var
 
   if (!config.module || config.languages.length < 2) return null;
 
-  const stillEnglish = value === DEFAULT_LANGUAGE ? undefined : `${id}-english`;
+  const stillEnglish = !englishNote || value === DEFAULT_LANGUAGE ? undefined : `${id}-english`;
 
   const choose = async (code: string) => {
     setError(null);
