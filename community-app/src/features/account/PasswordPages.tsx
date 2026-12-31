@@ -226,6 +226,7 @@ function FacebookEmailStep({ pending, onSignedIn }: { pending: string; onSignedI
     <AuthLayout eyebrow={t('SignInPage.yourAccount')} title={info?.firstName ? t('FacebookEmail.titleNamed', { name: info.firstName }) : t('FacebookEmail.title')} intro={t('FacebookEmail.intro')}>
       <form onSubmit={send} noValidate className="flex flex-col gap-4">
         <TextField label={t('SignInPage.email')} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <HumanCheck action="signin" />
         <ErrorList errors={errors} />
         <div className="flex justify-end"><Button type="submit" disabled={busy || !email.trim() || info === undefined}>{busy ? t('SignInPage.sending') : t('SignInPage.sendCode')}</Button></div>
       </form>

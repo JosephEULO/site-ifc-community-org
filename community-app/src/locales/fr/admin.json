@@ -971,6 +971,10 @@
       "label": "Points Pilote (règles 2027)",
       "description": "Nécessite les points Pilot Builder activés. Passe le tableau de bord aux points Pilote 2027 approuvés : on les gagne en testant, jamais par l’activité dans la communauté. Un bug confirmé rapporte 5, 10 ou 20 selon le niveau fixé par l’équipe (mineur, majeur, critique ou de sécurité), +3 pour des étapes claires, une capture ou une vidéo ; un doublon rapporte 1 ; une idée acceptée rapporte 5, et +5 quand elle sort. Les multiplicateurs augmentent les points de test, jamais les mois, et seul le plus fort compte : ×2 sur l’appareil de la phase, ×2 pendant un bug bash que vous annoncez, ×2 pendant la version candidate, ×1,5 pour avoir testé chaque semaine de la phase. Publications, commentaires, événements et votes deviennent des points de communauté (reconnaissance seulement). Le Super Admin fixe les dates des phases et les bug bashes par le service de données, le tout dans le journal d’audit ; leur page Admin arrive avec les outils du Super Admin. Tant qu’il est activé, les anciens niveaux et mois gratuits ne sont pas donnés ; les récompenses 2027 arrivent ensuite. Désactivé au départ."
     },
+    "beta_rewards": {
+      "label": "Récompenses Collective+ pour les tests",
+      "description": "Nécessite les points Pilot Builder et les points Pilote (règles 2027) activés. Le moteur de récompenses : les points Pilote atteignent des paliers (25, 60, 100, 150, 200, 260, 320, 390, 460, 540, 620 et 700 points), chacun valant un mois gratuit de l’option Collective+ choisie par le membre (Emerging, Talent, Creator ou Talent & Creator). Les membres fondateurs ont 12 paliers, les Pilot Testers 6, puis jusqu’à 4 paliers bonus tous les 100 points et un mois de plus pour avoir testé à chaque phase ; jamais plus de 18 mois au total pour les membres fondateurs ni 12 pour les Pilot Testers. Vous approuvez ou refusez chaque mois dans Admin, Beta Builders. Dès que vous en approuvez un, il commence tout de suite : Talent ou Creator comme extra Collective+, Emerging sur l’attribution de niveau du membre. Il ne raccourcit jamais une attribution plus longue que le membre a déjà (de fondateur ou autre) ; il s’ajoute après. Vous pouvez annuler un mois approuvé en donnant une raison. Chaque décision figure dans le journal d’audit. Désactivé au départ."
+    },
     "guided_tour": {
       "label": "Visite guidée",
       "description": "Après les étapes d’accueil, une courte visite à l’écran guide chaque nouveau membre dans la communauté, étape par étape : le fil, les membres, Espaces et événements, les messages, les boutons Signaler un bug et Proposer une fonctionnalité, les points Pilot Builder (s’ils sont activés), et Aide et Réglages. Chaque étape met en évidence la partie de la page concernée, avec Suivant, Retour, Passer et des points de progression. Elle démarre seule une fois, peut être passée, reprend là où le membre s’était arrêté et peut être revue depuis Aide. Les membres peuvent la désactiver dans Réglages (Afficher la visite guidée). Admin, Parcours d’accueil compte ceux qui l’ont terminée. Désactivé au départ."
@@ -1002,6 +1006,22 @@
     "near_me": {
       "label": "Près de moi",
       "description": "Une option Près de moi dans le menu et dans Découvrir. Elle ouvre une page avec les personnes, projets, événements, missions (offres d’emploi) et opportunités (castings) près du membre : sa ville d’abord, puis le reste de son État américain. Les lieux viennent de ce que chaque membre a mis sur son profil et choisi d’afficher, et de ce qui est écrit sur chaque annonce ; un projet compte comme proche quand la personne qui le mène l’est. Elle montre aussi son chapitre local, les équipes indé, les projections, les nouveaux membres et les personnes disponibles, et ce que le Collective fait en ligne. N’utilise jamais la position de l’appareil. Chaque partie suit son propre interrupteur. Désactivé au départ."
+    },
+    "quiet_online_dot": {
+      "label": "Point en ligne désactivé pour les nouveaux membres",
+      "description": "Les nouveaux membres commencent avec « Montrer quand je suis en ligne » désactivé : personne ne voit de point vert sur leur photo tant qu’ils ne l’activent pas dans les Paramètres. Les membres déjà présents gardent leur choix actuel. Désactivé au départ."
+    },
+    "chat_icon_setting": {
+      "label": "Réglage du bouton de discussion",
+      "description": "Un réglage pour les membres : n’afficher le bouton rond de discussion que dans Messages, et non sur toutes les pages. Il commence comme aujourd’hui, sur toutes les pages, et chaque membre décide. Une fenêtre de discussion déjà ouverte reste jusqu’à sa fermeture. Nécessite Messages. Désactivé au départ."
+    },
+    "handle_choice": {
+      "label": "Choisir son identifiant à l’inscription",
+      "description": "Les nouveaux membres voient l’identifiant créé à partir de leur nom pendant qu’ils complètent leur profil, et peuvent en choisir un autre. Ce choix compte comme un changement : les 30 jours commencent. Chaque membre a aussi un changement anticipé pendant les 30 jours, une seule fois, pour corriger un identifiant qui ne convient pas. Ensuite, une fois tous les 30 jours, comme avant. Les anciens liens de profil fonctionnent pendant 90 jours. Désactivé au départ."
+    },
+    "member_notice_emails": {
+      "label": "E-mails quand quelqu’un vous fait signe",
+      "description": "Écrit à un membre absent quand quelqu’un lui envoie un message, demande à se connecter, commente une publication ou y répond, le mentionne, laisse un retour sur un film ou aime quelque chose de lui. Un seul e-mail rassemble tout, au plus toutes les quatre heures et trois par jour ; les mentions J’aime seules partent une fois par jour. Il ne part jamais tant que le site est ouvert, ne traverse jamais un blocage et ne parle jamais d’un guide IA. Il dit qui et quoi, jamais les mots d’un message. Chaque membre choisit tout, tout sauf les mentions J’aime ou rien dans les Paramètres, et chaque e-mail a un lien de désabonnement. Désactivé au départ."
     }
   },
   "spaceModules": {

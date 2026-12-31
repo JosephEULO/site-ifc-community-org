@@ -55,7 +55,7 @@ function canClap(): boolean {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(CLAP_QUERY).matches;
 }
 
-export function IfcLogo({ className, title = 'Indie Film Collective', onLight: onLightAsked = false, hoverClap = false, palette = null }: {
+export function IfcLogo({ className, title = 'Indie Film Collective', onLight: onLightAsked = false, hoverClap = false, palette = null, clapKey }: {
   className?: string;
   title?: string;
   /** Use the light-background logo. */
@@ -64,6 +64,12 @@ export function IfcLogo({ className, title = 'Indie Film Collective', onLight: o
   palette?: ThemeId | null;
   /** Clap like the front site's logo when a mouse moves onto it, while the logo_hover switch is on (dark logo only). */
   hoverClap?: boolean;
+  /**
+   * The phone menu button's clap (SIDEMENU-001, Tony Dec 29: "have it animate ... and then when somebody presses on it,
+   * the side menu opens"): set, the dark logo claps once when it appears and again each time this number changes, with
+   * no switch and no mouse needed. Never while the device asks for less motion (styles.css).
+   */
+  clapKey?: number;
 }) {
   const themedHero = themedLogo(palette, 'hero');
   const onLight = onLightAsked && !themedHero;
@@ -80,11 +86,20 @@ export function IfcLogo({ className, title = 'Indie Film Collective', onLight: o
     return () => arm.removeEventListener('animationend', onArmEnd);
   }, [onArmEnd]);
 
+  // The menu button's clap: once on arrival, then on each press (clapKey changes). A clap still running is left to finish.
+  const tapClap = clapKey !== undefined && !onLight;
+  useEffect(() => {
+    if (!tapClap) return;
+    setClapping(true);
+    clearTimeout(fallback.current);
+    fallback.current = setTimeout(stop, 1000);
+  }, [tapClap, clapKey, stop]);
+
   if (failed) {
     return <span role="img" aria-label={title} className={className} style={{ display: 'block', color: 'var(--color-text)' }} dangerouslySetInnerHTML={{ __html: logoMonoSvg }} />;
   }
 
-  if (hoverClap && !onLight && adminStore.isModuleOn('logo_hover')) {
+  if (tapClap || (hoverClap && !onLight && adminStore.isModuleOn('logo_hover'))) {
     const clap = () => {
       // Like the front site, a clap that is still running is never restarted.
       if (clapping || !canClap()) return;
@@ -96,8 +111,8 @@ export function IfcLogo({ className, title = 'Indie Film Collective', onLight: o
     return (
       <span
         data-testid="ifc-logo-clap"
-        className={clsx('ifc-logo-clap', className, clapping && 'is-clapping')}
-        onMouseEnter={clap}
+        className={clsx('ifc-logo-clap', className, clapping && 'is-clapping', tapClap && 'is-tap-clap')}
+        onMouseEnter={hoverClap ? clap : undefined}
       >
         <img src={themedLogo(palette, 'body') ?? logoHeroBody} alt={title} width={760} height={790} decoding="async" onError={() => setFailed(true)} style={{ aspectRatio: String(IFC_LOGO_RATIO) }} />
         <img src={themedLogo(palette, 'arm') ?? logoHeroArm} alt="" aria-hidden="true" width={760} height={790} decoding="async" onError={() => setFailed(true)} className="ifc-logo-arm" ref={armRef} />

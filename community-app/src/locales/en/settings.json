@@ -11,7 +11,7 @@
     "deletedBody": "Your profile, posts and comments are gone. Thanks for being part of the Collective.",
     "loading": "Loading your settings",
     "joinTitle": "Join to manage your account",
-    "joinCollective": "Join the Collective",
+    "joinCollective": "Request an invite",
     "signIn": "Sign in",
     "joinBody": "Notifications, privacy, your handle and your membership live here once you have a profile."
   },
@@ -46,6 +46,7 @@
     "description_other": "Your @name for mentions and your profile address. You can change it once every {{count}} days.",
     "label": "Handle",
     "change": "Change handle",
+    "earlyFix": "You can still change it one more time now, to fix it. After that, you can change it again 30 days later.",
     "locked": "You changed your handle recently. You can change it again on {{date}}.",
     "saved": "Your handle is now @{{handle}}."
   },
@@ -74,7 +75,17 @@
     "digest": "Email summary",
     "daily": "Daily",
     "weekly": "Weekly",
-    "digestOff": "Off"
+    "digestOff": "Off",
+    "reachedOut": "Email me when someone reaches out",
+    "reachedOutHint": "Only while you’re away, and never more than one every few hours. We don’t put the words of your messages in an email.",
+    "reachedOutAll": "Messages, requests, comments and likes",
+    "reachedOutNoLikes": "Everything but likes"
+  },
+  "ChatButtonSection": {
+    "title": "Chat button",
+    "description": "The round button in the corner that opens your chats.",
+    "onlyInMessages": "Show it only in Messages",
+    "onlyInMessagesHint": "Off: it’s on every page. Your messages and notifications don’t change."
   },
   "PrivacySection": {
     "title": "Privacy",

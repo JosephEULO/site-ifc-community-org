@@ -174,15 +174,15 @@ describe('what the team sees (Sent with it)', () => {
   });
 });
 
-describe('the sign-in page buttons are unchanged by sharing their style', () => {
-  it('Continue with… wraps as before; the passkey button does not', async () => {
+describe('the shared platform button style', () => {
+  it('keeps its class lists (the sign-in page now draws the official provider buttons instead, SIGNIN-BRAND-001)', async () => {
     // The class lists the sign-in page had before platformButtonClass was shared (review of PR #121).
     expect(platformButtonWrapClass).toBe('flex flex-wrap items-center justify-center gap-2 border border-line bg-surface-2 px-4 py-3 text-sm transition hover:border-tungsten disabled:opacity-60');
     expect(platformButtonClass).toBe('flex items-center justify-center gap-2 border border-line bg-surface-2 px-4 py-3 text-sm transition hover:border-tungsten disabled:opacity-60');
     adminStore.replaceModules({});
     renderAt('/sign-in', 'visitor');
     const google = await screen.findByRole('button', { name: /Continue with Google/ }, W);
-    expect(google.className).toBe(platformButtonWrapClass);
+    expect(google.className).toBe('signin-brand signin-brand-google');
   });
 });
 

@@ -47,6 +47,8 @@ export const unsubscribeNewsletter: typeof Mock.unsubscribeNewsletter = async (t
   const { data, error } = await db().rpc('unsubscribe_newsletter', { token });
   return !error && data === true;
 };
+/** Those emails are built on the data service only (NOTICE-001), so no such link ever goes out from here. */
+export const unsubscribeNoticeEmails: typeof Mock.unsubscribeNoticeEmails = async () => false;
 
 // Visitors' sign-up (supabase/migrations/20261117530000_newsletter_public_signup.sql and the newsletter-signup function).
 export const newsletterSignupConfig: typeof Mock.newsletterSignupConfig = async () => {

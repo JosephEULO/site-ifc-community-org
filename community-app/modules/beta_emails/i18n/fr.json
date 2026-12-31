@@ -1,0 +1,91 @@
+{
+  "module": {
+    "label": "E-mails du pilote",
+    "description": "Admin › E-mails du pilote, pour le Super Admin seulement : les e-mails du programme pilote en brouillons à lire, modifier et approuver. La série des Fondateurs (2 à 7), les e-mails pour les points, les paliers, les comptes inactifs et les niveaux de communauté (A à D), la série des Membres du pilote (B0 à B7) et les débuts de phase (P2 à P4), chacun avec des mots proposés, un aperçu dans la vraie mise en page avec des chiffres inventés et tous les liens désactivés, un historique des brouillons et la restauration. Approuver des mots n’envoie rien. Seul l’e-mail 7 peut être envoyé, depuis son propre panneau Envoyer, et seulement quand Envoyer les e-mails du pilote est aussi activé. Les membres ne voient rien. Nécessite Onboarding activé. Démarre éteint."
+  },
+  "screen": {
+    "title": "E-mails du pilote",
+    "intro": "Chaque e-mail du programme pilote, en brouillon à lire, modifier et approuver. L’aperçu utilise des chiffres inventés (Alex, 85 points) et tous ses liens sont désactivés.",
+    "nothingSends": "Enregistrer et approuver des mots n’envoie rien. Seul l’e-mail 7 peut être envoyé, depuis son panneau Envoyer, et seulement quand l’envoi est activé."
+  },
+  "notFound": "Introuvable",
+  "loading": "Chargement…",
+  "loadFailed": "Impossible de charger. Réessayez dans un instant.",
+  "group": {
+    "founding": "Membres fondateurs",
+    "triggered": "Quand quelque chose se passe (les deux groupes)",
+    "pilot": "Membres Pilot (inscrits à partir du 1er janvier)",
+    "phase": "Débuts de phase (tout le pilote)"
+  },
+  "sentByWebsite": "envoyé par le site principal",
+  "status": {
+    "proposed": "Mots proposés, pas encore approuvés",
+    "draft": "Brouillon {{draft}} en attente, pas encore approuvé",
+    "approved": "Approuvé (version {{approved}})",
+    "approved_draft_waiting": "Approuvé (version {{approved}}), brouillon {{draft}} en attente"
+  },
+  "open": "Ouvrir",
+  "close": "Fermer",
+  "missingLinks": "Ces mots utilisent un lien WhatsApp dont l’adresse n’est pas encore configurée dans le service de données. Cela ne compte qu’une fois cet e-mail envoyable.",
+  "preview": {
+    "title": "Aperçu",
+    "note": "Affiché : le brouillon en attente, sinon les mots approuvés, sinon les mots proposés. Choisissez-en un autre dans l’historique ci-dessous.",
+    "failed": "L’aperçu n’a pas pu être dessiné.",
+    "frame": "Aperçu de {{email}}",
+    "plainText": "Version texte brut"
+  },
+  "subject": "Objet",
+  "approveProposed": "Approuver ces mots",
+  "approveDraft": "Approuver le brouillon {{version}}",
+  "approveNote": "Approuver n’envoie rien.",
+  "approved": "Approuvé. Rien n’a été envoyé.",
+  "edit": {
+    "title": "Modifier les mots",
+    "locked": "Seuls les mots changent. La mise en page, la page du bouton, la signature, le pied de page et la ligne de désinscription restent tels quels.",
+    "save": "Enregistrer en brouillon",
+    "noChanges": "Pas encore de changement.",
+    "saveNote": "Enregistrer crée un nouveau brouillon. Rien n’est approuvé ni envoyé.",
+    "canUse": "Vous pouvez utiliser",
+    "count": "{{used}} sur {{max}}"
+  },
+  "saved": "Brouillon enregistré. Rien n’a été envoyé.",
+  "restored": "Restauré en nouveau brouillon.",
+  "field": {
+    "subject": "Objet",
+    "heading": "Titre (un *mot* entre étoiles est en doré)",
+    "greeting": "Salutation",
+    "body": "Corps (1. une étape, - une puce, *une ligne* un sous-titre)",
+    "button": "Mots du bouton",
+    "small": "Petits caractères"
+  },
+  "history": {
+    "title": "Historique",
+    "version": "Version {{version}}",
+    "approved": "approuvée",
+    "draft": "brouillon",
+    "earlier": "antérieure",
+    "savedBy": "Enregistré par {{name}}, {{at}}",
+    "approvedBy": "Approuvé par {{name}}, {{at}}",
+    "someone": "quelqu’un",
+    "show": "Afficher",
+    "restore": "Restaurer",
+    "proposed": "Mots proposés",
+    "proposedNote": "Les mots de départ de cet e-mail."
+  },
+  "send": {
+    "title": "Envoyer",
+    "who": "Membres fondateurs en ce moment : {{count}}.",
+    "counts": "En attente : {{waiting}} · Envoyés : {{sent}} · Pas partis : {{notSent}}",
+    "approveFirst": "Approuvez d’abord les mots. Seuls les mots approuvés peuvent être envoyés.",
+    "nobodyLeft": "Chaque Membre fondateur a déjà cet e-mail en attente ou envoyé.",
+    "button": "Envoyer à {{count}} Membres fondateurs",
+    "note": "On vous demandera encore une fois avant que quoi que ce soit parte.",
+    "confirmLabel": "Confirmer l’envoi",
+    "confirm": "Envoyer la version {{version}} à {{count}} Membres fondateurs maintenant ? Une fois parti, on ne peut pas le reprendre.",
+    "yes": "Oui, envoyer maintenant",
+    "cancel": "Annuler",
+    "done": "{{count}} e-mails sont en route. Le site en envoie quelques-uns par minute et garde 100 des e-mails Brevo du jour pour les codes de connexion. Au-delà, les autres partent par l’expéditeur de secours s’il y en a un, sinon demain.",
+    "leftOut": "Laissés de côté : {{optedOut}} qui se sont désabonnés ou ont signalé un de nos e-mails comme spam, et {{other}} comptes suspendus, en veille, de démonstration ou supprimés.",
+    "noUnsubscribe": "Le lien de désabonnement ne peut pas encore être créé (l’adresse de ce service, PUBLIC_URL, ou sa clé de signature, AUTH_SECRET, n’est pas définie), donc il ne peut pas être envoyé."
+  }
+}

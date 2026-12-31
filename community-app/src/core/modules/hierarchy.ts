@@ -33,6 +33,8 @@ export type CoreAreaId = (typeof CORE_AREAS)[number]['id'];
 
 type Entry = { level: Exclude<ModuleLevel, 'core'>; parent?: CommunityModuleId | CoreAreaId };
 const m = (): Entry => ({ level: 'module' });
+/** A kit module, with its module.json parent when it names one (a module of its own that still turns off with it). */
+const km = (parent: CommunityModuleId | CoreAreaId | null): Entry => ({ level: 'module', ...(parent ? { parent } : {}) });
 const f = (parent: CommunityModuleId | CoreAreaId): Entry => ({ level: 'feature', parent });
 const c = (parent?: CommunityModuleId | CoreAreaId): Entry => ({ level: 'connector', ...(parent ? { parent } : {}) });
 const a = (): Entry => ({ level: 'app' });
@@ -57,6 +59,7 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   guided_tour: m(),
   beta_builder_scorecard: m(),
   beta_points: f('beta_builder_scorecard'),
+  beta_rewards: f('beta_builder_scorecard'),
   invite_only_join: f('onboarding'),
   front_door_v2: f('onboarding'),
   email_tracking: f('onboarding'),
@@ -68,6 +71,7 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   feedback_card: m(),
   bug_report_v2: f('report_bug'),
   profile_required: f('core_profiles'),
+  handle_choice: f('core_profiles'), quiet_online_dot: f('core_profiles'), chat_icon_setting: f('messages'), member_notice_emails: f('core_profiles'),
   code_of_conduct: m(), kindness_code_v2: f('code_of_conduct'), kindness_cards_split: f('code_of_conduct'),
   member_projects: f('projects'), project_details: f('projects'), listing_archive: f('jobs'), job_images: f('jobs'),
   casting_self_tapes: f('casting'), casting_open_window: f('casting'), casting_rules_sides: f('casting'), casting_fair_play: f('casting'), casting_review_room: f('casting'), audition_tracker: f('casting'),
@@ -96,8 +100,10 @@ export const HIERARCHY: Record<CommunityModuleId, Entry> = {
   grouped_menu: l(), lab_page_look: l(), admin_overview_look: l(), mobile_layout_v2: l(), email_template_v2: l(), film_icons: l(), logo_hover: l(),
   cinematic_event_page: l('events'), event_cards: l('events'), events_one_line_filters: l('events'), guest_preview: l(),
   group_production: f('grouped_menu'), group_learning: f('grouped_menu'),
-  // Kit modules (modules/<id>/module.json): a module, or a feature under its parent.
-  ...(Object.fromEntries(KIT_MANIFESTS.map((k) => [k.id, k.kind === 'feature' ? f(k.parent as CommunityModuleId | CoreAreaId) : m()])) as Record<KitModuleId, Entry>),
+  // Kit modules (modules/<id>/module.json): a module, or a feature under its parent. A kit module that names a parent keeps
+  // it (SWITCH-CHAIN-001, Dec 30), so gateOf hides it while that parent is off, like a feature; adminStore.isModuleOn
+  // follows gateOf up the whole chain, and the data service's kitModuleOn walks the same chain.
+  ...(Object.fromEntries(KIT_MANIFESTS.map((k) => [k.id, k.kind === 'feature' ? f(k.parent as CommunityModuleId | CoreAreaId) : km(k.parent as CommunityModuleId | CoreAreaId | null)])) as Record<KitModuleId, Entry>),
 };
 
 /**

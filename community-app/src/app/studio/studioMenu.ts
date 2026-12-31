@@ -87,3 +87,15 @@ export function groupedStudioMenu(modules: FeatureModule[], signedIn: boolean, v
   if (extra.length) groups.push({ id: 'more', label: 'More', items: extra });
   return groups.filter((g) => g.items.length > 0);
 }
+
+/**
+ * The phone's More sheet (MOBILE-TABBAR-001, Tony Dec 29: "the mobile menu needs to be updated with the menu options
+ * that's in the regular desktop site"). The same menu as the computer's, built from the full list, minus what is already
+ * a tab. Built from what was left after the tabs, it lost Actors, Above-the-Line and Below-the-Line, which only appear
+ * while Members is in the list, and Members is a tab.
+ */
+export function withoutTabs<G extends { items: FeatureModule[] }>(groups: G[], tabIds: readonly string[]): G[] {
+  if (!tabIds.length) return groups;
+  const tabs = new Set(tabIds);
+  return groups.map((g) => ({ ...g, items: g.items.filter((m) => !tabs.has(m.id)) })).filter((g) => g.items.length > 0);
+}

@@ -46,6 +46,7 @@
     "description_other": "Seu @nome para menções e o endereço do seu perfil. Você pode mudá-lo uma vez a cada {{count}} dias.",
     "label": "Nome de usuário",
     "change": "Mudar nome de usuário",
+    "earlyFix": "Você ainda pode mudá-lo mais uma vez agora, para corrigir. Depois disso, poderá mudá-lo de novo 30 dias mais tarde.",
     "locked": "Você mudou seu nome de usuário recentemente. Poderá mudá-lo de novo em {{date}}.",
     "saved": "Seu nome de usuário agora é @{{handle}}."
   },
@@ -74,7 +75,17 @@
     "digest": "Resumo por e-mail",
     "daily": "Diário",
     "weekly": "Semanal",
-    "digestOff": "Desativado"
+    "digestOff": "Desativado",
+    "reachedOut": "Avise-me por e-mail quando alguém me procurar",
+    "reachedOutHint": "Só enquanto você está fora, e nunca mais de um a cada poucas horas. Não colocamos as palavras das suas mensagens em um e-mail.",
+    "reachedOutAll": "Mensagens, pedidos, comentários e curtidas",
+    "reachedOutNoLikes": "Tudo menos curtidas"
+  },
+  "ChatButtonSection": {
+    "title": "Botão de chat",
+    "description": "O botão redondo no canto que abre seus chats.",
+    "onlyInMessages": "Mostrar só em Mensagens",
+    "onlyInMessagesHint": "Desligado: ele fica em todas as páginas. Suas mensagens e notificações não mudam."
   },
   "PrivacySection": {
     "title": "Privacidade",

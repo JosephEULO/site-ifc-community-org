@@ -49,6 +49,11 @@ export const unsubscribeNewsletter: typeof Mock.unsubscribeNewsletter = async (t
   const r = await call<boolean>('/newsletter/unsubscribe', { body: { token } });
   return r.ok && r.value === true;
 };
+/** The link in the emails about who reached out (NOTICE-001): stops only those. */
+export const unsubscribeNoticeEmails: typeof Mock.unsubscribeNoticeEmails = async (token) => {
+  const r = await call<boolean>('/notices/unsubscribe', { body: { token } });
+  return r.ok && r.value === true;
+};
 
 // Visitors' sign-up (the data service does what the newsletter-signup function did: Turnstile, then the confirm email).
 export const newsletterSignupConfig: typeof Mock.newsletterSignupConfig = () =>

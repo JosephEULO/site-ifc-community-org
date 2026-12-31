@@ -2,11 +2,11 @@ import { connectionsOn } from '@/core/connections';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { BACKEND, changeHandle, getMySettings, saveMySettings } from '@/core/api';
+import { BACKEND, changeHandle, getHandleRules, getMySettings, isModuleOn, saveMySettings } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { MembershipSection } from '@/features/billing/MembershipSection';
 import { HANDLE_CHANGE_DAYS, nextHandleChange } from '@/core/profile/handles';
-import { settingsFor, settingsKey, useSettingsStore, type Audience, type MemberSettings, type ThemeChoice } from '@/core/settings/settingsStore';
+import { followAccount, settingsFor, settingsKey, useSettingsStore, type Audience, type MemberSettings, type ThemeChoice } from '@/core/settings/settingsStore';
 import type { Member } from '@/core/types';
 import { OutreachSettings } from '@/features/outreach/OutreachSettings';
 import { Button, ButtonLink, EmptyState, ErrorList, Icon, MockBadge, PageHeader, Skeleton, Switch, inputClass } from '@/design-system';
@@ -102,8 +102,12 @@ function HandleSection({ memberId, handle, changedAt }: { memberId: string; hand
   const [pending, setPending] = useState(false);
   const inputId = useId();
   const errorId = useId();
-  const locked = nextHandleChange(changedAt);
-  const lockedLabel = locked ? fmtDate(locked, { month: 'long', day: 'numeric', year: 'numeric' }) : undefined;
+  const { data: rules } = useQuery({ queryKey: ['handle-rules', memberId, changedAt], queryFn: () => getHandleRules(viewer), enabled: isModuleOn('handle_choice') });
+  const again = nextHandleChange(changedAt);
+  // One early change inside the 30 days (handle_choice, FOUNDER-001): the field stays open, and says so.
+  const early = Boolean(again && rules?.earlyFix);
+  const locked = early ? null : again;
+  const lockedLabel = again ? fmtDate(again, { month: 'long', day: 'numeric', year: 'numeric' }) : undefined;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -140,6 +144,7 @@ function HandleSection({ memberId, handle, changedAt }: { memberId: string; hand
         <Button type="submit" disabled={pending || Boolean(locked) || value.trim() === handle}>{pending ? t('common:saving') : t('HandleSection.change')}</Button>
       </form>
       {locked && <p className="text-sm text-muted">{t('HandleSection.locked', { date: lockedLabel })}</p>}
+      {early && <p className="text-sm text-muted">{t('HandleSection.earlyFix', { date: lockedLabel })}</p>}
       {errors.length > 0 && <ul id={errorId} role="alert" className="list-disc ps-5 text-sm text-danger">{errors.map((m) => <li key={m}>{m}</li>)}</ul>}
       {saved && <p role="status" className="text-sm text-tungsten">{t('HandleSection.saved', { handle: saved })}</p>}
     </Section>
@@ -151,8 +156,9 @@ const AUDIENCES: Audience[] = ['everyone', 'shared', 'nobody'];
 function NotificationsSection({ settings, save }: { settings: MemberSettings; save: (patch: (s: MemberSettings) => MemberSettings) => void }) {
   const { t } = useT('settings');
   const n = settings.notifications;
-  const set = (key: keyof Omit<MemberSettings['notifications'], 'digest'>) => (v: boolean) => save((s) => ({ ...s, notifications: { ...s.notifications, [key]: v } }));
+  const set = (key: keyof Omit<MemberSettings['notifications'], 'digest' | 'reachedOut'>) => (v: boolean) => save((s) => ({ ...s, notifications: { ...s.notifications, [key]: v } }));
   const digestId = useId();
+  const reachedOutId = useId();
   const L = (k: string) => t(`NotificationsSection.${k}`);
   return (
     <Section anchor="notifications" title={L('title')} description={L('description')} badge={<MockBadge>{L('badge')}</MockBadge>}>
@@ -170,6 +176,30 @@ function NotificationsSection({ settings, save }: { settings: MemberSettings; sa
           <option value="weekly">{L('weekly')}</option>
           <option value="off">{L('digestOff')}</option>
         </select>
+      </Row>
+      {/* member_notice_emails (NOTICE-001): hidden while the switch is off, and the choice is kept. */}
+      {isModuleOn('member_notice_emails') && (
+        <Row label={L('reachedOut')} hint={L('reachedOutHint')}>
+          <label htmlFor={reachedOutId} className="sr-only">{L('reachedOut')}</label>
+          <select id={reachedOutId} value={n.reachedOut} onChange={(e) => save((s) => ({ ...s, notifications: { ...s.notifications, reachedOut: e.target.value as MemberSettings['notifications']['reachedOut'] } }))} className={selectClass}>
+            <option value="all">{L('reachedOutAll')}</option>
+            <option value="no_likes">{L('reachedOutNoLikes')}</option>
+            <option value="off">{L('digestOff')}</option>
+          </select>
+        </Row>
+      )}
+    </Section>
+  );
+}
+
+/** The round chat button (chat_icon_setting, FOUNDER-001): on every page, or only in Messages. Hidden while the switch is off. */
+function ChatButtonSection({ settings, save }: { settings: MemberSettings; save: (patch: (s: MemberSettings) => MemberSettings) => void }) {
+  const { t } = useT('settings');
+  if (!isModuleOn('chat_icon_setting')) return null;
+  return (
+    <Section title={t('ChatButtonSection.title')} description={t('ChatButtonSection.description')}>
+      <Row label={t('ChatButtonSection.onlyInMessages')} hint={t('ChatButtonSection.onlyInMessagesHint')}>
+        <Switch label={t('ChatButtonSection.onlyInMessages')} checked={settings.chat.iconOnlyInMessages} onChange={(v) => save((s) => ({ ...s, chat: { ...s.chat, iconOnlyInMessages: v } }))} />
       </Row>
     </Section>
   );
@@ -228,14 +258,17 @@ function useAccountSettings(member: Member, loaded: MemberSettings) {
 
   const save = (patch: (s: MemberSettings) => MemberSettings) => {
     const next = patch(settings);
+    const changed = { reachedOut: next.notifications.reachedOut !== settings.notifications.reachedOut };
     setSettings(next);
     setErrors([]);
     setStatus('saving');
     keepInBrowser(member.id, (s) => ({ ...s, theme: next.theme, accent: next.accent }));
     queue.current = queue.current.then(async () => {
-      const result = await saveMySettings(viewer, next);
+      const result = await saveMySettings(viewer, next, changed);
       if (result.ok) {
         lastSaved.current = result.value;
+        // The online dot and the chat button read this browser's copy on every page: keep it in step with the account.
+        keepInBrowser(member.id, (s) => ({ ...followAccount(result.value)(s), theme: s.theme, accent: s.accent }));
         queryClient.setQueryData(['my-settings', account.id], result.value);
         setStatus('saved');
       } else {
@@ -262,6 +295,7 @@ function MemberSettingsView({ member, loaded, onDeleted }: { member: Member; loa
       <MembershipSection memberId={member.id} />
       <HandleSection key={member.id} memberId={member.id} handle={member.handle} changedAt={member.handleChangedAt} />
       <NotificationsSection settings={settings} save={save} />
+      <ChatButtonSection settings={settings} save={save} />
       {/* Guided tour and link descriptions (switches guided_tour, link_hints): show them or not. */}
       <TourSettingsSection />
       <OutreachSettings />

@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Enviar correos del piloto",
+    "description": "Permite a la Super Admin enviar el correo 7 de Fundadores, Empieza el piloto, desde Admin › Correos del piloto: solo con las palabras aprobadas, solo a los Miembros Fundadores, una vez a cada uno y solo cuando la Super Admin pulsa Enviar. Al apagarlo se detienen los que aún esperan. Los miembros solo ven el correo. Necesita Correos del piloto encendido. Empieza apagado."
+  }
+}

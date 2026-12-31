@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { getProfilePage, isModuleOn, saveProfileSkills, updateProfile } from '@/core/api';
 import { sameSkills } from '@/core/profile/skills';
 import { canEditMemberProfile, canManageSignIn, isSuperAdmin } from '@/core/permissions';
+import { useCurrentAddress } from '../currentAddress';
 import { useViewer } from '@/core/auth/useViewer';
 import { portfolioSections, portfolioSectionsFor, sectionText } from '@/core/taxonomy';
 import { useT } from '@/core/i18n';
@@ -41,8 +42,10 @@ function StaffEditor({ handle }: { handle: string }) {
   const { t } = useT('profiles');
   const { viewer, account } = useViewer();
   const { data: page, isLoading } = useQuery({ queryKey: ['member', handle, account.id], queryFn: () => getProfilePage(viewer, handle) });
+  const movedTo = useCurrentAddress(page?.member);
   if (isLoading) return <Skeleton className="h-96" />;
   const member = page?.member;
+  if (movedTo) return <Navigate to={movedTo} replace state={{ moved: true }} />;
   if (!member || !page.full) return <EmptyState page title={t('memberNotFound')} action={<ButtonLink to="/members" variant="secondary">{t('browseMembers')}</ButtonLink>} />;
   if (!canEditMemberProfile(viewer, member)) {
     return <EmptyState page title={t('ProfileEditorPage.cantEdit')} action={<ButtonLink to={`/members/${member.handle}`} variant="secondary">{t('ProfileEditorPage.backToProfile')}</ButtonLink>}>{t('ProfileEditorPage.cantEditBody')}</EmptyState>;
@@ -118,6 +121,15 @@ function Editor({ member }: { member: Member }) {
           <BasicsFields value={draft.basics} onChange={draft.setBasics} errors={draft.basicsErrors} member={member} />
         </section>
 
+        {/* Links sit right after the basics so members find them (Jerry's feedback via Tony, 2026-12-29). */}
+        <section aria-labelledby="links-h" className="flex flex-col gap-4">
+          <div>
+            <h2 id="links-h" className="scroll-mt-32 font-display text-3xl">{t('ProfileSections.names.links')}</h2>
+            <p className="mt-1 text-sm text-muted">{t('ProfileEditorPage.linksIntro')}</p>
+          </div>
+          <LinksFields value={draft.links} onChange={draft.setLinks} errors={draft.linkErrors} />
+        </section>
+
         <section aria-labelledby="roles-h" className="flex flex-col gap-4">
           <div>
             <h2 id="roles-h" className="scroll-mt-32 font-display text-3xl">{t('ProfileEditorPage.roles')}</h2>
@@ -132,14 +144,6 @@ function Editor({ member }: { member: Member }) {
             <p className="mt-1 text-sm text-muted">{t('ProfileEditorPage.skillsIntro')}</p>
           </div>
           <SkillsField value={skills} onChange={setSkills} roles={draft.roles} />
-        </section>
-
-        <section aria-labelledby="links-h" className="flex flex-col gap-4">
-          <div>
-            <h2 id="links-h" className="scroll-mt-32 font-display text-3xl">{t('ProfileSections.names.links')}</h2>
-            <p className="mt-1 text-sm text-muted">{t('ProfileEditorPage.linksIntro')}</p>
-          </div>
-          <LinksFields value={draft.links} onChange={draft.setLinks} errors={draft.linkErrors} />
         </section>
 
         <section aria-labelledby="portfolio-h" className="flex flex-col gap-4">
@@ -178,7 +182,7 @@ function Editor({ member }: { member: Member }) {
           </div>
         )}
 
-        <div className="sticky bottom-20 z-30 flex flex-wrap items-center justify-end gap-3 border border-line bg-ink/95 p-3 backdrop-blur lg:bottom-4">
+        <div className="sticky bottom-[calc(var(--ifc-tabbar-h)+env(safe-area-inset-bottom)+0.75rem)] z-30 flex flex-wrap items-center justify-end gap-3 border border-line bg-ink/95 p-3 backdrop-blur lg:bottom-4">
           <Link to={`/members/${member.handle}`} className="label-caps px-4 py-3 text-muted hover:text-text">{t('common:cancel')}</Link>
           <Button type="submit" disabled={saving}>{saving ? t('common:saving') : t('ProfileEditorPage.save')}</Button>
         </div>

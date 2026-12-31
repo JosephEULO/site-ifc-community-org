@@ -16,6 +16,7 @@ import { ProjectFormDialog } from './ProjectFormDialog';
 import { useMembersById } from '@/core/members/useMembersById';
 import { fmtDate, Trans, useT } from '@/core/i18n';
 import { useProjectLabels } from './labels';
+import { projectBlurb } from './ProjectDetails';
 
 /** One project or challenge, with an About editor and an Admin section for moderators and Super Admins. */
 function ProjectCard({ project: p, onEdit }: { project: ProjectPreview; onEdit: () => void }) {
@@ -37,7 +38,7 @@ function ProjectCard({ project: p, onEdit }: { project: ProjectPreview; onEdit: 
           {p.status === 'closed' && <Pill>{t('ProjectCard.closed')}</Pill>}
         </div>
         <h2 className="mt-3 font-display text-2xl"><Link to={`/${isChallenge ? 'challenges' : 'projects'}/${p.id}`} className="hover:text-tungsten">{p.title}</Link></h2>
-        <p className="mt-1 text-sm text-muted">{p.summary}</p>
+        <p className="mt-1 text-sm text-muted">{projectBlurb(p)}</p>
         <EditableAbout
           kind="project" name={p.title} text={p.description ?? ''} canEdit={canManage} size="sm"
           editing={editingAbout} onEditingChange={setEditingAbout}

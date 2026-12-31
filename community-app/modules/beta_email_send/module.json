@@ -1,0 +1,15 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "beta_email_send",
+  "kind": "feature",
+  "parent": "onboarding",
+  "group": "outreach",
+  "label": "Send pilot emails",
+  "description": "Lets the Super Admin send Founding email 7, The pilot begins, from Admin › Pilot emails: only its approved words, only to Founding Members, once each, and only when the Super Admin presses Send. Switching it off stops any of them still waiting. Members see nothing but the email. Needs Pilot emails on. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "min": "community",
+    "below": "locked"
+  },
+  "tables": []
+}

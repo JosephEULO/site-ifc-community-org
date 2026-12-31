@@ -4,7 +4,7 @@
     "searchPlaceholder": "Search the Collective…",
     "searchCommunity": "Search the community",
     "signIn": "Sign in",
-    "joinFree": "Join free"
+    "joinFree": "Request an invite"
   },
   "Sidebar": {
     "main": "Main",
@@ -223,7 +223,7 @@
     "visitorLine": "Connect with actors, artists and filmmakers. Share your work, learn together, and find where you belong.",
     "share": "Share an Update",
     "findCollaborators": "Find Collaborators",
-    "join": "Join the Collective, free",
+    "join": "Request an invite",
     "meet": "Meet the community",
     "sections": "Sections"
   },

@@ -23,6 +23,19 @@ export const MEMBER_LINKS = {
   'beta_bug_bashes.cancelled_by': 'null',
   'beta_bug_bashes.created_by': 'null',
   'beta_phases.updated_by': 'null',
+  'beta_reward_grants.granted_by': 'null',
+  'beta_reward_grants.profile_id': 'delete',
+  'beta_reward_grants.reversed_by': 'null',
+  // Pilot HQ › To test (0380_beta_to_test.sql, PILOT-HQ-001). A member's own answers go with them; who added, changed or
+  // retired an item is only a link (the item is the community's list).
+  // The Pilot desk (0390_beta_admin.sql, REWARDS-001): a Tester of the Phase name is about the member, so it goes; who
+  // named them is only a link.
+  'beta_testers_of_phase.named_by': 'null',
+  'beta_testers_of_phase.profile_id': 'delete',
+  'beta_to_test_items.created_by': 'null',
+  'beta_to_test_items.retired_by': 'null',
+  'beta_to_test_items.updated_by': 'null',
+  'beta_to_test_results.profile_id': 'delete',
   'billing_customers.profile_id': 'delete',
   'bug_reports.reporter_id': 'delete',
   'bug_reports.triaged_by': 'null',
@@ -32,6 +45,7 @@ export const MEMBER_LINKS = {
   'builder_prefs.profile_id': 'delete',
   'builder_rewards.decided_by': 'null',
   'builder_rewards.profile_id': 'delete',
+  'builder_rewards.reversed_by': 'null',
   'card_shares.matched_member_id': 'null',
   'card_shares.recipient_id': 'null',
   'card_shares.sharer_id': 'delete',
@@ -168,6 +182,9 @@ export const MEMBER_LINKS = {
   'member_bookmarks.owner_id': 'delete',
   'member_invites.invited_by': 'null',
   'member_invites.profile_id': 'delete',
+  // Emails about who reached out (0079, NOTICE-001): when they went and the unsubscribe links are about that member.
+  'member_notice_emails.profile_id': 'delete',
+  'member_notice_unsubscribes.profile_id': 'delete',
   'member_perks.created_by': 'null',
   'member_places.profile_id': 'delete',
   'member_places.updated_by': 'null',

@@ -115,6 +115,9 @@ describe('members and visitors', () => {
     expect(await cf.unsubscribeNewsletter('t'.repeat(40))).toBe(true);
     script['POST /newsletter/unsubscribe'] = { body: false };
     expect(await cf.unsubscribeNewsletter('nope')).toBe(false);
+    script['POST /notices/unsubscribe'] = { body: true };
+    expect(await cf.unsubscribeNoticeEmails('t'.repeat(64))).toBe(true);
+    expect(calls.at(-1)!.body).toEqual({ token: 't'.repeat(64) });
   });
 
   it('visitors’ sign-up: the config, the sign-up with its human check and language, and the confirm link', async () => {
