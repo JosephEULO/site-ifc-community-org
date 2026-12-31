@@ -206,14 +206,28 @@ describe('swiping to the other reels in the card (Joseph, 2026-12-31)', () => {
     expect(card).toHaveAccessibleName('Color reel');
   });
 
-  it('a finished swipe plays the reel that came into view', async () => {
-    const card = await openAt('Director reel');
-    const slides = Array.from(row(card).children);
-    slides.forEach((slide, n) => vi.spyOn(slide, 'getBoundingClientRect').mockReturnValue({ left: (n - 2) * 300 } as DOMRect));
-    fireEvent.scroll(row(card));
-    expect(card).toHaveAccessibleName('Director reel'); // still moving
-    await waitFor(() => expect(within(card).getByText(/^3 of 3/)).toBeInTheDocument());
-    expect(players(card)).toHaveLength(1);
+  /** Turns off the browser's "scrolling ended" event, as in older Safari. Gives back the way to restore it. */
+  function withoutScrollEnd() {
+    let owner: object | null = window;
+    while (owner && !Object.hasOwn(owner, 'onscrollend')) owner = Object.getPrototypeOf(owner) as object | null;
+    const was = owner && Object.getOwnPropertyDescriptor(owner, 'onscrollend');
+    if (owner) Reflect.deleteProperty(owner, 'onscrollend');
+    expect('onscrollend' in window).toBe(false);
+    return () => { if (owner && was) Object.defineProperty(owner, 'onscrollend', was); };
+  }
+
+  it.each([['says when scrolling ends', false], ['can’t say so (older Safari)', true]])('a finished swipe plays the reel that came into view, in a browser that %s', async (_, older) => {
+    const restore = older ? withoutScrollEnd() : () => {};
+    if (!older && !('onscrollend' in window)) Object.assign(window, { onscrollend: null });
+    try {
+      const card = await openAt('Director reel');
+      Array.from(row(card).children).forEach((slide, n) => vi.spyOn(slide, 'getBoundingClientRect').mockReturnValue({ left: (n - 2) * 300 } as DOMRect));
+      fireEvent.scroll(row(card));
+      expect(card).toHaveAccessibleName('Director reel'); // still moving
+      if (!older) fireEvent(row(card), new Event('scrollend'));
+      await waitFor(() => expect(within(card).getByText(/^3 of 3/)).toBeInTheDocument());
+      expect(players(card)).toHaveLength(1);
+    } finally { restore(); }
   });
 
   it('with one reel there is nothing to move to', async () => {
