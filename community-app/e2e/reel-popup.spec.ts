@@ -180,6 +180,35 @@ test('a swipe that starts on the player itself, which is another site’s page, 
   await showsReel(page, 2);
 });
 
+test('PROBE touch', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only');
+  const work = await openGallery(page, 5);
+  await work.getByRole('button', { name: 'Play the reel: Reel 1' }).click();
+  const card = await showsReel(page, 1);
+  await page.evaluate(() => {
+    const w = window as unknown as { log: string[] }; w.log = [];
+    const row = document.querySelector('[role=dialog] .snap-x')!;
+    for (const type of ['scroll', 'scrollend']) row.addEventListener(type, () => w.log.push(`${type[6] ? 'E' : 's'}${Math.round(row.scrollLeft)}`));
+    for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) document.addEventListener(type, (e) => w.log.push(`${type}${e.defaultPrevented ? '!' : ''}@${(e.target as Element).tagName}`), { capture: true, passive: true });
+    (window as unknown as { row: Element }).row = row;
+  });
+  const flush = async (name: string) => { await page.waitForTimeout(900); console.log('PROBE', name, await page.evaluate(() => { const w = window as unknown as { log: string[]; row: Element }; const out = `${w.log.join(' ').slice(0, 700)} | at ${w.row.scrollLeft} of ${w.row.clientWidth}`; w.log = []; w.row.scrollLeft = 0; return out; })); await page.waitForTimeout(400); };
+  const box = (await card.locator('iframe').boundingBox())!;
+  const y = box.y + box.height / 2;
+  await touchSwipe(page, box.x + box.width * 0.85, y, -box.width * 0.7);
+  await flush('touch over iframe');
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.synthesizeScrollGesture', { x: box.x + box.width * 0.85, y, xDistance: -box.width * 0.6, yDistance: 0, speed: 600, gestureSourceType: 'touch' });
+  await flush('gesture over iframe');
+  await cdp.send('Input.synthesizeScrollGesture', { x: box.x + box.width * 0.85, y, xDistance: -box.width * 0.6, yDistance: 0, speed: 600, gestureSourceType: 'mouse' });
+  await flush('wheel gesture over iframe');
+  await page.evaluate(() => { document.querySelector<HTMLElement>('[role=dialog] iframe')!.style.pointerEvents = 'none'; });
+  await touchSwipe(page, box.x + box.width * 0.85, y, -box.width * 0.7);
+  await flush('touch over slide, iframe see-through');
+  await cdp.send('Input.synthesizeScrollGesture', { x: box.x + box.width * 0.85, y, xDistance: -box.width * 0.6, yDistance: 0, speed: 600, gestureSourceType: 'touch' });
+  await flush('gesture over slide, iframe see-through');
+});
+
 test('a swipe on the title, and on the page around the card, moves too', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'touch only');
   const work = await openGallery(page, 5);

@@ -233,7 +233,7 @@ describe('swiping to the other reels in the card (Joseph, 2026-12-31)', () => {
   it('a swipe on the title or on the dark page around the card moves too; a short or a downward one doesn’t', async () => {
     const card = await openAt('Director reel');
     const swipe = (on: HTMLElement, x: number, y = 0) => {
-      fireEvent.touchStart(on, { touches: [{ clientX: 200, clientY: 300 }] });
+      fireEvent.touchStart(on, { touches: [{ clientX: 200, clientY: 300 }], changedTouches: [{ clientX: 200, clientY: 300 }] });
       fireEvent.touchEnd(on, { changedTouches: [{ clientX: 200 + x, clientY: 300 + y }] });
     };
     const title = () => within(card).getByRole('heading');
