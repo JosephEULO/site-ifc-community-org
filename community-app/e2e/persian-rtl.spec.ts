@@ -5,6 +5,8 @@
  * Persian only once it is switched on, and picking English turns the page round again.
  * With SHOTS=<dir> it also saves screenshots as persian-<screen>-<width>.png.
  */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const SHOTS = process.env.SHOTS;
@@ -210,10 +212,39 @@ for (const [lang, [words, next]] of Object.entries(LAST_CARD)) {
   });
 }
 
+// Every language, at a closed Samsung Fold (344), a small Android phone (360) and a small iPhone (375): the gold button and Back stay inside the card.
+for (const lang of ['en', 'es', 'fr', 'pt', 'it', 'de', 'zh', 'hi', 'ar', 'ja', 'ko', 'ru', 'vi', 'th', 'tl', 'fa']) {
+  test(`the Kindness Code buttons stay inside the cards on narrow phones (${lang})`, async ({ page }) => {
+    test.skip(test.info().project.name !== 'phone', 'Phone widths only.');
+    const words = JSON.parse(readFileSync(resolve(import.meta.dirname, `../src/locales/${lang}/conduct.json`), 'utf8')).Steps as { back: string; continue: string };
+    await use(page, lang, 'member', true, { code_of_conduct: true, kindness_cards_split: true });
+    await page.goto('/connections');
+    const dialog = page.getByRole('dialog').filter({ has: page.getByTestId('kc-photo') });
+    await expect(dialog).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const button = (name: string) => dialog.getByRole('button', { name, exact: true });
+    for (let i = 0; i < 4; i++) {
+      const gold = i < 3 ? button(words.continue) : dialog.locator('button[type="submit"]');
+      for (const size of [{ width: 344, height: 882 }, { width: 360, height: 800 }, { width: 375, height: 812 }]) {
+        await page.setViewportSize(size);
+        const card = (await dialog.locator('.kc-screen').boundingBox())!;
+        for (const b of i > 0 ? [gold, button(words.back)] : [gold]) {
+          const box = (await b.boundingBox())!;
+          expect(box.x, `card ${i + 1} at ${size.width} px`).toBeGreaterThanOrEqual(card.x + 8);
+          expect(box.x + box.width, `card ${i + 1} at ${size.width} px`).toBeLessThanOrEqual(card.x + card.width - 8);
+        }
+      }
+      if (i < 3) await gold.click();
+    }
+  });
+}
+
 test('the Support Guide page is in Persian, and its safety line keeps 988', async ({ page }) => {
   await use(page, 'fa', 'admin', true, { support_guide: true });
   await page.goto('/support-guide');
   await expect(page.getByRole('heading', { name: 'Audrey، راهنمای پشتیبانی' }).first()).toBeVisible();
+  // The English example in the question box keeps its own reading order.
+  await expect(page.locator('main textarea').first()).toHaveAttribute('placeholder', /^\u2068How do I get my invite\?\u2069$/);
   for (const size of sizes()) {
     await page.setViewportSize(size);
     await settled(page);
