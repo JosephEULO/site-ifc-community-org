@@ -80,7 +80,9 @@ for (const [who, rows] of Object.entries(ROWS)) {
     test(`⋯ sits right beside Share: ${who}, ${lang}`, async ({ page }) => {
       await page.addInitScript((r) => {
         localStorage.setItem('ifc-demo-session', JSON.stringify({ state: { accountId: 'member', joinedMemberId: null }, version: 0 }));
-        localStorage.setItem('ifc-demo-admin-v1', JSON.stringify({ modules: { profile_banner_v2: true, profile_banner_blend: true, badges: true, short_referral_links: true } }));
+        localStorage.setItem('ifc-demo-admin-v1', JSON.stringify({ modules: { profile_banner_v2: true, profile_banner_blend: true, badges: true, onboarding: true, short_referral_links: true } }));
+        // Every member may invite friends, so your own row has its gold button.
+        localStorage.setItem('ifc-demo-billing-v1', JSON.stringify({ settings: { graceDays: 7, referralLinksFor: 'everyone', referralRewardKind: 'credit', referralRewardCents: 999, referralWindowDays: 30 } }));
         localStorage.setItem('ifc-demo-connections-v1', JSON.stringify({ rows: r, sends: [] }));
         // Amara takes messages from everyone, so a stranger's row has all its buttons: the widest it gets.
         localStorage.setItem('ifc-demo-settings-v1', JSON.stringify({ state: { byMember: { 'm-amara': { privacy: { whoCanMessage: 'everyone' } } } }, version: 0 }));
@@ -89,8 +91,8 @@ for (const [who, rows] of Object.entries(ROWS)) {
       const row = page.locator('[data-banner-actions]');
       const menu = row.locator('button[aria-haspopup="menu"]');
       await expect(menu).toBeVisible();
-      // Everyone else's row has two buttons or a label before Share and ⋯ (Connect, Pending, Accept or Connected; Message).
-      if (who !== 'your own') await expect(row.locator('button', { hasText: 'Amara Lin' })).toBeVisible();
+      // Wait for the whole row: Invite friends on your own; Connect, Pending, Accept or Connected, then Message, on theirs.
+      await expect(row.locator('button', { hasText: who === 'your own' ? 'Invite friends' : 'Amara Lin' })).toBeVisible();
       await page.evaluate(async (code) => {
         const path = '/src/core/i18n/index.ts';
         const { showLanguage } = await import(/* @vite-ignore */ path) as { showLanguage(c: string): Promise<string> };

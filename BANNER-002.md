@@ -17,4 +17,9 @@ Owner's ask, Dec 31, 2026: the round ⋯ should always be next to the Share butt
 
 ## VERIFICATION-LOG supplement
 
-- [2026-12-31T04:03:00-05:00 | Claude Duet | BANNER-002 | builder's own checks, not an independent review] The tests were saved first, without the fix (29bcf06a), and run on GitHub to see them fail. Row widths above were measured with the site's own font files.
+- [2026-12-31T04:03:00-05:00 | Claude Duet | BANNER-002 | builder's own checks, not an independent review] The tests were saved first, without the fix (29bcf06a); that run (52935744462) stopped at the three new screen tests, before the browser tests. Row widths above were measured with the site's own font files.
+- [2026-12-31T04:42:00-05:00 | Claude Duet | BANNER-002 | builder's own checks, not an independent review]
+  - **Without the fix** (branch `agent/claude-duet/banner-002-browser-test-without-fix`, 157e6c8f, only for this check and not for merging; run 52937355811): 30 of the new browser tests fail on the ⋯ being 40 or 54 px lower than the button beside it: a stranger and a request sent in all four languages, the other two kinds in Spanish, French and Portuguese on a computer, and every kind but your own on a phone. The four tests of your own banner on a phone also failed, for a reason of their own: the sample member had no Invite friends button.
+  - **With the fix** (7604c15c, run 52937353175): types pass; 3,035 app tests passed, 17 skipped, 0 failed. Browser: 307 passed, 9 failed. Five are the ones main has too (member-levels-editor at 390 px, pilot-hq on computer and phone, kindness-cards-split, kindness-code-v2). The other four are those same tests of your own banner on a phone.
+  - The next commit gives the sample member the Invite friends button. Its full run is named in pull request #227.
+  - Not checked: the live site signed in, a real phone or foldable, and a native speaker's eye on the longer labels.
