@@ -530,6 +530,10 @@
       "label": "IndieMDb サイト",
       "description": "映画データベース IndieMDb です。初期状態はオンです。まだデータサービスに接続していないため、接続するまでこのスイッチは効果がありません。接続後にオフにすると、そのサイトからのアクセスをすべて拒否します。"
     },
+    "app_actors_studio": {
+      "label": "Actors Studio アプリ",
+      "description": "Actors Studio（actorsstudio.theindiefilmcollective.org）は俳優のためのアプリで、最初のツールは Line Learner です。Studio サイトとも、Actors’ Studio ルームとも別のものです。オンの場合：メンバーはコミュニティのアカウントでログインできます。オフの場合：データサービスはこのアプリからのアクセスをすべて拒否します。何も削除されません。最初はオフです。"
+    },
     "front_site": {
       "label": "公開サイトのパネル",
       "description": "管理 › 公開サイト です。公開サイト（www.theindiefilmcollective.org）の「Our purpose」から「Join」まで、各セクションのスイッチがあります。オフにするとパネルだけが非表示になり、公開サイトは最後に保存した設定のままです。初期状態はオンです。"

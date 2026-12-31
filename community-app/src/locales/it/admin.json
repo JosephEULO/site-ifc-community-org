@@ -564,6 +564,10 @@
       "label": "Sito IndieMDb",
       "description": "Il database di film IndieMDb. Attivato per impostazione predefinita. Non chiama ancora il servizio dati, quindi per ora questo interruttore non ha effetto; quando lo farà, se disattivato verrà rifiutata ogni chiamata da quel sito."
     },
+    "app_actors_studio": {
+      "label": "App Actors Studio",
+      "description": "Actors Studio (actorsstudio.theindiefilmcollective.org) è un’app per attori; Line Learner è il suo primo strumento. È separata dal sito Studio e dalla Stanza Actors’ Studio. Se attivata, i membri possono accedervi con il loro account della community. Se disattivata: il servizio dati rifiuta ogni chiamata da quell’app; non viene eliminato nulla. All’inizio è disattivata."
+    },
     "front_site": {
       "label": "Pannello del sito pubblico",
       "description": "Admin, Sito pubblico: un interruttore per ogni sezione del sito pubblico (www.theindiefilmcollective.org), da Our purpose a Join. Se lo disattivi si nasconde solo il pannello; il sito pubblico conserva le ultime scelte salvate. Inizialmente attivato."

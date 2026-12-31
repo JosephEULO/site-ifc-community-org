@@ -530,6 +530,10 @@
       "label": "IndieMDb 사이트",
       "description": "IndieMDb 영화 데이터베이스예요. 기본으로 켜져 있어요. 아직 데이터 서비스를 이용하지 않아서 그때까지는 이 스위치가 적용되지 않아요. 이용하기 시작하면 끌 때 그 사이트의 모든 요청을 거부해요."
     },
+    "app_actors_studio": {
+      "label": "Actors Studio 앱",
+      "description": "Actors Studio(actorsstudio.theindiefilmcollective.org)는 배우를 위한 앱이고, 첫 번째 도구는 Line Learner예요. Studio 사이트나 Actors’ Studio 룸과는 별개예요. 켜면: 멤버가 커뮤니티 계정으로 로그인할 수 있어요. 끄면: 데이터 서비스가 이 앱의 모든 요청을 거부해요. 삭제되는 것은 없어요. 처음에는 꺼져 있어요."
+    },
     "front_site": {
       "label": "프런트 사이트 패널",
       "description": "관리자 › 프런트 사이트에서 공개 프런트 사이트(www.theindiefilmcollective.org)의 ‘우리의 목적’부터 ‘가입’까지 섹션마다 스위치를 제공해요. 끄면 패널만 숨겨지고 프런트 사이트는 마지막으로 저장한 설정을 유지해요. 처음에는 켜져 있어요."

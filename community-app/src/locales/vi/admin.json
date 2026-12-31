@@ -530,6 +530,10 @@
       "label": "Trang IndieMDb",
       "description": "Cơ sở dữ liệu phim IndieMDb. Mặc định bật. Trang này chưa gọi đến dịch vụ dữ liệu, nên công tắc chưa có tác dụng cho đến khi có kết nối; khi đó, tắt sẽ từ chối mọi yêu cầu từ trang đó."
     },
+    "app_actors_studio": {
+      "label": "Ứng dụng Actors Studio",
+      "description": "Actors Studio (actorsstudio.theindiefilmcollective.org) là ứng dụng dành cho diễn viên; Line Learner là công cụ đầu tiên. Ứng dụng này tách biệt với trang Studio và Phòng Actors’ Studio. Khi bật: thành viên có thể đăng nhập bằng tài khoản cộng đồng. Khi tắt: dịch vụ dữ liệu từ chối mọi yêu cầu từ ứng dụng; không có gì bị xóa. Ban đầu tắt."
+    },
     "front_site": {
       "label": "Bảng Trang giới thiệu",
       "description": "Quản trị, Trang giới thiệu: một công tắc cho từng phần của trang giới thiệu công khai (www.theindiefilmcollective.org), từ Our purpose đến Join. Khi tắt, chỉ bảng này bị ẩn; trang giới thiệu giữ các lựa chọn đã lưu gần nhất. Mặc định bật."
