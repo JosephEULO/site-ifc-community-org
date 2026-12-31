@@ -19,9 +19,28 @@ Email 0 (the website's sign-up confirmation) and email 1 (the invite, with its o
 are not here and are not changed. The plan's email B ("new level") is split in two, as the plan asked: B is a Pilot
 points step (a month of Collective+), D is a community level (recognition only).
 
-**Nothing here sends an email.** There is no send route, approving words only records that they are approved, and no
-job reads them. Sending is a later step; it must use `approvedBetaWording()` so an email with no approved version never
-goes.
+**Saving and approving send nothing.** The one way any of these emails goes out is the Send panel of email 7, "The
+pilot begins" (worker/send.js, owner Dec 30, 2026: "Build sending for it"), behind its own switch, `beta_email_send`
+(modules/beta_email_send, off to start):
+
+- Only email 7, and only its latest **approved** version, which the press names. Never the proposed words or a draft.
+- Only **Founding Members** (joined before midnight in New York on Jan 1, 2027, or granted by hand, not revoked), not
+  deleted, AI, demo or trashed accounts, not suspended or hibernated (by the Super Admin or for inactivity), with an address, and not anyone who unsubscribed or
+  reported one of our emails as spam (email_events). The panel counts who is left out. Checked again by the outbox when
+  each email's turn comes.
+- **Unsubscribe:** each email has an unsubscribe line in its footer and a one-click List-Unsubscribe header to
+  `/m/beta-emails/unsubscribe?t=<signed token>` on this data service (PUBLIC_URL; without it nothing can be sent). The
+  page asks first; its button or a mail app's one-click records an "unsubscribed" event (series 7), which every later
+  send of ours skips. The email is tagged series-7, so Brevo reports spam for it to email tracking. The link answers 404
+  while Pilot emails is off, so keep it on while these emails are out.
+- **Once each:** the emails go into the site's email outbox (`email_outbox`, template `module_email`, key `beta:7`,
+  src/moduleEmail.js); anyone with one waiting or sent is passed by, also when Send is pressed twice at once.
+- **Only when the Super Admin presses Send** (not in View as) and then "Yes, send now". The press names the approved
+  version and the number of people the panel showed; if either changed, nothing is queued.
+- The outbox sends them a few a minute, after the site's other emails, from the community address. It keeps 100 of the
+  day's Brevo emails (sign-in codes included in the count) for sign-in codes, as the member notice emails do: past that,
+  the rest go through a backup sender (Resend or Cloudflare) if one is set up, otherwise they wait for the next day. Switching `beta_email_send`, `beta_emails` or Onboarding off cancels every
+  one still waiting when its turn comes. Audited with counts only.
 
 ## Switch and level
 
@@ -54,7 +73,8 @@ restore is audited with ids, versions and field names, never the words.
 
 ## With everything off
 
-Nothing: every route answers 404, the page isn't mounted, no table is read, and nothing is ever sent.
+Nothing: every route answers 404, the page isn't mounted, no table is read, and nothing is ever sent. With beta_emails on
+and beta_email_send off, the page works as drafts only: the send routes answer 404 and the Send panel isn't shown.
 
 ## Protocol
 

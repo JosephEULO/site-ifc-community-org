@@ -31,3 +31,15 @@ export { fileBugFromText } from './modules/feedback.js';
 // branded layout, signature and footer as every other email. Drawing only: nothing here sends.
 export { brandedEmail, emailSignature, trimSlash, DEFAULT_SIGNATURE } from './emailLayout.js';
 export { httpsUrl, signatureAreaOptions } from './emailSignatureArea.js';
+
+// Emails a kit module draws itself (src/moduleEmail.js): queued in the site's email outbox, sent like any other, and only
+// while the switches they name are on; `once` keeps a person from getting the same one twice. First used by beta_email_send.
+export { queueModuleEmails, moduleEmailCounts, moduleEmailRecipients } from './moduleEmail.js';
+export { isFoundingMember } from './modules/foundingMember.js';
+// Who no longer wants our emails (unsubscribed or marked one as spam), and recording an unsubscribe from a module's own
+// one-click link, so every later send skips that address (src/modules/emailTracking.js).
+export { optedOutAddresses, recordUnsubscribe } from './modules/emailTracking.js';
+export { stillWanted } from './moduleEmail.js';
+// Rewards engine (beta_rewards, REWARDS-001) for the Pilot desk (modules/beta_admin): the Tester of the Phase month and
+// the months waiting for approval. Approve, decline and reverse stay at /admin/builder/rewards/:id (builder.js, betaRewards.js).
+export { betaRewardsOn, giveTesterOfPhase, withdrawTesterOfPhase, pendingRewards, phaseTesters } from './modules/betaRewards.js';

@@ -2,22 +2,24 @@
 // src/core/modules/kit.sync.test.ts fails when this file and the manifests differ. Samples are never listed.
 // Each module's ui/index.ts lists its pages; the screens themselves load only when a page is opened.
 import type { ModuleUi } from './kitTypes';
-import { ui as ui0 } from '../../../modules/beta_emails/ui';
-import { ui as ui1 } from '../../../modules/beta_hq/ui';
-import { ui as ui2 } from '../../../modules/beta_leaderboard/ui';
-import { ui as ui3 } from '../../../modules/beta_leaderboard_cheers/ui';
-import { ui as ui4 } from '../../../modules/beta_page/ui';
-import { ui as ui5 } from '../../../modules/beta_to_test/ui';
-import { ui as ui6 } from '../../../modules/changelog/ui';
-import { ui as ui7 } from '../../../modules/changelog_comments/ui';
+import { ui as ui0 } from '../../../modules/beta_admin/ui';
+import { ui as ui1 } from '../../../modules/beta_emails/ui';
+import { ui as ui2 } from '../../../modules/beta_hq/ui';
+import { ui as ui3 } from '../../../modules/beta_leaderboard/ui';
+import { ui as ui4 } from '../../../modules/beta_leaderboard_cheers/ui';
+import { ui as ui5 } from '../../../modules/beta_page/ui';
+import { ui as ui6 } from '../../../modules/beta_to_test/ui';
+import { ui as ui7 } from '../../../modules/changelog/ui';
+import { ui as ui8 } from '../../../modules/changelog_comments/ui';
 
 export const MODULE_UI: readonly { id: string; ui: ModuleUi }[] = [
-  { id: "beta_emails", ui: ui0 },
-  { id: "beta_hq", ui: ui1 },
-  { id: "beta_leaderboard", ui: ui2 },
-  { id: "beta_leaderboard_cheers", ui: ui3 },
-  { id: "beta_page", ui: ui4 },
-  { id: "beta_to_test", ui: ui5 },
-  { id: "changelog", ui: ui6 },
-  { id: "changelog_comments", ui: ui7 },
+  { id: "beta_admin", ui: ui0 },
+  { id: "beta_emails", ui: ui1 },
+  { id: "beta_hq", ui: ui2 },
+  { id: "beta_leaderboard", ui: ui3 },
+  { id: "beta_leaderboard_cheers", ui: ui4 },
+  { id: "beta_page", ui: ui5 },
+  { id: "beta_to_test", ui: ui6 },
+  { id: "changelog", ui: ui7 },
+  { id: "changelog_comments", ui: ui8 },
 ];
