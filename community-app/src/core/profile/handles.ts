@@ -46,6 +46,17 @@ export function handleFormatError(handle: string): string | null {
   return null;
 }
 
+/** An old handle still opens the profile (and stays reserved) for this long after a change. */
+export const HANDLE_HOLD_DAYS = 90;
+
+/** What a member may do with their handle right now (handle_choice, FOUNDER-001). */
+export interface HandleRules {
+  /** Choose it in the setup steps: once, while the setup is unfinished and the handle has never changed. */
+  choose: boolean;
+  /** Their one early change inside the 30 days is still there. */
+  earlyFix: boolean;
+}
+
 /** When a member may next change their handle, or null if they can change it now. */
 export function nextHandleChange(changedAt: string | undefined, now: Date = new Date()): Date | null {
   if (!changedAt) return null;

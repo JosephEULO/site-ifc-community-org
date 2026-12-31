@@ -57,7 +57,7 @@
     "paidLabel": "{{space}} is for paid members and up: see membership",
     "tierUp": "{{tier}} and up · Upgrade",
     "paid": "Paid members · Upgrade",
-    "joinCollective": "Join the Collective"
+    "joinCollective": "Request an invite"
   },
   "InvitePage": {
     "brokenTitle": "This invite link doesn’t work",
@@ -73,7 +73,7 @@
     "labExplainer": "This link opens the Lab application, marked “invited by {{name}}”. It doesn’t open the Lab by itself: Joseph reads and decides every application personally.",
     "labSignedOut": "You apply with a free Collective profile. Join (or sign in), then come back to this link.",
     "previewHint": "In this preview, pick an account from the top right, then come back here.",
-    "joinCollective": "Join the Collective",
+    "joinCollective": "Request an invite",
     "signIn": "Sign in",
     "alreadyLab": "You’re already a Lab member.",
     "goToLab": "Go to the Lab",

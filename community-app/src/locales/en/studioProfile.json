@@ -40,11 +40,10 @@
     "featuredWork": "Featured Work",
     "addReel": "Add a reel from YouTube or Vimeo and it plays here.",
     "viewAllWork": "View all work",
-    "prevReel": "Previous reel",
     "untitled": "Untitled reel",
     "sample": "Sample reel. Add a YouTube or Vimeo link to play it here.",
-    "nextReel": "Next reel",
-    "reelN": "Reel {{n}}: {{title}}",
+    "addSecond": "Add a second video",
+    "reelPage": "Videos, page {{n}} of {{total}}",
     "closed": "Closed",
     "owner": "Owner",
     "viewAllProjects": "View all projects",
@@ -91,7 +90,7 @@
     "title": "Sign in to see the full profile",
     "body": "{{name}} shares their profile with Collective members: their bio, portfolio and posts. Membership is free.",
     "signIn": "Sign in",
-    "join": "Join the Collective, free"
+    "join": "Request an invite"
   },
   "Arrange": {
     "open": "Arrange cards",

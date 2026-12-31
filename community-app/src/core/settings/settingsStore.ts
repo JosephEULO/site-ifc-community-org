@@ -25,6 +25,8 @@ export interface MemberSettings {
     live: boolean;
     /** Email summary of what you missed. */
     digest: 'daily' | 'weekly' | 'off';
+    /** Email me when someone reaches out while I'm away (member_notice_emails, NOTICE-001). Used only while that switch is on. */
+    reachedOut: 'all' | 'no_likes' | 'off';
   };
   privacy: {
     profileVisibleTo: 'everyone' | 'members';
@@ -34,6 +36,8 @@ export interface MemberSettings {
     /** The green dot on your picture while you're here (milestone 8). */
     showOnline: boolean;
   };
+  /** The round chat button (chat_icon_setting, FOUNDER-001): on every page, or only in Messages. */
+  chat: { iconOnlyInMessages: boolean };
   /**
    * What the AI Community Guide may do with me (milestone 9b). On for everyone (Joey, 2026-11-15: members can't turn
    * it off; only the Super Admin's site-wide switch can). Email stops only through the unsubscribe link in a guide email.
@@ -49,8 +53,9 @@ export interface MemberSettings {
 export const DEFAULT_SETTINGS: MemberSettings = {
   theme: 'dark',
   accent: DEFAULT_ACCENT,
-  notifications: { mentions: true, comments: true, events: true, spaceActivity: false, messages: true, live: true, digest: 'weekly' },
+  notifications: { mentions: true, comments: true, events: true, spaceActivity: false, messages: true, live: true, digest: 'weekly', reachedOut: 'all' },
   privacy: { profileVisibleTo: 'members', whoCanTag: 'everyone', whoCanMessage: 'shared', showLocation: true, showOnline: true },
+  chat: { iconOnlyInMessages: false },
   guide: { mention: true, introduce: true, message: true, email: true },
 };
 
@@ -88,15 +93,24 @@ export function settingsFor(byMember: Record<string, MemberSettings>, memberKey:
     accent: isAccent(saved.accent) ? saved.accent : DEFAULT_ACCENT,
     notifications: { ...DEFAULT_SETTINGS.notifications, ...saved.notifications },
     privacy: { ...DEFAULT_SETTINGS.privacy, ...saved.privacy },
+    chat: { ...DEFAULT_SETTINGS.chat, ...saved.chat },
     guide: { ...DEFAULT_SETTINGS.guide, email: saved.guide?.email ?? true },
   };
 }
+
+/**
+ * The account's choices the app reads from this browser on every page: theme and accent, the online dot, and the chat
+ * button. Copied here when the account loads and after each save, so they follow the member from device to device.
+ */
+export const followAccount = (account: MemberSettings) => (s: MemberSettings): MemberSettings => ({
+  ...s, theme: account.theme, accent: account.accent, privacy: { ...s.privacy, showOnline: account.privacy.showOnline }, chat: account.chat,
+});
 
 /** The key settings are saved under: the member's id, or "visitor". */
 export const settingsKey = (memberId: string | null | undefined) => memberId ?? VISITOR_KEY;
 
 const SETTING_CHOICES = {
-  theme: ['dark', 'light', 'system'], digest: ['daily', 'weekly', 'off'], profileVisibleTo: ['everyone', 'members'], audience: ['everyone', 'shared', 'nobody'],
+  theme: ['dark', 'light', 'system'], digest: ['daily', 'weekly', 'off'], reachedOut: ['all', 'no_likes', 'off'], profileVisibleTo: ['everyone', 'members'], audience: ['everyone', 'shared', 'nobody'],
 } as const;
 
 /** Problems with a settings value, matching the database's checks on account_settings (supabase/migrations/20261112100700_accounts.sql). */
@@ -105,9 +119,9 @@ export function settingsProblems(s: MemberSettings): string[] {
   const n = s.notifications;
   const p = s.privacy;
   const g = s.guide ?? DEFAULT_SETTINGS.guide;
-  const bools = [n.mentions, n.comments, n.events, n.spaceActivity, n.messages, n.live ?? true, p.showLocation, p.showOnline, g.mention, g.introduce, g.message, g.email]
+  const bools = [n.mentions, n.comments, n.events, n.spaceActivity, n.messages, n.live ?? true, p.showLocation, p.showOnline, s.chat?.iconOnlyInMessages ?? false, g.mention, g.introduce, g.message, g.email]
     .every((b) => typeof b === 'boolean');
-  return ok(SETTING_CHOICES.theme, s.theme) && isAccent(s.accent ?? DEFAULT_ACCENT) && ok(SETTING_CHOICES.digest, n.digest) && ok(SETTING_CHOICES.profileVisibleTo, p.profileVisibleTo)
+  return ok(SETTING_CHOICES.theme, s.theme) && isAccent(s.accent ?? DEFAULT_ACCENT) && ok(SETTING_CHOICES.digest, n.digest) && ok(SETTING_CHOICES.reachedOut, n.reachedOut ?? 'all') && ok(SETTING_CHOICES.profileVisibleTo, p.profileVisibleTo)
     && ok(SETTING_CHOICES.audience, p.whoCanTag) && ok(SETTING_CHOICES.audience, p.whoCanMessage) && bools
     ? [] : [t('core:Settings.cantSave')];
 }

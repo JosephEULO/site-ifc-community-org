@@ -11,7 +11,7 @@ import { emailInsightsOn } from './emailInsights.js';
 import { SERIES } from './emailTracking.js';
 import { renderInviteEmail, siteUrl } from './senders.js';
 import { emailSignature } from '../emailLayout.js';
-import { wordingVersion } from './emailWording.js';
+import { wordingLinks, wordingVersion } from './emailWording.js';
 import { inertLinks } from './emailSendControls.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -23,8 +23,8 @@ export async function drawCopy(env, row) {
   let wording = null;
   if (row.wording_id) wording = (await wordingVersion(env, row.series, row.wording_id)) ?? null;
   const v2 = row.layout === 'v2';
-  const e = renderInviteEmail(String(row.first_name ?? ''), COPY_JOIN_LINK, { v2, siteUrl: siteUrl(env), signature: v2 ? await emailSignature(env) : undefined, wording: wording?.id ? wording : null });
-  return { subject: e.subject, html: inertLinks(e.html), text: String(e.text).replace(/https?:\/\/\S+/g, '[link turned off in the copy]') };
+  const e = renderInviteEmail(String(row.first_name ?? ''), COPY_JOIN_LINK, { v2, siteUrl: siteUrl(env), signature: v2 ? await emailSignature(env) : undefined, wording: wording?.id ? wording : null, links: wordingLinks(env), at: row.sent_at });
+  return { subject: e.subject, html: inertLinks(e.html), text: String(e.text).replace(/https?:\/\/[^\s)]+/g, '[link turned off in the copy]') };
 }
 
 async function sentCopy({ env, actor, request }) {

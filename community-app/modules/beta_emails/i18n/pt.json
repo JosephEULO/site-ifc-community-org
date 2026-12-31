@@ -1,0 +1,91 @@
+{
+  "module": {
+    "label": "E-mails do piloto",
+    "description": "Admin › E-mails do piloto, só para o Super Admin: os e-mails do programa piloto como rascunhos para ler, editar e aprovar. A série dos Fundadores (2 a 7), os e-mails de pontos, etapas, contas inativas e níveis da comunidade (A a D), a série dos Membros do piloto (B0 a B7) e os inícios de fase (P2 a P4), cada um com palavras propostas, uma prévia no layout real com números inventados e todos os links desligados, um histórico de rascunhos e restaurar. Aprovar palavras não envia nada. Só o e-mail 7 pode ser enviado, pelo seu próprio painel Enviar, e só enquanto Enviar e-mails do piloto também estiver ligado. Os membros não veem nada. Precisa de Onboarding ligado. Começa desligado."
+  },
+  "screen": {
+    "title": "E-mails do piloto",
+    "intro": "Cada e-mail do programa piloto, como rascunho para você ler, mudar e aprovar. A prévia usa números inventados (Alex, 85 pontos) e todos os links nela estão desativados.",
+    "nothingSends": "Salvar e aprovar palavras não envia nada. Só o e-mail 7 pode ser enviado, pelo painel Enviar, e só enquanto o envio estiver ligado."
+  },
+  "notFound": "Não encontrado",
+  "loading": "Carregando…",
+  "loadFailed": "Não foi possível carregar. Tente de novo em instantes.",
+  "group": {
+    "founding": "Membros Fundadores",
+    "triggered": "Quando algo acontece (os dois grupos)",
+    "pilot": "Membros Pilot (cadastro a partir de 1º de janeiro)",
+    "phase": "Inícios de fase (todos no piloto)"
+  },
+  "sentByWebsite": "enviado pelo site principal",
+  "status": {
+    "proposed": "Palavras propostas, ainda não aprovadas",
+    "draft": "Rascunho {{draft}} aguardando, ainda não aprovado",
+    "approved": "Aprovado (versão {{approved}})",
+    "approved_draft_waiting": "Aprovado (versão {{approved}}), rascunho {{draft}} aguardando"
+  },
+  "open": "Abrir",
+  "close": "Fechar",
+  "missingLinks": "Estas palavras usam um link do WhatsApp cujo endereço ainda não está configurado no serviço de dados. Isso só importa quando este e-mail puder ser enviado.",
+  "preview": {
+    "title": "Prévia",
+    "note": "Mostrado: o rascunho aguardando, senão as palavras aprovadas, senão as propostas. Escolha outra no histórico abaixo.",
+    "failed": "Não foi possível desenhar a prévia.",
+    "frame": "Prévia de {{email}}",
+    "plainText": "Versão em texto simples"
+  },
+  "subject": "Assunto",
+  "approveProposed": "Aprovar estas palavras",
+  "approveDraft": "Aprovar o rascunho {{version}}",
+  "approveNote": "Aprovar não envia nada.",
+  "approved": "Aprovado. Nada foi enviado.",
+  "edit": {
+    "title": "Mudar as palavras",
+    "locked": "Só as palavras mudam. O layout, a página do botão, a assinatura, o rodapé e a linha de descadastro ficam como estão.",
+    "save": "Salvar como rascunho",
+    "noChanges": "Nenhuma mudança ainda.",
+    "saveNote": "Salvar cria um novo rascunho. Nada é aprovado nem enviado.",
+    "canUse": "Pode usar",
+    "count": "{{used}} de {{max}}"
+  },
+  "saved": "Rascunho salvo. Nada foi enviado.",
+  "restored": "Restaurado como novo rascunho.",
+  "field": {
+    "subject": "Assunto",
+    "heading": "Título (uma *palavra* entre estrelas fica dourada)",
+    "greeting": "Saudação",
+    "body": "Corpo (1. um passo, - um marcador, *uma linha* um subtítulo)",
+    "button": "Palavras do botão",
+    "small": "Letras miúdas"
+  },
+  "history": {
+    "title": "Histórico",
+    "version": "Versão {{version}}",
+    "approved": "aprovada",
+    "draft": "rascunho",
+    "earlier": "anterior",
+    "savedBy": "Salvo por {{name}}, {{at}}",
+    "approvedBy": "Aprovado por {{name}}, {{at}}",
+    "someone": "alguém",
+    "show": "Mostrar",
+    "restore": "Restaurar",
+    "proposed": "Palavras propostas",
+    "proposedNote": "As palavras com que este e-mail começou."
+  },
+  "send": {
+    "title": "Enviar",
+    "who": "Membros Fundadores agora: {{count}}.",
+    "counts": "Esperando para sair: {{waiting}} · Enviados: {{sent}} · Não saíram: {{notSent}}",
+    "approveFirst": "Aprove as palavras primeiro. Só as palavras aprovadas podem ser enviadas.",
+    "nobodyLeft": "Todo Membro Fundador já tem este e-mail esperando ou enviado.",
+    "button": "Enviar para {{count}} Membros Fundadores",
+    "note": "Você vai confirmar mais uma vez antes de qualquer coisa sair.",
+    "confirmLabel": "Confirmar o envio",
+    "confirm": "Enviar a versão {{version}} para {{count}} Membros Fundadores agora? Depois que sai, não dá para desfazer.",
+    "yes": "Sim, enviar agora",
+    "cancel": "Cancelar",
+    "done": "{{count}} e-mails estão a caminho. O site envia alguns por minuto e guarda 100 dos e-mails do Brevo de hoje para os códigos de entrada. Depois disso, o resto sai pelo remetente reserva se houver um, senão amanhã.",
+    "leftOut": "Ficaram de fora: {{optedOut}} que cancelaram a inscrição ou marcaram um dos nossos e-mails como spam, e {{other}} contas suspensas, em pausa, de demonstração ou removidas.",
+    "noUnsubscribe": "O link para cancelar a inscrição ainda não pode ser criado (o endereço deste serviço, PUBLIC_URL, ou a sua chave de assinatura, AUTH_SECRET, não está definido), então não pode ser enviado."
+  }
+}

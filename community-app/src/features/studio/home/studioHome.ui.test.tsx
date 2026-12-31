@@ -41,10 +41,17 @@ describe('Studio Home (Joey’s mockup, 2026-11-15)', () => {
     useSession.setState({ accountId: 'visitor' });
     renderHome();
     expect(await screen.findByRole('heading', { level: 1, name: 'A home for independent storytellers.' }, W)).toBeInTheDocument();
-    expect(hrefOf(screen.getByRole('link', { name: 'Join the Collective, free' }))).toBe('/join');
+    for (const link of screen.getAllByRole('link', { name: 'Request an invite' })) expect(hrefOf(link)).toBe('/join');
     expect(hrefOf(screen.getByRole('link', { name: 'Meet the community' }))).toBe('/members');
     expect(screen.queryByRole('button', { name: 'Share an Update' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /share a thought/i })).not.toBeInTheDocument();
+  });
+
+  it('shows Getting started with its three steps, unless the Super Admin hid it (moved from Discover, Dec 23, 2026)', async () => {
+    useSession.setState({ accountId: 'member' });
+    renderHome();
+    const start = await screen.findByRole('region', { name: 'Getting started' }, W);
+    expect(within(start).getAllByRole('link').map(hrefOf)).toEqual(['/members/maya-okafor', '/spaces', '/events']);
   });
 
   it('links the five tiles to their sections', async () => {

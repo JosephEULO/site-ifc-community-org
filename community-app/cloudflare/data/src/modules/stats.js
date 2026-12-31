@@ -9,6 +9,8 @@ import { anyone, superAdmin } from '../policies.js';
 import { json, nowIso } from '../http.js';
 import { demoOn, fromRow, rolesOf, PROFILE_COLUMNS } from '../profiles.js';
 import { memberActionsOn } from './memberActions.js';
+import { placeText } from './overview.js';
+import { COUNTRY_NAMES } from '../rules/places.js';
 
 const STATES = new Set(['AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'DC', 'FL', 'GA', 'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD', 'MA', 'MI',
   'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ', 'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV',
@@ -33,11 +35,27 @@ export async function demoCounts(env) {
   return s?.count_in_stats === 1;
 }
 
+const COUNTRY_CODES = new Map([...Object.entries(COUNTRY_NAMES).map(([code, name]) => [name.toUpperCase(), code]), ['UK', 'GB']]);
+
+/**
+ * People who signed up on the website and have no account yet (owner, Dec 23, 2026: "You can use the stats from those who
+ * signed up"). Anyone with an account, past or present, is counted by it alone, never twice.
+ */
+async function waitingSignups(env) {
+  const { results } = await env.DB.prepare(`select o.country, o.state from onboarding_signups o where o.archived_at is null and o.profile_id is null
+    and o.status <> 'joined' and not exists (select 1 from profiles p where lower(p.email) = o.email)`).all();
+  return results.map((o) => {
+    const country = String(o.country ?? '').trim().toUpperCase();
+    const place = country === 'US' || US.has(country) ? placeText(`x, ${o.state ?? ''}`) : null;
+    return { state: place?.region || null, country: place ? 'US' : country || null };
+  });
+}
+
 /** public.community_stats (for everyone) */
 async function communityStats({ env }) {
   const d = (await demoCounts(env)) ? 1 : 0;
   const now = nowIso();
-  const [people, projects, upcoming, events, settings] = await Promise.all([
+  const [people, projects, upcoming, events, settings, signups] = await Promise.all([
     env.DB.prepare(`select location from profiles p where p.deleted_at is null and p.trashed_at is null
       and (coalesce(p.is_ai, 0) = 0 or p.is_demo = 1) and (p.is_demo = 0 or ?1 = 1)`).bind(d).all(),
     env.DB.prepare('select count(*) as n from projects x where x.trashed_at is null and (x.is_demo = 0 or ?1 = 1)').bind(d).first(),
@@ -46,11 +64,16 @@ async function communityStats({ env }) {
     env.DB.prepare(`select count(*) as n from events e where e.trashed_at is null and e.status <> 'cancelled' and e.approval = 'approved'
       and (e.is_demo = 0 or ?1 = 1)`).bind(d).first(),
     env.DB.prepare('select stats_min from directory_settings where id = 1').first(),
+    waitingSignups(env),
   ]);
-  const places = people.results.map((p) => locationPlace(p.location));
-  const distinct = (k) => new Set(places.map((p) => p[k]).filter((x) => x !== null)).size;
+  const places = [...people.results.map((p) => {
+    const { state, country } = locationPlace(p.location);
+    return { state: state && placeText(`x, ${state === 'LA' ? 'Louisiana' : state}`).region, country };
+  }), ...signups];
+  // A country typed as a name ("Canada") and one picked as a code ("CA") are the same country.
+  const distinct = (k) => new Set(places.map((p) => (k === 'country' ? COUNTRY_CODES.get(p[k]) ?? p[k] : p[k])).filter((x) => x !== null)).size;
   return json({
-    members: people.results.length,
+    members: people.results.length + signups.length,
     projects: projects?.n ?? 0,
     upcomingEvents: upcoming?.n ?? 0,
     events: events?.n ?? 0,

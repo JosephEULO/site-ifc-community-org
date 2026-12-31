@@ -91,12 +91,14 @@ export async function checkModules({ dir = MODULES_DIR, catalog, imports = true 
     owner.set(t, m.id);
   }
   const numbers = new Map(); // number -> file
+  // Checking a made-up modules/ folder (tests) still reads the real migrations folder, so the real
+  // modules' copies there are theirs, not unowned site files.
+  const realCopies = dir === MODULES_DIR ? new Set()
+    : new Set(readManifests(MODULES_DIR).manifests.filter((m) => !m.sample).flatMap((m) => filesIn(m.folder, 'migrations', MODULES_DIR)));
   for (const f of readdirSync(join(DATA, 'migrations')).filter((x) => x.endsWith('.sql'))) {
     const n = Number(f.slice(0, 4));
     const copyOf = manifests.find((m) => !m.sample && filesIn(m.folder, 'migrations', dir).includes(f));
-    if (copyOf) { kitCopies.add(f); continue; }
-    // A made-up modules/ folder (the kit's own tests) doesn't hold the real modules, so their copies aren't its business.
-    if (n >= 100 && dir !== MODULES_DIR) { kitCopies.add(f); continue; }
+    if (copyOf || realCopies.has(f)) { kitCopies.add(f); continue; }
     if (n >= 100) problems.push(`cloudflare/data/migrations/${f}: numbers from 0100 belong to modules; this file has no module (add it to its module's migrations/ folder)`);
     if (numbers.has(n)) problems.push(`migration number ${f.slice(0, 4)} is used twice (${numbers.get(n)} and ${f})`);
     numbers.set(n, f);

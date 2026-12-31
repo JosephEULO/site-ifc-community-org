@@ -46,14 +46,14 @@
     "chapters": "Antennes",
     "crews": "indie crews",
     "ideas": "Proposer une fonctionnalité",
-    "feedback": "Retours"
+    "feedback": "Retours",
+    "near-me": "Près de moi"
   },
   "UserMenu": {
     "accountMenu": "Menu du compte",
     "viewMyProfile": "Voir mon profil",
     "myProfile": "Mon profil",
     "editProfile": "Modifier le profil",
-    "rolesSkills": "Mes rôles et compétences",
     "myProjects": "Mes projets",
     "roughCuts": "Rough Cuts",
     "mySubmissions": "Mes soumissions",

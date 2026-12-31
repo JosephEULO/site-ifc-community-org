@@ -83,7 +83,9 @@
     "locationHint": "Una ciudad o región. Puedes ocultarla en Configuración.",
     "pronouns": "Pronombres (opcional)",
     "pronounsPlaceholder": "ella, él, elle…",
-    "locationNotSaved": "No se pudo guardar tu ubicación."
+    "locationNotSaved": "No se pudo guardar tu ubicación.",
+    "handle": "Nombre de usuario",
+    "handleHint": "La dirección de tu perfil: /members/{{handle}}. Letras minúsculas, números y guiones. Puedes corregirlo una vez más en Configuración."
   },
   "RolesStep": {
     "onProfile": "En tu perfil:"

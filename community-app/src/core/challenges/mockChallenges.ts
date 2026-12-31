@@ -72,6 +72,14 @@ export function crewChallengeEntries(crewId: string): CrewEntry[] {
     return c ? [{ id: e.id, title: e.title, createdAt: e.createdAt, challenge: { id: c.id, slug: c.slug, title: c.title }, award: c.resultsPublished ? e.award : '', placement: c.resultsPublished ? e.placement : null }] : [];
   }).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
+/** The awards a member's entries won, once results are published (the laurels on the blended banner). */
+export function wonChallengeAwards(memberId: string): { award: string; festival: string; year: number }[] {
+  if (!on()) return [];
+  return state.entries.filter((e) => e.entrantId === memberId && !e.hidden && e.award).flatMap((e) => {
+    const c = state.challenges.find((x) => x.id === e.challengeId && x.published && x.resultsPublished);
+    return c ? [{ award: e.award, festival: c.title, year: new Date(c.deadlineAt).getUTCFullYear() }] : [];
+  });
+}
 export function resetDemoChallenges() { state = sample(); try { window.localStorage.removeItem(KEY); } catch { /* ignore */ } }
 
 const on = () => adminStore.isModuleOn('challenges');

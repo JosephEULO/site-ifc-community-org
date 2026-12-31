@@ -49,7 +49,7 @@
   },
   "OnboardingPage": {
     "joinTitle": "Join to set up your profile",
-    "join": "Join the Collective",
+    "join": "Request an invite",
     "signIn": "Sign in",
     "joinBody": "The guided setup starts once you have an account.",
     "loading": "Loading your setup"
@@ -83,7 +83,9 @@
     "locationHint": "A city or region. You can hide it in Settings.",
     "pronouns": "Pronouns (optional)",
     "pronounsPlaceholder": "she/her, he/him, they/them…",
-    "locationNotSaved": "Your location couldn’t be saved."
+    "locationNotSaved": "Your location couldn’t be saved.",
+    "handle": "Handle",
+    "handleHint": "Your profile address: /members/{{handle}}. Lowercase letters, numbers and hyphens. You can fix it once more in Settings."
   },
   "RolesStep": {
     "onProfile": "On your profile:"

@@ -49,7 +49,7 @@ import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { moduleOn } from '../modules.js';
 import { runEmailRetention, emailTrackingOn } from './emailTracking.js';
-import { fillWording, liveWording, LINK_DAYS } from './emailWording.js';
+import { fillWording, liveWording, LINK_DAYS, linksInHtml, linksInText, linkWordsOnly, missingLinks, wordingLinks, LINK_NOT_SET } from './emailWording.js';
 import { emailInsightsOn, recordSentCopy, runSentCopyRetention } from './emailInsights.js';
 import { runEmailDigest } from './emailDigest.js';
 import { demoOn } from '../profiles.js';
@@ -73,9 +73,12 @@ import { runSignupPhotoCleanup } from './frontDoorV2.js';
 import { runListingArchive } from './listings.js';
 import { runChapterRoles } from './chapterRoles.js';
 import { runChapterMeetups } from './chapterMeetups.js';
+import { NOTICE_TEMPLATE, ROOM_KEPT, dropNoticeEmail, noticeEmailRoutes, prepareNoticeEmail, renderNoticeEmail, runNoticeEmails } from './noticeEmails.js';
 import { moduleAccessFor } from './projects.js';
+import { editedLevelName } from '../levelEdits.js';
 import { brandedEmail, emailTemplateV2On, emailSignature, layoutWords, emailButton, DEFAULT_SIGNATURE } from '../emailLayout.js';
 import { signatureAreaBlock, signatureAreaOptions } from '../emailSignatureArea.js';
+import { MODULE_EMAIL_TEMPLATE, prepareModuleEmail, renderModuleEmail } from '../moduleEmail.js';
 import { sendTransactionalEmail, fallbackReady, senderOrder, primaryOf, providerReady, brevoKey, senderOf, updatesSenderOf, ACCOUNT_SENDER_NAME, storedMessageId, RESEND_ID_PREFIX, CLOUDFLARE_ID_PREFIX } from '../email.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
@@ -127,6 +130,28 @@ export async function brevoRoom(env) {
     and (provider_message_id is null or (provider_message_id not like ?2 and provider_message_id not like ?3))`)
     .bind(nyDayStart(), `${RESEND_ID_PREFIX}%`, `${CLOUDFLARE_ID_PREFIX}%`).first();
   return 300 - ((d?.sent ?? 0) + (d?.confirms ?? 0) + (d?.invites ?? 0)) - (outbox?.n ?? 0);
+}
+
+/**
+ * What the emails about who reached out may use (noticeEmails.js): the lower of the count above and Brevo's allowance less
+ * every email it took today (email_send_counts, sign-in codes too, and the newsletter's, which that table leaves out), less
+ * the emails already waiting.
+ */
+/**
+ * Brevo's emails left today counting every email it took (sign-in codes too), without the waiting ones: what a kit
+ * module's own emails may use above ROOM_KEPT (src/moduleEmail.js), so a large one never takes the sign-in codes' room.
+ */
+export async function roomBeforeReserve(env) {
+  const all = await env.DB.prepare("select n from email_send_counts where day = ?1 and provider = 'brevo' and outcome = 'sent'").bind(nyToday()).first();
+  const letters = await env.DB.prepare('select sent + confirms as n from newsletter_daily where day = ?1').bind(nyToday()).first();
+  return Math.min(await brevoRoom(env), 300 - (all?.n ?? 0) - (letters?.n ?? 0));
+}
+
+export async function noticeRoom(env) {
+  const all = await env.DB.prepare("select n from email_send_counts where day = ?1 and provider = 'brevo' and outcome = 'sent'").bind(nyToday()).first();
+  const letters = await env.DB.prepare('select sent + confirms as n from newsletter_daily where day = ?1').bind(nyToday()).first();
+  const waiting = await env.DB.prepare("select count(*) as n from email_outbox where status = 'queued'").first();
+  return Math.min(await brevoRoom(env), 300 - (all?.n ?? 0) - (letters?.n ?? 0)) - (waiting?.n ?? 0);
 }
 
 // Brevo and OneSignal ----------------------------------------------------------------------------------------------
@@ -739,7 +764,7 @@ function emailWords(lang) {
 const EMAIL_TEMPLATES = ['lab_received', 'lab_info_requested', 'lab_approved', 'lab_declined'];
 const MEMBERSHIP_EMAIL_TEMPLATES = ['trial_ending', 'payment_failed', 'hibernation_warning', 'member_hibernated', 'member_suspended', 'member_deleted'];
 const OPERATIONS_EMAIL_TEMPLATES = ['member_invite', 'bug_report', 'support_person', 'health_alert'];
-const COMMUNITY_EMAIL_TEMPLATES = ['weekly_digest'];
+const COMMUNITY_EMAIL_TEMPLATES = ['weekly_digest', NOTICE_TEMPLATE];
 const GUIDE_EMAIL_TEMPLATES = ['guide_welcome', 'guide_checkin', 'guide_note'];
 const TEMPLATE_NAMES = {
   lab_received: 'Application received',
@@ -757,6 +782,7 @@ const TEMPLATE_NAMES = {
   support_person: 'Support: a member wants a person',
   health_alert: 'Site health alert',
   weekly_digest: 'Weekly summary',
+  member_notices: 'Someone reached out',
   guide_welcome: 'Guide: welcome',
   guide_checkin: 'Guide: check-in',
   guide_note: 'Guide: a note',
@@ -811,7 +837,7 @@ function paragraphs(template, data, siteUrl, w) {
   const lab = `${trimSlash(siteUrl)}/lab`;
   const quote = message ? [{ text: message, quote: true }] : [];
   const billing = `${trimSlash(siteUrl)}/settings#membership`;
-  const tierName = w.tierNames[String(data.tier ?? '')] ?? w.membershipWord;
+  const tierName = data.levelName ?? w.tierNames[String(data.tier ?? '')] ?? w.membershipWord;
   const who = (s) => (s ?? '').trim() || null;
   if (isGuide(template)) {
     const words = plainMessage(data.message);
@@ -986,6 +1012,10 @@ function renderEmailV2(template, data, opts) {
 }
 /** One email, as plain text and simple HTML, in the recipient's language (data.lang; English when unknown). */
 function renderEmail(template, data, opts) {
+  // A kit module's own email was drawn when it was queued (src/moduleEmail.js).
+  if (template === MODULE_EMAIL_TEMPLATE) return renderModuleEmail(data);
+  // member_notice_emails has its own words and both looks (noticeEmails.js).
+  if (template === NOTICE_TEMPLATE) return renderNoticeEmail(data, opts);
   if (opts.v2) return renderEmailV2(template, data, opts);
   const w = emailWords(data.lang);
   const { subject, body } = paragraphs(template, data, opts.siteUrl, w);
@@ -1280,14 +1310,16 @@ function newsletterWords(lang) {
 
 // send-emails: the email outbox ---------------------------------------------------------------------------------------
 
-const ALL_TEMPLATES = [...EMAIL_TEMPLATES, ...MEMBERSHIP_EMAIL_TEMPLATES, ...OPERATIONS_EMAIL_TEMPLATES, ...COMMUNITY_EMAIL_TEMPLATES, ...GUIDE_EMAIL_TEMPLATES];
+// MODULE_EMAIL_TEMPLATE: an email a kit module drew itself (src/moduleEmail.js), sent as it is while its switches are on.
+const ALL_TEMPLATES = [...EMAIL_TEMPLATES, ...MEMBERSHIP_EMAIL_TEMPLATES, ...OPERATIONS_EMAIL_TEMPLATES, ...COMMUNITY_EMAIL_TEMPLATES, ...GUIDE_EMAIL_TEMPLATES, MODULE_EMAIL_TEMPLATE];
 /**
  * Which sender each email comes from (src/email.js). Member updates come from UPDATES_SENDER_EMAIL (hello@), with
- * Reply-To to it: the weekly summary, the Community Guide's emails, and the newsletter (runNewsletter). Everything else
+ * Reply-To to it: the weekly summary, the emails about who reached out, the Community Guide's emails, a kit module's own
+ * emails (src/moduleEmail.js) and the newsletter (runNewsletter). Everything else
  * is account email from BREVO_SENDER_EMAIL (support@): the Lab's application notices, trial and payment notices,
  * invites, support and bug-report mail to the team, the health alert, onboarding invites and sign-in codes.
  */
-export const UPDATE_TEMPLATES = [...COMMUNITY_EMAIL_TEMPLATES, ...GUIDE_EMAIL_TEMPLATES];
+export const UPDATE_TEMPLATES = [...COMMUNITY_EMAIL_TEMPLATES, ...GUIDE_EMAIL_TEMPLATES, MODULE_EMAIL_TEMPLATE];
 export const streamOf = (template) => (UPDATE_TEMPLATES.includes(template) ? 'updates' : 'account');
 
 /** send-emails addressFor: the member's sign-in email, unless the account is deleted or an AI account. */
@@ -1305,7 +1337,10 @@ async function withMemberLanguage(env, profileId, data) {
 }
 
 /** send-emails prepare: what's made at send time. Null cancels the email. */
-async function prepareEmail(env, row, data, site) {
+async function prepareEmail(env, row, data, site, to = null) {
+  // A kit module's own email: only while every switch it names is on and the person still wants it (src/moduleEmail.js).
+  if (row.template === MODULE_EMAIL_TEMPLATE) return prepareModuleEmail(env, data, row.profile_id, to);
+  if (row.template === NOTICE_TEMPLATE) return prepareNoticeEmail(env, row, data, { site, api: publicUrl(env) });
   // A guide email's one-click unsubscribe link is made now; opening it only turns guide emails off.
   if (row.template.startsWith('guide_')) {
     const token = await issueGuideUnsubscribe(env, row.profile_id);
@@ -1316,6 +1351,11 @@ async function prepareEmail(env, row, data, site) {
     const appealUrl = await issueAppealLink(env, data.sanctionId, site);
     return appealUrl ? { ...data, appealUrl } : data;
   }
+  // The level's name as the Super Admin words it (member_levels_editor); the built-in one while that is off or empty.
+  if (row.template === 'trial_ending') {
+    const levelName = await editedLevelName(env, String(data.tier ?? ''));
+    return levelName ? { ...data, levelName } : data;
+  }
   if (row.template !== 'member_invite') return data;
   // Added by the Super Admin on Cloudflare: they sign in with a code emailed to this address. No link to make.
   if (data.signInWith === 'email_code') return { ...data, inviteUrl: `${site}/sign-in` };
@@ -1324,12 +1364,30 @@ async function prepareEmail(env, row, data, site) {
   return code ? { ...data, inviteUrl: `${site}/accept-invite?code=${encodeURIComponent(String(code))}` } : null;
 }
 
+/** How long a run that never finished keeps an email from the next run (the newsletter's 15 minutes). */
+export const OUTBOX_HELD_MS = 15 * 60e3;
+/** Whether this run may send this email: true for one run only. */
+const takeEmail = async (env, id) => (await env.DB.prepare("update email_outbox set sent_at = ?2 where id = ?1 and status = 'queued' and (sent_at is null or sent_at < ?3)")
+  .bind(id, nowIso(), ago(OUTBOX_HELD_MS)).run()).meta.changes === 1;
+/** What an email that could not be made says in last_error, and how old one must be before it is given up as failed. */
+const NOT_MADE = 'This email could not be made.';
+export const OUTBOX_NOT_MADE_MS = 12 * 3600e3;
+
 /**
  * The send-emails function: up to 50 waiting emails, oldest first. Each is rendered in the member's language and sent
  * through Brevo; sent ones are marked sent, an email to someone with no address (a deleted or AI account) or with nothing
  * left to send (an invite already used or cancelled) is cancelled, and an email Brevo refuses is marked failed. When
  * Brevo can't take emails right now (a wrong key, a full day, Brevo down) the run stops and the rest stay waiting, as
  * they do after five refusals in a row. Answers { status, body }; the body is send-emails' { sent, results }.
+ *
+ * Two runs can overlap (a slow minute, or the Super Admin's "send now"), so each email is taken before anything is made for
+ * it: takeEmail writes the time in sent_at, which a waiting email doesn't use, and only one run can. The other passes it by.
+ * An email put back to wait is let go at once; one whose run died is free again after OUTBOX_HELD_MS, as in the newsletter.
+ *
+ * One email that can't be made (its data is broken, or the database didn't answer while it was prepared) never stops the
+ * ones behind it. It stays taken, so it is tried again after OUTBOX_HELD_MS and is not in the way until then. When it is
+ * older than OUTBOX_NOT_MADE_MS and could not be made the last time either, it is marked failed, which site health counts.
+ * So a mistake of ours that breaks many emails for an hour loses none of them.
  */
 export async function runEmailOutbox(env) {
   const cfg = brevoConfig(env);
@@ -1338,7 +1396,14 @@ export async function runEmailOutbox(env) {
     return { status: 503, body: { error: BREVO_NOT_CONNECTED, connected: false, waiting } };
   }
   const site = siteUrl(env);
-  const rows = (await env.DB.prepare("select id, template, profile_id, data, status from email_outbox where status = 'queued' order by id limit 50").all()).results;
+  // A kit module's own emails (src/moduleEmail.js) go after the others and keep ROOM_KEPT of Brevo's day for sign-in
+  // codes: above it through Brevo, at or below it through a fallback when one is ready, otherwise not today (left out of
+  // this run, so they never hold up the emails behind them).
+  let kept = await roomBeforeReserve(env);
+  const modulesNow = kept > ROOM_KEPT || fallbackReady(env);
+  const rows = (await env.DB.prepare(`select id, template, profile_id, data, status, created_at, last_error from email_outbox where status = 'queued'
+    and (sent_at is null or sent_at < ?1) and (?2 = 1 or template <> ?3) order by (template = ?3), id limit 50`)
+    .bind(ago(OUTBOX_HELD_MS), modulesNow ? 1 : 0, MODULE_EMAIL_TEMPLATE).all()).results;
   const results = [];
   const v2 = await emailTemplateV2On(env); // the branded layout (email_template_v2), read once per run
   const signature = v2 ? await emailSignature(env) : null;
@@ -1350,45 +1415,73 @@ export async function runEmailOutbox(env) {
     if (stopped) break;
     // Brevo's day is full: with a fallback ready, the rest go through it; otherwise they wait for tomorrow.
     if (room <= 0 && !fallbackReady(env)) { stopped = 'Today’s 300 emails through Brevo are used up, so the rest wait for tomorrow.'; break; }
+    if (!(await takeEmail(env, row.id))) continue;
     if (!ALL_TEMPLATES.includes(row.template)) {
-      await mark("update email_outbox set status = 'failed', last_error = ?2 where id = ?1 and status = 'queued'", row.id, 'Unknown email template.');
+      await mark("update email_outbox set status = 'failed', sent_at = null, last_error = ?2 where id = ?1 and status = 'queued'", row.id, 'Unknown email template.');
       results.push({ id: row.id, outcome: 'failed', error: 'Unknown email template.' });
       continue;
     }
-    const to = await addressFor(env, row.profile_id);
+    const stored = parse(row.data);
+    let to; let data; let email;
+    try {
+      // The address is a database read too: if it fails, this email waits like one that can't be made (NOTICE-003).
+      to = await addressFor(env, row.profile_id);
+      if (to) data = await prepareEmail(env, row, await withMemberLanguage(env, row.profile_id, stored && typeof stored === 'object' ? stored : {}), site, to);
+      if (data) email = renderEmail(row.template, data, { siteUrl: site, v2, signature, area: signatureAreaOptions(env) });
+    }
+    catch (e) {
+      // It never holds up the others. One about who reached out is dropped at once, and its news waits four hours.
+      const notice = row.template === NOTICE_TEMPLATE;
+      console.error('email not made', row.id, row.template, e?.message);
+      if (!notice && !(row.last_error === NOT_MADE && row.created_at < ago(OUTBOX_NOT_MADE_MS))) {
+        // sent_at stays: this run still holds it, so it is out of the way until OUTBOX_HELD_MS has passed.
+        await mark("update email_outbox set last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, NOT_MADE);
+        results.push({ id: row.id, outcome: 'waiting', error: NOT_MADE });
+        continue;
+      }
+      if (notice) await dropNoticeEmail(env, stored);
+      await mark("update email_outbox set status = 'failed', sent_at = null, last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, NOT_MADE);
+      results.push({ id: row.id, outcome: 'failed', error: NOT_MADE });
+      continue;
+    }
     if (!to) {
-      await mark("update email_outbox set status = 'cancelled', last_error = ?2 where id = ?1 and status = 'queued'", row.id, 'No address for this member.');
+      await mark("update email_outbox set status = 'cancelled', sent_at = null, last_error = ?2 where id = ?1 and status = 'queued'", row.id, 'No address for this member.');
       results.push({ id: row.id, outcome: 'cancelled', error: 'No address for this member.' });
       continue;
     }
-    const stored = parse(row.data);
-    const data = await prepareEmail(env, row, await withMemberLanguage(env, row.profile_id, stored && typeof stored === 'object' ? stored : {}), site);
     if (!data) {
-      const why = 'Nothing to send any more (the invite was used or cancelled).';
-      await mark("update email_outbox set status = 'cancelled', last_error = ?2 where id = ?1 and status = 'queued'", row.id, why);
+      const why = row.template === MODULE_EMAIL_TEMPLATE ? 'Its switch was turned off, or the person no longer gets these emails, so it wasn’t sent.' : 'Nothing to send any more (the invite was used or cancelled).';
+      await mark("update email_outbox set status = 'cancelled', sent_at = null, last_error = ?2 where id = ?1 and status = 'queued'", row.id, why);
       results.push({ id: row.id, outcome: 'cancelled', error: why });
       continue;
     }
-    const email = renderEmail(row.template, data, { siteUrl: site, v2, signature, area: signatureAreaOptions(env) });
+    // A kit module's own email keeps ROOM_KEPT of Brevo's day for sign-in codes: a fallback, or it waits for tomorrow.
+    const keepForCodes = row.template === MODULE_EMAIL_TEMPLATE && kept <= ROOM_KEPT;
+    if (keepForCodes && !fallbackReady(env)) {
+      await mark("update email_outbox set sent_at = null where id = ?1 and status = 'queued'", row.id);
+      results.push({ id: row.id, outcome: 'waiting', error: 'Today’s remaining emails are kept for sign-in codes.' });
+      continue;
+    }
     // Brevo first, then the fallbacks in EMAIL_FALLBACK (src/email.js). The provider is kept in
     // provider_message_id: Resend's ids start with "resend:", Cloudflare's with "cloudflare:".
     const r = await sendTransactionalEmail(env, { kind: row.template, stream: streamOf(row.template), to: { email: to }, subject: email.subject, html: email.html, text: email.text,
-      headers: email.listUnsubscribe ? { 'List-Unsubscribe': `<${email.listUnsubscribe}>` } : null, tags: [row.template] }, { skipBrevo: !cfg || room <= 0 });
+      headers: email.headers ?? (email.listUnsubscribe ? { 'List-Unsubscribe': `<${email.listUnsubscribe}>` } : null),
+      tags: [row.template, ...(row.template === MODULE_EMAIL_TEMPLATE && typeof data.tag === 'string' ? [data.tag] : [])] }, { skipBrevo: !cfg || room <= 0 || keepForCodes });
     if (r.outcome === 'not_configured') r.outcome = 'retry';
     if (r.outcome === 'sent') {
       await mark("update email_outbox set status = 'sent', sent_at = ?2, provider_message_id = ?3, attempts = attempts + 1, last_error = null where id = ?1 and status = 'queued'",
         row.id, nowIso(), storedMessageId(r));
       results.push({ id: row.id, outcome: 'sent', provider: r.provider, providerId: r.messageId });
-      if (r.provider === 'brevo') room -= 1;
+      if (r.provider === 'brevo') { room -= 1; kept -= 1; }
       inARow = 0;
     } else if (r.outcome === 'failed') {
-      await mark("update email_outbox set status = 'failed', last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, r.error.slice(0, 500));
+      await mark("update email_outbox set status = 'failed', sent_at = null, last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, r.error.slice(0, 500));
       results.push({ id: row.id, outcome: 'failed', error: r.error.slice(0, 500) });
       inARow += 1;
       if (inARow >= MAX_FAILURES_IN_A_ROW) stopped = `${inARow} emails in a row were refused, so the rest wait. Last answer: ${r.error}`.slice(0, 300);
     } else {
       // Brevo can't take emails right now: this one waits for the next run, and so do the rest.
-      await mark("update email_outbox set last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, r.error.slice(0, 500));
+      await mark("update email_outbox set sent_at = null, last_error = ?2, attempts = attempts + 1 where id = ?1 and status = 'queued'", row.id, r.error.slice(0, 500));
       results.push({ id: row.id, outcome: 'waiting', error: r.error });
       stopped = r.error;
     }
@@ -1904,12 +1997,42 @@ export function inviteLink(appOrigin, token) {
 }
 
 /**
+ * The approved message as the email's blocks: a line on its own between stars is a gold section title, lines that start with
+ * "1." are the sign-up email's gold numbers, lines that start with a bullet get gold bullets, and *words* between stars
+ * inside a paragraph are gold. The rest stays paragraphs, exactly as written.
+ */
+const TITLE = /^\*[^*\n]+\*$/, STEP = /^\d{1,2}\.\s+/, BULLET = /^[•-]\s+/;
+export function bodyBlocks(body) {
+  const kind = (l) => (TITLE.test(l) ? 'h2' : STEP.test(l) ? 'steps' : BULLET.test(l) ? 'bullets' : 'p');
+  const out = [];
+  for (const raw of body.split('\n')) {
+    const l = raw.trim(), k = l ? kind(l) : 'gap', last = out.at(-1);
+    if (k === 'steps' || k === 'bullets') { const t = l.replace(k === 'steps' ? STEP : BULLET, ''); if (last?.k === k) last.v.push(t); else out.push({ k, v: [t] }); }
+    else if (k === 'p' && last?.k === 'p') last.v += `\n${l}`;
+    else out.push({ k, v: k === 'h2' ? l.slice(1, -1) : l });
+  }
+  return out.filter((b) => b.k !== 'gap').map((b) => (b.k === 'p' ? (/\*[^*\n]+\*/.test(b.v) ? { gold: b.v } : { p: b.v }) : { [b.k]: b.v }));
+}
+const plainWords = (t) => t.replace(/\*([^*\n]+)\*/g, '$1');
+/** A first name typed all in small letters or all in capitals, tidied for a greeting: maria and MARIA become Maria. */
+export const tidyName = (n) => (n.length > 1 && (n === n.toLowerCase() || (n.length > 2 && n === n.toUpperCase()))
+  ? n.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase()) : n);
+
+/**
+ * The invitation's holiday picture (XMAS-001, owner Dec 23, 2026: the logo tied with a bow and a gift tag, for the
+ * invitations that go out on Christmas Day). By date alone, through Three Kings Day (January 6) Pacific; then the usual logo.
+ */
+export const GIFT_UNTIL = '2027-01-07T08:00:00Z';
+export const isGiftSeason = (at) => { const t = Date.parse(at ?? new Date().toISOString()); return t >= Date.parse('2026-12-23T00:00:00Z') && t < Date.parse(GIFT_UNTIL); };
+
+/**
  * _shared/onboardingInvite.ts renderInviteEmail. Changed on Cloudflare: the small print said "you choose your own
  * password or sign in with Google"; there are no passwords, so it says they sign in with a code we email them or with Google.
  */
-const INVITE_REASON = 'You’re getting this because you signed up on the Indie Film Collective’s site.';
+const INVITE_REASON = 'You’re getting this because you signed up on the indie film collective’s site.';
 export function renderInviteEmail(firstName, link, opts = {}) {
-  const name = left(String(firstName ?? '').trim(), 60);
+  // No braces in a name: someone who signs up as "{{whatsapp_link}}" must not turn their greeting into a link (INVITE-010).
+  const name = tidyName(left(String(firstName ?? '').replace(/[{}]/g, '').trim(), 60));
   // email_send_controls' wording editor (EMAILSEND-002): the latest APPROVED words, placeholders filled, when there are any
   // (emailWording.js liveWording); otherwise the built-in words below, exactly as before. Either way the words are plain
   // text: the layout escapes them, and the join link, signature and footer are never part of them.
@@ -1918,11 +2041,16 @@ export function renderInviteEmail(firstName, link, opts = {}) {
   const body = wd ? wd.blocks.body : 'Thanks for signing up. Your spot in the Indie Film Collective is ready: actors, artists and filmmakers sharing work, crewing up and making films together.';
   const small = wd ? wd.blocks.small : 'The link works for 30 days. It fills in the join form with what you told us; you sign in with a code we email you, or with Google. If this wasn’t you, ignore this email.';
   const subject = wd ? wd.subject : 'You’re invited to the Indie Film Collective';
+  // The body's {{whatsapp_link}} and {{kindness_code_link}} (INVITE-010), drawn last, once every word is escaped.
+  const withLinks = (e, style) => ({ ...e, html: linksInHtml(e.html, opts.links, (href, words) => `<a href="${escapeAll(href)}" target="_blank" rel="noopener" style="${style}">${escapeAll(words)}</a>`),
+    text: linksInText(e.text, opts.links) });
   // The branded layout (email_template_v2): the same words, with the logo band, a heading and the footer.
   if (opts.v2) {
-    return brandedEmail({ lang: 'en', siteUrl: opts.siteUrl, subject, heading: wd ? wd.blocks.heading : 'Your spot is *ready*', preheader: body,
-      blocks: [{ p: hi }, { p: body }, { button: { href: link, label: wd ? wd.blocks.button : 'Come join us' } }, { small }],
-      signature: opts.signature ?? DEFAULT_SIGNATURE, area: opts.area, footer: { note: INVITE_REASON, settingsUrl: `${trimSlash(opts.siteUrl ?? '')}/settings` } });
+    return withLinks(brandedEmail({ lang: 'en', siteUrl: opts.siteUrl, subject, heading: wd ? wd.blocks.heading : 'Your spot is *ready*', preheader: linkWordsOnly(plainWords(body)),
+      blocks: [{ p: hi }, ...bodyBlocks(body), { button: { href: link, label: wd ? wd.blocks.button : 'Come join us' } }, { small }],
+      hero: isGiftSeason(opts.at) ? { url: `${trimSlash(opts.siteUrl ?? '')}/email/gift-logo-v1.jpg`, alt: 'The indie film collective logo tied with a red bow and a gift tag: To you, love, IFC' } : undefined,
+      signature: opts.signature ?? DEFAULT_SIGNATURE, area: opts.area, footer: { note: INVITE_REASON, settingsUrl: `${trimSlash(opts.siteUrl ?? '')}/settings` } }),
+    'color:#fcc01a;text-decoration:underline');
   }
   const area = signatureAreaBlock({ ...(opts.area ?? {}), lang: 'en', reason: INVITE_REASON });
   const url = escapeAll(link);
@@ -1931,7 +2059,7 @@ export function renderInviteEmail(firstName, link, opts = {}) {
     '<!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#f6f4ef;font-family:Georgia,serif;color:#1d1b18">',
     '<div style="max-width:600px;margin:0 auto;background:#ffffff;padding:32px;border-radius:8px">',
     `<p style="font-size:16px;line-height:1.6;margin:0 0 12px">${lines(hi)}</p>`,
-    `<p style="font-size:16px;line-height:1.6;margin:0 0 20px">${lines(body)}</p>`,
+    `<p style="font-size:16px;line-height:1.6;margin:0 0 20px">${lines(plainWords(body))}</p>`,
     `<p style="margin:0 0 24px"><a href="${url}" style="display:inline-block;background:#1d1b18;color:#ffffff;font-family:Arial,sans-serif;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:6px">${escapeAll(wd ? wd.blocks.button : 'Join the Collective')}</a></p>`,
     `<p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b665c">${lines(small)}</p>`,
     '</div>',
@@ -1939,8 +2067,8 @@ export function renderInviteEmail(firstName, link, opts = {}) {
     area.html,
     '</body></html>',
   ].join('');
-  const text = `${hi}\n\n${body}\n\nJoin here: ${link}\n\n${small}\n\n${area.text}`;
-  return { subject, html, text };
+  const text = `${hi}\n\n${plainWords(body)}\n\nJoin here: ${link}\n\n${small}\n\n${area.text}`;
+  return withLinks({ subject, html, text }, 'color:#1d1b18');
 }
 
 class Refusal extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
@@ -2007,7 +2135,7 @@ export async function inviteSettings(env) {
   const v2 = await emailTemplateV2On(env);
   // wording: the invite's latest approved words (email_send_controls' wording editor), or null for the built-in ones.
   // insights: email_insights (EMAILSEND-003) keeps a copy of each invite sent (emailInsights.js recordSentCopy).
-  return { room, v2, signature: v2 ? await emailSignature(env) : null, tracking: await emailTrackingOn(env), wording: await liveWording(env, '1'), insights: await emailInsightsOn(env) };
+  return { room, v2, signature: v2 ? await emailSignature(env) : null, tracking: await emailTrackingOn(env), wording: await liveWording(env, '1'), links: wordingLinks(env), insights: await emailInsightsOn(env) };
 }
 
 /** Review M2: one card's send slot, every SEND_SLOT_MS at most, claimed before an email goes out. */
@@ -2049,6 +2177,7 @@ async function releaseSendSlot(env, signupId, claim) {
 export async function inviteCard(env, actor, signupId, fresh, { audit = 'invite', detail = {}, settings = null, requireInvited = false, answerCard = true } = {}) {
   // Bulk invite reads the shared settings once and passes them in (review M1); one invite reads them here, as before.
   const s = settings ?? await inviteSettings(env);
+  if (missingLinks(s.wording, s.links).length) return { status: 409, body: { ...LINK_NOT_SET } };
   const brevoFull = s.room <= 0;
   if (brevoFull && !fallbackReady(env)) return { status: 429, body: { error: 'Today’s 300 emails through Brevo are used up. Try again tomorrow.' } };
   const slot = await claimSendSlot(env, signupId, { requireInvited });
@@ -2069,7 +2198,7 @@ async function sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevo
   const cfg = brevoConfig(env);
   if (!cfg && !fallbackReady(env)) return { status: 503, body: { error: 'Brevo isn’t connected yet (its keys go in the data service’s settings in the Cloudflare dashboard). Copy the invite link and send it yourself for now.' } };
   // An invite the person asked for: transactional, so a fallback may take it when Brevo can't (src/email.js).
-  const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2: s.v2, siteUrl: siteUrl(env), signature: s.signature, wording: s.wording, area: signatureAreaOptions(env) });
+  const invite = renderInviteEmail(String(l.firstName ?? ''), url, { v2: s.v2, siteUrl: siteUrl(env), signature: s.signature, wording: s.wording, links: s.links, area: signatureAreaOptions(env) });
   const sent = await sendTransactionalEmail(env, { kind: 'onboarding-invite', to: { email: l.email, name: String(l.firstName ?? '') || null },
     // email_tracking: the invite is email 1 of the onboarding series; its tag lets Brevo's webhook say what happened to it.
     subject: invite.subject, html: invite.html, text: invite.text, tags: ['newsletter-confirm', ...(s.tracking ? ['series-1'] : [])] }, { skipBrevo: !cfg || brevoFull });
@@ -2259,7 +2388,8 @@ export const JOBS = {
   // later ticks if one call does not finish it); media-backup-check: one email when it is more than 26 hours old.
   // green-rooms: greenRooms.js runGreenRoomsBackfill, the referrals not yet in their inviter's Green Room (switch green_rooms).
   // member-actions: memberActions.js runMemberActions, timed suspensions lift when their time is up (switch member_actions).
-  '*/10 * * * *': ['send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms', 'member-actions'],
+  // notice-emails: noticeEmails.js runNoticeEmails, members who are away when someone reaches out (switch member_notice_emails).
+  '*/10 * * * *': ['notice-emails', 'send-newsletter', 'community-guide', 'front-site-signups', 'backup-check', 'media-backup', 'media-backup-check', 'green-rooms', 'member-actions'],
   // builder-participation: builder.js runParticipationSync, Beta Builder participation points (switch beta_builder_scorecard).
   // account-hibernation: hibernation.js runHibernation, warn then hibernate inactive accounts (switch account_hibernation).
   // email-retention: emailTracking.js runEmailRetention, email events older than 12 months go (switch email_tracking).
@@ -2277,6 +2407,8 @@ const RUNNERS = {
   // Unanswered calls' notifications become "Missed call" (messenger_call_push); does nothing while its switch is off.
   'settle-call-pushes': async (env) => json({ missed: await settleCallPushes(env) }),
   'send-newsletter': (env) => runNewsletter(env),
+  // Does nothing while the switch is off; answers counts only.
+  'notice-emails': async (env, at) => runNoticeEmails(env, at, { room: await noticeRoom(env) }),
   'community-guide': (env) => runGuideJobs(env),
   'daily-upkeep': (env, at) => runDaily(env, at),
   // email_insights' sent copies also go after 12 months, whatever the switches (counts only in the log).
@@ -2440,6 +2572,7 @@ async function emailSettings({ env, actor, request }) {
 }
 
 export const senderRoutes = [
+  ...noticeEmailRoutes(siteUrl),
   { method: 'POST', path: '/senders/emails/run', module: 'senders', allow: superAdmin, handler: async ({ env }) => answer(await runEmailOutbox(env)) },
   { method: 'POST', path: '/senders/newsletter/run', module: 'senders', allow: superAdmin, handler: async ({ env }) => answer(await runNewsletter(env)) },
   { method: 'POST', path: '/senders/push/run', module: 'senders', allow: superAdmin, handler: async ({ env }) => answer(await runPush(env)) },

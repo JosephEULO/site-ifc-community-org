@@ -1,18 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { MyBadgesCard } from '../../badges/MyBadgesCard';
 import { PinnedBadges } from '../../badges/PinnedBadges';
 import { ProfileChapters } from '../../chapters/ProfileChapters';
-import { MemberScoreCard } from '../../memberScore/MemberScoreCard';
 import { EngagementCard } from '@/features/engagement/EngagementCard';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router';
 import { getFeed, getProfilePage } from '@/core/api';
+import { useCurrentAddress } from '@/features/profiles/currentAddress';
 import { useViewer } from '@/core/auth/useViewer';
 import { canEditMemberImages, canEditMemberProfile, isSuperAdmin } from '@/core/permissions';
 import type { Member } from '@/core/types';
 import { ButtonLink, EmptyState, Skeleton } from '@/design-system';
 import { goldButton, outlineButton, StudioCard, StudioTabs, useStudioPhoto } from '../kit';
 import { isModuleOn } from '@/core/api';
+import { bannerBlendOn } from '@/core/profileBanner/blend';
+import { VisitorBanner } from '../../profiles/banner/VisitorBanner';
 import { ProfileBannerV2 } from '../../profiles/banner/ProfileBannerV2';
 import { ConnectButton } from '@/features/connections/ConnectButton';
 import { MessageButton } from '@/features/collab/MessageButton';
@@ -54,6 +55,7 @@ export function StudioProfile() {
   // Shaped for whoever is asking: a signed-out visitor gets only the card of a members-only profile.
   const { data: page, isLoading } = useQuery({ queryKey: ['member', handle, account.id], queryFn: () => getProfilePage(viewer, handle) });
   const member = page?.member;
+  const movedTo = useCurrentAddress(member);
   const full = Boolean(page?.full);
   const { data: feed } = useQuery({ queryKey: ['feed', account.id], queryFn: () => getFeed(viewer), enabled: full });
   const { data: projects = [] } = useMemberProjects(full && member && (!member.isAi || member.isDemo) ? member : undefined);
@@ -61,6 +63,8 @@ export function StudioProfile() {
 
   if (isLoading) return <Skeleton className="h-96" />;
   if (!member) return <EmptyState page title={t('Page.notFound')} action={<ButtonLink to="/members" variant="secondary">{t('Page.browse')}</ButtonLink>} />;
+  // An old handle's link moves on to the member's current one (FOUNDER-001).
+  if (movedTo) return <Navigate to={movedTo} replace state={{ moved: true }} />;
   // An AI guide has its own page, for members only (custom guides, 2026-11-13).
   if (member.isAi && !member.isDemo) return <Navigate to={`/guides/${member.handle}`} replace />;
   if (!full) return <VisitorCard member={member} />;
@@ -134,7 +138,7 @@ export function StudioProfile() {
       {/* One row that scrolls sideways on a phone, so the tabs stay on the first screen. */}
       <StudioTabs tabs={shown.map((id) => ({ id, label: t(`Page.tabs.${id}`) }))} current={current} onChange={setTab} label={t('Page.tabsLabel', { name: member.displayName })} scrollOnPhone />
 
-      {current === 'overview' && <div {...panel('overview')}>{isOwner && <MemberScoreCard className="mb-5" compactOnPhone={bannerV2} />}<EngagementCard memberId={member.id} className="mb-5" /><PinnedBadges memberId={member.id} className="mb-5" />{isOwner && <MyBadgesCard className="mb-5" />}<ProfileChapters memberId={member.id} isOwner={isOwner} className="mb-5" /><ProfileOverview member={member} isOwner={isOwner} editTo={editTo} projects={projects} onTab={setTab} canArrange={canEdit} hideLinksOnPhone={bannerV2} startArranging={params.get('arrange') === '1'} /></div>}
+      {current === 'overview' && <div {...panel('overview')}>{!isOwner && <EngagementCard memberId={member.id} className="mb-5" />}{!bannerBlendOn() && <PinnedBadges memberId={member.id} className="mb-5" />}<ProfileChapters memberId={member.id} isOwner={isOwner} className="mb-5" /><ProfileOverview member={member} isOwner={isOwner} editTo={editTo} projects={projects} onTab={setTab} canArrange={canEdit} hideLinksOnPhone={bannerV2} startArranging={params.get('arrange') === '1'} /></div>}
       {current === 'projects' && <div {...panel('projects')}><ProjectsPanel projects={projects} isOwner={isOwner} /></div>}
       {current === 'work' && (
         <div {...panel('work')}>
@@ -159,9 +163,12 @@ export function StudioProfile() {
  */
 function VisitorCard({ member }: { member: Member }) {
   const { t } = useT('studioProfile');
+  const cover = useStudioPhoto('profile-cover');
   return (
     <div className="flex flex-col gap-5">
-      <ProfileHeader member={member} isOwner={false} canEditProfile={false} superAdmin={false} cardOnly />
+      {bannerBlendOn()
+        ? <VisitorBanner member={member} fallbackBanner={cover.src} />
+        : <ProfileHeader member={member} isOwner={false} canEditProfile={false} superAdmin={false} cardOnly />}
       <StudioCard as="section" aria-labelledby="sign-in-title" className="flex flex-col items-start gap-4 p-6 sm:p-8">
         <h2 id="sign-in-title" className="font-display text-3xl">{t('Visitor.title')}</h2>
         <p className="max-w-xl text-text/85">{t('Visitor.body', { name: member.displayName.split(' ')[0] })}</p>

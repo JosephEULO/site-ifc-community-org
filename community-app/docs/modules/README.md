@@ -69,10 +69,39 @@ build them, together with checkout.
   defined** (a date, a member count or an invite wave) and needs the owner's decision before checkout is built.
 - **Annual billing gives 2 months free**, i.e. 10 times the monthly price for 12 months.
 
-Nothing is charged anywhere until billing is switched on (Stripe keys and each plan's Stripe price). The prices are on
+Nothing is charged anywhere until billing is switched on (Stripe keys and each plan's Stripe price). The built-in prices are on
 the Member levels card and the Membership settings page (src/core/membership/tiers.ts, with `TALENT_CREATOR_DOLLARS`),
 and in the stored plans (cloudflare/data/src/modules/billing.js `START_PLANS`, which includes `talent_creator` since
 PLUS-002).
+
+### Editing the levels (MOD-001; owner, Dec 23, 2026)
+
+Switch `member_levels_editor`: a feature of Admin, **off to start**; a missing row reads off. Migration
+`0087_member_levels_editor.sql` (additive: the switch row, three new tables, one nullable column). While it is off, the
+Member levels card, every name and every price are the built-in ones, exactly as before.
+
+While it is on, the card folds (the section and each level, remembered in the browser like the module groups) and a Super
+Admin can edit each level. Every edit is a Super Admin only route and one Audit log line.
+
+- **Modules it opens.** Saved with the same `setModuleAccess` as "Who can use it". `src/core/membership/levelModules.ts`
+  works out which of the five stored levels a rule opens under the way in force (ladder or separate options), flips the
+  edited one and saves exactly that set, so no other level changes. Collective+ Talent & Creator holds two levels, so it has no
+  ticks of its own; a Talent or Creator change that also changes it is listed and needs its own yes. A module can't lose its
+  last level (switch it off instead), except Live, which goes back to admins only. A set that isn't the same both ways is
+  saved as named levels, so flipping `collective_plus` later keeps it for the single levels.
+- **Shown name and Unlocks list.** Stored in `member_level_words`; the ids never change; empty is the built-in wording. A
+  name shows in `tierName` and inside sentences (`core/membership/levelWords.ts` `withLevelNames`, applied where sentences are
+  read). Edited words show as typed in every language; the built-in ones stay translated. Kept built-in: "Community" and
+  "Studio" inside a sentence (everyday words), old Audit log lines, and Stripe's product names.
+- **Monthly price, new sign-ups only.** Stored in `member_level_prices` (cents, $0.50 to $500.00). `billing.js` `planRows`
+  is the one reader: the plans, checkout and the card all use it. `subscriptions.price_cents` records what each subscription
+  was sold at; a price edit never touches a subscription. Checkout refuses (409) when the price the member was shown isn't
+  the price now, and when the plan's Stripe price isn't active, monthly, US dollars and exactly the saved amount.
+- **Switched off again:** names, lists and prices go back to the built-in ones together, for showing and for charging. The
+  edits are kept and come back with the switch. Members who joined at an edited price keep it. Module rules stay as saved.
+- **When Stripe is connected** (the owner's decision, not done): create a monthly USD price for each saved amount and paste its
+  id in Admin › Billing. After each price edit, create a new Stripe price (an amount can't be changed) and paste that id; leave
+  the old price active for the members on it. `plan_stripe_prices` remembers replaced ids, so their renewals still count.
 
 ## Building a new module with the kit (KIT-001, Dec 18, 2026)
 
@@ -171,15 +200,20 @@ The same views appear on both sites. The choice is remembered per browser.
 
 ## App switches (`app_*`)
 
-Satellite sites (festivals, member cards, Studio, IndieMDb) each have an `app_*` switch at level `app`. While one is off, the data service refuses requests that come from that app's origin with `403 app_off` (`cloudflare/data/src/apps.js`). Calls made server-to-server carry no Origin, so the caller names itself with the header `X-IFC-App`:
+Satellite sites (festivals, member cards, Studio, IndieMDb, the Actors Studio) each have an `app_*` switch at level `app`. While one is off, the data service refuses requests that come from that app's origin with `403 app_off` (`cloudflare/data/src/apps.js`). Calls made server-to-server carry no Origin, so the caller names itself with the header `X-IFC-App`:
 
 | Caller | Header to send on every call to the data service |
 |---|---|
 | Studio Worker (`ifc-production`, through `COMMUNITY_API_URL`) | `X-IFC-App: studio` |
 | Card API (`ifc-card-api`, through its service binding) | `X-IFC-App: member_cards` |
 | Festivals, IndieMDb (when they call server-to-server) | `X-IFC-App: festivals` / `X-IFC-App: indiemdb` |
+| The Actors Studio (`actorsstudio.theindiefilmcollective.org`): its server and its phone apps | `X-IFC-App: actors_studio` |
 
 The header can only cut a caller off, never give it more access, so it needs no secret. An unknown value is ignored. `/health` always answers.
+
+With no saved setting a switch reads its catalog default. The first four start on. `app_actors_studio` starts **off**: with no saved setting it is refused, and switching it on the first time is recorded like any change.
+
+To give an app's web version its address, once the owner has chosen it: add it to the app's `origins` in `cloudflare/data/src/apps.js` and to production's `ALLOWED_ORIGINS` in `cloudflare/data/wrangler.jsonc`, in the same change, and its name to both `RESERVED_SUBDOMAINS` lists so no chapter can take it. `test/origins-config.test.mjs` fails if only one is done. Only real addresses under `theindiefilmcollective.org` go in: an address in that list may call the whole data service as whoever is signed in there, so a test copy's address stays out.
 
 ## Chapter directory by place (`chapter_directory`, `F-CHAPTER-DIRECTORY`) and gap hints (`chapter_gap_hints`, `F-CHAPTER-GAP-HINTS`)
 
@@ -647,10 +681,25 @@ A feature of **Beta Builder points** (`beta_builder_scorecard`), in the **You** 
 - **Multipliers raise points, never months.** Only the highest applies: **×2** on the current phase's device, **×2** during a bug bash, **×2** in the release candidate, **×1.5** for testing in every full week of the phase so far. They apply to testing only (bugs, the helpful tick, To test, checked fixes), never to duplicates, ideas, finishing a phase or adjustments. A bug uses when it was filed and the device it was on: the team's choice when confirming (`device`), or read from what the member typed.
 - **Every entry explains itself:** `base_points`, `boost`, `boost_factor`, `device` and `phase_id` sit beside the points.
 - **Community points:** posts, helping, best answers, events and upvotes are still recorded, but are kept out of Beta points everywhere (scorecard, Top Builders, the Super Admin board). The scorecard shows them apart as `community_points`.
-- **Rewards wait for the rewards engine.** While this is on, the earlier levels and free months are not given; the 2027 steps and effort bonus come next.
+- **Rewards come from the rewards engine** (`beta_rewards`, below). While this is on, the earlier levels and free months are not given.
 - **Phases** (`beta_phases`): Desktop, Mobile, Tablet and Release candidate with the owner's target dates (Jan 1 to Apr 18, 2027). **Bug bashes** (`beta_bug_bashes`): up to four days each.
 - **Super Admin** (data service, the Admin page comes with the Super Admin tools): `GET /admin/beta`; `PUT /admin/beta/phases/:id` moves a phase, in order and never overlapping (`beta_phase_move`); `POST /admin/beta/bug-bashes` and `POST /admin/beta/bug-bashes/:id/cancel` (`beta_bug_bash_add`, `beta_bug_bash_cancel`). All audited.
 - **Tests:** `cloudflare/data/test/beta-points.test.mjs`; switch registration in `src/core/modules/welcomeModules.test.ts`.
+
+## Collective+ rewards for testing (`beta_rewards`)
+
+The rewards engine (step 2 of `docs/beta/BETA-PROGRAM.md`). A feature of **Beta Builder points** (`beta_builder_scorecard`), in the **You** group, and it also needs **Beta points, 2027 rules** (`beta_points`) on: the handler checks both. It starts **off**: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false` (code `F-BETA-REWARDS`), seeded off by migration `0090_beta_rewards.sql`. A missing row reads as off, and while it is off nothing reads the new tables.
+
+- **Steps** (`beta_reward_steps`): Beta points reach steps at 25, 60, 100, 150, 200, 260, 320, 390, 460, 540, 620 and 700 points. Founding Members have all 12 steps, Beta Testers the first 6. After the last step, a bonus step every 100 points, up to 4 (Founding 800 to 1100, Beta 360 to 660), and one more month for testing in all four phases (from `builder_points.phase_id`). Each step is one free month of the Collective+ option the member chose (`builder_prefs.reward_path`), recorded as a pending `builder_rewards` row (`step_N`, `bonus_K`, `every_phase`; `track` founding or beta). A step is given once; a reversed step is not given again.
+- **Caps:** 18 months in all for Founding Members, 12 for Beta Testers. Free months from the earlier 2026 levels count toward the cap. The Founding track follows the join-date rule (`foundingMember.js`, before 2027-01-01T05:00Z, or granted by hand) whether or not the Founding Member badge is shown.
+- **Approval starts it at once** (owner, Dec 2026: "Start on approval"). `POST /admin/builder/rewards/:id` with `approve`, in the same batch: Talent or Creator becomes a `collective_plus_extras` row (`source = 'reward'`, with an end date); Emerging goes on the member's one `tier_grants` row. **It never shortens a longer grant:** it starts where the member's current grant of that kind ends, and a grant with no end already covers it (recorded as `covered`, nothing written). A timed grant at a higher level (for example a Founding grant) keeps its level and is extended. Talent and Creator writes both extras. What was written is kept in `beta_reward_grants`, one live row per reward and level (a second approval at the same moment writes nothing). The audit entry lists what started. A step reached before the member chose an option takes the option they have chosen since.
+- **Decline** writes nothing, and the month no longer counts toward the cap.
+- **Reverse** (`POST /admin/builder/rewards/:id/reverse { reason }`, Super Admin, reason required, approved rewards only): the extra is revoked and later reward months of that kind move up (never into the past); an Emerging month comes off the grant's end, or the grant goes back to how it was if this reward made it. Status `reversed`; audited (`builder_reward_reverse`); the member is told.
+- **Member** (`GET /builder/me` → `steps`): track, cap, step, next step, points to it, months earned, every step and whether it is reached. Shown in Settings, Beta Builder points (`src/features/builder/StepsView.tsx`). Notices: `builder_reward` with `step`, `started` or `reversed`.
+- **Super Admin** (Admin, Beta Builders): `GET /admin/builder` adds `rewards_on` and `approved` (what each month started), with Reverse.
+- Collective+ extras only change what a member can use while `collective_plus` is on; they are written either way. Billing and Stripe are never touched.
+- **Not built yet:** the Tester of the Phase month (it needs a way for the team to name one).
+- **Worker:** `cloudflare/data/src/modules/betaRewards.js` (wired from `builder.js`). **App:** `src/core/builder/`, `src/features/builder/`. **Tests:** `cloudflare/data/test/beta-rewards.test.mjs`, `src/features/builder/builder.ui.test.tsx`, `src/core/modules/welcomeModules.test.ts`.
 ## Guided tour (`guided_tour`) and link descriptions (`link_hints`)
 
 Two modules in the **You** group, both **off** to start: in `MODULES_OFF_BY_DEFAULT`, catalog `defaultOn: false`, seeded off by migration `0057_guided_tour.sql`, which also adds `member_tour` (each member's place in the tour, `finished_at`, `skipped_at`, and the two Settings choices). The owner asked for an on-screen visual guide through the community section by section, a short description of each link on hover, and member toggles for both (Dec 2026).

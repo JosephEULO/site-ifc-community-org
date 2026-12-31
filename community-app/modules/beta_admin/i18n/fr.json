@@ -1,0 +1,109 @@
+{
+  "module": {
+    "label": "Bureau Pilote",
+    "description": "Le Bureau Pilote, pour le Super Admin : une page pour confirmer les signalements de bugs et dire leur gravité, nommer un Testeur de la phase pour chaque phase de test (un mois gratuit de Collective+, approuvé comme tout autre mois), annoncer les week-ends de bug bash, et approuver ou refuser les mois que les membres ont gagnés. Les membres n’en voient rien. Nécessite les points Pilote (règles 2027) activés. Désactivé au départ."
+  },
+  "eyebrow": "Programme pilote",
+  "title": "Bureau Pilote",
+  "intro": "Confirmez les signalements de bugs, nommez le Testeur de chaque phase, annoncez les bug bashes et approuvez les mois gagnés par les membres. Les mois sont du temps Collective+ gratuit : personne n’est facturé.",
+  "onlyAdmin": {
+    "title": "Pour le Super Admin",
+    "body": "Le Bureau Pilote est l’endroit où l’équipe gère le programme pilote."
+  },
+  "failed": "Ce n’a pas été enregistré. Réessayez.",
+  "loadFailed": "Cette partie n’a pas pu être chargée. Réessayez dans un instant.",
+  "phase": {
+    "desktop": "Ordinateur",
+    "mobile": "Mobile",
+    "tablet": "Tablette",
+    "release_candidate": "Version candidate"
+  },
+  "level": {
+    "minor": "Mineur (5 points)",
+    "major": "Majeur (10 points)",
+    "critical": "Critique ou sécurité (20 points)"
+  },
+  "reports": {
+    "title": "Signalements de bugs à confirmer",
+    "intro": "Les points ne comptent qu’après votre confirmation. Indiquez la gravité et cochez la case quand les étapes, une capture ou une vidéo vous ont permis de le reproduire (+3).",
+    "none": "Aucun signalement en attente.",
+    "meta": "De {{who}} · {{when}} · {{device}}",
+    "someone": "un visiteur",
+    "noDevice": "appareil non indiqué",
+    "level": "Gravité",
+    "helpful": "Étapes claires, capture ou vidéo (+3)",
+    "confirm": "Confirmer",
+    "notABug": "Pas un bug",
+    "spam": "Spam",
+    "done": {
+      "confirmed": "Confirmé.",
+      "not_a_bug": "Marqué comme pas un bug.",
+      "spam": "Marqué comme spam.",
+      "duplicate": "Marqué comme doublon."
+    }
+  },
+  "testers": {
+    "title": "Testeur de la phase",
+    "intro": "Un nom par phase. Nommer quelqu’un lui donne un mois gratuit de Collective+ (une seule fois, même nommé dans plusieurs phases), qui attend l’approbation ci-dessous comme tout autre mois.",
+    "rewardsOff": "Les récompenses Collective+ sont désactivées : le nom est enregistré sans mois pour l’instant. Donnez le mois une fois les récompenses activées.",
+    "phase": "{{name}} : du {{from}} au {{to}}",
+    "named": "{{who}}",
+    "pick": "Choisissez parmi les meilleurs testeurs de cette phase",
+    "candidate": "{{who}} ({{points}} points)",
+    "note": "Pourquoi (facultatif)",
+    "name": "Nommer le Testeur de la phase",
+    "namedDone": "Testeur de la phase nommé pour {{name}}.",
+    "noCandidates": "Personne n’a encore de points Pilote dans cette phase.",
+    "clear": "Retirer le nom",
+    "cleared": "Nom retiré pour {{name}}.",
+    "giveMonth": "Donner le mois",
+    "monthGiven": "Mois donné à {{who}}. Il attend l’approbation ci-dessous."
+  },
+  "month": {
+    "none": "Aucun mois donné pour l’instant.",
+    "pending": "Son mois attend l’approbation ci-dessous.",
+    "approved": "Son mois a été approuvé.",
+    "declined": "Son mois a été refusé.",
+    "reversed": "Son mois a été annulé.",
+    "granted": "Son mois a été donné."
+  },
+  "bashes": {
+    "title": "Week-ends de bug bash",
+    "intro": "Pendant un bug bash, les points de test comptent double (le multiplicateur le plus élevé s’applique, jamais plus d’un). Jusqu’à quatre jours.",
+    "none": "Aucun bug bash annoncé.",
+    "row": "{{label}} : du {{from}} au {{to}}",
+    "untitled": "Bug bash",
+    "cancel": "L’annuler",
+    "cancelled": "Bug bash annulé.",
+    "starts": "Début",
+    "ends": "Fin",
+    "label": "Nom (facultatif)",
+    "add": "Annoncer un bug bash",
+    "added": "Bug bash annoncé."
+  },
+  "months": {
+    "title": "Mois en attente d’approbation",
+    "intro": "Chaque mois commence dès que vous l’approuvez. Refuser libère le mois sous le plafond du membre.",
+    "off": "Les récompenses Collective+ sont désactivées : aucun mois n’est encore donné.",
+    "none": "Aucun mois en attente.",
+    "row": "{{who}} : {{what}}, {{months}} mois",
+    "noPath": "aucune option Collective+ choisie",
+    "approve": "Approuver",
+    "decline": "Refuser",
+    "approved": "Approuvé pour {{who}}.",
+    "declined": "Refusé pour {{who}}."
+  },
+  "path": {
+    "emerging": "Collective+ Emerging",
+    "talent": "Collective+ Talent",
+    "creator": "Collective+ Creator",
+    "talent_creator": "Collective+ Talent & Creator"
+  },
+  "reward": {
+    "step": "Palier {{n}}",
+    "bonus": "Palier bonus {{n}}",
+    "every_phase": "Toutes les phases",
+    "tester_of_phase": "Testeur de la phase",
+    "other": "Récompense précédente"
+  }
+}

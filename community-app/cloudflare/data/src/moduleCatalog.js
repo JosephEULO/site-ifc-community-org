@@ -189,6 +189,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "near_me",
+      "label": "Near Me",
+      "description": "A Near Me option in the menu and on Discover. It opens one page of the people, projects, events, gigs (Job Board) and opportunities (casting calls) near the member: their city first, then the rest of their US state. Places come from what members put on their profile and chose to show, and from what was typed on each listing; a project counts as near when the person leading it is. It also shows their local chapter, indie crews, screenings, new members and people open to work, and what the Collective does online. Never uses a device’s location. Each part follows its own switch. Starts off.",
+      "group": "everyday",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-NEAR-ME",
+      "parent": null,
+      "gate": null
+    },
+    {
       "id": "discovery",
       "label": "Discover",
       "description": "The Discover page: upcoming events, members near you, open calls and top posts.",
@@ -455,7 +467,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "member_score",
       "label": "SparkScore activity score",
-      "description": "A private activity score for each member, on their own profile and home page, with a breakdown and tips to raise it. Only the member sees their own: no one else, no rankings. Demo people and AI accounts never count. Starts off.",
+      "description": "A private activity score for each member, on their Home page, with a breakdown and tips to raise it. Only the member sees their own: no one else, no rankings. Demo people and AI accounts never count. Starts off.",
       "group": "people",
       "defaultOn": false,
       "optIn": true,
@@ -581,6 +593,18 @@ export const MODULE_CATALOG = Object.freeze({
       "optIn": false,
       "level": "app",
       "code": "A-APP-INDIEMDB",
+      "parent": null,
+      "gate": null
+    },
+    {
+      "id": "app_actors_studio",
+      "label": "Actors Studio app",
+      "description": "The Actors Studio (actorsstudio.theindiefilmcollective.org), an app for actors; Line Learner is its first tool. It’s separate from the Studio site and from the Actors’ Studio Room. On, members can sign in to it with their community account. Off: the data service refuses every call from it; nothing is deleted. Starts off.",
+      "group": "staff",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "app",
+      "code": "A-APP-ACTORS-STUDIO",
       "parent": null,
       "gate": null
     },
@@ -765,6 +789,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "handle_choice",
+      "label": "Choose a handle at sign-up",
+      "description": "New members see the handle made from their name while they set up their profile, and can choose another one there. Choosing one counts as their handle change, so the 30 days start. Every member also gets one early change inside the 30 days, once, to fix a handle that isn’t right. After that, once every 30 days, as before. Old profile links keep working for 90 days. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-HANDLE-CHOICE",
+      "parent": "core_profiles",
+      "gate": null
+    },
+    {
       "id": "bug_report_v2",
       "label": "Report a Bug: categories and attachments",
       "description": "The Report a Bug form asks what kind of problem it is (Something’s broken, Looks wrong, Too slow, Can’t sign in / account, Messages & notifications, Other) and how much it gets in the way (Minor, Annoying, Blocks me), and takes up to five screenshots and files (images, PDFs, text and log files, short video clips; 10 MB each), kept private to the reporter and the team. The team triages each report on the Feedback page: Confirmed, Duplicate (linked to the original), Not a bug or Spam, each in the Audit log. When a report is marked Fixed, its reporter gets a notification. Needs Report a Bug on. Off: the simpler form, as before. Starts off.",
@@ -802,8 +838,8 @@ export const MODULE_CATALOG = Object.freeze({
     },
     {
       "id": "beta_builder_scorecard",
-      "label": "Beta Builder points",
-      "description": "Members earn Beta Builder points only for feedback the team has reviewed: a confirmed bug report (10; +15 if it blocks them; +5 for the original report, duplicates earn nothing; +3 when the team ticks helpful steps or a screenshot), an idea the team plans (10) and ships (+20), and +1 for each upvote from other members on a reviewed idea (10 at most per idea). At most 50 points a day. Every point is a ledger entry that can be reversed; changing a review takes its points back. Levels: Beta Tester (25), Beta Builder (100), Founding Builder (250), each with a badge and perks; Beta Builder and Founding Builder also earn free membership time, which waits for your approval in Admin, Beta Builders, and never changes billing by itself. Members see their scorecard in Settings and can leave the public Top Builders list. You see everyone's points, adjust them with a reason, and approve or decline free time; all of it is in the Audit log. Starts off.",
+      "label": "Pilot Builder points",
+      "description": "Members earn Pilot Builder points only for feedback the team has reviewed: a confirmed bug report (10; +15 if it blocks them; +5 for the original report, duplicates earn nothing; +3 when the team ticks helpful steps or a screenshot), an idea the team plans (10) and ships (+20), and +1 for each upvote from other members on a reviewed idea (10 at most per idea). At most 50 points a day. Every point is a ledger entry that can be reversed; changing a review takes its points back. Levels: Pilot Tester (25), Pilot Builder (100), Founding Builder (250), each with a badge and perks; Pilot Builder and Founding Builder also earn free membership time, which waits for your approval in Admin, Pilot Builders, and never changes billing by itself. Members see their scorecard in Settings and can leave the public Top Builders list. You see everyone's points, adjust them with a reason, and approve or decline free time; all of it is in the Audit log. Starts off.",
       "group": "you",
       "defaultOn": false,
       "optIn": true,
@@ -923,7 +959,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "teen_membership",
       "label": "Teen membership (13-17)",
-      "description": "Teen (13-17) membership, the Filmmaker Incubator. The beta stays 18+. This is the main switch and the one shared teen rule: no private messages between adults and teens, private teen profiles, no paid work or agreements, safe events only, no marketing. It cannot be turned on until every teen safety module is on, a lawyer has marked at least one place rule Reviewed, and the safeguarding launch checklist is finished; while any teen account exists, it and its safety modules cannot be turned off. Birth dates are never shown. A youth-safety lawyer must review before launch. Starts off.",
+      "description": "Teen (13-17) membership, the Filmmaker Incubator. The pilot stays 18+. This is the main switch and the one shared teen rule: no private messages between adults and teens, private teen profiles, no paid work or agreements, safe events only, no marketing. It cannot be turned on until every teen safety module is on, a lawyer has marked at least one place rule Reviewed, and the safeguarding launch checklist is finished; while any teen account exists, it and its safety modules cannot be turned off. Birth dates are never shown. A youth-safety lawyer must review before launch. Starts off.",
       "group": "signin",
       "defaultOn": false,
       "optIn": true,
@@ -946,8 +982,8 @@ export const MODULE_CATALOG = Object.freeze({
     },
     {
       "id": "beta_points",
-      "label": "Beta points (2027 rules)",
-      "description": "Needs Beta Builder points on. Switches the scorecard to the approved 2027 Beta points: testing earns them, community activity never does. A confirmed bug earns 5, 10 or 20 by the level the team sets (minor, major, critical or security), +3 for clear steps, a screenshot or a video; a duplicate earns 1; an idea the team accepts earns 5 and +5 when it ships. Multipliers raise testing points, never months, and only the biggest one counts: ×2 on this phase's device, ×2 during a bug bash you announce, ×2 in the release candidate, ×1.5 for testing every week of the phase. Posts, comments, events and upvotes become community points (recognition only). Phase dates and bug bashes are set through the data service by the Super Admin, all in the Audit log; their Admin page comes with the Super Admin tools. While it is on, the earlier levels and free months are not given; the 2027 rewards come next. Starts off.",
+      "label": "Pilot points (2027 rules)",
+      "description": "Needs Pilot Builder points on. Switches the scorecard to the approved 2027 Pilot points: testing earns them, community activity never does. A confirmed bug earns 5, 10 or 20 by the level the team sets (minor, major, critical or security), +3 for clear steps, a screenshot or a video; a duplicate earns 1; an idea the team accepts earns 5 and +5 when it ships. Multipliers raise testing points, never months, and only the biggest one counts: ×2 on this phase's device, ×2 during a bug bash you announce, ×2 in the release candidate, ×1.5 for testing every week of the phase. Posts, comments, events and upvotes become community points (recognition only). Phase dates and bug bashes are set through the data service by the Super Admin, all in the Audit log; their Admin page comes with the Super Admin tools. While it is on, the earlier levels and free months are not given; the 2027 rewards come next. Starts off.",
       "group": "you",
       "defaultOn": false,
       "optIn": true,
@@ -957,9 +993,21 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "beta_builder_scorecard"
     },
     {
+      "id": "beta_rewards",
+      "label": "Collective+ rewards for testing",
+      "description": "Needs Pilot Builder points and Pilot points (2027 rules) on. The rewards engine: Pilot points reach steps (25, 60, 100, 150, 200, 260, 320, 390, 460, 540, 620 and 700 points), each one free month of the Collective+ option the member chose (Emerging, Talent, Creator, or Talent & Creator). Founding Members have 12 steps, Pilot Testers 6, then up to 4 bonus steps every 100 points and one more month for testing in every phase; never more than 18 months in all for Founding Members or 12 for Pilot Testers. You approve or decline each month in Admin, Pilot Builders. Once you approve one it starts right away: Talent or Creator as a Collective+ extra, Emerging on the member’s level grant. It never shortens a longer grant the member already has (a Founding grant or any other); it adds on after it. You can reverse an approved month with a reason. Every decision is in the Audit log. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-BETA-REWARDS",
+      "parent": "beta_builder_scorecard",
+      "gate": "beta_builder_scorecard"
+    },
+    {
       "id": "guided_tour",
       "label": "Guided tour",
-      "description": "After the welcome steps, a short on-screen tour walks each new member through the community stop by stop: the feed, members, Spaces and events, messages, the Report a bug and Suggest a feature buttons, Beta Builder points (when that is on), and Help and Settings. Each stop highlights the part of the page it is about, with Next, Back and Skip and progress dots. It starts by itself once, can be skipped, picks up where the member left off, and can be replayed from Help. Members can turn it off in Settings (Show the guided tour). Admin, Welcome flow counts members who finished it. Starts off.",
+      "description": "After the welcome steps, a short on-screen tour walks each new member through the community stop by stop: the feed, members, Spaces and events, messages, the Report a bug and Suggest a feature buttons, Pilot Builder points (when that is on), and Help and Settings. Each stop highlights the part of the page it is about, with Next, Back and Skip and progress dots. It starts by itself once, can be skipped, picks up where the member left off, and can be replayed from Help. Members can turn it off in Settings (Show the guided tour). Admin, Welcome flow counts members who finished it. Starts off.",
       "group": "you",
       "defaultOn": false,
       "optIn": true,
@@ -1014,6 +1062,18 @@ export const MODULE_CATALOG = Object.freeze({
       "level": "module",
       "code": "M-MEMBER-ACTIVITY-PAGE",
       "parent": null,
+      "gate": null
+    },
+    {
+      "id": "member_levels_editor",
+      "label": "Member levels editor",
+      "description": "Makes the Member levels card at the top of Admin, Modules fold open and shut, and lets a Super Admin edit each level: which modules it opens, its shown name, its Unlocks list and its monthly price. A price change is for new sign ups only; members who already pay keep their price. Every edit is in the Audit log. Off to start; while off, the card, the names and the prices are the built in ones, and module settings stay as saved.",
+      "group": "staff",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-MEMBER-LEVELS-EDITOR",
+      "parent": "core_admin",
       "gate": null
     },
     {
@@ -1147,6 +1207,18 @@ export const MODULE_CATALOG = Object.freeze({
       "code": "F-ONLINE-DOTS",
       "parent": "members",
       "gate": "members"
+    },
+    {
+      "id": "quiet_online_dot",
+      "label": "Online dot off for new members",
+      "description": "New members start with “Show when I’m online” off, so nobody sees a green dot on their photo until they turn it on in Settings. Members who are already here keep what they have now. Starts off.",
+      "group": "people",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-QUIET-ONLINE-DOT",
+      "parent": "core_profiles",
+      "gate": null
     },
     {
       "id": "member_card_links",
@@ -1363,6 +1435,30 @@ export const MODULE_CATALOG = Object.freeze({
       "code": "F-MESSENGER-CALL-PUSH",
       "parent": "messages",
       "gate": "messages"
+    },
+    {
+      "id": "chat_icon_setting",
+      "label": "Chat button setting",
+      "description": "A setting for members: show the round chat button only in Messages instead of on every page. It starts as it is now, on every page, and each member decides. A chat window that is already open stays until it’s closed. Needs Messages. Starts off.",
+      "group": "everyday",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-CHAT-ICON-SETTING",
+      "parent": "messages",
+      "gate": "messages"
+    },
+    {
+      "id": "member_notice_emails",
+      "label": "Emails when someone reaches out",
+      "description": "Emails a member who is away when someone messages them, asks to connect, comments on or answers a post, mentions them, leaves feedback on a film, or likes something of theirs. One email gathers everything, at most every four hours and three a day; likes alone go once a day. It never goes while they have the site open, never crosses a block, and is never about an AI guide. It says who and what, and never the words of a message. Members choose all, everything but likes, or none in Settings, and every email has an unsubscribe link. Starts off.",
+      "group": "everyday",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-MEMBER-NOTICE-EMAILS",
+      "parent": "core_profiles",
+      "gate": null
     },
     {
       "id": "chat_photos",
@@ -2001,6 +2097,90 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "live"
     },
     {
+      "id": "beta_admin",
+      "label": "Pilot desk",
+      "description": "The Pilot desk, for the Super Admin: one page to confirm bug reports and set how serious they are, name a Tester of the Phase for each testing phase (worth one free month of Collective+, approved like every other month), announce bug bash weekends, and approve or decline the months members have earned. Members see nothing from it. Needs Pilot points (2027 rules) on. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-BETA-ADMIN",
+      "parent": "beta_builder_scorecard",
+      "gate": "beta_builder_scorecard"
+    },
+    {
+      "id": "beta_email_send",
+      "label": "Send pilot emails",
+      "description": "Lets the Super Admin send Founding email 7, The pilot begins, from Admin › Pilot emails: only its approved words, only to Founding Members, once each, and only when the Super Admin presses Send. Switching it off stops any of them still waiting. Members see nothing but the email. Needs Pilot emails on. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-BETA-EMAIL-SEND",
+      "parent": "onboarding",
+      "gate": "onboarding"
+    },
+    {
+      "id": "beta_emails",
+      "label": "Pilot emails",
+      "description": "Admin › Pilot emails, for the Super Admin only: the pilot program's emails as drafts to read, edit and approve. The Founding series (2 to 7), the emails for points, steps, quiet accounts and community levels (A to D), the Pilot Member series (B0 to B7) and the phase starts (P2 to P4), each with proposed words, a preview in the real layout with made-up numbers and every link turned off, a draft history and restore. Approving words sends nothing. Only email 7 can be sent, from its own Send panel, and only while Send pilot emails is on too. Members see nothing. Needs Onboarding on. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-BETA-EMAILS",
+      "parent": "onboarding",
+      "gate": "onboarding"
+    },
+    {
+      "id": "beta_hq",
+      "label": "Pilot HQ",
+      "description": "Pilot HQ, the members' hub for the pilot program: My scorecard shows a member's Pilot points, their step toward free months of Collective+, the multiplier in effect now and their To test progress; the To test tab is its own switch. Needs Pilot Builder points on. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-BETA-HQ",
+      "parent": "beta_builder_scorecard",
+      "gate": "beta_builder_scorecard"
+    },
+    {
+      "id": "beta_page",
+      "label": "Pilot program page",
+      "description": "The public /beta page (also /pilot): what the pilot program is, the phases and their dates, how testing earns free months of Collective+ (membership is always free), and a Request an invite button for guests. It never opens sign-up: joining stays invite-only. Members get a link to Pilot HQ. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-BETA-PAGE",
+      "parent": null,
+      "gate": null
+    },
+    {
+      "id": "beta_to_test",
+      "label": "Pilot HQ: To test",
+      "description": "Pilot HQ › To test: the things to try in each testing phase, with It works, Found a problem and Skip, on each kind of device a member uses. With Pilot points (2027 rules) on, a finished item earns 2 points, 2 more when nobody had tested it on that device, and 10 for finishing a whole phase on one device, raised by the multiplier in effect and up to 20 a day. Comes with a starting list for phase 1 (Desktop); you add, change and retire items on the page. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-BETA-TO-TEST",
+      "parent": "beta_hq",
+      "gate": "beta_hq"
+    },
+    {
+      "id": "profile_banner_blend",
+      "label": "Profile banner: badge row and connections",
+      "description": "Changes how the member banner (New profile banner, which must be on) is laid out: one row for badges, Founding Member and festival laurels, a line with how many connections a member has and their faces, and one gold button. Signed-in members then see who a member is connected with, which until now only the two people could; each member can hide theirs in Settings, Privacy. Visitors never see connections. Needs its database update first. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-PROFILE-BANNER-BLEND",
+      "parent": "core_profiles",
+      "gate": null
+    },
+    {
       "id": "support_guide",
       "label": "Support Guide",
       "description": "The first guide of the ifc member support team: it answers questions about using the site from a knowledge base the Super Admin approves, and logs every question and answer, with the unanswered ones first. While it is being tested only the Super Admin can use it, even with this on. Starts off.",
@@ -2010,6 +2190,30 @@ export const MODULE_CATALOG = Object.freeze({
       "level": "module",
       "code": "M-SUPPORT-GUIDE",
       "parent": null,
+      "gate": null
+    },
+    {
+      "id": "video_autofill",
+      "label": "Fill in video details",
+      "description": "When a member pastes a YouTube or Vimeo link in Edit profile, fills in the reel's title and length. They can change both, and nothing they typed is replaced. The data service asks YouTube or Vimeo for the public details of that link, with no key and at no cost, and keeps nothing. YouTube gives its length only once its player starts. Profile reels only, never auditions. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-VIDEO-AUTOFILL",
+      "parent": "core_profiles",
+      "gate": null
+    },
+    {
+      "id": "video_types",
+      "label": "Type of video",
+      "description": "Members pick what each video in Featured Work is from a menu (Demo reel, Edit reel, Acting reel and so on) or write their own. A video nobody has set keeps the label it has today. Switched off: the menu is hidden and every video shows its section's name again; what members picked is kept. Needs no database change. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-VIDEO-TYPES",
+      "parent": "core_profiles",
       "gate": null
     }
   ]

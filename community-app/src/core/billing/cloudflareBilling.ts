@@ -122,10 +122,11 @@ export const getCheckoutPlan: typeof Mock.getCheckoutPlan = async (_viewer, tier
   return r.ok ? { ok: true, value: { tier: r.value.tier, priceCents: r.value.priceCents, trialDays: r.value.trialDays, code: r.value.code, ready: r.value.ready } } : refused(r);
 };
 
-export const startCheckout: typeof Mock.startCheckout = async (viewer, tier, code) => {
+export const startCheckout: typeof Mock.startCheckout = async (viewer, tier, code, shownCents) => {
   const plan = await getCheckoutPlan(viewer, tier, code);
   if (!plan.ok) return plan;
-  const r = await call<{ url: string }>('/billing/checkout', { body: { tier, code: code?.trim() || null } });
+  // The data service opens checkout only if the price the member was shown is the price now.
+  const r = await call<{ url: string }>('/billing/checkout', { body: { tier, code: code?.trim() || null, price_cents: shownCents ?? plan.value.priceCents } });
   return r.ok ? { ok: true, value: { kind: 'redirect', url: r.value.url } } : refused(r);
 };
 

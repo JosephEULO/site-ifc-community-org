@@ -62,14 +62,18 @@ export function nestingOf(modules: ModuleSetting[]) {
   const catalog = buildModuleCatalog();
   const shown = new Set<string>(modules.map((m) => m.id));
   const gate = new Map<string, string>(catalog.modules.filter((m) => m.gate && shown.has(m.id) && shown.has(m.gate)).map((m) => [m.id, m.gate!]));
+  // The list folds one level only (SWITCH-CHAIN-001): a switch whose gate folds under another one stays at the top level,
+  // held while its gate is off, so a third-level switch (beta_to_test under beta_hq under beta_builder_scorecard) is
+  // never dropped from the list.
+  const fold = new Map<string, string>([...gate].filter(([, g]) => !gate.has(g)));
   const byId = new Map<string, ModuleSetting>(modules.map((m) => [m.id, m]));
   return {
-    /** The module this switch folds under, when that module is shown too. */
+    /** The switch that holds this one (its gate), when that switch is shown too. */
     gateOf: (id: string) => byId.get(gate.get(id) ?? ''),
     /** The switches that fold under this one. */
-    kidsOf: (id: string) => modules.filter((m) => gate.get(m.id) === id),
+    kidsOf: (id: string) => modules.filter((m) => fold.get(m.id) === id),
     /** Shown at the top level: not folded under another switch. */
-    isTop: (id: string) => !gate.has(id),
+    isTop: (id: string) => !fold.has(id),
   };
 }
 

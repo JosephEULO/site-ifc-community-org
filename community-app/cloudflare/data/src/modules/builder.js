@@ -24,9 +24,14 @@
 // (+5); multipliers raise testing points (only the highest applies). Community activity and upvotes are still recorded
 // but are community points, never counted in Beta points. The levels and free months below are not given while it is
 // on: the 2027 rewards (12 or 6 steps and the effort bonus) come with the rewards engine.
+//
+// Rewards engine (switch beta_rewards, a feature of beta_points; betaRewards.js): Beta points reach steps, each one
+// free month of the member's chosen Collective+ option, pending until the Super Admin approves it. Approved months start
+// right away (owner, Dec 2026: "Start on approval"), extending any grant the member already has, never shortening it.
 import { hideHibernatedSql } from './hibernation.js';
-import { BETA_POINTS, BUG_LEVELS, COMMUNITY_REASONS, boosted, defaultLevel, deviceClass } from './betaRules.js';
-import { betaOnlySql, betaPointsOn, boostFor, boostNow } from './betaPoints.js';
+import { BETA_POINTS, BUG_LEVELS, COMMUNITY_REASONS, TO_TEST_REASONS, boosted, defaultLevel, deviceClass, toTestRoom } from './betaRules.js';
+import { betaOnlySql, betaPointsOn, boostFor, boostNow, toTestUsed } from './betaPoints.js';
+import { approvedRewards, betaRewardsOn, giveSteps, grantStatements, REWARD_CAPS, stepView } from './betaRewards.js';
 import { member, superAdmin } from '../policies.js';
 import { json, readJson, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
@@ -110,18 +115,51 @@ async function communityOf(env, profileId) {
  * multiplier for when it happened (`at`, ISO) and on which device. No daily cap: every one is confirmed by the team
  * (To test points have their own cap, with To test). Returns the points recorded (0 when nothing was).
  */
-async function awardBeta(env, { profileId, kind, sourceId, reason, by, device = null, at }) {
+async function awardBeta(env, { profileId, kind, sourceId, reason, by, device = null, at, room = Infinity, told = true }) {
   if (!(await countsAsPerson(env, profileId))) return 0;
   const had = await env.DB.prepare('select 1 from builder_points where source_kind = ?1 and source_id = ?2 and reason = ?3 and reversed_at is null').bind(kind, sourceId, reason).first();
   if (had) return 0;
   const base = BETA_POINTS[reason];
   const { boost, factor, phase_id: phase } = await boostFor(env, { profileId, reason, device, at });
-  const points = boosted(base, factor);
+  // room: what a daily cap still allows (To test); the entry keeps its base points and multiplier either way.
+  const points = Math.min(boosted(base, factor), Math.max(0, room));
+  if (points <= 0) return 0;
   await env.DB.prepare(`insert or ignore into builder_points (id, profile_id, source_kind, source_id, reason, points, base_points, boost, boost_factor, device, phase_id, created_by, created_at, earned_on)
     values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)`)
     .bind(crypto.randomUUID(), profileId, kind, sourceId, reason, points, base, boost, boost ? factor : null, device, phase, by ?? null, nowIso(), at.slice(0, 10)).run();
-  await afterPoints(env, profileId, by, reason);
+  await afterPoints(env, profileId, by, reason, told);
   return points;
+}
+
+// To test (Pilot HQ, modules/beta_to_test; docs/beta/BETA-PROGRAM.md build step 4) -----------------------------------
+// The member's own answer is the action, so these are recorded when they answer (no team review), within the 20-a-day
+// To test cap; the team can reverse any entry from Admin like every other one. The member sees the points on the page,
+// so no notification is sent for each answer. Only while Beta points (beta_points) are on; otherwise nothing is recorded.
+
+/**
+ * Points for one To test item finished on one kind of device (sourceId names the member, the item and the device: the ledger keeps one entry per source and reason): 2, and 2 more when
+ * nobody had finished it on that kind of device before (untested), each raised by the best multiplier and kept within
+ * today's To test room. Once per item and device. Returns the points recorded.
+ */
+export async function recordToTestPoints(env, { profileId, sourceId, device, untested = false, at = nowIso() }) {
+  if (!(await scorecardOn(env)) || !(await betaPointsOn(env))) return 0;
+  let given = 0;
+  for (const reason of untested ? TO_TEST_REASONS : ['to_test_done']) {
+    const room = toTestRoom(await toTestUsed(env, profileId, at.slice(0, 10)));
+    given += await awardBeta(env, { profileId, kind: 'to_test', sourceId, reason, by: profileId, device, at, room, told: false });
+  }
+  return given;
+}
+
+/** Takes back a To test item's points on one device (the member changed their answer to Skip). */
+export async function takeBackToTestPoints(env, { sourceId, by }) {
+  await reverse(env, 'to_test', sourceId, by, 'Answer changed', [...TO_TEST_REASONS]);
+}
+
+/** +10 once a member has finished every To test item of a phase on one kind of device (sourceId names the member, the phase and the device). */
+export async function recordPhaseCompletePoints(env, { profileId, sourceId, device, at = nowIso() }) {
+  if (!(await scorecardOn(env)) || !(await betaPointsOn(env))) return 0;
+  return awardBeta(env, { profileId, kind: 'phase', sourceId, reason: 'phase_complete', by: profileId, device, at, told: false });
 }
 
 /** Today's points from feedback (bug reports and ideas only), for the daily cap. */
@@ -153,15 +191,14 @@ async function award(env, { profileId, kind, sourceId, reason, by }) {
 
 /** Reverses an item's live entries (all reasons, or the ones named). */
 async function reverse(env, kind, sourceId, by, note, reasons = null) {
-  const only = reasons ? ` and reason in (${reasons.map((_, i) => `?${i + 5}`).join(',')})` : '';
-  await env.DB.prepare(`update builder_points set reversed_at = ?3, reversed_by = ?4, reverse_note = 'Review changed' where source_kind = ?1 and source_id = ?2 and reversed_at is null${only}`)
-    .bind(kind, sourceId, nowIso(), by ?? null, ...(reasons ?? [])).run();
-  void note;
+  const only = reasons ? ` and reason in (${reasons.map((_, i) => `?${i + 6}`).join(',')})` : '';
+  await env.DB.prepare(`update builder_points set reversed_at = ?3, reversed_by = ?4, reverse_note = ?5 where source_kind = ?1 and source_id = ?2 and reversed_at is null${only}`)
+    .bind(kind, sourceId, nowIso(), by ?? null, note ?? 'Review changed', ...(reasons ?? [])).run();
 }
 
 /** Months of free membership already earned (pending or approved; declined ones don't count toward the cap). */
 async function monthsUsed(env, profileId) {
-  return (await env.DB.prepare("select coalesce(sum(months), 0) as n from builder_rewards where profile_id = ?1 and kind = 'free_time' and status <> 'declined'").bind(profileId).first()).n;
+  return (await env.DB.prepare("select coalesce(sum(months), 0) as n from builder_rewards where profile_id = ?1 and kind = 'free_time' and status not in ('declined', 'reversed')").bind(profileId).first()).n;
 }
 
 /**
@@ -175,8 +212,9 @@ async function afterPoints(env, profileId, by, reason, told = true) {
   const at = nowIso();
   const statements = told ? [...notifyStatements(env, profileId, 'builder_points', by ?? null, { detail: reason, link: '/settings#builder' })] : [];
   if (await betaPointsOn(env)) {
-    // The 2027 rewards come with the rewards engine; the earlier levels and months are not given meanwhile.
+    // The 2027 rewards: the steps (beta_rewards on). The earlier levels and months are not given.
     if (statements.length) await env.DB.batch(statements);
+    if (await betaRewardsOn(env)) await giveSteps(env, profileId, total);
     return;
   }
   let used = await monthsUsed(env, profileId);
@@ -377,12 +415,15 @@ async function myScorecard({ env, actor }) {
   const { results: recent } = await env.DB.prepare('select reason, points, base_points, boost, created_at, reversed_at from builder_points where profile_id = ?1 order by created_at desc limit 20').bind(me).all();
   const prefs = await env.DB.prepare('select hide_from_top, reward_path from builder_prefs where profile_id = ?1').bind(me).first();
   const beta = await betaPointsOn(env);
+  // The rewards engine (beta_rewards on): the member's track, step, next step and months. Nothing is read while it is off.
+  const steps = beta && (await betaRewardsOn(env)) ? await stepView(env, me, points) : null;
   return json({
+    steps,
     // With beta_points on: points are Beta points; community points are shown apart; what raises points right now.
     rules: beta ? '2027' : '2026', community_points: beta ? await communityOf(env, me) : null, boost_now: beta ? await boostNow(env, me) : null,
     points, level, next_level: next?.id ?? null, to_next: next ? next.points - points : 0,
     counts: { reports_sent: c.reports_sent, confirmed: c.confirmed, fixed: c.fixed, ideas_planned: c.ideas_planned, ideas_built: c.ideas_built },
-    participation, participation_points: taking.reduce((n, x) => n + x.points, 0), free_months: await monthsUsed(env, me), max_free_months: MAX_FREE_MONTHS,
+    participation, participation_points: taking.reduce((n, x) => n + x.points, 0), free_months: await monthsUsed(env, me), max_free_months: steps ? REWARD_CAPS[steps.track] : MAX_FREE_MONTHS,
     reward_path: prefs?.reward_path ?? null, reward_paths: REWARD_PATHS,
     rewards, recent, hide_from_top: prefs?.hide_from_top === 1, levels: LEVELS.map((l) => ({ id: l.id, points: l.points, perks: l.perks, months: l.months })),
   });
@@ -395,7 +436,7 @@ async function myScorecard({ env, actor }) {
  */
 async function savePrefs({ env, actor, request }) {
   if (actor.viewAs) return refused('Exit View as first.', 403);
-  if (!(await scorecardOn(env))) return refused('Beta Builder points are switched off right now.');
+  if (!(await scorecardOn(env))) return refused('Pilot Builder points are switched off right now.');
   const b = await readJson(request);
   const hasHide = typeof b.hide_from_top === 'boolean';
   const hasPath = b.reward_path !== undefined;
@@ -437,8 +478,11 @@ async function adminBoard({ env }) {
     from builder_points b join profiles p on p.id = b.profile_id group by b.profile_id order by points desc limit 200`).all();
   const { results: pending } = await env.DB.prepare(`select r.id, r.profile_id, p.display_name, r.level, r.kind, r.detail, r.path, r.months, r.created_at from builder_rewards r
     join profiles p on p.id = r.profile_id where r.status = 'pending' order by r.created_at limit 200`).all();
+  const rewardsOn = await betaRewardsOn(env);
   return json({
     on: await scorecardOn(env),
+    // With the rewards engine on, approved months start right away, and approved ones can be reversed.
+    rewards_on: rewardsOn, approved: rewardsOn ? await approvedRewards(env) : [],
     board: board.map((r) => ({ profile_id: r.profile_id, name: r.display_name, points: r.points, level: levelFor(r.points), hidden: r.hidden === 1 })),
     pending: pending.map((r) => ({ id: r.id, profile_id: r.profile_id, name: r.display_name, level: r.level, kind: r.kind, detail: r.detail, path: r.path, months: r.months, created_at: r.created_at })),
   });
@@ -458,7 +502,7 @@ async function adjust({ env, actor, request }) {
   await env.DB.batch([
     env.DB.prepare("insert into builder_points (id, profile_id, source_kind, source_id, reason, points, note, created_by, created_at) values (?1, ?2, 'adjust', null, 'adjust', ?3, ?4, ?5, ?6)")
       .bind(id, b.profile_id, points, reason, actor.id, nowIso()),
-    auditStatement(env, actor.id, 'members', `Beta Builder points adjusted by ${points}`, { kind: 'builder_points', target: b.profile_id, action: 'builder_adjust',
+    auditStatement(env, actor.id, 'members', `Pilot Builder points adjusted by ${points}`, { kind: 'builder_points', target: b.profile_id, action: 'builder_adjust',
       before: { points: before }, after: { points: before + points, entry: id, reason } }),
   ]);
   if (points > 0) await afterPoints(env, b.profile_id, actor.id, 'adjust');
@@ -477,7 +521,7 @@ async function reverseEntry({ env, actor, request, params }) {
   const at = nowIso();
   await env.DB.batch([
     env.DB.prepare('update builder_points set reversed_at = ?2, reversed_by = ?3, reverse_note = ?4 where id = ?1').bind(e.id, at, actor.id, reason),
-    auditStatement(env, actor.id, 'members', 'Beta Builder points reversed', { kind: 'builder_points', target: e.profile_id, action: 'builder_reverse',
+    auditStatement(env, actor.id, 'members', 'Pilot Builder points reversed', { kind: 'builder_points', target: e.profile_id, action: 'builder_reverse',
       before: { entry: e.id, points: e.points, reason: e.reason }, after: { reversed: true, note: reason } }),
   ]);
   return json({ id: e.id, reversed: true });
@@ -494,8 +538,10 @@ async function entriesOf({ env, params }) {
 
 /**
  * POST /admin/builder/rewards/:id { decision: 'approve' | 'decline', note? } (Super Admin): decides a pending free
- * membership time reward. Approving records the decision only; the time is applied by hand. Billing is never touched.
- * Audited, and the member is told.
+ * membership time reward. With beta_rewards on, approving starts the months right away in the same batch (a Collective+
+ * extra, or the member's Emerging grant extended; betaRewards.js), never shortening a longer grant. With it off, approving
+ * records the decision only and the time is applied by hand. Billing and Stripe are never touched. Audited, and the
+ * member is told.
  */
 async function decideReward({ env, actor, request, params }) {
   if (actor.viewAs) return refused('Exit View as first.', 403);
@@ -504,17 +550,26 @@ async function decideReward({ env, actor, request, params }) {
   const r = isId(params.id) ? await env.DB.prepare('select * from builder_rewards where id = ?1').bind(params.id).first() : null;
   if (!r) return refused('That reward isn’t here.', 404);
   if (r.status !== 'pending') return refused('That reward was already decided.');
+  const starts = b.decision === 'approve' && r.kind === 'free_time' && (await betaRewardsOn(env));
+  // With the rewards engine on, a step reached before the member chose an option takes the option they have chosen since.
+  if (starts && !r.path) {
+    const chosen = (await env.DB.prepare('select reward_path from builder_prefs where profile_id = ?1').bind(r.profile_id).first())?.reward_path ?? null;
+    if (chosen) r.path = chosen;
+  }
   if (b.decision === 'approve' && r.kind === 'free_time' && !r.path) return refused('The member hasn’t chosen a reward path yet.');
   const status = b.decision === 'approve' ? 'approved' : 'declined';
   const note = btrim(typeof b.note === 'string' ? b.note : '').slice(0, 300) || null;
   const at = nowIso();
+  const grant = starts ? await grantStatements(env, r, actor.id, at) : { statements: [], written: [] };
+  const started = grant.written.map((g) => ({ kind: g.kind, tier: g.tier, starts_at: g.starts_at ?? null, ends_at: g.ends_at ?? null }));
   await env.DB.batch([
-    env.DB.prepare("update builder_rewards set status = ?2, decided_by = ?3, decided_at = ?4, decision_note = ?5 where id = ?1 and status = 'pending'").bind(r.id, status, actor.id, at, note),
-    auditStatement(env, actor.id, 'members', `Beta Builder reward ${status}`, { kind: 'builder_reward', target: r.profile_id, action: `builder_reward_${b.decision}`,
-      before: { reward: r.id, level: r.level, kind: r.kind, path: r.path, months: r.months, status: r.status }, after: { status, note } }),
-    ...notifyStatements(env, r.profile_id, 'builder_reward', actor.id, { detail: status, link: '/settings#builder' }),
+    env.DB.prepare("update builder_rewards set status = ?2, decided_by = ?3, decided_at = ?4, decision_note = ?5, path = coalesce(path, ?6) where id = ?1 and status = 'pending'").bind(r.id, status, actor.id, at, note, r.path ?? null),
+    ...grant.statements,
+    auditStatement(env, actor.id, 'members', `Pilot Builder reward ${status}`, { kind: 'builder_reward', target: r.profile_id, action: `builder_reward_${b.decision}`,
+      before: { reward: r.id, level: r.level, kind: r.kind, path: r.path, months: r.months, status: r.status }, after: { status, note, ...(starts ? { started } : {}) } }),
+    ...notifyStatements(env, r.profile_id, 'builder_reward', actor.id, { detail: starts ? 'started' : status, link: '/settings#builder' }),
   ]);
-  return json({ id: r.id, status });
+  return json({ id: r.id, status, started: starts ? started : null });
 }
 
 export const builderRoutes = [

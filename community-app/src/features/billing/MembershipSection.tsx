@@ -7,7 +7,7 @@ import {
   type BillingSummary, type CheckoutPlan, type DemoPortalAction, type PlanId, type ReferralLink, type TierPlan,
 } from '@/core/billing';
 import { isModuleOn } from '@/core/api';
-import { NOT_AVAILABLE_PLANS, TALENT_CREATOR_PLAN, TIERS, talentCreatorPrice, tierRank } from '@/core/membership/tiers';
+import { NOT_AVAILABLE_PLANS, TALENT_CREATOR_PLAN, TIERS, perMonth, talentCreatorPrice, talentCreatorUnlocks, tierRank } from '@/core/membership/tiers';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { Button, ButtonLink, MockBadge, Pill } from '@/design-system';
@@ -42,7 +42,9 @@ export function MembershipSection({ memberId }: { memberId: string }) {
   const plusOn = isModuleOn('collective_plus');
   const tier = TIERS.find((x) => x.id === (s?.tier ?? 'community'))!;
   const paidPath = s?.source === 'stripe' && s.subscription ? planOf(s.subscription) : null;
-  const included = TIERS.slice(0, tierRank(tier.id) + 1).flatMap((x) => x.unlocks);
+  const included = TIERS.slice(0, tierRank(tier.id) + 1).flatMap((x) => x.unlocks).concat(paidPath === TALENT_CREATOR_PLAN ? talentCreatorUnlocks() : []);
+  // Someone who pays sees the price their own subscription was sold at, whatever the level costs a new sign-up now (MOD-001).
+  const ownPrice = s?.source === 'stripe' ? s.subscription?.priceCents ?? null : null;
   const paying = !!s?.subscription && s.source === 'stripe';
   const badge = BILLING_IS_DEMO ? <MockBadge>{t('MembershipSection.demoBadge')}</MockBadge> : undefined;
 
@@ -50,7 +52,7 @@ export function MembershipSection({ memberId }: { memberId: string }) {
     <Section anchor="membership" title={t('MembershipSection.title')} description={t('MembershipSection.description')} badge={badge}>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <p className="font-display text-3xl text-tungsten">{paidPath === TALENT_CREATOR_PLAN ? tierName(paidPath) : tier.name}</p>
-        <p className="text-sm text-muted">{paidPath === TALENT_CREATOR_PLAN ? talentCreatorPrice() : tier.price}</p>
+        <p className="text-sm text-muted">{ownPrice !== null ? perMonth(ownPrice) : paidPath === TALENT_CREATOR_PLAN ? talentCreatorPrice() : tier.price}</p>
       </div>
       {s && <p className="text-sm" data-testid="membership-standing">{standingWords(s)}</p>}
       <ul className="grid gap-1.5 text-sm sm:grid-cols-2" aria-label={t('MembershipSection.included')}>
@@ -115,8 +117,8 @@ function CheckoutDialog({ plan, onClose }: { plan: TierPlan; onClose: () => void
   const [preview, setPreview] = useState<CheckoutPlan | null>(null);
   const [checkErrors, setCheckErrors] = useState<string[]>([]);
   const [demo, setDemo] = useState<CheckoutPlan | null>(null);
-  const start = useAdminMutation(() => startCheckout(viewer, plan.tier, code || null), (r) => (r.kind === 'redirect' ? window.location.assign(r.url) : setDemo(r.plan)));
-  const pay = useAdminMutation(() => completeDemoCheckout(viewer, plan.tier, code || null), () => onClose());
+  const start = useAdminMutation(() => startCheckout(viewer, plan.tier, code || null, plan.priceCents), (r) => (r.kind === 'redirect' ? window.location.assign(r.url) : setDemo(r.plan)));
+  const pay = useAdminMutation(() => completeDemoCheckout(viewer, plan.tier, code || null, demo?.priceCents), () => onClose());
   const shown = preview ?? null;
 
   async function checkCode() {

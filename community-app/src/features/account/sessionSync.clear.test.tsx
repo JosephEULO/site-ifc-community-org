@@ -2,13 +2,17 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-const state = vi.hoisted(() => ({ member: { id: 'a' } as { id: string } | null, listener: null as null | (() => void) }));
+const state = vi.hoisted(() => ({ member: { id: 'a' } as { id: string } | null, readFails: false, listener: null as null | (() => void) }));
 
 vi.mock('@/core/api', () => ({
   BACKEND: 'supabase',
   IS_LIVE: true,
   getSessionViewer: async () => ({ member: state.member, role: state.member ? 'member' : 'guest' }),
-  getMySettings: async () => ({ theme: 'dark' }),
+  getMySettings: async () => {
+    const { DEFAULT_SETTINGS } = await import('@/core/settings/settingsStore');
+    if (state.readFails) return DEFAULT_SETTINGS; // what a failed read answers
+    return { ...DEFAULT_SETTINGS, privacy: { ...DEFAULT_SETTINGS.privacy, showOnline: false }, chat: { iconOnlyInMessages: true } };
+  },
   onAccountSessionChange: (fn: () => void) => { state.listener = fn; return () => { state.listener = null; }; },
   signOut: async () => {},
 }));
@@ -39,5 +43,21 @@ describe('SessionSync (code check: cached data between people)', () => {
     state.listener?.();
     await tick();
     expect(client.getQueryData(['inbox'])).toBeUndefined();
+  });
+
+  it('the saved online dot and chat button choices reach this browser (FOUNDER-001: a dot turned off stays off on every device)', async () => {
+    const { settingsFor, useSettingsStore } = await import('@/core/settings/settingsStore');
+    state.member = { id: 'c' };
+    render(<QueryClientProvider client={new QueryClient()}><SessionSync /></QueryClientProvider>);
+    await tick();
+    const mine = settingsFor(useSettingsStore.getState().byMember, 'c');
+    expect(mine.privacy.showOnline).toBe(false);
+    expect(mine.chat.iconOnlyInMessages).toBe(true);
+    // A read that fails later leaves them alone.
+    state.readFails = true;
+    state.listener?.();
+    await tick();
+    expect(settingsFor(useSettingsStore.getState().byMember, 'c').privacy.showOnline).toBe(false);
+    state.readFails = false;
   });
 });

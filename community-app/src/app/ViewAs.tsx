@@ -83,6 +83,9 @@ export function ViewAsMenuItems({ itemClassName, separatorClassName }: { itemCla
   const [open, setOpen] = useState(false);
   const labelId = useId();
   const listId = useId();
+  const listRef = useRef<HTMLDivElement>(null);
+  // The list opens at the bottom of a menu that scrolls: bring all of it into view (VIEWAS-002).
+  useLayoutEffect(() => { if (open) listRef.current?.scrollIntoView?.({ block: 'nearest' }); }, [open]);
   if (!available) return null;
   return (
     <>
@@ -99,7 +102,7 @@ export function ViewAsMenuItems({ itemClassName, separatorClassName }: { itemCla
           <Icon name="chevron" className={`size-4 text-muted transition ${open ? 'rotate-180' : ''}`} />
         </Dropdown.Item>
         {open && (
-          <div id={listId} className="mt-1.5 rounded-lg border border-line p-1">
+          <div ref={listRef} id={listId} className="mt-1.5 scroll-mb-4 rounded-lg border border-line p-1">
             <Dropdown.RadioGroup value={tier ?? ''} onValueChange={(v) => { if (isViewAsTier(v)) { setOpen(false); enter(v); } }}>
               {VIEW_AS_LEVEL_IDS.map((id) => (
                 <Dropdown.RadioItem key={id} value={id} className={radioClass}>{levelName(t, id)}</Dropdown.RadioItem>

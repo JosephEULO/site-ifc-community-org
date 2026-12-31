@@ -26,6 +26,8 @@ export const getAdminOverview: typeof mock.getAdminOverview = BACKEND === 'cloud
 export const getPlacesOverview: typeof mock.getPlacesOverview = BACKEND === 'cloudflare' ? cfOverview.getPlacesOverview
   : BACKEND === 'supabase' ? async () => null : mock.getPlacesOverview;
 export { getModuleChanges, getModuleSetup, type ModuleChange } from './moduleChanges';
+/** A pasted video's title and length for the reel form (video_autofill). */
+export { lookUpVideo, type VideoLookup } from './videoLookup';
 /** The functions that answer from Cloudflare, for the coverage check (cloudflareCoverage.test.ts). */
 export const MOVED_TO_CLOUDFLARE = new Set(Object.keys(cf));
 
@@ -73,6 +75,7 @@ export const getCommunityStats = pick('getCommunityStats');
 export const getAdminSummary: typeof mock.getAdminSummary = BACKEND === 'cloudflare' ? cf.getAdminSummary : mock.getAdminSummary;
 export const findCredits = pick('findCredits');
 export const changeHandle = pick('changeHandle');
+export const getHandleRules = pick('getHandleRules');
 export const signUp = pick('signUp');
 export const signIn = pick('signIn');
 export const signOut = pick('signOut');

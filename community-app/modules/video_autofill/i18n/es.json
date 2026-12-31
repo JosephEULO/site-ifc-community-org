@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Completar los datos del video",
+    "description": "Cuando un miembro pega un enlace de YouTube o Vimeo en Editar perfil, completa el título y la duración del reel. Puede cambiar ambos y no se reemplaza nada de lo que escribió. El servicio de datos pide a YouTube o Vimeo los datos públicos de ese enlace, sin clave y sin costo, y no guarda nada. YouTube da la duración solo cuando empieza su reproductor. Solo para los reels del perfil, nunca para audiciones. Empieza desactivado."
+  }
+}

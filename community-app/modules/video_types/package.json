@@ -1,0 +1,10 @@
+{
+  "name": "@ifc-module/video_types",
+  "private": true,
+  "type": "module",
+  "description": "Kit module video_types. Its tests run with the app's (`pnpm test`); these scripts run only this module's.",
+  "scripts": {
+    "test": "pnpm --dir ../.. exec vitest run --project video_types",
+    "check": "node ../../scripts/modules/check.mjs"
+  }
+}

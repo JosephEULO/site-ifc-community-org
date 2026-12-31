@@ -2,6 +2,7 @@
 // app's own checks and the data service agree word for word. Messages are the same text members see today.
 
 import { v2RoleProblems } from '../roleCategoriesV2.js';
+import { handleChoiceOn } from '../modules.js';
 
 // Postgres btrim() trims spaces only; char_length() counts characters, not UTF-16 units.
 export const btrim = (s) => String(s ?? '').replace(/^ +| +$/g, '');
@@ -88,10 +89,16 @@ export function linksProblems(links) {
   return uniq(problems);
 }
 
-/** private.clean_portfolio */
+/** The type a member wrote for a video: one line, at most this many characters (VIDEO_KIND_MAX in the app's taxonomy). */
+export const VIDEO_KIND_MAX = 40;
+/** Control characters and the marks that flip text direction become spaces, so a type can't break the line it shows on. */
+export const cleanVideoKind = (v) => [...v.replace(/[\p{Cc}\u2028\u2029\u202A-\u202E\u2066-\u2069]/gu, ' ').replace(/\s+/g, ' ').trim()].slice(0, VIDEO_KIND_MAX).join('').trim();
+
+/** private.clean_portfolio, and a video's type (values.kind, REEL-002) cleaned and kept short. */
 export function cleanPortfolio(p) {
+  const values = (v) => (typeof v?.kind === 'string' ? { ...v, kind: cleanVideoKind(v.kind) } : v);
   const out = {};
-  for (const [k, v] of Object.entries(p ?? {})) out[k] = (Array.isArray(v) ? v : []).map((e) => ({ id: e?.id, values: e?.values }));
+  for (const [k, v] of Object.entries(p ?? {})) out[k] = (Array.isArray(v) ? v : []).map((e) => ({ id: e?.id, values: values(e?.values) }));
   return out;
 }
 
@@ -194,7 +201,21 @@ export async function nextFreeHandle(env, base) {
   return 'member' + crypto.randomUUID().slice(0, 8);
 }
 
-/** private.handle_change_problems */
+/** When a member may next change their handle: 30 days after the last change (Joey, 2026-11-11), or null for now. */
+export function handleLockedUntil(changedAt) {
+  if (!changedAt) return null;
+  const again = new Date(Date.parse(changedAt) + 30 * 86400e3);
+  return again > new Date() ? again : null;
+}
+
+/** Whether a member still has their one early change inside the 30 days (handle_choice, FOUNDER-001). */
+export async function earlyHandleFixLeft(env, target) {
+  if (!(await handleChoiceOn(env))) return false;
+  const row = await env.DB.prepare('select handle_early_fix_at from profiles where id = ?1').bind(target).first();
+  return Boolean(row) && !row.handle_early_fix_at;
+}
+
+/** private.handle_change_problems, and the one early change (handle_choice). */
 export async function handleChangeProblems(env, actor, target, next) {
   const problems = [];
   if (chars(next) < 3) problems.push('Handles need at least 3 characters.');
@@ -202,9 +223,9 @@ export async function handleChangeProblems(env, actor, target, next) {
   else if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(next)) problems.push('Use lowercase letters, numbers and single hyphens.');
   else if (isReservedHandle(next)) problems.push('That handle is reserved. Try another.');
   const row = await env.DB.prepare('select handle_changed_at from profiles where id = ?1').bind(target).first();
-  if (actor.role !== 'super_admin' && target === actor.id && row?.handle_changed_at) {
-    const again = new Date(Date.parse(row.handle_changed_at) + 30 * 86400e3);
-    if (again > new Date()) problems.push(`You can change your handle again on ${again.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}.`);
+  if (actor.role !== 'super_admin' && target === actor.id) {
+    const again = handleLockedUntil(row?.handle_changed_at);
+    if (again && !(await earlyHandleFixLeft(env, target))) problems.push(`You can change your handle again on ${again.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}.`);
   }
   if (await handleTaken(env, next, target)) problems.push('That handle is taken.');
   return problems;

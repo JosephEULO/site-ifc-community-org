@@ -3,6 +3,9 @@ import { useEffect, useState } from 'react';
 /** Narrower than Tailwind's sm (640px): the phone layouts. */
 export const PHONE_QUERY = '(max-width: 639.98px)';
 
+/** Narrower than Tailwind's lg (1024px): phones and upright tablets, where Home is one column. */
+export const ONE_COLUMN_QUERY = '(max-width: 1023.98px)';
+
 const matches = (query: string) => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(query).matches;
 
 /**
@@ -22,5 +25,7 @@ export function useMediaQuery(query: string): boolean {
   return on;
 }
 
+/** True where Home is one column (narrower than 1024px). */
+export const useOneColumn = () => useMediaQuery(ONE_COLUMN_QUERY);
 /** True on a phone (narrower than 640px). */
 export const usePhone = () => useMediaQuery(PHONE_QUERY);

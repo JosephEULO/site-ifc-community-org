@@ -1,0 +1,61 @@
+{
+  "module": {
+    "label": "Página del programa piloto",
+    "description": "La página pública /beta (también /pilot): qué es el programa piloto, las fases y sus fechas, cómo probar da meses gratis de Collective+ (la membresía siempre es gratis) y un botón Solicitar una invitación para visitantes. Nunca abre el registro: unirse sigue siendo solo por invitación. Los miembros ven un enlace a Pilot HQ. Empieza desactivado."
+  },
+  "hero": {
+    "eyebrow": "Programa piloto",
+    "title": "Ayúdanos a construir el Colectivo",
+    "intro": "Desde el 1 de enero, los miembros prueban la comunidad fase por fase y nos cuentan qué falla. Probar es opcional y da meses gratis de Collective+. La membresía siempre es gratis."
+  },
+  "cta": {
+    "request": "Solicitar una invitación",
+    "signIn": "¿Ya eres miembro? Inicia sesión",
+    "hq": "Abrir Pilot HQ",
+    "report": "Reportar un error",
+    "inviteOnly": "Mientras dure el piloto, solo se entra con invitación."
+  },
+  "how": {
+    "heading": "Cómo funciona",
+    "one": "Únete al Colectivo. Quienes se unen antes del 1 de enero son Miembros fundadores; quienes se unen desde el 1 de enero son Miembros piloto.",
+    "two": "Abre Pilot HQ, elige el dispositivo que usas y recorre Para probar: Funciona, Encontré un problema u Omitir.",
+    "three": "Reporta errores e ideas. El equipo los confirma y tus puntos Pilot suman meses gratis de Collective+."
+  },
+  "phases": {
+    "heading": "Las fases",
+    "note": "Una fase avanza solo cuando ningún error grave lleva dos semanas abierto, así que las fechas pueden moverse.",
+    "desktop": "Escritorio",
+    "mobile": "Móvil",
+    "tablet": "Tableta",
+    "release_candidate": "Versión candidata",
+    "desktopBody": "Toda la comunidad en una computadora.",
+    "mobileBody": "Teléfonos.",
+    "tabletBody": "Tabletas.",
+    "release_candidateBody": "Una última revisión de todo antes del lanzamiento público.",
+    "dates": "{{from}} a {{to}}",
+    "now": "Ahora"
+  },
+  "earn": {
+    "heading": "Lo que da probar",
+    "intro": "Los puntos cuentan cuando el equipo los confirma. La actividad en la comunidad da reconocimiento e insignias, nunca meses.",
+    "bugs": "Un error confirmado: {{minor}}, {{major}} o {{critical}} puntos (menor, mayor, crítico o de seguridad)",
+    "helpful": "Pasos claros, una captura o un video que nos permitan reproducirlo: +{{n}}",
+    "duplicate": "Un error que otra persona ya reportó: {{n}}",
+    "fix": "«Me funciona» en un error corregido: {{n}}",
+    "ideas": "Una idea que aceptamos: {{a}}, y +{{b}} cuando se lanza",
+    "toTest": "Un elemento de Para probar terminado en un dispositivo: {{n}}, y +{{m}} si nadie lo había probado (hasta {{cap}} al día)",
+    "phase": "Todos los elementos de Para probar de una fase en un dispositivo: +{{n}}",
+    "boosts": "Los multiplicadores suben puntos, nunca meses, y solo cuenta el mayor: ×2 en el dispositivo de la fase, ×2 los fines de semana de caza de errores, ×2 en la versión candidata, ×1,5 por probar cada semana de una fase."
+  },
+  "steps": {
+    "heading": "Escalones hacia meses gratis",
+    "intro": "Cada escalón es un mes gratis de Collective+ Emerging, Talent, Creator o Talent & Creator, a tu elección. El equipo aprueba cada mes.",
+    "founding": "Miembros fundadores: {{base}} escalones, hasta {{cap}} meses",
+    "pilot": "Miembros piloto: {{base}} escalones, hasta {{cap}} meses",
+    "list": "Escalones a los {{points}} puntos.",
+    "bonus": "Después del último escalón, un escalón extra cada {{every}} puntos (hasta {{max}}), un mes más por probar en todas las fases y otro por Tester de la Fase."
+  },
+  "free": "La membresía siempre es gratis. Collective+ es opcional, y los meses que ganas son gratis.",
+  "loadFailed": "No se pudo cargar esta página. Inténtalo de nuevo en un momento.",
+  "retry": "Reintentar"
+}

@@ -27,6 +27,18 @@ export function isFoundingMember(createdAt, override = null) {
   return Number.isFinite(t) && t < CUTOFF_MS;
 }
 
+/**
+ * The pilot stage a member is in (docs/beta/BETA-PROGRAM.md, Stages): 'founding' for Founding Members (joined before the
+ * cutoff, or granted by hand), 'pilot' for everyone who joins from Jan 1, 2027. Read whether or not the badge is
+ * switched on: the badge switch only decides whether it is shown. Null for someone who isn't here.
+ */
+export async function pilotStageOf(env, profileId) {
+  const p = await env.DB.prepare(`select p.created_at, p.is_ai, o.status from profiles p left join founding_member_overrides o on o.profile_id = p.id
+    where p.id = ?1`).bind(profileId).first();
+  if (!p) return null;
+  return p.is_ai !== 1 && isFoundingMember(p.created_at, p.status ?? null) ? 'founding' : 'pilot';
+}
+
 /** The switch: on only when its row says so (it starts off; a missing row reads as off). */
 export async function foundingMemberBadgeOn(env) {
   const row = await env.DB.prepare("select enabled from community_modules where id = 'founding_member_badge'").first();
@@ -48,9 +60,19 @@ export async function foundingMembersAmong(env, people) {
       .bind(...chunk).all();
     for (const r of results) overrides.set(r.profile_id, r.status);
   }
+  // Who joined after the cutoff but signed up on the website before it (owner, Dec 23, 2026: everyone who signed up before
+  // January 1 gets the badge): the date on the sign-up card they joined with counts as well.
+  const later = people.filter((p) => !overrides.has(p.id) && !isFoundingMember(p.created_at)).map((p) => p.id);
+  const early = new Set();
+  for (let i = 0; i < later.length; i += 90) {
+    const chunk = later.slice(i, i + 90);
+    const { results } = await env.DB.prepare(`select profile_id, created_at from onboarding_signups where status = 'joined' and profile_id in (${chunk.map((_, k) => '?' + (k + 1)).join(',')})`)
+      .bind(...chunk).all();
+    for (const r of results) if (isFoundingMember(r.created_at)) early.add(r.profile_id);
+  }
   for (const p of people) {
     if (p.is_ai === 1 || p.is_ai === true || p.deleted_at) continue;
-    if (isFoundingMember(p.created_at, overrides.get(p.id) ?? null)) out.add(p.id);
+    if (isFoundingMember(p.created_at, overrides.get(p.id) ?? null) || early.has(p.id)) out.add(p.id);
   }
   return out;
 }

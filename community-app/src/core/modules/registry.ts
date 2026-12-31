@@ -9,7 +9,7 @@ import { adminStore, type CommunityModuleId } from '../api/adminStore';
 import { canReviewReports } from '../api/mockApi';
 import { chapterModuleOn, type Chapter } from '../chapters/types';
 
-export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'moderation' | 'admin' | 'help' | 'support' | 'search' | 'saved' | 'discover' | 'resources' | 'casting' | 'jobs' | 'screening' | 'challenges' | 'roughcuts' | 'heart' | 'masks' | 'chair' | 'gear' | 'spark' | 'link' | 'bug';
+export type IconName = 'home' | 'spaces' | 'lounge' | 'lab' | 'members' | 'projects' | 'events' | 'talent' | 'messages' | 'moderation' | 'admin' | 'help' | 'support' | 'search' | 'saved' | 'discover' | 'resources' | 'casting' | 'jobs' | 'screening' | 'challenges' | 'roughcuts' | 'heart' | 'masks' | 'chair' | 'gear' | 'spark' | 'link' | 'bug' | 'pin';
 
 export interface FeatureModule {
   id: string;
@@ -31,12 +31,14 @@ export interface FeatureModule {
 
 export const featureModules: FeatureModule[] = [
   { id: 'feed', label: 'Home', path: '/', icon: 'home', enabled: true, mobileTab: true, status: 'live-demo' },
-  { id: 'discover', switchId: 'discovery', label: 'Discover', path: '/discover', icon: 'discover', enabled: true, status: 'live-demo' },
-  { id: 'spaces', label: 'Rooms', path: '/spaces', icon: 'spaces', enabled: true, mobileTab: true, status: 'live-demo' },
+  { id: 'discover', switchId: 'discovery', label: 'Discover', path: '/discover', icon: 'discover', enabled: true, mobileTab: true, status: 'live-demo' },
+  // Near Me (owner, Dec 23, 2026): people, projects, events, gigs and opportunities near you. Starts off; members only.
+  { id: 'near-me', switchId: 'near_me', label: 'Near Me', path: '/near-me', icon: 'pin', enabled: true, status: 'live-demo', visibleTo: (v) => Boolean(v.member), previewWhenOff: isSuperAdmin },
+  { id: 'spaces', label: 'Rooms', path: '/spaces', icon: 'spaces', enabled: true, status: 'live-demo' },
   // The community's open Space, pinned to the menu above Indie Film Lab (Joey, 2026-11-11).
-  { id: 'lounge', label: 'Lounge', path: '/spaces/lounge', icon: 'lounge', enabled: true, status: 'live-demo' },
-  { id: 'lab', label: 'Indie Film Lab', shortLabel: 'Lab', path: '/lab', icon: 'lab', enabled: true, mobileTab: true, status: 'live-demo' },
-  { id: 'members', switchId: 'members', label: 'Members', path: '/members', icon: 'members', enabled: true, mobileTab: true, status: 'live-demo' },
+  { id: 'lounge', label: 'Lounge', path: '/spaces/lounge', icon: 'lounge', enabled: true, mobileTab: true, status: 'live-demo' },
+  { id: 'lab', label: 'Indie Film Lab', shortLabel: 'Lab', path: '/lab', icon: 'lab', enabled: true, status: 'live-demo' },
+  { id: 'members', switchId: 'members', label: 'Members', path: '/members', icon: 'members', enabled: true, status: 'live-demo' },
   { id: 'projects', switchId: 'projects', label: 'Projects', path: '/projects', icon: 'projects', enabled: true, status: 'live-demo' },
   // Its own module since Builder 3's Challenges (2026-11-16); the Super Admin also sees it while it's off, to set it up.
   { id: 'challenges', switchId: 'challenges', label: 'Challenges', path: '/challenges', icon: 'challenges', enabled: true, status: 'live-demo', previewWhenOff: isSuperAdmin },
@@ -109,3 +111,19 @@ export function menuModules(viewer: Viewer, profileMenuShowsAdmin = true, chapte
   return profileMenuShowsAdmin && adminInProfileMenu(viewer) ? modules.filter((m) => m.id !== 'admin') : modules;
 }
 const FESTIVAL_MODULES = new Set(['rough-cuts', 'challenges']);
+
+/**
+ * The phone tab bar, in this order, then Me (SIDEMENU-001, Tony Dec 29, 2026): Home, Lounge, Discover, Me. Lounge is
+ * "the heart of the indie film collective", Discover is for finding people and things. Rooms, Projects, Events and
+ * everything else are in the side menu (More). A tab whose page is switched off or not for this person drops out and the
+ * next page in the menu takes its place.
+ */
+export const MOBILE_TAB_ORDER: readonly string[] = ['feed', 'lounge', 'discover'];
+
+/** The tab bar's pages for this menu: the tab modules in MOBILE_TAB_ORDER, topped up from the rest of the menu. */
+export function mobileTabs(modules: FeatureModule[]): { tabs: FeatureModule[]; overflow: FeatureModule[] } {
+  const rank = (m: FeatureModule) => { const i = MOBILE_TAB_ORDER.indexOf(m.id); return i < 0 ? MOBILE_TAB_ORDER.length : i; };
+  const ordered = [...modules.filter((m) => m.mobileTab).sort((a, b) => rank(a) - rank(b)), ...modules.filter((m) => !m.mobileTab)];
+  const n = MOBILE_TAB_ORDER.length;
+  return { tabs: ordered.slice(0, n), overflow: ordered.slice(n) };
+}

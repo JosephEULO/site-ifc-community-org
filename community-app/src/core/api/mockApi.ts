@@ -27,12 +27,13 @@ import { basicsSchema, validateProfileWrite, videoValues, type ProfileWrite, typ
 import { layoutProblems, normalizeLayout, sameLayout, type ProfileLayout } from '@/core/profile/layout';
 import { cardOrderProblems, DEFAULT_CARD_ORDER, isDefaultCardOrder, normalizeCardOrder, sameCardOrder, type CardOrder } from '@/core/profile/cardOrder';
 import { cleanLinks, imdbNameId, type FoundCredit } from '../profile/links';
-import { handleFormatError, handleFromName, nextFreeHandle, nextHandleChange } from '../profile/handles';
-import { assignTier, isTierId, tierFor, tierRank, TIERS, type Tier } from '../membership/tiers';
+import { HANDLE_HOLD_DAYS, handleFormatError, handleFromName, nextFreeHandle, nextHandleChange, type HandleRules } from '../profile/handles';
+import { assignTier, isTierId, tierFor, tierName, tierRank, type Tier } from '../membership/tiers';
 import { effectiveTier } from '../billing/mockBilling';
 import { meetsSpaceTier, spaceTierStore } from '../billing/spaceTiers';
-const TIERS_BY_ID = Object.fromEntries(TIERS.map((t) => [t.id, t.name])) as Record<Tier['id'], string>;
-import { accessFor, describeRule, isAccessModule, isTieredModule, validRule, type AccessModuleId, type AccessRule, type ModuleAccess } from '../membership/moduleAccess';
+import { memberAccess } from '../membership/memberAccess';
+import { withLevelNames } from '../membership/levelWords';
+import { describeRule, isAccessModule, isTieredModule, validRule, type AccessModuleId, type AccessRule, type ModuleAccess } from '../membership/moduleAccess';
 import { settingsFor, settingsProblems, useSettingsStore, type MemberSettings } from '../settings/settingsStore';
 import { emailSchema, issues, onboardingProgress, passwordProblems, signUpSchema, type AccountSession, type OAuthProvider, type OnboardingData, type OnboardingProgress, type OnboardingStep, type SignUpInput } from '../auth/account';
 import { useSession, currentAccount } from '../auth/session';
@@ -328,7 +329,7 @@ function withRoomFlag(m: Member): Member {
 
 export function getProfilePage(claimed: Viewer, handle: string): Promise<ProfileView | null> {
   const viewer = trusted(claimed);
-  const member = store.byHandle(handle.toLowerCase().replace(/^@/, ''));
+  const member = memberByAnyHandle(handle.toLowerCase().replace(/^@/, ''));
   if (!member || member.deletedAt) return delay(null);
   const full = Boolean(viewer.member) || profileIsPublic(member.id);
   return delay({ member: full ? withFounding(withRoomFlag(member)) : profileCard(member), full, membersOnly: !profileIsPublic(member.id) });
@@ -411,6 +412,7 @@ export function updateProfile(claimed: Viewer, memberId: string, input: ProfileW
     links: input.links === undefined ? existing.links : cleanLinks(input.links),
     handleChangedAt: handleChanged ? new Date().toISOString() : existing.handleChangedAt,
   };
+  if (handleChanged) recordHandleChange(viewer, existing, updated.handle);
   store.upsert(updated);
   logStaffProfileEdit(viewer, existing, updated);
   return delay({ ok: true, value: updated });
@@ -502,14 +504,54 @@ export function findCredits(claimed: Viewer, imdbUrl: string): Promise<WriteResu
   return delay({ ok: true, value: { name: 'Sample credits (preview)', credits: SAMPLE_CREDITS } });
 }
 
+/**
+ * The preview's copy of private_handle_holds and profiles.handle_early_fix_at (handle_choice): old handles open the
+ * profile for 90 days and can't be taken by anyone else, and each member has one early change inside the 30 days.
+ */
+const HANDLES_KEY = 'ifc-demo-handles-v1';
+type HandleHistory = { held: Record<string, { memberId: string; until: string }>; earlyFix: Record<string, string> };
+const readHandleHistory = (): HandleHistory => {
+  try { return { held: {}, earlyFix: {}, ...(JSON.parse(window.localStorage.getItem(HANDLES_KEY) ?? '{}') as Partial<HandleHistory>) }; } catch { return { held: {}, earlyFix: {} }; }
+};
+const writeHandleHistory = (h: HandleHistory) => { try { window.localStorage.setItem(HANDLES_KEY, JSON.stringify(h)); } catch { /* ignore */ } };
+
+/** The member a handle belongs to: whose it is now, or who changed it less than 90 days ago. */
+function memberByAnyHandle(handle: string): Member | undefined {
+  const now = store.byHandle(handle);
+  if (now) return now;
+  const held = readHandleHistory().held[handle];
+  return held && held.until > new Date().toISOString() ? store.byId(held.memberId) : undefined;
+}
+const handleHeldForAnother = (handle: string, memberId: string) => {
+  const held = readHandleHistory().held[handle.toLowerCase()];
+  return Boolean(held && held.memberId !== memberId && held.until > new Date().toISOString());
+};
+
+/** After a handle change: hold the old one, let go of the new one if it was theirs before, and use up the early change if that's what it was. */
+function recordHandleChange(viewer: Viewer, before: Member, next: string) {
+  const h = readHandleHistory();
+  delete h.held[next];
+  h.held[before.handle.toLowerCase()] = { memberId: before.id, until: new Date(Date.now() + HANDLE_HOLD_DAYS * 86400e3).toISOString() };
+  if (!isSuperAdmin(viewer) && viewer.member?.id === before.id && nextHandleChange(before.handleChangedAt)) h.earlyFix[before.id] = new Date().toISOString();
+  writeHandleHistory(h);
+}
+
+/** What this member may do with their handle right now (the same answers as GET /profile/handle-rules). */
+export function getHandleRules(claimed: Viewer): Promise<HandleRules> {
+  const me = trusted(claimed).member;
+  if (!me || !adminStore.isModuleOn('handle_choice')) return delay({ choose: false, earlyFix: false });
+  return delay({ choose: !onboardingOf(me.id).finishedAt && !me.handleChangedAt, earlyFix: !readHandleHistory().earlyFix[me.id] });
+}
+
 /** Reserved words and the 30-day limit. Staff changing someone else's handle, and the Super Admin, aren't held to the limit. */
 function handleChangeErrors(viewer: Viewer, member: Member, handle: string): string[] {
   const errors: string[] = [];
   const format = handleFormatError(handle);
   if (format) errors.push(format);
+  if (handleHeldForAnother(handle, member.id)) errors.push('That handle is taken.');
   if (!isSuperAdmin(viewer) && viewer.member?.id === member.id) {
     const next = nextHandleChange(member.handleChangedAt);
-    if (next) errors.push(`You can change your handle again on ${next.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}.`);
+    if (next && !(adminStore.isModuleOn('handle_choice') && !readHandleHistory().earlyFix[member.id])) errors.push(`You can change your handle again on ${next.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}.`);
   }
   return errors;
 }
@@ -526,6 +568,7 @@ export function changeHandle(claimed: Viewer, memberId: string, handle: string):
   if (store.all().some((m) => m.handle === next && m.id !== memberId)) errors.push('That handle is taken.');
   if (errors.length) return delay({ ok: false, errors });
   const updated: Member = { ...existing, handle: next, handleChangedAt: new Date().toISOString() };
+  recordHandleChange(viewer, existing, next);
   store.upsert(updated);
   logStaffProfileEdit(viewer, existing, updated);
   return delay({ ok: true, value: updated });
@@ -1040,7 +1083,7 @@ export function joinSpace(claimed: Viewer, spaceId: string): Promise<WriteResult
   if (space.visibility === 'private') return delay({ ok: false, errors: ['This Room is invite only.'] });
   if (!meetsSpaceTier(space.id, tierFor(viewer.member.id).id, isSuperAdmin(viewer))) {
     const needed = spaceTierStore.get(space.id);
-    return delay({ ok: false, errors: [`This Room is for ${needed ? `${TIERS_BY_ID[needed]} members and up` : 'paid members'}. Upgrade in Settings, Membership.`] });
+    return delay({ ok: false, errors: [`This Room is for ${needed ? `${tierName(needed)} members and up` : 'paid members'}. Upgrade in Settings, Membership.`] });
   }
   membershipStore.add(viewer.member.id, space.id);
   return delay({ ok: true, value: space });
@@ -2061,7 +2104,7 @@ export function createEvent(claimed: Viewer, input: NewEventInput): Promise<Writ
   const page = eventHostMode(viewer, input.spaceId);
   // A Space moderator posting outside their Spaces is like any member: Collective+ Creator members submit.
   const mode = page === 'space' ? (viewer.member && tierRank(effectiveTier(viewer.member.id)) >= tierRank('filmmaker') ? 'submit' : 'none') : page;
-  if (mode === 'none') return delay({ ok: false, errors: [viewer.member ? 'Hosting events comes with Collective+ Creator and up.' : CONTENT_ONLY] });
+  if (mode === 'none') return delay({ ok: false, errors: [viewer.member ? withLevelNames('Hosting events comes with Collective+ Creator and up.') : CONTENT_ONLY] });
   if (mode === 'submit' && input.spaceId && !viewer.spaceIds.includes(input.spaceId)) return delay({ ok: false, errors: ['Choose a Room you belong to.'] });
   const { errors, title, location, summary, description, when, ends } = checkEvent(input);
   if (errors.length) return delay({ ok: false, errors });
@@ -2496,6 +2539,7 @@ export function addMember(claimed: Viewer, input: NewMemberInput): Promise<Write
   };
   store.upsert(member);
   membershipStore.joinDefaultSpaces(member.id);
+  startSettings(member.id);
   for (const id of spaceIds) membershipStore.add(member.id, id);
   assignTier(member.id, input.tierId as Tier['id']);
   adminStore.addInvite(member.id, email);
@@ -2519,7 +2563,7 @@ export function getModuleAccessRule(id: AccessModuleId): AccessRule {
 export function moduleAccess(claimed: Viewer, id: CommunityModuleId): ModuleAccess {
   if (!isTieredModule(id)) return 'full';
   const viewer = trusted(claimed);
-  return accessFor(adminStore.moduleAccess(id), viewer.member?.id ?? null, isSuperAdmin(viewer));
+  return memberAccess(adminStore.moduleAccess(id), viewer.member?.id ?? null, isSuperAdmin(viewer));
 }
 
 export function setModuleAccess(claimed: Viewer, id: AccessModuleId, rule: AccessRule): Promise<WriteResult<AccessRule>> {
@@ -2616,10 +2660,16 @@ function onboardingOf(memberId: string): OnboardingState {
   return onboardingByMember.get(memberId) ?? { done: ['photo', 'cover', 'basics', 'roles', 'bio'], skipped: [], finishedAt: `${store.byId(memberId)?.joinedYear ?? 2026}-01-01T00:00:00.000Z` };
 }
 
-/** Forget every setup in progress (between tests). */
+/** Forget every setup in progress, held handles and early handle changes (between tests). */
 export function resetDemoOnboarding() {
   onboardingByMember.clear();
   saveOnboarding();
+  writeHandleHistory({ held: {}, earlyFix: {} });
+}
+
+/** A new member's dot starts off while quiet_online_dot is on (FOUNDER-001); members who are already here keep what they have. */
+function startSettings(memberId: string) {
+  if (adminStore.isModuleOn('quiet_online_dot')) useSettingsStore.getState().update(memberId, (s) => ({ ...s, privacy: { ...s.privacy, showOnline: false } }));
 }
 
 /** Start the guided setup for a new member (the join flow calls this once the profile exists). */
@@ -2649,6 +2699,7 @@ export function createDemoAccount(input: SignUpInput): Promise<WriteResult<Membe
   };
   store.upsert(member);
   membershipStore.joinDefaultSpaces(member.id);
+  startSettings(member.id);
   beginOnboarding(member.id);
   return delay({ ok: true, value: member });
 }
@@ -2688,7 +2739,19 @@ export function saveOnboardingStep<S extends OnboardingStep>(claimed: Viewer, st
       const d = data as OnboardingData['basics'];
       const parsed = basicsSchema.pick({ displayName: true, location: true, pronouns: true }).safeParse(d);
       errors = issues(parsed);
+      // Choosing a handle (handle_choice): the same rules and records as a change in Settings, so it starts the 30 days.
+      const wanted = d.handle !== undefined && adminStore.isModuleOn('handle_choice') ? d.handle.trim().replace(/^@/, '') : member.handle;
+      const picks = wanted !== member.handle;
+      if (picks && (o.finishedAt || member.handleChangedAt)) errors.push('You can change your handle in Settings.');
+      else if (picks) {
+        errors.push(...handleChangeErrors(viewer, member, wanted));
+        if (store.all().some((m) => m.handle === wanted && m.id !== member.id)) errors.push('That handle is taken.');
+      }
       if (parsed.success) next = { ...member, displayName: parsed.data.displayName, location: parsed.data.location, pronouns: parsed.data.pronouns || undefined };
+      if (picks && !errors.length) {
+        next = { ...next, handle: wanted, handleChangedAt: new Date().toISOString() };
+        recordHandleChange(viewer, member, wanted);
+      }
     } else if (step === 'roles') {
       const roles = (data as OnboardingData['roles']).roles;
       errors = issues(roleSelectionSchemaFor(member.roles.map((r) => r.roleId)).safeParse(roles));
@@ -2717,7 +2780,8 @@ export function getMySettings(claimed: Viewer): Promise<MemberSettings> {
   return delay(settingsFor(useSettingsStore.getState().byMember, viewer.member?.id ?? 'visitor'));
 }
 
-export function saveMySettings(claimed: Viewer, settings: MemberSettings): Promise<WriteResult<MemberSettings>> {
+/** changed.reachedOut: the member just picked it. Only then is it sent, so an old tab can't undo an unsubscribe made from an email. */
+export function saveMySettings(claimed: Viewer, settings: MemberSettings, _changed: { reachedOut?: boolean } = {}): Promise<WriteResult<MemberSettings>> {
   const viewer = trusted(claimed);
   if (!viewer.member) return delay({ ok: false, errors: ['Join the Collective to save settings to an account.'] });
   const problems = settingsProblems(settings);

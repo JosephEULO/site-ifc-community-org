@@ -42,7 +42,7 @@ import { supabase } from './supabaseClient';
 import { normalizeLook, type BannerBadgeId, type BannerBadges } from '../profileBanner/types';
 import { isBadgeId } from '../badges/types';
 import { RESEND_NOT_CONNECTED } from '../email/labEmails';
-import { currentServiceConfig, ensureHumanPass, HUMAN_CHECK_FIRST, isHumanCheckError, setHumanPass, takeHumanToken } from '../services';
+import { currentServiceConfig, ensureHumanPass, HUMAN_CHECK_FIRST, HUMAN_CHECK_RELOAD, isHumanCheckError, setHumanPass, takeHumanToken } from '../services';
 
 // Row shapes, as the database returns them ---------------------------------------------------------
 
@@ -551,7 +551,7 @@ export function toAccountSession(user: User | null | undefined): AccountSession 
 export function friendlyAuth(error: AuthError): string {
   if (error.status === 429 || /rate limit|too many/i.test(error.message)) return 'Too many tries. Wait a few minutes and try again.';
   if (/invalid login credentials/i.test(error.message)) return "That email and password don't match.";
-  if (/captcha/i.test(error.message)) return 'The “I’m human” check didn’t go through. Reload the page, let the check finish, then try again.';
+  if (/captcha/i.test(error.message)) return HUMAN_CHECK_RELOAD;
   if (/email not confirmed/i.test(error.message)) return 'Confirm your email first: the link is in your inbox.';
   if (/already registered|already been registered/i.test(error.message)) return 'There is already an account with that email. Sign in, or reset your password.';
   if (/identity.*already exists|already linked/i.test(error.message)) return 'That account is already connected to another member.';
@@ -690,14 +690,19 @@ export interface SettingsRow {
   notify_live?: boolean; guide_mention?: boolean; guide_introduce?: boolean; guide_message?: boolean; guide_email?: boolean;
   /** Cloudflare only (D1 migration 0012_member_accent); Supabase has no such column. */
   accent?: string;
+  /** Cloudflare only (D1 migration 0091_founder_feedback), saved while chat_icon_setting is on. */
+  chat_icon_messages_only?: boolean;
+  /** Cloudflare only (D1 migration 0079_member_notice_emails), saved while member_notice_emails is on. */
+  email_notices?: MemberSettings['notifications']['reachedOut'];
 }
 
 export function toSettings(r: SettingsRow): MemberSettings {
   return {
     theme: r.theme,
     accent: isAccent(r.accent) ? r.accent : DEFAULT_ACCENT,
-    notifications: { mentions: r.notify_mentions, comments: r.notify_comments, events: r.notify_events, spaceActivity: r.notify_space_activity, messages: r.notify_messages ?? true, live: r.notify_live ?? true, digest: r.email_digest },
+    notifications: { mentions: r.notify_mentions, comments: r.notify_comments, events: r.notify_events, spaceActivity: r.notify_space_activity, messages: r.notify_messages ?? true, live: r.notify_live ?? true, digest: r.email_digest, reachedOut: r.email_notices ?? 'all' },
     privacy: { profileVisibleTo: r.profile_visible_to, whoCanTag: r.who_can_tag, whoCanMessage: r.who_can_message, showLocation: r.show_location, showOnline: r.show_online ?? true },
+    chat: { iconOnlyInMessages: r.chat_icon_messages_only ?? false },
     // The guide is on for everyone (Joey, 2026-11-15); only the Super Admin's site-wide switch turns it off.
     guide: { mention: true, introduce: true, message: true, email: r.guide_email ?? true },
   };
@@ -712,6 +717,9 @@ export function toSettingsRow(s: MemberSettings): SettingsRow {
     // Members can't change the guide columns (20261115130000_guide_always_on); guide emails stop only by the unsubscribe link.
   };
 }
+
+/** Choosing a handle at sign-up is built on the data service only (handle_choice); here the rules stay as they were. */
+export const getHandleRules: typeof Mock.getHandleRules = async () => ({ choose: false, earlyFix: false });
 
 /** Your own settings row (nobody else can read it), or the defaults when signed out. */
 export const getMySettings: typeof Mock.getMySettings = async () => {

@@ -32,6 +32,7 @@ import { demoOn, visitorPhotoOf } from '../profiles.js';
 import { gateOpen } from '../modules.js';
 import { inviteRequestCreditOn, invitedCountFor, inviteCountsByMember } from './inviteRequestCredit.js';
 import { collectivePlusOn } from './collectivePlus.js';
+import { editedPrices, levelTablesReady, mustCheckStripePrice } from '../levelEdits.js';
 
 const fail = (message, status = 400, extra = {}) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean), ...extra }, status);
 const run = async (fn) => {
@@ -96,11 +97,16 @@ function settingsOut(s) {
   return { ...rest, stripe_check_ok: bool(rest.stripe_check_ok) };
 }
 
-/** tier_plans, with Supabase's starting plan for any tier D1 has no row for yet. */
-async function planRows(env) {
+/**
+ * tier_plans, with Supabase's starting plan for any tier D1 has no row for yet. price_cents is what a new sign-up pays now:
+ * the Super Admin's edited price while member_levels_editor is on (MOD-001), else tier_plans'. Everything that shows or
+ * charges a price reads it here. list_cents is tier_plans' own price, before any edit.
+ */
+export async function planRows(env) {
   const rows = new Map((await env.DB.prepare('select tier, price_cents, trial_days, stripe_price_id, updated_at from tier_plans').all()).results.map((r) => [r.tier, r]));
   for (const [tier, price] of START_PLANS) if (!rows.has(tier)) rows.set(tier, { tier, price_cents: price, trial_days: 0, stripe_price_id: null, updated_at: null });
-  return [...rows.values()].filter((p) => p.tier !== 'community').sort((a, b) => a.price_cents - b.price_cents || PLAN_ORDER.indexOf(a.tier) - PLAN_ORDER.indexOf(b.tier));
+  const edits = await editedPrices(env);
+  return [...rows.values()].filter((p) => p.tier !== 'community').map((p) => ({ ...p, list_cents: p.price_cents, price_cents: edits.get(p.tier) ?? p.price_cents })).sort((a, b) => a.price_cents - b.price_cents || PLAN_ORDER.indexOf(a.tier) - PLAN_ORDER.indexOf(b.tier));
 }
 
 const profileOf = (env, id) => env.DB.prepare('select id, display_name, handle, tier, is_ai, deleted_at, created_at from profiles where id = ?1').bind(id).first();
@@ -183,13 +189,15 @@ async function billingSummary({ env, actor, url }) {
     if (!actor.signedIn) refuse('Sign in to see your membership.');
     const who = url.searchParams.get('member') || actor.id;
     if (who !== actor.id && !isSuperAdmin(actor)) refuse('Member not found.');
-    const [p, g, s, c, bs, amb] = await Promise.all([profileOf(env, who), grantOf(env, who), subscriptionOf(env, who), customerOf(env, who), settingsRow(env), isAmbassadorRow(env, who)]);
+    const [p, g, s, c, bs, amb, plans] = await Promise.all([profileOf(env, who), grantOf(env, who), subscriptionOf(env, who), customerOf(env, who), settingsRow(env), isAmbassadorRow(env, who), planRows(env)]);
     const now = nowIso();
     const source = g && (!g.ends_at || g.ends_at > now) ? 'hand' : subscriptionGivesAccess(s, now) ? 'stripe' : 'free';
     return json({
       tier: tierFrom(p, g, s, now), source,
       handTier: g ? { tier: g.tier, endsAt: g.ends_at, note: isSuperAdmin(actor) ? g.note : null } : null,
-      subscription: s ? { tier: s.tier, plan: s.plan ?? s.tier, status: s.status, trialEnd: s.trial_end, currentPeriodEnd: s.current_period_end, cancelAtPeriodEnd: s.cancel_at_period_end === 1, graceUntil: s.grace_until } : null,
+      subscription: s ? { tier: s.tier, plan: s.plan ?? s.tier, status: s.status, trialEnd: s.trial_end, currentPeriodEnd: s.current_period_end, cancelAtPeriodEnd: s.cancel_at_period_end === 1, graceUntil: s.grace_until,
+        // Their own price: what it was sold at. A row from before that was kept joined at tier_plans' price, never an edited one.
+        priceCents: s.price_cents ?? plans.find((x) => x.tier === (s.plan ?? s.tier))?.list_cents ?? null } : null,
       trialAvailable: !c?.trial_used_at && !s,
       billingConnected: secretKey(env) !== null,
       isAmbassador: amb,
@@ -214,12 +222,17 @@ async function saveTierPlan({ env, actor, params, request }) {
     const price = priceId === null ? null : btrim(String(priceId)) || null;
     if (price !== null && !/^price_[A-Za-z0-9]{6,100}$/.test(price)) refuse('A Stripe price ID starts with price_ (copy it from the product in Stripe).');
     const now = nowIso();
+    // Members who joined on the Stripe price being replaced still have it: keep it, so their events are still understood.
+    const replaced = old.stripe_price_id && old.stripe_price_id !== price && (await levelTablesReady(env)) ? [
+      env.DB.prepare(`insert into plan_stripe_prices (stripe_price_id, plan, replaced_at) values (?1, ?2, ?3)
+        on conflict (stripe_price_id) do update set plan = excluded.plan, replaced_at = excluded.replaced_at`).bind(old.stripe_price_id, old.tier, now)] : [];
     const result = { tier: old.tier, price_cents: old.price_cents, trial_days: trialDays, stripe_price_id: price, updated_at: now };
     const trial = (d) => (d === 0 ? 'off' : `${d} days`);
     await env.DB.batch([
       env.DB.prepare(`insert into tier_plans (tier, price_cents, trial_days, stripe_price_id, updated_at) values (?1, ?2, ?3, ?4, ?5)
         on conflict (tier) do update set trial_days = excluded.trial_days, stripe_price_id = excluded.stripe_price_id, updated_at = excluded.updated_at`)
-        .bind(old.tier, old.price_cents, trialDays, price, now),
+        .bind(old.tier, old.list_cents, trialDays, price, now),
+      ...replaced,
       auditStatement(env, actor.id, 'billing', `Changed the ${old.tier} plan`, {
         detail: `Trial: ${trial(trialDays)} (was ${trial(old.trial_days)}).${price !== old.stripe_price_id ? ` Stripe price ${price ?? 'removed'}.` : ''}`,
       }),
@@ -495,6 +508,22 @@ function checkoutSessionFields(plan, site, email) {
   } };
 }
 
+export const PRICE_CHANGED = 'The price has changed since this page opened. Nothing was charged. Reload the page to see it, then try again.';
+export const PRICE_NOT_READY = 'This level’s new price isn’t set up for payment yet. Nothing was charged. Please try again later.';
+/**
+ * Whether the Stripe price saved for a plan charges exactly what we show: the same amount in US dollars, every month. Stripe
+ * prices can't be edited, so after a price edit the plan needs a new one; until its id is saved in Admin, Billing, checkout
+ * refuses rather than charge another amount. Any doubt (no answer, a changed or switched-off price) is a no.
+ */
+async function stripePriceMatches(key, plan) {
+  try {
+    const res = await stripeFetch(key, 'GET', `/prices/${encodeURIComponent(plan.stripePriceId)}`);
+    if (!res.ok) return false;
+    const p = await res.json();
+    return p.active === true && p.currency === 'usd' && p.unit_amount === plan.priceCents && p.recurring?.interval === 'month' && p.recurring?.interval_count === 1;
+  } catch { return false; }
+}
+
 /** The create-checkout Edge Function: a Stripe Checkout Session's address for a paid tier. */
 async function createCheckout({ env, actor, request }) {
   if (!actor.signedIn) return fail('Sign in first.', 401);
@@ -507,9 +536,14 @@ async function createCheckout({ env, actor, request }) {
     if (e instanceof Problems) return fail(e.message, 400);
     throw e;
   }
+  // The price the member was shown is the price now, or checkout doesn't open (MOD-001). The app always sends it; a page
+  // opened before that is only asked to while prices can be edited.
+  const guarded = await mustCheckStripePrice(env, plan.tier);
+  if (body.price_cents === undefined ? guarded : body.price_cents !== plan.priceCents) return fail(PRICE_CHANGED, 409);
   const email = (await env.DB.prepare('select email from profiles where id = ?1').bind(actor.id).first())?.email ?? null;
   const built = checkoutSessionFields(plan, siteUrl(env), email);
   if (!built.ok) return fail(built.error, 409);
+  if (guarded && !(await stripePriceMatches(key, plan))) return fail(PRICE_NOT_READY, 409);
   let res; let session = {};
   try { res = await stripeFetch(key, 'POST', '/checkout/sessions', built.fields); session = await res.json().catch(() => ({})); } catch { res = null; }
   if (!res?.ok || !session.url) return fail(`Stripe couldn’t open checkout${session.error?.message ? `: ${session.error.message}` : '.'}`, 502);
@@ -994,7 +1028,9 @@ export async function applyStripeEvent(env, event) {
     }
   } else if (['customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted'].includes(evtType)) {
     const price = text(obj.items?.data?.[0]?.price?.id) ?? text(obj.plan?.id);
-    const planTier = price ? (await env.DB.prepare('select tier from tier_plans where stripe_price_id = ?1').bind(price).first())?.tier : null;
+    const ready = await levelTablesReady(env);
+    const planTier = price ? (await env.DB.prepare('select tier from tier_plans where stripe_price_id = ?1').bind(price).first())?.tier
+      ?? (ready ? (await env.DB.prepare('select plan from plan_stripe_prices where stripe_price_id = ?1').bind(price).first())?.plan : null) : null;
     if (!planTier) {
       outcome = `ignored: price ${price ?? 'missing'} isn't one of our plans`;
     } else {
@@ -1014,6 +1050,11 @@ export async function applyStripeEvent(env, event) {
           cancel_at_period_end = excluded.cancel_at_period_end,
           grace_until = case when excluded.status = 'past_due' then subscriptions.grace_until else null end, updated_at = excluded.updated_at`)
         .bind(who, text(obj.id), level, status, ts(obj.trial_end), ends, cancelAtEnd ? 1 : 0, now, planTier));
+      // What Stripe charges for it, before any discount: the member's own price, whatever the level costs later (MOD-001).
+      // Should Stripe leave it out, a new subscription was sold at the price now; one we know already keeps what it has.
+      const sold = obj.items?.data?.[0]?.price?.unit_amount ?? obj.plan?.amount
+        ?? (sub?.stripe_subscription_id === text(obj.id) ? null : (await planRows(env)).find((x) => x.tier === planTier)?.price_cents);
+      if (ready && Number.isInteger(sold) && sold >= 0) out.push(env.DB.prepare('update subscriptions set price_cents = ?2 where profile_id = ?1').bind(who, sold));
       sub = { profile_id: who, tier: level, plan: planTier, status, trial_end: ts(obj.trial_end), current_period_end: ends ?? sub?.current_period_end ?? null,
         cancel_at_period_end: cancelAtEnd ? 1 : 0, grace_until: status === 'past_due' ? sub?.grace_until ?? null : null };
       outcome = `subscription ${status} (${planTier})`;

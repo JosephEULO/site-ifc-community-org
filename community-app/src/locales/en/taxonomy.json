@@ -254,6 +254,33 @@
     "mix": "Mix",
     "soundDesign": "Sound design"
   },
+  "videoKinds": {
+    "demoReel": "Demo reel",
+    "actingReel": "Acting reel",
+    "editReel": "Edit reel",
+    "directingReel": "Directing reel",
+    "cinematographyReel": "Cinematography reel",
+    "cameraReel": "Camera reel",
+    "steadicamReel": "Steadicam reel",
+    "droneReel": "Drone reel",
+    "colorReel": "Color reel",
+    "vfxReel": "VFX reel",
+    "motionGraphicsReel": "Motion graphics reel",
+    "animationReel": "Animation reel",
+    "soundReel": "Sound reel",
+    "musicReel": "Music reel",
+    "commercialReel": "Commercial reel",
+    "hostingReel": "Hosting reel",
+    "voiceOverReel": "Voice-over reel",
+    "stuntReel": "Stunt reel",
+    "danceReel": "Dance reel",
+    "shortFilm": "Short film",
+    "scene": "Scene",
+    "trailer": "Trailer",
+    "musicVideo": "Music video",
+    "commercial": "Commercial",
+    "behindTheScenes": "Behind the scenes"
+  },
   "groups": {
     "actors": {
       "label": "Actors",

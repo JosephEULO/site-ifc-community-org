@@ -182,6 +182,19 @@ test('joined, archived and cards without an address are refused or skipped with 
   assert.equal(brevoCalls().length, 0);
 });
 
+test('batch: an invited card whose address already has an account is skipped (INVITE-010)', async () => {
+  const h = await person({ name: 'Already In' });
+  const email = (await w.db.prepare('select email from profiles where id = ?1').bind(h.id).first()).email;
+  const inside = await card({ email, status: 'invited' });
+  const waiting = await card({ status: 'invited' });
+  const body = { batchId: crypto.randomUUID(), email: '1', signupIds: [inside, waiting], includeSent: true };
+  const dry = await post(admin, '/admin/onboarding/email/batch', { ...body, dryRun: true });
+  assert.deepEqual([dry.body.toSend, dry.body.skipped.notEligible], [1, 1]);
+  const sent = await post(admin, '/admin/onboarding/email/batch', body);
+  assert.deepEqual([sent.body.sentNow, sent.body.done, brevoCalls().length], [1, true, 1]);
+  assert.notEqual(brevoCalls()[0].body.to[0].email, email);
+});
+
 test('batch: the dry run counts exactly, already-sent people are skipped unless resends are asked for', async () => {
   const fresh = [await card(), await card(), await card()];
   const invited = [await card({ status: 'invited' }), await card({ status: 'invited' })];

@@ -1,4 +1,5 @@
 import { t } from '@/core/i18n';
+import { withLevelNames } from '../membership/levelWords';
 import type { MemberCard } from '../collab/types';
 import type { ProjectDetails } from '../types';
 
@@ -67,6 +68,9 @@ export const PROJECT_DETAIL_LIMITS = {
   logline: 200, synopsis: 2000, timeline: 80, productionCompany: 80, websiteUrl: 300, videoUrl: 300, festivals: 8, festival: 80,
   imageTypes: ['image/png', 'image/jpeg', 'image/webp'], maxImageBytes: 5 * 1024 * 1024, maxPdfBytes: 10 * 1024 * 1024,
 } as const;
+
+/** The shortest logline: it is saved as the project's summary too, which needs 10 characters. */
+export const LOGLINE_MIN = 10;
 
 export const emptyProjectDetails = (): ProjectDetails => ({
   image: null, banner: null, videoUrl: '', logline: '', synopsis: '', shootMonth: '', timeline: '', payType: '', budgetRange: '',
@@ -197,7 +201,8 @@ const DB_ERRORS: Record<string, string> = {
 };
 export function projectErrorText(message: string): string {
   const m = message.replace(/'/g, '’').trim();
-  const key = DB_ERRORS[m];
+  // A level's name in it may be the Super Admin's own wording by now (levelWords.ts), so the texts are compared the same way.
+  const key = DB_ERRORS[m] ?? Object.entries(DB_ERRORS).find(([text]) => withLevelNames(text) === m)?.[1];
   if (key) return t(`studioProjects:Errors.${key}`);
   const limit = /^You’ve started (\d+) projects today, which is the daily limit\. You can start another (?:in under an hour|in about (\d+) hours?)\.$/.exec(m);
   if (limit) return limit[2] ? t('studioProjects:Errors.limitHours', { limit: Number(limit[1]), count: Number(limit[2]) }) : t('studioProjects:Errors.limitSoon', { limit: Number(limit[1]) });

@@ -21,6 +21,7 @@ const StudioLounge = lazy(() => import('@/features/studio/pages/StudioLounge').t
 const StudioMembers = lazy(() => import('@/features/studio/pages/StudioMembers').then((m) => ({ default: m.StudioMembers })));
 const StudioSpaces = lazy(() => import('@/features/studio/pages/StudioSpaces').then((m) => ({ default: m.StudioSpaces })));
 const StudioProjects = lazy(() => import('@/features/studio/pages/StudioProjects').then((m) => ({ default: m.StudioProjects })));
+const NearMePage = lazy(() => import('@/features/studio/pages/NearMePage').then((m) => ({ default: m.NearMePage })));
 const StudioDiscover = lazy(() => import('@/features/studio/pages/StudioDiscover').then((m) => ({ default: m.StudioDiscover })));
 const StudioProfile = lazy(() => import('@/features/studio/pages/StudioProfile').then((m) => ({ default: m.StudioProfile })));
 const StudioEvents = lazy(() => import('@/features/studio/pages/StudioEvents').then((m) => ({ default: m.StudioEvents })));
@@ -86,6 +87,7 @@ const MeetingPage = lazy(() => import('@/features/live/MeetingPage').then((m) =>
 const NewsletterUnsubscribePage = lazy(() => import('@/features/outreach/NewsletterUnsubscribePage').then((m) => ({ default: m.NewsletterUnsubscribePage })));
 const NewsletterPage = lazy(() => import('@/features/outreach/NewsletterPage').then((m) => ({ default: m.NewsletterPage })));
 const NewsletterConfirmPage = lazy(() => import('@/features/outreach/NewsletterConfirmPage').then((m) => ({ default: m.NewsletterConfirmPage })));
+const NoticeUnsubscribePage = lazy(() => import('@/features/outreach/NoticeUnsubscribePage').then((m) => ({ default: m.NoticeUnsubscribePage })));
 const UnsubscribePage = lazy(() => import('@/features/live/UnsubscribePage').then((m) => ({ default: m.UnsubscribePage })));
 const FiscalPage = lazy(() => import('@/features/fiscal/FiscalPage').then((m) => ({ default: m.FiscalPage })));
 const FiscalApplyPage = lazy(() => import('@/features/fiscal/FiscalApplyPage').then((m) => ({ default: m.FiscalApplyPage })));
@@ -186,6 +188,7 @@ export const routes: RouteObject[] = [
       { path: 'connections/received', element: <ModuleGate id="connections"><ConnectionsPage view="received" /></ModuleGate> },
       { path: 'connections/sent', element: <ModuleGate id="connections"><ConnectionsPage view="sent" /></ModuleGate> },
       { path: 'resources/report-card/:slug', element: <ModuleGate id="resources"><ReportCardCompanyPage /></ModuleGate> },
+      { path: 'near-me', element: <ModuleGate id="near_me"><NearMePage /></ModuleGate> },
       { path: 'discover', element: <ModuleGate id="discovery"><ByLayout studio={<StudioDiscover />}><DiscoverPage /></ByLayout></ModuleGate> },
       { path: 'search', element: <SearchPage /> },
       { path: 'saved', element: <SavedPage /> },
@@ -223,6 +226,7 @@ export const routes: RouteObject[] = [
       { path: 'live/:id', element: <ModuleGate id="live"><LivePage /></ModuleGate> },
       { path: 'meetings/:id', element: <ModuleGate id="live"><MeetingPage /></ModuleGate> },
       { path: 'unsubscribe', element: <UnsubscribePage /> },
+      { path: 'unsubscribe/notices', element: <NoticeUnsubscribePage /> },
       { path: 'newsletter/unsubscribe', element: <NewsletterUnsubscribePage /> },
       { path: 'newsletter/confirm', element: <NewsletterConfirmPage /> },
       { path: 'newsletter', element: <NewsletterPage /> },

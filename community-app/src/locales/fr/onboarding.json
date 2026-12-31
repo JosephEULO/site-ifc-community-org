@@ -83,7 +83,9 @@
     "locationHint": "Une ville ou une région. Vous pouvez la masquer dans les Paramètres.",
     "pronouns": "Pronoms (facultatif)",
     "pronounsPlaceholder": "elle, il, iel…",
-    "locationNotSaved": "Votre lieu n’a pas pu être enregistré."
+    "locationNotSaved": "Votre lieu n’a pas pu être enregistré.",
+    "handle": "Identifiant",
+    "handleHint": "L’adresse de votre profil : /members/{{handle}}. Lettres minuscules, chiffres et tirets. Vous pourrez le corriger une fois de plus dans les Paramètres."
   },
   "RolesStep": {
     "onProfile": "Sur votre profil :"

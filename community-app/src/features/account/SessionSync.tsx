@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { IS_LIVE, getMySettings, getSessionViewer, onAccountSessionChange, signOut } from '@/core/api';
 import { useLiveSession } from '@/core/auth/liveSession';
-import { useSettingsStore } from '@/core/settings/settingsStore';
+import { DEFAULT_SETTINGS, followAccount, useSettingsStore } from '@/core/settings/settingsStore';
 import { useViewer } from '@/core/auth/useViewer';
 import { adminInProfileMenu } from '@/core/modules/registry';
 import { memberCardInMenu } from '@/features/memberCard/memberCard';
@@ -40,7 +40,7 @@ export function SessionSync() {
       if (lastPerson.current !== undefined && lastPerson.current !== person) queryClient.clear();
       lastPerson.current = person;
       setViewer(viewer);
-      // Your theme and accent colour follow you from device to device: copy the account's choice into this browser.
+      // Your theme, accent colour, online dot and chat button follow you from device to device: copy the account's choices into this browser.
       if (viewer.member) {
         // Terms ticked on the Join page before the account existed (email confirmation, Google, Facebook): record it now.
         // It's cleared only once recorded, so a failed call tries again at the next sign-in.
@@ -51,8 +51,9 @@ export function SessionSync() {
             .then((r) => { if (r.ok) clearPendingAcceptance(); })
             .finally(() => { recordingPending = false; });
         }
-        const { theme, accent } = await getMySettings(viewer);
-        useSettingsStore.getState().update(viewer.member.id, (s) => ({ ...s, theme, accent }));
+        // A read that failed answers the defaults themselves: this browser then keeps the choices it has.
+        const saved = await getMySettings(viewer);
+        if (saved !== DEFAULT_SETTINGS) useSettingsStore.getState().update(viewer.member.id, followAccount(saved));
       }
       await queryClient.invalidateQueries();
     };
@@ -95,7 +96,7 @@ export function AccountMenu() {
         <span className="sr-only">{t('AccountMenu.label')}</span>
       </Dropdown.Trigger>
       <Dropdown.Portal>
-        <Dropdown.Content align="end" sideOffset={8} className="z-50 max-h-[calc(100dvh-5rem)] w-60 overflow-y-auto rounded-[var(--radius-card)] border border-line bg-surface-2 p-2 shadow-2xl shadow-black/60">
+        <Dropdown.Content align="end" sideOffset={8} collisionPadding={12} className="z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] w-60 overflow-y-auto rounded-[var(--radius-card)] border border-line bg-surface-2 p-2 shadow-2xl shadow-black/60">
           <Dropdown.Label className="px-3 pb-2 pt-1 text-xs text-muted">@{me.handle}</Dropdown.Label>
           <Dropdown.Item asChild><Link to={`/members/${me.handle}`} className={item}>{t('AccountMenu.profile')}</Link></Dropdown.Item>
           {/* Member card (Joey, 2026-12-02): opens the member's card in the card app, while the member_card switch is on. */}
