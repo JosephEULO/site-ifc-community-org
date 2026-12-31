@@ -96,7 +96,7 @@ describe('chapter rules', () => {
   it('checks names, subdomains, time zones and languages', () => {
     expect(chapterProblems(draft)).toEqual([]);
     expect(chapterProblems({ ...draft, name: 'B' })).toHaveLength(1);
-    for (const slug of ['Boston MA', '-boston', 'boston-', 'www', 'api', 'festivals', 'a'.repeat(33), 'são']) expect(chapterProblems({ ...draft, slug })).toHaveLength(1);
+    for (const slug of ['Boston MA', '-boston', 'boston-', 'www', 'api', 'festivals', 'actorsstudio', 'a'.repeat(33), 'são']) expect(chapterProblems({ ...draft, slug })).toHaveLength(1);
     for (const slug of ['testville', 'new-jersey', 'x', 'a'.repeat(32)]) expect(isChapterSubdomain(slug)).toBe(true);
     expect(chapterProblems({ ...draft, description: 'x'.repeat(1001) })).toHaveLength(1);
     expect(chapterProblems({ ...draft, area: 'x'.repeat(81) })).toHaveLength(1);

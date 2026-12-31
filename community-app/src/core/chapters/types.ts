@@ -25,7 +25,7 @@ export type ChapterLanguage = (typeof CHAPTER_LANGUAGES)[number];
 export const RESERVED_SUBDOMAINS = [
   'www', 'api', 'api-dev', 'api-staging', 'app', 'admin', 'community', 'staging', 'dev', 'mail', 'email', 'smtp', 'festival',
   'festivals', 'lab', 'help', 'support', 'status', 'cdn', 'media', 'static', 'assets', 'auth', 'login', 'blog', 'shop', 'docs',
-  'ns1', 'ns2',
+  'ns1', 'ns2', 'actorsstudio',
 ] as const;
 /**
  * The pages a chapter's site can switch on or off, by menu id (src/core/modules/registry.ts). Staff pages, search,

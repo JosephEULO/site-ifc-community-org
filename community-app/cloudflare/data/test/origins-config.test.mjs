@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { allowedRedirect } from '../src/auth/accounts.js';
 import { corsHeaders } from '../src/http.js';
+import { SATELLITE_APPS } from '../src/apps.js';
 import { parseJsonc } from './jsonc.mjs';
 
 const read = (rel) => parseJsonc(readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8'));
@@ -19,6 +20,7 @@ const REAL_SITES = [
   'https://studio.theindiefilmcollective.org',
   'https://card.theindiefilmcollective.org',
   'https://festivals.theindiefilmcollective.org',
+  'https://actorsstudio.theindiefilmcollective.org',
 ];
 /** The separate Super Admin site (Dec 13): production only, never staging. */
 const SUPERADMIN = 'https://superadmin.theindiefilmcollective.org';
@@ -56,6 +58,14 @@ test('superadmin.: allowed (CORS, sign-in hand-offs, passkeys) in production onl
   assert.ok(!list(data.env.staging.vars.ALLOWED_ORIGINS).includes(SUPERADMIN));
   assert.deepEqual(list(data.env.production.vars.PASSKEY_ORIGINS), ['https://community.theindiefilmcollective.org', SUPERADMIN]);
   assert.deepEqual(list(data.env.staging.vars.PASSKEY_ORIGINS), [STAGING_SITE]);
+});
+
+test('a satellite app\'s web address is in production\'s ALLOWED_ORIGINS too: its switch and its access come together', () => {
+  const origins = list(data.env.production.vars.ALLOWED_ORIGINS);
+  for (const app of SATELLITE_APPS) for (const o of app.origins) assert.ok(origins.includes(o), `${app.id}: ${o}`);
+  // The other way round: an address that is nobody's app would have no switch. The community's own sites are the exception.
+  const own = ['https://community.theindiefilmcollective.org', 'https://www.theindiefilmcollective.org', 'https://theindiefilmcollective.org', SUPERADMIN];
+  assert.deepEqual(origins.filter((o) => !own.includes(o)).sort(), SATELLITE_APPS.flatMap((a) => a.origins).sort());
 });
 
 test('media production: APP_ORIGINS is the community only; media staging: the staging site only', () => {
