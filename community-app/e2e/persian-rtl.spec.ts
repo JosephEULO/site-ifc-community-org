@@ -198,7 +198,7 @@ for (const lang of ['fa', 'es'] as const) {
       await line.evaluate((el) => { el.style.display = ''; });
       console.log(`kindness card ${lang} ${test.info().project.name} ${i + 1}: scrolls ${withLine} px with the line, ${without} px without`);
       expect.soft(withLine).toBeLessThanOrEqual(without);
-      if (SHOTS) await page.screenshot({ path: `${SHOTS}/kindness-${lang}-${i + 1}-${test.info().project.name}.png` });
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/kindness-${lang}-${i + 1}-${test.info().project.name}.jpg`, type: 'jpeg', quality: 45 });
       if (i < 3) await dialog.getByRole('button', { name: lang === 'fa' ? 'ادامه' : 'Continuar', exact: true }).click();
     }
   });
@@ -212,7 +212,7 @@ test('the Support Guide page is in Persian, and its safety line keeps 988', asyn
     await page.setViewportSize(size);
     await settled(page);
     expect(await sideways(page)).toBeLessThanOrEqual(1);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-guide-${size.width}.png` });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-guide-${size.width}.jpg`, type: 'jpeg', quality: 45 });
   }
 });
 
@@ -226,6 +226,6 @@ test('the footer says what is still in English', async ({ page }) => {
     await settled(page);
     await expect(line).toBeVisible();
     expect(await sideways(page)).toBeLessThanOrEqual(1);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-footer-${size.width}.png` });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-footer-${size.width}.jpg`, type: 'jpeg', quality: 45 });
   }
 });
