@@ -7,7 +7,8 @@ import { routes as routes2 } from '../../../modules/beta_emails/worker/routes.js
 import { routes as routes3 } from '../../../modules/beta_hq/worker/routes.js';
 import { routes as routes4 } from '../../../modules/beta_page/worker/routes.js';
 import { routes as routes5 } from '../../../modules/beta_to_test/worker/routes.js';
-import { routes as routes6 } from '../../../modules/video_autofill/worker/routes.js';
+import { routes as routes6 } from '../../../modules/profile_banner_blend/worker/routes.js';
+import { routes as routes7 } from '../../../modules/video_autofill/worker/routes.js';
 
 export const KIT_ROUTES = Object.freeze([
   { module: "example_hello", sample: true, routes: routes0 },
@@ -16,5 +17,6 @@ export const KIT_ROUTES = Object.freeze([
   { module: "beta_hq", sample: false, routes: routes3 },
   { module: "beta_page", sample: false, routes: routes4 },
   { module: "beta_to_test", sample: false, routes: routes5 },
-  { module: "video_autofill", sample: false, routes: routes6 },
+  { module: "profile_banner_blend", sample: false, routes: routes6 },
+  { module: "video_autofill", sample: false, routes: routes7 },
 ]);
