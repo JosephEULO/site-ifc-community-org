@@ -43,6 +43,21 @@ describe('demo reels in a pop-up card (Joey, 2026-11-26)', () => {
     expect(screen.getByRole('button', { name: 'Play the reel: Director reel' })).toHaveFocus();
   });
 
+  it('the words under the picture are the same as with the switch off: the title with its length, then the type of video', () => {
+    adminStore.setModule('video_types', true);
+    const list = [{ id: 'r1', values: { video: YT, title: 'Director reel', length: '2:10', kind: 'Trailer' } } as PortfolioEntry];
+    const words = () => Array.from(document.querySelectorAll('li p'), (p) => p.textContent);
+    const { unmount } = render(<Reel section={demoReel} entries={list} />);
+    const off = words();
+    unmount();
+    adminStore.setModule('reel_popup', true);
+    render(<Reel section={demoReel} entries={list} />);
+    expect(screen.getByRole('button', { name: 'Play the reel: Director reel' })).toBeInTheDocument();
+    expect(words()).toEqual(off);
+    expect(words()[0]).toBe('Director reel (2:10)');
+    adminStore.setModule('video_types', false);
+  });
+
   it('closes with the X button and with a click outside the card', async () => {
     adminStore.setModule('reel_popup', true);
     const user = userEvent.setup();

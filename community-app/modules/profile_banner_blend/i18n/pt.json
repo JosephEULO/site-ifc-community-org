@@ -1,0 +1,35 @@
+{
+  "module": {
+    "label": "Banner do perfil: fila de selos e conexões",
+    "description": "Muda a disposição do banner do membro (Novo banner de perfil, que precisa estar ativado): uma fila para os selos, Membro fundador e os louros de festivais, uma linha com quantas conexões um membro tem e os seus rostos, e um só botão dourado. Os membros com sessão iniciada passam a ver com quem um membro está conectado, o que até agora só as duas pessoas viam; cada membro pode ocultar as suas em Configurações, Privacidade. Os visitantes nunca veem as conexões. Precisa antes da sua atualização do banco de dados. Começa desativado."
+  },
+  "banner": {
+    "connections_one": "conexão",
+    "connections_many": "conexões",
+    "connections_other": "conexões",
+    "faces": "Algumas conexões de {{name}}",
+    "hiddenToOthers": "Só você vê isto",
+    "awards": "Selos e louros",
+    "featured": "Em destaque",
+    "earned": "Conquistado em {{date}}",
+    "joinedBefore": "Entrou antes de 2027",
+    "seeAll": "Ver os {{count}}",
+    "seeAllLabel": "Ver os {{count}} selos e louros",
+    "details": "Detalhes",
+    "firstBadge": "O seu primeiro selo: {{badge}}",
+    "pinTitle": "Mostre um selo aqui",
+    "pinHint": "Fixe um dos seus selos no Início e ele aparece no seu banner.",
+    "share": "Compartilhar",
+    "shareLabel": "Compartilhar o perfil de {{name}}"
+  },
+  "sheet": {
+    "laurels": "Louros de festivais",
+    "summary": "O que {{name}} conquistou e mostra no perfil."
+  },
+  "settings": {
+    "title": "Mostrar as minhas conexões",
+    "on": "Os membros com sessão iniciada veem com quem você está conectado, no seu banner e no deles. Os visitantes, nunca.",
+    "off": "Mais ninguém vê com quem você está conectado, e você não aparece nos banners de outros membros.",
+    "failed": "Não foi salvo. Tente de novo."
+  }
+}

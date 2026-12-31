@@ -12,12 +12,14 @@ import { linkLabel, type ProfileLink } from '@/core/profile/links';
 import type { Member } from '@/core/types';
 import { Icon, Still } from '@/design-system';
 import { MediaEmbed, ReelGallery, ReelPopupTile, reelPlayable, useReelPopupOn } from '@/features/richtext';
+import { ReelTitle } from '@/features/profiles/portfolio/ReelTitle';
 import { iconKindFor, SocialIcon } from '@/features/profiles/SocialIcon';
 import { PhotoImg, photoOr, Pill, StudioCard, toneFor, useStudioPhoto } from '../kit';
 import { poolPhoto } from '../photos';
 import { MiniIcon } from '../discover/bits';
 import { reelsOf, skillsEditLink, skillsOf, type MemberProject, type ReelItem } from './profileData';
-import { saveProfileCardOrder } from '@/core/api';
+import { isModuleOn, saveProfileCardOrder } from '@/core/api';
+import { reelKindText, sectionText } from '@/core/taxonomy';
 import { useViewer } from '@/core/auth/useViewer';
 import { useAfterWrite } from '@/core/useAfterWrite';
 import { cardLabel, DEFAULT_CARD_ORDER, isDefaultCardOrder, moveCardAcross, moveCardWithin, normalizeCardOrder, sameCardOrder, type CardId, type CardOrder } from '@/core/profile/cardOrder';
@@ -61,7 +63,6 @@ function ReelPlayer({ item }: { item: ReelItem }) {
     <div className="relative overflow-hidden rounded-lg border border-line">
       <Still still={item.entry.still ?? { from: '#3a3226', to: '#0b0b0d', alt: item.entry.values.title || tr('studioProfile:Overview.reel') }} decorative className="aspect-video w-full" />
       <span aria-hidden className="absolute inset-0 grid place-items-center"><span className="grid size-14 place-items-center rounded-full bg-black/55 text-white ring-1 ring-white/40"><Icon name="play" className="ms-1 size-5" /></span></span>
-      {item.entry.values.length && <span className="absolute bottom-2 end-2 rounded bg-black/70 px-1.5 py-0.5 text-xs tabular-nums text-white">{item.entry.values.length}</span>}
     </div>
   );
 }
@@ -69,16 +70,21 @@ function ReelPlayer({ item }: { item: ReelItem }) {
 /** How many reels show at once: two across when the card is wide enough, one above the other when it isn't. */
 const REELS_SHOWN = 2;
 
-/** One reel in Featured Work: the video, then its title, then "Demo reel • 1:05" (Joseph, Dec 31: the words go under the video). */
+/**
+ * One reel in Featured Work: the video, then "Night Shift (7:18)", then what it is (Joseph, Dec 31: the words go under the
+ * video, a smaller title with the length beside it). The type is the one the member picked or wrote (switch video_types);
+ * with none, or with the switch off, it is the section's name, as it always was.
+ */
 function FeaturedReel({ item }: { item: ReelItem }) {
   const { t } = useT('studioProfile');
   const { video, title, length } = item.entry.values;
+  const kind = (isModuleOn('video_types') && reelKindText(item.entry.values)) || sectionText(item.section);
   const playable = Boolean(video?.trim() && embedFromUrl(video.trim()));
   return (
     <>
       <ReelPlayer item={item} />
-      <h3 className="mt-3 break-words font-display text-xl leading-tight">{title || t('Overview.untitled')}</h3>
-      <p className="mt-1 break-words text-sm text-text/85">{[item.section.label, length].filter(Boolean).join(' • ')}</p>
+      <h3 className="mt-3 break-words text-sm font-medium"><ReelTitle title={title || t('Overview.untitled')} length={length} /></h3>
+      <p className="mt-0.5 break-words text-xs text-text/85">{kind}</p>
       {!playable && <p className="mt-1 text-xs text-text/85">{t('Overview.sample')}</p>}
     </>
   );

@@ -254,7 +254,7 @@ function ReelPicture({ reel }: { reel: CardReel }) {
  * A reel as a picture with a play button (for profile reel sections and Featured Work). Click it and the card opens on
  * it; inside a ReelGallery the card also swipes to the gallery's other reels.
  */
-export function ReelPopupTile({ id, info, title, length, still, className }: { id: string; info: EmbedInfo; title: string; length?: string; still?: MockStill; className?: string }) {
+export function ReelPopupTile({ id, info, title, still, className }: { id: string; info: EmbedInfo; title: string; still?: MockStill; className?: string }) {
   const { t } = useT('richtext');
   const gallery = useContext(GalleryReels);
   const reel: CardReel = { id, info, title, still };
@@ -266,7 +266,6 @@ export function ReelPopupTile({ id, info, title, length, still, className }: { i
         className={clsx('group relative block aspect-video w-full overflow-hidden border border-line bg-black text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten', className)}
       >
         <ReelPicture reel={reel} />
-        {length && <span aria-hidden className="absolute bottom-2 end-2 rounded bg-black/70 px-1.5 py-0.5 text-xs tabular-nums">{length}</span>}
         <span className="sr-only">{t('ReelPopup.play', { title })}</span>
       </button>
     </ReelDialog>
