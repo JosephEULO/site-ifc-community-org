@@ -15,6 +15,7 @@
     "joinedBefore": "Membre avant 2027",
     "seeAll": "Tout voir ({{count}})",
     "seeAllLabel": "Voir les {{count}} badges et lauriers",
+    "details": "Détails",
     "firstBadge": "Votre premier badge : {{badge}}",
     "pinTitle": "Affichez un badge ici",
     "pinHint": "Épinglez un de vos badges sur l’Accueil et il s’affiche sur votre bannière.",

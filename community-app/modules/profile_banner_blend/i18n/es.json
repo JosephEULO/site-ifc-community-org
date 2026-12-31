@@ -15,6 +15,7 @@
     "joinedBefore": "Se unió antes de 2027",
     "seeAll": "Ver las {{count}}",
     "seeAllLabel": "Ver las {{count}} insignias y laureles",
+    "details": "Detalles",
     "firstBadge": "Tu primera insignia: {{badge}}",
     "pinTitle": "Muestra una insignia aquí",
     "pinHint": "Fija una de tus insignias en Inicio y aparecerá en tu banner.",

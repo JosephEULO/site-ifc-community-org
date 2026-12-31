@@ -95,7 +95,7 @@ export function BlendedBanner(p: BlendedBannerProps) {
           <div className="flex min-w-0 flex-wrap items-center justify-end gap-1.5 pb-0.5" data-banner-actions><Actions {...p} />{p.menu}</div>
         </div>
         <h1 className="mt-2.5 break-words font-display text-[30px] font-semibold leading-[1.05]">{name}</h1>
-        {p.roles && <p className="mt-1.5 truncate text-[15px] font-medium text-tungsten" data-banner-roles>{p.roles}</p>}
+        {p.roles && <p className="mt-1.5 truncate text-[15px] font-medium text-tungsten [&_a:hover]:text-text" data-banner-roles>{p.roles}</p>}
         {p.place && <p className="mt-1 flex items-center gap-1 text-[13px] leading-[1.4]"><Icon name="pin" className="size-3.5 shrink-0" />{p.place}</p>}
         <p className="mt-0.5 text-[13px] leading-[1.4] text-muted" data-banner-meta>{p.meta}</p>
         {p.tags && <div className="mt-2 flex flex-wrap gap-2 empty:hidden">{p.tags}</div>}
@@ -121,7 +121,7 @@ export function BlendedBanner(p: BlendedBannerProps) {
             {showAvatar && <div className="relative size-[148px] shrink-0" data-page-picture>{frame('rounded-[20px]')}{dot('size-[26px] border-4')}</div>}
             <div className="flex min-w-0 flex-1 flex-col gap-[7px]">
               <h1 className="break-words font-display text-[46px] font-semibold leading-[1.05]">{name}</h1>
-              {p.roles && <p className="text-[17px] font-medium text-tungsten" data-banner-roles>{p.roles}</p>}
+              {p.roles && <p className="text-[17px] font-medium text-tungsten [&_a:hover]:text-white" data-banner-roles>{p.roles}</p>}
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-[#E2E8F0]">
                 {p.place && <span className="inline-flex items-center gap-1.5"><Icon name="pin" className="size-4 shrink-0" />{p.place}</span>}
                 {connections}
@@ -289,9 +289,9 @@ function AwardsRow({ member, isOwner, phone, badges, blend = NO_BLEND, onBadges 
           <li key={`${l.award}|${l.festival}|${l.year}`} className={clsx('shrink-0', !phone && n === 1 && items.length > 1 && 'hidden @min-[1000px]:block')}><BannerLaurel laurel={l} /></li>
         ))}
       </ul>
-      <button type="button" onClick={onBadges} aria-haspopup="dialog" aria-label={t('banner.seeAllLabel', { count: total })}
+      <button type="button" onClick={onBadges} aria-haspopup="dialog" aria-label={total > 1 ? t('banner.seeAllLabel', { count: total }) : undefined}
         className="min-h-11 shrink-0 text-sm font-semibold text-tungsten underline underline-offset-4 hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-tungsten">
-        {t('banner.seeAll', { count: total })}
+        {total > 1 ? t('banner.seeAll', { count: total }) : t('banner.details')}
       </button>
     </div>
   );

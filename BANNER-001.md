@@ -55,3 +55,4 @@ build, with the faces of everyone the member is connected to.
 ## CHANGELOG supplement
 
 - Unreleased: the member banner can show badges, Founding Member and festival laurels in one row, with a member's connections and one gold button (`profile_banner_blend`, off).
+- [2026-12-31T01:45:00-05:00 | Claude Duet | BANNER-001 | builder's own checks] Full run on GitHub at 3cdd9233: types pass; 2,976 app tests pass and 2 fail, both wrong expectations in this task's own new screen test (a button's real name, and a film award the sample data also has). Fixed in the next commit, with a browser test at nine widths (`e2e/blended-banner.spec.ts`).

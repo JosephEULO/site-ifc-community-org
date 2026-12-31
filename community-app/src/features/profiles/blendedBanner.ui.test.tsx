@@ -67,7 +67,7 @@ describe('the blended banner: its switch', () => {
     const b = await banner();
     expect(b.querySelector('[data-blend]')).toBeNull();
     expect(line()).toBeNull();
-    expect(await within(b).findByRole('button', { name: /featured badge/i }, W)).toBeInTheDocument();
+    expect(await within(b).findByRole('button', { name: /badge: see all badges/i }, W)).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Badges' }, W)).toBeInTheDocument();
   });
 
@@ -101,9 +101,9 @@ describe.each<LayoutChoice>(['studio', 'classic'])('the blended banner on the %s
     const b = await banner();
     const row = await within(b).findByRole('list', { name: 'Badges and laurels' }, W);
     expect(within(row).getByText('Featured')).toBeInTheDocument();
-    expect(within(b).queryByRole('button', { name: /featured badge/i })).toBeNull();
+    expect(within(b).queryByRole('button', { name: /badge: see all badges/i })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Badges' })).toBeNull();
-    await userEvent.setup().click(within(b).getByRole('button', { name: 'See all 1 badges and laurels' }));
+    await userEvent.setup().click(within(b).getByRole('button', { name: 'Details' }));
     expect(await screen.findByRole('dialog', { name: /Maya/ }, W)).toBeInTheDocument();
   });
 
@@ -123,7 +123,7 @@ describe('the blended banner: laurels, buttons and phones', () => {
     const row = await within(b).findByRole('list', { name: 'Badges and laurels' }, W);
     expect(within(row).getByText('Official Selection')).toBeInTheDocument();
     expect(within(row).getByText('Hudson Shorts Night 2025')).toBeInTheDocument();
-    await userEvent.setup().click(within(b).getByRole('button', { name: /^See all 2/ }));
+    await userEvent.setup().click(within(b).getByRole('button', { name: /^See all 3/ }));
     const sheet = await screen.findByRole('dialog', undefined, W);
     expect(within(sheet).getByRole('heading', { name: 'Festival laurels' })).toBeInTheDocument();
     expect(within(sheet).getByText('Garden State Film Days 2025')).toBeInTheDocument();
