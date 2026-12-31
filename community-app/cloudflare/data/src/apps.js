@@ -17,9 +17,8 @@ export const SATELLITE_APPS = Object.freeze([
   // IndieMDb doesn't call this data service yet; its switch is ready for when it does (add its address here).
   { id: 'app_indiemdb', key: 'indiemdb', name: 'IndieMDb', origins: [] },
   // The Actors Studio (Line Learner is its first tool): a separate app, not the Studio site above and not the Actors' Studio
-  // Room. Starts off. Its phone apps and its own server name themselves with the header. Its web version needs its address
-  // here and in ALLOWED_ORIGINS (wrangler.jsonc, production); none is chosen yet, and a test copy's address never goes in.
-  { id: 'app_actors_studio', key: 'actors_studio', name: 'The Actors Studio', origins: [] },
+  // Room. Starts off. Its phone apps and its own server name themselves with the header. A test copy's address never goes in.
+  { id: 'app_actors_studio', key: 'actors_studio', name: 'The Actors Studio', origins: ['https://actorsstudio.theindiefilmcollective.org'] },
 ]);
 
 export const appForOrigin = (origin) => (origin ? SATELLITE_APPS.find((a) => a.origins.includes(origin)) ?? null : null);

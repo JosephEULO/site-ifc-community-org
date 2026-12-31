@@ -549,7 +549,7 @@
     },
     "app_actors_studio": {
       "label": "App Actors Studio",
-      "description": "The Actors Studio, una app para actores; Line Learner es su primera herramienta. Es distinta del sitio de Studio y de la Sala Actors’ Studio. Activado, los miembros pueden iniciar sesión en ella con su cuenta de la comunidad; su versión web también necesita que se añada su dirección al servicio de datos. Desactivado: el servicio de datos rechaza todas sus llamadas; no se borra nada. Empieza desactivado."
+      "description": "The Actors Studio (actorsstudio.theindiefilmcollective.org), una app para actores; Line Learner es su primera herramienta. Es distinta del sitio de Studio y de la Sala Actors’ Studio. Activado, los miembros pueden iniciar sesión en ella con su cuenta de la comunidad. Desactivado: el servicio de datos rechaza todas sus llamadas; no se borra nada. Empieza desactivado."
     },
     "front_site": {
       "label": "Panel del sitio público",

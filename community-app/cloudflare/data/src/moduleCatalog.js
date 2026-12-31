@@ -599,7 +599,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "app_actors_studio",
       "label": "Actors Studio app",
-      "description": "The Actors Studio, an app for actors; Line Learner is its first tool. It’s separate from the Studio site and from the Actors’ Studio Room. On, members can sign in to it with their community account; its web version also needs its address added to the data service. Off: the data service refuses every call from it; nothing is deleted. Starts off.",
+      "description": "The Actors Studio (actorsstudio.theindiefilmcollective.org), an app for actors; Line Learner is its first tool. It’s separate from the Studio site and from the Actors’ Studio Room. On, members can sign in to it with their community account. Off: the data service refuses every call from it; nothing is deleted. Starts off.",
       "group": "staff",
       "defaultOn": false,
       "optIn": true,

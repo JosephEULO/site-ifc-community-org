@@ -8,11 +8,12 @@ import { SATELLITE_APPS, appForOrigin, appForRequest, appStartsOff } from '../sr
 import { MODULE_CATALOG } from '../src/moduleCatalog.js';
 
 const FEST = 'https://festivals.theindiefilmcollective.org';
+const ACTORS = 'https://actorsstudio.theindiefilmcollective.org';
 const COMMUNITY = 'https://community.theindiefilmcollective.org';
 let w;
 const setModule = (id, on) => w.db.prepare('insert into community_modules (id, enabled) values (?1, ?2) on conflict (id) do update set enabled = ?2').bind(id, on ? 1 : 0).run();
 before(async () => {
-  w = await startWorker({ bindings: { AUTH_SECRET: 'test-secret-that-is-long-enough-0123456789', ALLOWED_ORIGINS: `${COMMUNITY},${FEST},https://card.theindiefilmcollective.org` } });
+  w = await startWorker({ bindings: { AUTH_SECRET: 'test-secret-that-is-long-enough-0123456789', ALLOWED_ORIGINS: `${COMMUNITY},${FEST},${ACTORS},https://card.theindiefilmcollective.org` } });
 });
 after(() => w?.mf.dispose());
 
@@ -120,8 +121,22 @@ test('the Actors Studio starts off: refused with no saved setting, works once sw
   assert.equal((await w.call('/me', { token: reader.token, headers: H })).status, 403);
 });
 
-test('the Actors Studio has no web address yet: a test copy’s address gets no CORS from this data service', async () => {
-  assert.deepEqual(SATELLITE_APPS.find((a) => a.id === 'app_actors_studio').origins, []);
+test('the Actors Studio’s web address follows its switch: refused with no saved setting, answered once on', async () => {
+  assert.deepEqual(SATELLITE_APPS.find((a) => a.id === 'app_actors_studio').origins, [ACTORS]);
+  assert.equal(appForOrigin(ACTORS)?.id, 'app_actors_studio');
+  await w.db.prepare("delete from community_modules where id = 'app_actors_studio'").run();
+  const H = { Origin: ACTORS };
+  const off = await w.call('/auth/email/start', { method: 'POST', body: { email: 'reader.apps@example.test' }, headers: H });
+  assert.deepEqual([off.status, off.body.error], [403, 'app_off']);
+  assert.equal(off.headers.get('access-control-allow-origin'), ACTORS, 'the site can read why');
+  await setModule('app_actors_studio', true);
+  const on = await w.call('/auth/options', { headers: H });
+  assert.deepEqual([on.status, on.headers.get('access-control-allow-origin')], [200, ACTORS]);
+  await setModule('app_actors_studio', false);
+  assert.equal((await w.call('/auth/options', { headers: H })).status, 403);
+});
+
+test('a test copy of the Actors Studio gets no CORS from this data service', async () => {
   const r = await w.call('/auth/options', { headers: { Origin: 'https://actors-studio-test.example.workers.dev' } });
   assert.equal(r.headers.get('access-control-allow-origin'), null);
 });

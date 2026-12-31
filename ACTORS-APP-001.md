@@ -7,6 +7,19 @@ Supplement to the shared logs. BUILD-LOG.md and CURRENT-STATUS.md have one edito
 - Architecture impact: one more entry in the existing satellite app list, one more switch in the module catalog. No new module, route, dependency, setting or database change. The community stays the one home of accounts; the Actors Studio is a separate app in its own repository.
 - Rollback: switch off, or revert the pull request. Nothing is stored except the switch's own row, once someone flips it.
 
+- [2026-12-30T22:57:18-05:00 | Claude Duet | Anthropic cloud session | ACTORS-APP-001 | In review] The owner chose the web address, Dec 30, 2026: `actorsstudio.theindiefilmcollective.org`. Added on this branch after merging main (d15de252). The choice covers the address only.
+
+## Update, Dec 30, 2026, evening: the web address is in
+- Added in the same change to the app's `origins`, production's `ALLOWED_ORIGINS`, `REAL_SITES` in the origins test, and both `RESERVED_SUBDOMAINS` lists. Staging does not get it. The switch's description names the address, in the four languages.
+- `ALLOWED_ORIGINS` is a setting, not a switch: it reaches the live service with the next release after a merge, even while the app is off. While the app is off, every call from the address is refused with `app_off`.
+- The address itself is not made by this change. Creating it in Cloudflare and publishing the app there are separate steps, each with its own yes.
+- The database's own rule for chapter names (migration 0029) keeps its older list, so the name is blocked by the app and the data service, not by the table. Changing that would need a migration.
+- Tests: refused with no saved setting, answered once on, refused again off, a test copy's address still gets nothing, and no chapter can take the name.
+- Merging main had one conflict, in `MODULES_OFF_BY_DEFAULT`: both `app_actors_studio` and main's `beta_rewards` are kept.
+- Checked locally with no packages installed: `test/origins-config.test.mjs`, 8 of 8 passed; the module kit check, 0 problems; the generated catalog compared with the app's words. The rest runs on GitHub; the results for the exact commit are in the pull request.
+
+The sections below were written before the address was chosen. Where they say no address is added, this update replaces them.
+
 ## What changed
 - `cloudflare/data/src/apps.js`: the app `app_actors_studio` (key `actors_studio`). Its server and phone apps name themselves with `X-IFC-App: actors_studio`.
 - It really starts off. The four older apps read as on when they have no saved setting, and the data service used that rule for every app. An app now reads its catalog default (`appSwitchOn` in `modules.js`), so the older four behave as before.

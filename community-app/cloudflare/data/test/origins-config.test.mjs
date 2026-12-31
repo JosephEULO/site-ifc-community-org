@@ -20,6 +20,7 @@ const REAL_SITES = [
   'https://studio.theindiefilmcollective.org',
   'https://card.theindiefilmcollective.org',
   'https://festivals.theindiefilmcollective.org',
+  'https://actorsstudio.theindiefilmcollective.org',
 ];
 /** The separate Super Admin site (Dec 13): production only, never staging. */
 const SUPERADMIN = 'https://superadmin.theindiefilmcollective.org';
