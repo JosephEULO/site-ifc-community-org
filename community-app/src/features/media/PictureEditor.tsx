@@ -45,6 +45,10 @@ export interface PictureEditorProps {
   trigger?: 'overlay' | 'button';
   /** The trigger's words, when "Change picture" or "Change banner" doesn't fit (guided setup). */
   label?: string;
+  /** A banner preview's shape as a Tailwind class, when the page shows it in another shape than 4 to 1 (chapters). */
+  frame?: string;
+  /** A line under the preview about the best size, for pages with artwork made to measure (chapters). */
+  advice?: string;
   className?: string;
 }
 
@@ -70,7 +74,7 @@ export function PictureEditButton(props: PictureEditorProps) {
   );
 }
 
-export function PictureEditorDialog({ slot, ownerLabel, current, initials, shape = 'round', onSave, onClose, shadeValue, onSaveShade, heading, owner }: PictureEditorProps & { onClose: () => void }) {
+export function PictureEditorDialog({ slot, ownerLabel, current, initials, shape = 'round', onSave, onClose, shadeValue, onSaveShade, heading, owner, frame = 'aspect-[4/1]', advice }: PictureEditorProps & { onClose: () => void }) {
   const { t } = useT('media');
   const withShade = shadeValue !== undefined;
   const [shade, setShade] = useState(shadeValue ?? 0);
@@ -153,7 +157,7 @@ export function PictureEditorDialog({ slot, ownerLabel, current, initials, shape
           </Dialog.Description>
 
           <div className="mt-5 flex justify-center">
-            <div aria-hidden data-theme="dark" className={clsx('relative overflow-hidden border border-line', isBanner ? 'aspect-[4/1] w-full' : clsx('size-40', shape === 'round' ? 'rounded-[22%]' : 'rounded-[var(--radius-card)]'))}
+            <div aria-hidden data-theme="dark" className={clsx('relative overflow-hidden border border-line', isBanner ? clsx(frame, 'w-full') : clsx('size-40', shape === 'round' ? 'rounded-[22%]' : 'rounded-[var(--radius-card)]'))}
               style={{ background: `linear-gradient(${current.angle ?? 135}deg, ${current.from}, ${current.to})` }}>
               {!src && !isBanner && initials && <span className="absolute inset-0 grid place-items-center font-display text-4xl text-white/90">{initials}</span>}
               {src && <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" style={pictureStyle(preview)} />}
@@ -161,6 +165,7 @@ export function PictureEditorDialog({ slot, ownerLabel, current, initials, shape
             </div>
           </div>
           <p className="mt-2 text-center text-xs text-muted">{src ? t('PictureEditor.previewNote') : w('none')}</p>
+          {advice && <p className="mt-1 text-center text-xs text-muted">{advice}</p>}
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Button type="button" variant="secondary" onClick={() => fileInput.current?.click()} disabled={progress !== null}>{src ? t('PictureEditor.chooseAnother') : t('PictureEditor.choose')}</Button>

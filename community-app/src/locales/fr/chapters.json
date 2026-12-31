@@ -31,6 +31,7 @@
   "edit": "Modifier la page",
   "changeCover": "Changer la couverture",
   "coverOwner": "l’antenne {{name}}",
+  "coverAdvice": "Taille idéale : 2400 × 800 pixels, trois fois plus large que haute. Gardez le texte près du centre : les téléphones rognent les bords gauche et droit.",
   "eventsTitle": "Événements à venir",
   "coordinatorsTitle": "Coordinateurs",
   "noCoordinators": "Aucun coordinateur pour l’instant.",
