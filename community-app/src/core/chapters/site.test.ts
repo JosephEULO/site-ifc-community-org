@@ -10,7 +10,7 @@ describe('chapter sites', () => {
     expect(chapterSlugFromHost('TESTVILLE.TheIndieFilmCollective.org.', BASE)).toBe('testville');
     expect(chapterSlugFromHost('newjersey.theindiefilmcollective.org:443', BASE)).toBe('newjersey');
     for (const host of ['theindiefilmcollective.org', 'www.theindiefilmcollective.org', 'api-dev.theindiefilmcollective.org',
-      'festivals.theindiefilmcollective.org', 'a.b.theindiefilmcollective.org', 'testville.theindiefilmcollective.org.evil.com',
+      'festivals.theindiefilmcollective.org', 'actorsstudio.theindiefilmcollective.org', 'a.b.theindiefilmcollective.org', 'testville.theindiefilmcollective.org.evil.com',
       'testvilletheindiefilmcollective.org', 'ifc-staging.pages.dev', 'localhost']) {
       expect(chapterSlugFromHost(host, BASE)).toBeNull();
     }

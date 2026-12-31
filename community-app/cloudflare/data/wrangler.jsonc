@@ -189,7 +189,7 @@
         // The community and the real sites that sign in through it. No *.pages.dev, no localhost (audit M1).
         // superadmin.: the separate Super Admin site (Dec 13, production only). Its pages answer only a super_admin; every
         // /admin/* route here refuses anyone else.
-        "ALLOWED_ORIGINS": "https://community.theindiefilmcollective.org,https://www.theindiefilmcollective.org,https://theindiefilmcollective.org,https://studio.theindiefilmcollective.org,https://card.theindiefilmcollective.org,https://festivals.theindiefilmcollective.org,https://superadmin.theindiefilmcollective.org",
+        "ALLOWED_ORIGINS": "https://community.theindiefilmcollective.org,https://www.theindiefilmcollective.org,https://theindiefilmcollective.org,https://studio.theindiefilmcollective.org,https://card.theindiefilmcollective.org,https://festivals.theindiefilmcollective.org,https://actorsstudio.theindiefilmcollective.org,https://superadmin.theindiefilmcollective.org",
         "PUBLIC_URL": "https://api.theindiefilmcollective.org",
         "AUTH_CALLBACK_URL": "https://api.theindiefilmcollective.org/auth/google/callback",
         "FACEBOOK_CALLBACK_URL": "https://api.theindiefilmcollective.org/auth/facebook/callback",
