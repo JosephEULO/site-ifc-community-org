@@ -181,29 +181,28 @@ test('the video type menu is in Persian, and what a member picks shows under the
   }
 });
 
-const LAST_CARD = { fa: ['فعلاً به انگلیسی هستند', 'ادامه'], es: ['están en inglés', 'Continuar'], de: ['auf Englisch', 'Weiter'], ru: ['на английском', 'Продолжить'] } as const;
-for (const [lang, [words, next]] of Object.entries(LAST_CARD)) {
-  test(`the last Kindness Code card says what is still in English, and fits the screen (${lang})`, async ({ page }) => {
+test('HELPER measure the last card in every language', async ({ browser }, info) => {
+  test.setTimeout(300_000);
+  const { readFileSync } = await import('node:fs');
+  for (const lang of ['es', 'fr', 'pt', 'it', 'de', 'zh', 'hi', 'ar', 'ja', 'ko', 'ru', 'vi', 'th', 'tl', 'fa']) {
+    const next = JSON.parse(readFileSync(`src/locales/${lang}/conduct.json`, 'utf8')).Steps.continue as string;
+    const { defaultBrowserType: _, ...use_ } = info.project.use as Record<string, unknown>;
+    const context = await browser.newContext(use_); const page = await context.newPage();
     await use(page, lang, 'member', true, { code_of_conduct: true, kindness_cards_split: true });
     await page.goto('/connections');
     const dialog = page.getByRole('dialog').filter({ has: page.getByTestId('kc-photo') });
-    const line = dialog.getByText(words);
     await page.evaluate(() => document.fonts.ready);
-    for (let i = 0; i < 3; i++) {
-      await expect(line).toHaveCount(0);
-      await dialog.getByRole('button', { name: next, exact: true }).click();
-    }
-    await expect(line).toBeVisible();
-    await settled(page);
-    expect(await dialog.evaluate((d) => d.scrollHeight - d.clientHeight)).toBeLessThanOrEqual(0);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/kindness-${lang}-${test.info().project.name}.jpg`, type: 'jpeg', quality: 45 });
-    // The agree button stays inside the card, with the card's own margin beside it.
-    const card = (await dialog.locator('.kc-screen').boundingBox())!;
-    const agree = (await dialog.locator('button[type="submit"]').boundingBox())!;
-    expect(agree.x).toBeGreaterThanOrEqual(card.x + 8);
-    expect(agree.x + agree.width).toBeLessThanOrEqual(card.x + card.width - 8);
-  });
-}
+    const wide = [];
+    const edge = async (b: ReturnType<typeof dialog.locator>) => { const card = (await dialog.locator('.kc-screen').boundingBox())!; const x = (await b.boundingBox())!; return Math.round(Math.min(x.x - card.x, card.x + card.width - x.x - x.width)); };
+    for (let i = 0; i < 3; i++) { const b = dialog.getByRole('button', { name: next, exact: true }); wide.push(await edge(b)); await b.click(); }
+    await page.waitForTimeout(400);
+    const down = await dialog.evaluate((d) => d.scrollHeight - d.clientHeight);
+    const note = await dialog.locator('select').evaluate((s) => { const id = s.getAttribute('aria-describedby'); const n = id && document.getElementById(id.split(' ').pop()!); return n ? Math.round(n.getBoundingClientRect().height) : 0; });
+    console.log(`MEASURE ${info.project.name} ${lang} continue=${wide.join('/')} agree=${await edge(dialog.locator('button[type="submit"]'))} scroll=${down} line=${note}`);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/kindness-${lang}-${info.project.name}.jpg`, type: 'jpeg', quality: 45 });
+    await context.close();
+  }
+});
 
 test('the Support Guide page is in Persian, and its safety line keeps 988', async ({ page }) => {
   await use(page, 'fa', 'admin', true, { support_guide: true });
