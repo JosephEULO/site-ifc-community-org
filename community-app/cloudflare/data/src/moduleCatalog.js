@@ -2155,6 +2155,18 @@ export const MODULE_CATALOG = Object.freeze({
       "code": "F-BETA-TO-TEST",
       "parent": "beta_hq",
       "gate": "beta_hq"
+    },
+    {
+      "id": "video_autofill",
+      "label": "Fill in video details",
+      "description": "When a member pastes a YouTube or Vimeo link in Edit profile, fills in the reel's title and length. They can change both, and nothing they typed is replaced. The data service asks YouTube or Vimeo for the public details of that link, with no key and at no cost, and keeps nothing. YouTube gives its length only once its player starts. Profile reels only, never auditions. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-VIDEO-AUTOFILL",
+      "parent": "core_profiles",
+      "gate": null
     }
   ]
 });

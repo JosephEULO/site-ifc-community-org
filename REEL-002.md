@@ -1,0 +1,42 @@
+# REEL-002: Featured Work, two videos side by side, and a reel form that fills itself in
+
+Records for this task, kept in one file because other open pull requests edit the shared logs (as ROLL-210 and REEL-001 do).
+Owner's ask, Dec 31, 2026: move the title, the reel label and the length under the video and leave room for a second video
+beside it on a member's profile; fill in the title and length once a member pastes the link; remove the arrows on both sides.
+
+## BUILD-PLAN supplement: scope and impact
+
+- [2026-12-31T01:03:00-05:00 | Claude Duet | Anthropic cloud session | model not recorded | REEL-002 | In progress] Branch agent/claude-duet/featured-work-two-up-oqrzzd from main d15de252.
+- **Layout (no switch: a direct layout fix the owner asked for).** Only `FeaturedWork` in `ProfileOverview.tsx` changes.
+  - The width that counts is the card's own (container query): from 512 px two across, narrower one above the other. The card can be moved to the narrow column, and a folding phone changes width while the page is open.
+  - Three or more videos: pages of two with a dot for each pair under the videos (44 px to tap). "View all work" opens all of them, as before. Sections hold up to 6 reels each.
+  - One video: visitors see it larger; its owner sees "Add a second video" in the free place, which opens Edit profile.
+  - `ReelPlayer` and its import are untouched, so REEL-001 (#174) still merges into this file.
+- **Fill in (kit feature `video_autofill`, off, no migration, no tables).** See `community-app/modules/video_autofill/MODULE.md`.
+- Affected: the member profile's Overview tab, Edit profile's reel sections, one new data-service route, `cloudflare/data` test list. Not affected: the classic profile page, Talent, casting and audition forms, self-tapes, saved profiles.
+- Risk: low. The layout is live for everyone once released; the rest does nothing until its switch is on.
+- Rollback: revert the merge. Nothing saved changes shape, so older code reads every profile.
+
+## MODULE-REGISTRY supplement
+
+- [2026-12-31T01:03:00-05:00 | Claude Duet | Anthropic cloud session | model not recorded | REEL-002 | Proposed] Kit module video_autofill "Fill in video details" (you group, feature of core_profiles, off): fills in a reel's title and length from a pasted YouTube or Vimeo link, through POST /m/video-autofill/lookup. No tables, no migration, no key.
+
+## BUILD-LOG supplement
+
+- [2026-12-31T01:03:00-05:00 | Claude Duet | Anthropic cloud session | model not recorded | REEL-002 | In progress] First checkpoint: layout, module, words in four languages, tests written.
+
+## ERROR-LOG supplement
+
+- [2026-12-31T01:03:00-05:00 | Claude Duet | Anthropic cloud session | model not recorded | REEL-002 | Open, not caused here] The first time a kit switch with no row is turned on, no audit line is written (admin.js compares with a missing row). Found while reading; left alone, because it touches every kit module.
+
+## VERIFICATION-LOG supplement
+
+- [2026-12-31T01:03:00-05:00 | Claude Duet | Anthropic cloud session | model not recorded | REEL-002 | Self-check, not independent] `node scripts/modules/check.mjs`: 0 problems. `node --test modules/video_autofill/tests/worker/lookup.test.mjs`: 5 of 5 passed. The app's packages are not installed in this session, so types, app tests and browser tests run on GitHub.
+
+## HANDOFF supplement
+
+- Waiting for: an independent review of the exact commit, then the owner's yes to merge, his yes to release, and his yes to turn video_autofill on. None has been given.
+
+## CHANGELOG supplement
+
+- [2026-12-31T01:03:00-05:00 | Claude Duet | Anthropic cloud session | REEL-002 | Proposed] Featured Work on a profile shows two videos side by side with the title and length under each, and no arrows; on narrow screens they stack. Behind a switch that starts off, a reel's title and length fill in after the link is pasted.
