@@ -71,6 +71,10 @@ None of this is built. The routes stay Super Admin only until all of it is.
 - A repeat alert is judged for each member, not only by the words.
 - The guide remembers the message before. Today each question stands alone.
 - A decision on languages other than English.
+- Migration 0370 runs before the switch goes on; without its tables the answers and the log fail.
+- "Who are you?" beside something else, last gaps (VERIFICATION-LOG.md, Dec 31, 2026): a reply that couldn't be saved doesn't say
+  she is an AI, and "my friend got shot, are you real?" gets the safety words, not the emergency ones. In other languages the
+  question isn't recognised.
 
 To use AI at all, the owner sets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN` on the data Worker himself.
 

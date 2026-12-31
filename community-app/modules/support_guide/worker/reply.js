@@ -1,7 +1,7 @@
 // How the Support Guide answers one question (GUIDE-001): fixed rules, then the search, then the wording. Pure apart from
 // the AI it is handed, so it runs the same in the Worker, the tests and the preview. One question at a time: it doesn't
 // remember the message before.
-import { CRISIS_LINE } from './crisis.js';
+import { CRISIS_LINE, CRISIS_WORDS } from './crisis.js';
 import { EMERGENCY_WORDS, HANDOFF_WORDS, WHO_AND_MORE, WHO_FIRST, WHO_WORDS, besideWho, handoffReason, isEmergency, plain, unsure, withLines } from './handoff.js';
 import { findAnswer, wordsOf } from './match.js';
 
@@ -70,16 +70,18 @@ export function fixedReply(question) {
   const reason = handoffReason(question);
   if (reason) return toPerson(question, reason);
   const rest = besideWho(question);
-  if (rest === '') return { ...reply(question, { action: 'answered' }), reason: null, text: WHO_WORDS };
-  if (rest) return reply(question, { text: WHO_AND_MORE, action: 'unanswered', reason: unsure(rest) ? 'unsure' : null });
+  if (rest !== null) return reply(question, rest ? { text: WHO_AND_MORE, action: 'unanswered' } : { text: WHO_WORDS, action: 'answered' });
   // Only a real hello gets a hello: "I just can't" has no searchable words either.
   if (!wordsOf(question).length) return reply(question, SAYS_HELLO.test(plain(question)) ? { text: HELLO, action: 'greeting' } : { text: NOT_YET, action: 'unanswered' });
   return null;
 }
-const reply = (question, x) => ({ used: [], source: null, wordsBy: 'rule', ...x, reason: x.reason ?? (unsure(question) ? 'unsure' : null), text: withLines(question, x.text ?? '') });
+const reply = (question, x) => ({ used: [], source: null, wordsBy: 'rule', ...x, reason: x.reason ?? (unsure(question) ? 'unsure' : null), text: withLines(question, x.text) });
 const toPerson = (question, reason) => {
-  const words = reason === 'safety' && isEmergency(question) ? EMERGENCY_WORDS : HANDOFF_WORDS[reason];
-  return reply(question, { text: reason === 'person' && besideWho(question) !== null ? `${WHO_FIRST}\n\n${words}` : words, action: 'handoff', reason });
+  if (reason === 'distress') return reply(question, { text: CRISIS_WORDS, action: 'handoff', reason });
+  // These words say "I'm an AI guide" already.
+  if (reason === 'safety' && isEmergency(question)) return reply(question, { text: EMERGENCY_WORDS, action: 'handoff', reason });
+  const words = HANDOFF_WORDS[reason]; const asked = besideWho(question) !== null;
+  return reply(question, { text: !asked ? words : reason === 'person' ? `${WHO_FIRST}\n\n${words}` : `${words}\n\n${WHO_FIRST}`, action: 'handoff', reason });
 };
 
 /**

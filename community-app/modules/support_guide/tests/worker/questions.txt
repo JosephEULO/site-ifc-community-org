@@ -242,3 +242,9 @@ Are you a bot? Get me a human please | !person
 Who is Audrey Hepburn? | none
 are you a volunteer organization? | none
 What Audrey said about invites didn't work | none
+are you real lol | #who
+are you real 😂 | #who
+is audrey real tho | #who
+Who’s Audrey? Real person please | !person
+Are you a bot? Human please | !person
+Are you a real person? My payment failed | !money

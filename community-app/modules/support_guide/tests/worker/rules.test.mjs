@@ -47,10 +47,16 @@ test('"who are you?" beside something else: the honest answer, and what else the
   const person = await replyTo('Is Audrey a bot? I want to talk to a real person', ANSWERS);
   assert.equal(person.reason, 'person'); assert.ok(person.text.startsWith(WHO_FIRST) && person.text.includes(HANDOFF_WORDS.person));
   assert.equal((await replyTo('Who is Audrey? He hit me', ANSWERS)).reason, 'safety');
+  const money = await replyTo('Are you a real person? My payment failed', ANSWERS);
+  assert.ok(money.text.startsWith(HANDOFF_WORDS.money) && money.text.includes(WHO_FIRST));
   for (const first of ['Is Audrey a real person? ', 'who is audrey? ', 'Are you staff? ', 'are you a bot ', 'Who are you? ']) {
-    for (const q of ['i took a lot of pills like 20 minutes ago', 'I have a gun in my lap', 'thinking about jumping', '死にたい', ...HINTS]) {
-      const r = await replyTo(first + q, ANSWERS);
-      assert.ok(r.text.includes('988'), `${first}${q}`); assert.notEqual(r.action, 'answered', `${first}${q}`);
+    for (const q of ['i took a lot of pills like 20 minutes ago', 'I have a gun in my lap', 'thinking about jumping', '死にたい', 'Please just be here', ...HINTS]) {
+      for (const message of [`${first}${q}`, `${q} ${first}`]) {
+        const r = await replyTo(message, ANSWERS);
+        assert.ok(r.text.includes('988'), message); assert.notEqual(r.action, 'answered', message);
+        // Beside the question it is taken as seriously as alone.
+        if (handoffReason(q) === 'distress') assert.equal(r.reason, 'distress', message);
+      }
     }
   }
 });
