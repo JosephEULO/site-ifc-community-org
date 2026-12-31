@@ -13,6 +13,7 @@ Updated: 2026-12-30T12:35:00-05:00 | Claude Duet | Anthropic cloud session | LOG
 Updated: 2026-12-30T12:48:00-05:00 | Claude Duet | Anthropic cloud session | LOGKEEP-001 | #196, #208 and #209 ready to merge; #199 and #211 noted
 Updated: 2026-12-30T13:00:00-05:00 | Claude Duet | Anthropic cloud session | LOGKEEP-001 | every open build PR approved and ready to merge
 Updated: 2026-12-31T02:16:00-05:00 | Claude Duet | Anthropic cloud session | REEL-002 | #215 released; live version, switches and migrations read again; the build board's other rows not re-checked
+Updated: 2026-12-31T02:20:00-05:00 | Claude Duet | Anthropic cloud session | REEL-002 | video_autofill turned on
 
 This file says what is actually running in the live app right now. Unlike the logs, it is **replaced in place**: keep only the current state, under about 100 lines. The history of how it got there stays in BUILD-LOG.md and CHANGELOG.md.
 
@@ -25,11 +26,11 @@ Last checked: 2026-12-31, 2:10 to 2:15 AM ET (07:10 to 07:15 UTC) | Claude Duet 
 - Merged to main since the live commit: nothing, as of 2:15 AM ET Dec 31 (observed).
 - Previous live commit, for a rollback: `d15de252` (main after #196, deploy run 52891871721, 2026-12-31 03:12 UTC), observed. Before that `92cd997b` (main after #208, run 52847962594, 2026-12-30 21:56 UTC), which also carried #193 and #204.
 - Tests on `df1ca502`: whole data service list 1,418 of 1,418 (reported by the separate reviewer thread). On the reviewed branch commit `d9c57059`, whose content is the same: app 3,003 passed, 17 skipped; browser 239 passed, 5 failed, and the same 5 fail on `d15de252` (GitHub runs, observed).
-- Smoke test (16 read-only checks, signed out): passed on `df1ca502` (run 52921507230, 07:11 UTC) and on `d15de252` (run 52892067527), observed. By eye, signed out: the home page and one member profile load, with the new Featured Work card. Not seen: a profile with two videos, a video playing, any signed-in page.
+- Smoke test (16 read-only checks, signed out): passed on `df1ca502` (run 52921507230, 07:11 UTC) and on `d15de252` (run 52892067527), observed. By eye, signed out: the home page and one member profile load, with the new Featured Work card. Not seen: a profile with two videos, a video playing, any signed-in page, so not the fill-in itself in Edit profile.
 - Database `ifc-community-prod`: 92 migrations applied (observed). Newest: `0090_beta_rewards.sql` and `0390_beta_admin.sql`, 2026-12-31 03:10 UTC, then `0380_beta_to_test.sql`, Dec 30. #215 has no migration.
 
 ## Turned on right now
-Read from `community_modules` on 2026-12-31 at 07:14 UTC: 154 rows, 148 on, 6 off. Change switches in Admin > Modules or on the Super Admin site.
+Read from `community_modules` on 2026-12-31 at 07:18 UTC: 155 rows, 149 on, 6 off. Change switches in Admin > Modules or on the Super Admin site.
 
 | Module or feature | State | Changed |
 |---|---|---|
@@ -45,7 +46,7 @@ Read from `community_modules` on 2026-12-31 at 07:14 UTC: 154 rows, 148 on, 6 of
 | `beta_hq` (My scorecard), `beta_to_test` (To test), `beta_page` (/beta) | on | 2026-12-30 15:06 UTC |
 | `beta_emails` (Pilot emails in Admin), `beta_email_send` (send email 7 to Founding Members) | on | 2026-12-30 22:50 UTC |
 | `beta_rewards` (#196) | **off** | never changed |
-| `video_autofill` (fills in a video's title and length from its link, #215) | off, no row; turning it on needs the owner's yes | |
+| `video_autofill` (fills in a video's title and length from its link, #215) | on | 2026-12-31 07:18 UTC |
 | Every other switch with a row | on | |
 
 - Google and Facebook sign-in are on in the production build (`VITE_OAUTH_PROVIDERS: google,facebook` in deploy-production.yml). Apple and passkeys are on by the switches above.
@@ -84,7 +85,7 @@ Kept by the build log thread (LOGKEEP-001), the only agent editing this file and
 | Casting alerts + self-tape uploads (CAST-001) | #202 | **Ready to merge**, waiting for the owner's OK | switches off | Approved at `d8b559d8`, full data worker suite 1,376 passed; approval holds at `4a6d3e4b` after the main merge (second reviewer). Test drive: works; guests got an error instead of a sign-in page (small fix) |
 | Talent and crew tools: table reads, résumé builder, availability calendar (TALENT-001) | #206 | **Ready to merge**, waiting for the owner's OK | switches off | Approved (whole data worker suite 1,376 passed at `fce33bc3`); approval holds at `a8aed197` after the main merge (second reviewer). Test drive: works (UI side) |
 | Parent switches turn kit modules off at every level (SWITCH-CHAIN-001, integration lead) | #204 | **Live** since `92cd997b`, Dec 30 21:56 UTC | no switch change; no live effect today | Approve at `a212311e`; no migration. Fixes #191's review finding 5 |
-| Featured Work: two videos side by side; video details filled in from the link (REEL-002) | #215 | **Live** in `df1ca502`, Dec 31 07:11 UTC | `video_autofill`, off | Approved at `d9c57059` with six small notes for later |
+| Featured Work: two videos side by side; video details filled in from the link (REEL-002) | #215 | **Live** in `df1ca502`, Dec 31 07:11 UTC | `video_autofill`, on since Dec 31 07:18 UTC | Approved at `d9c57059` with six small notes for later |
 
 - Other open PRs, none live: #175, #174 (draft), #173 (draft), #166, #163, #161, #151, #150, #149, #130, #100, #86 (draft), #176, #180 (draft, replaced by merged #189).
 - The invite form opening by itself on the main site lives in site-ifc-landing-org (PR #53), reported live by the coordinating session; not checked here.
