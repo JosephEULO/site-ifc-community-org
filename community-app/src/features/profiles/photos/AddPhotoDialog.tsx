@@ -20,7 +20,7 @@ export function AddPhotoDialog({ onClose }: { onClose: () => void }) {
   const afterWrite = useAfterWrite();
   const fileId = useId();
   const [picked, setPicked] = useState<{ file: File; url: string } | null>(null);
-  const [details, setDetails] = useState<PhotoDetails>({ description: '', collection: 'on_set', visibleTo: 'everyone' });
+  const [details, setDetails] = useState<PhotoDetails>({ description: '', collection: 'on_set', visibleTo: 'members' });
   const [progress, setProgress] = useState<number | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   /** The uploaded copy of the chosen photo, so trying again after a refusal doesn't upload it twice. */

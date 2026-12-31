@@ -71,10 +71,10 @@
     "hiddenTeam": "Cette photo est masquée. Seuls son membre et l’équipe peuvent la voir."
   },
   "remove": {
-    "title": "Supprimer cette photo définitivement ?",
-    "help": "Elle quitte le profil et ses fichiers sont effacés du stockage des photos. C’est irréversible.",
+    "title": "Supprimer cette photo ?",
+    "help": "Elle quitte le profil et ses fichiers sont effacés du stockage des photos. C’est irréversible. Une sauvegarde privée peut encore en garder une copie, que les membres ne voient pas.",
     "keep": "La garder",
-    "confirm": "Supprimer définitivement",
+    "confirm": "Supprimer la photo",
     "removing": "Suppression…"
   },
   "arrange": {

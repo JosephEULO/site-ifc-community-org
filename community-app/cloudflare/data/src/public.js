@@ -40,4 +40,4 @@ export { betaRewardsOn, giveTesterOfPhase, withdrawTesterOfPhase, pendingRewards
 export { shownProfile, profileConnections, profileLaurels } from './modules/bannerBlend.js';
 // Photos on a profile (profile_photos, PHOTOS-001): who sees which photo, the same rule the media service uses for the
 // files, and removing a photo's files for good (src/modules/profilePhotos.js).
-export { photosSeenBy, photoSeenBy, photoFileStored, deletePhotoFiles } from './modules/profilePhotos.js';
+export { photosSeenBy, photoSeenBy, photoFileStored, deletePhotoFiles, dropPhotoFiles } from './modules/profilePhotos.js';

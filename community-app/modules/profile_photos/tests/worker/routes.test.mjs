@@ -125,6 +125,29 @@ test('other portfolio files keep the rule they had', async () => {
   assert.equal(await mayRead(null, `${maya.id}/someotherfile1.webp`), false);
 });
 
+test('a photo on the profile keeps its file: no upload under its name, whatever the ending', async () => {
+  const p = await add(maya);
+  const name = p.path.split('/')[1].replace('.webp', '');
+  const may = async (who, file) => (await w.call('/media/can-upload', { method: 'POST', token: who.token, body: { path: `${who.id}/portfolio/${file}` } })).body.allowed;
+  for (const ext of ['jpg', 'png', 'webp', 'gif', 'JPG']) assert.equal(await may(maya, `${name}.${ext}`), false, ext);
+  assert.equal(await may(maya, 'anothername1.jpg'), true);
+  assert.equal(await may(theo, `${name}.jpg`), true, 'a name is taken per member');
+});
+
+test('a member who deletes their account takes their photos along: the rows, the files and the addresses', async () => {
+  const kit = await session('Kit');
+  const kept = [await add(kit, { visibleTo: 'everyone' }), await add(kit, { visibleTo: 'me' })];
+  const { handle } = await w.db.prepare('select handle from profiles where id = ?1').bind(kit.id).first();
+  assert.equal((await w.call('/account/delete', { method: 'POST', token: kit.token, body: { confirmHandle: handle } })).status, 200);
+  assert.deepEqual((await list(theo, kit)).body.photos, []);
+  for (const p of kept) {
+    assert.equal(await media.head(`portfolio/${p.path}`), null);
+    assert.equal(await media.head(`originals/portfolio/${p.path.replace('.webp', '.jpg')}`), null);
+    await media.put(`portfolio/${p.path}`, 'webp', { httpMetadata: { contentType: 'image/webp' } }); // as if it had stayed behind
+    assert.deepEqual([await mayRead(theo, p.path), await mayRead(null, p.path), await mayRead(boss, p.path)], [false, false, true]);
+  }
+});
+
 test('changing a photo: your own only, and only what was sent', async () => {
   const p = await add(maya, { description: 'Before' });
   const r = await go(maya, `/photos/${p.id}`, 'PUT', { visibleTo: 'me' });

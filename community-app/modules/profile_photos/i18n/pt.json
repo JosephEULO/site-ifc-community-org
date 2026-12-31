@@ -71,10 +71,10 @@
     "hiddenTeam": "Esta foto está oculta. Só o membro dela e a equipe podem vê-la."
   },
   "remove": {
-    "title": "Remover esta foto para sempre?",
-    "help": "Ela sai do perfil, e os arquivos são apagados do armazenamento de fotos. Isso não pode ser desfeito.",
+    "title": "Remover esta foto?",
+    "help": "Ela sai do perfil, e os arquivos são apagados do armazenamento de fotos. Isso não pode ser desfeito. Um backup privado ainda pode guardar uma cópia, que os membros não veem.",
     "keep": "Manter",
-    "confirm": "Remover para sempre",
+    "confirm": "Remover foto",
     "removing": "Removendo…"
   },
   "arrange": {

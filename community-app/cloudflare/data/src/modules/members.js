@@ -7,6 +7,7 @@ import { REQUIRED_STEPS, profileRequiredOn } from './profileRequired.js';
 import { autoPlace } from './chapters.js';
 import { exportEngagement } from './engagement.js';
 import { eraseStatements } from './operations.js';
+import { portfolioFolders, removeFiles } from '../mediaRemovals.js';
 import { json, readJson, HttpError, nowIso } from '../http.js';
 import { auditStatement } from '../audit.js';
 import { staffMayEditProfile } from '../policies.js';
@@ -485,6 +486,7 @@ async function deleteAccount({ env, request, actor }) {
     ...(await eraseStatements(env, me)),
     auditStatement(env, me, 'member', 'A member deleted their account', { action: 'account_delete' }),
   ]);
+  await removeFiles(env, portfolioFolders(me));
   return json({ ok: true });
 }
 

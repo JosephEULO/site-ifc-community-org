@@ -19,7 +19,7 @@ import { jobImagesOn, canSeeJob } from './listings.js';
 import { chaptersOn } from './chapters.js';
 import { FILE_PATH as FEEDBACK_FILE_PATH, bugReportV2On, isFeedbackFile, suggestionsOn } from './feedback.js';
 import { isFeedbackCardShot } from './feedbackCard.js';
-import { photoFileRule } from './profilePhotos.js';
+import { photoFileRule, photoNameTaken } from './profilePhotos.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -118,7 +118,8 @@ async function canUploadMedia(env, v, name) {
   if (await isDeleted(env, v.id)) return false;
   switch (parts[1]) {
     case 'post': return n === 3;
-    case 'portfolio': return n === 3;
+    // Not under the name of a photo that is on their profile (PHOTOS-001): a saved photo keeps its picture.
+    case 'portfolio': return n === 3 && !(await photoNameTaken(env, v.id, parts[2]));
     case 'poster': return n === 3 && v.superAdmin;
     case 'picture': return n === 6 && canWritePicture(env, v, parts[2], parts[3], parts[4]);
     default: return false;
@@ -173,6 +174,8 @@ async function canReadPortfolioFile(env, v, name, actor) {
   // photos a moderator hid. Every other portfolio file keeps the rule below.
   const photo = await photoFileRule(env, actor, name);
   if (photo !== null) return photo;
+  // A deleted member's files are on their way out of the storage: nobody's but the Super Admin's until they are gone.
+  if (await isDeleted(env, owner)) return v.superAdmin;
   return v.signedIn || (await profileIsPublic(env, owner));
 }
 

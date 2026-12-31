@@ -131,7 +131,7 @@ function PhotoPanel({ photo, photos, before, after, ownerName, isOwner, editing,
   const { t } = useT('mod_profile_photos');
   const { viewer } = useViewer();
   const afterWrite = useAfterWrite();
-  const now = (): PhotoDetails => ({ description: photo.description, collection: photo.collection, visibleTo: photo.visibleTo ?? 'everyone' });
+  const now = (): PhotoDetails => ({ description: photo.description, collection: photo.collection, visibleTo: photo.visibleTo ?? 'members' });
   const [details, setDetails] = useState<PhotoDetails>(now);
   const [asking, setAsking] = useState(false);
   const [reporting, setReporting] = useState(false);

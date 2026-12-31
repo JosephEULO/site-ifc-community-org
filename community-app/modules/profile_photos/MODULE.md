@@ -47,14 +47,19 @@ Admin can open. That is how every upload on the site already works.
 - One report per member per photo. The reporter stops seeing the photo at once; it stays up for others until a moderator
   looks, as reported posts do. Reporters are never named, and aren't told the outcome.
 - Hide or leave up closes every open report and goes in the audit log. A moderator can't decide on their own photo.
-- The member, or the Super Admin (audited), removes a photo for good: the shown file, the original and the row. If the storage
+- The member, or the Super Admin (audited), removes a photo: the shown file, the original and the row. If the storage
   refuses, the photo stays listed and can be removed again.
-- The nightly media backup keeps what it has already copied, as it does for every deleted upload.
+- The private nightly media backup keeps what it has already copied, as it does for every deleted upload. The question before
+  removing says so.
+- A stored photo keeps its picture: every upload has a name of its own, and a name that is taken is refused.
+- When an account is deleted, by its member, by the Super Admin or from the trash, its photos go: the rows with the account, the
+  files right after. What the storage refuses is written down (`media_removals`) and tried again every ten minutes.
 
 ## Switch, database and level
 
 - Switch: `profile_photos`, starts **off**; a missing row reads off.
-- **Apply `0480_profile_photos.sql` before switching it on.** Before that, the section stays empty and adding is refused.
+- A new photo starts as **Signed-in members**; the other two choices are beside it, one tap each.
+- **Apply `0480_profile_photos.sql` and `0078_media_removals.sql` before switching it on.** Before that, the section stays empty and adding is refused.
 - Member level: `{ "min": "community" }`.
 
 ## How it is built

@@ -32,6 +32,7 @@ import { demoOn } from '../profiles.js';
 import { byIds } from '../posts.js';
 import { Problems, btrim } from '../rules/profile.js';
 import { memberSweepStatements } from '../memberLinks.js';
+import { portfolioFolders, removalStatements, removeFiles } from '../mediaRemovals.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -229,6 +230,9 @@ export async function eraseStatements(env, target) {
     del('auth_identities'), del('sessions'),
     // Every other member-linked table, from the schema (memberLinks.js): nothing of theirs is left to show again.
     ...(await memberSweepStatements(env, target)),
+    // Their portfolio files, the photos on their profile among them: written down here, deleted by the caller right after
+    // the batch (removeFiles), and by the 10-minute job when the storage refuses.
+    ...(await removalStatements(env, portfolioFolders(target))),
   ];
 }
 
@@ -408,6 +412,7 @@ async function purgeItem({ env, actor, params }) {
       ...(await purgeStatements(env, t, nowIso())),
       auditStatement(env, actor.id, 'trash', 'Deleted for good: ' + t.label, { kind: t.kind, target: t.item_id, action: 'purge' }),
     ]);
+    if (t.kind === 'member') await removeFiles(env, portfolioFolders(t.item_id));
     return json(null);
   });
 }
@@ -744,6 +749,7 @@ export async function runUpkeep(env, { byHand = false, actorId = null } = {}) {
       select ?1, 'operations', 'upkeep', '{}', ?2, ?2, 'Ran the data upkeep by hand', removed from retention_runs where id = (select max(id) from retention_runs)`).bind(actorId, nowIso()));
   }
   const res = await env.DB.batch(out);
+  await removeFiles(env, due.filter((t) => t.kind === 'member').flatMap((t) => portfolioFolders(t.item_id)));
   const removed = { trash: due.length };
   for (const [key, i] of counted) removed[key] = res[i].meta.changes ?? 0;
   return removed;

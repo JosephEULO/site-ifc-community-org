@@ -1,9 +1,10 @@
 import { useId } from 'react';
+import clsx from 'clsx';
 import { useT } from '@/core/i18n';
-import { MAX_PHOTO_DESCRIPTION, PHOTO_COLLECTIONS, PHOTO_VISIBLE_TO, type PhotoCollection, type PhotoDetails, type PhotoVisibleTo } from '@/core/profilePhotos';
+import { MAX_PHOTO_DESCRIPTION, PHOTO_COLLECTIONS, PHOTO_VISIBLE_TO, type PhotoCollection, type PhotoDetails } from '@/core/profilePhotos';
 import { inputClass } from '@/features/admin/AdminDialog';
 
-/** Description, collection and who sees it: the same three fields when adding and when editing. */
+/** Description, collection and who sees it: the same three fields when adding and when editing. Every choice of who sees it is in view, one tap each. */
 export function PhotoFields({ value, onChange }: { value: PhotoDetails; onChange: (next: PhotoDetails) => void }) {
   const { t } = useT('mod_profile_photos');
   const id = useId();
@@ -22,13 +23,16 @@ export function PhotoFields({ value, onChange }: { value: PhotoDetails; onChange
           {PHOTO_COLLECTIONS.map((c) => <option key={c} value={c}>{t(`collections.${c}`)}</option>)}
         </select>
       </div>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${id}-w`} className={label}>{t('fields.who')}</label>
-        <select id={`${id}-w`} value={value.visibleTo} aria-describedby={`${id}-wh`} onChange={(e) => onChange({ ...value, visibleTo: e.target.value as PhotoVisibleTo })} className={field}>
-          {PHOTO_VISIBLE_TO.map((w) => <option key={w} value={w}>{t(`who.${w}`)}</option>)}
-        </select>
+      <fieldset className="flex min-w-0 flex-col gap-1.5" aria-describedby={`${id}-wh`}>
+        <legend className={clsx(label, 'mb-1.5')}>{t('fields.who')}</legend>
+        {PHOTO_VISIBLE_TO.map((w) => (
+          <label key={w} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-line px-3 py-2 text-sm has-[:checked]:border-tungsten has-[:checked]:bg-tungsten/10">
+            <input type="radio" name={`${id}-w`} value={w} checked={value.visibleTo === w} onChange={() => onChange({ ...value, visibleTo: w })} className="size-4 shrink-0 accent-tungsten" />
+            <span className="min-w-0">{t(`who.${w}`)}</span>
+          </label>
+        ))}
         <p id={`${id}-wh`} className="text-xs text-muted">{t(`whoHint.${value.visibleTo}`)}</p>
-      </div>
+      </fieldset>
     </>
   );
 }

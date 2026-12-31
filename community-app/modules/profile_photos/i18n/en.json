@@ -71,10 +71,10 @@
     "hiddenTeam": "This photo is hidden. Only its member and the team can see it."
   },
   "remove": {
-    "title": "Remove this photo for good?",
-    "help": "It leaves the profile, and its files are deleted from the photo storage. This can't be undone.",
+    "title": "Remove this photo?",
+    "help": "It leaves the profile, and its files are deleted from the photo storage. This can't be undone. A private backup may still hold a copy, which members can't see.",
     "keep": "Keep it",
-    "confirm": "Remove for good",
+    "confirm": "Remove photo",
     "removing": "Removing…"
   },
   "arrange": {

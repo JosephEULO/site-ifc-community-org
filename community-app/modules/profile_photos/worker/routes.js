@@ -11,7 +11,7 @@
 //   GET    /m/profile-photos/reports            open reports by photo, oldest first. Moderators
 //   POST   /m/profile-photos/photos/:id/review  { action: 'hide' | 'keep' }: closes its open reports (audited). Moderators
 import {
-  anyone, auditStatement, deletePhotoFiles, json, member, moderator, nowIso, photoFileStored, photoSeenBy, photosSeenBy, readJson, requireLevel,
+  anyone, auditStatement, deletePhotoFiles, dropPhotoFiles, json, member, moderator, nowIso, photoFileStored, photoSeenBy, photosSeenBy, readJson, requireLevel,
 } from '../../../cloudflare/data/src/public.js';
 
 const ID = 'profile_photos';
@@ -79,7 +79,7 @@ const add = guarded(async ({ env, actor }, d) => {
     where (select count(*) from profile_photos where profile_id = ?2) < ?8`)
     .bind(id, actor.id, d.path, d.collection, tidy(d.description ?? ''), d.visibleTo, nowIso(), MAX_PHOTOS).run();
   if (!r.meta.changes) {
-    await deletePhotoFiles(env, d.path).catch(() => null); // no place for it, so its files don't stay behind
+    await dropPhotoFiles(env, d.path); // no place for it, so its files don't stay behind
     return refused(`Your profile holds up to ${MAX_PHOTOS} photos. Remove one to add another.`);
   }
   return json(photoOut(await mineById(env, actor, id), true), 201);

@@ -109,7 +109,8 @@ describe('the member’s own photos', () => {
     expect(cleanPhoto).not.toHaveBeenCalled();
     await user.type(within(d).getByLabelText('Description'), 'New lens, first test');
     await user.selectOptions(within(d).getByLabelText('Collection'), 'stills');
-    await user.selectOptions(within(d).getByLabelText('Who can see it'), 'members');
+    expect(within(d).getByRole('radio', { name: 'Signed-in members' })).toBeChecked();
+    await user.click(within(d).getByRole('radio', { name: 'Everyone who can see my profile' }));
     await user.click(within(d).getByRole('button', { name: 'Add photo' }));
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Add a photo' })).toBeNull(), { timeout: 8000 });
     expect(cleanPhoto).toHaveBeenCalledWith(file);
@@ -179,7 +180,7 @@ describe('the viewer', () => {
     const text = within(v).getByLabelText('Description');
     await user.clear(text);
     await user.type(text, 'Golden hour');
-    await user.selectOptions(within(v).getByLabelText('Who can see it'), 'me');
+    await user.click(within(v).getByRole('radio', { name: 'Only me' }));
     await user.click(within(v).getByRole('button', { name: 'Save' }));
     expect(await within(v).findByText('Golden hour', undefined, W)).toBeInTheDocument();
     expect(await ids('m-rosa')).not.toContain('1');
@@ -187,8 +188,9 @@ describe('the viewer', () => {
     await waitFor(() => expect(v).toHaveTextContent('2 of 7'), W);
     await user.click(within(v).getByRole('button', { name: 'Remove' }));
     expect(v).toHaveTextContent('This can\'t be undone.');
+    expect(v).toHaveTextContent('A private backup may still hold a copy');
     expect(await ids('m-maya')).toHaveLength(7);
-    await user.click(within(v).getByRole('button', { name: 'Remove for good' }));
+    await user.click(within(v).getByRole('button', { name: 'Remove photo' }));
     await waitFor(() => expect(v).toHaveTextContent('2 of 6'), W);
     expect(await ids('m-maya')).not.toContain('1');
   });

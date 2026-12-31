@@ -17,6 +17,7 @@ import { kitModuleOn } from '../entitlements.js';
 import { superAdminPasses } from '../policies.js';
 import { blockedBetween } from './people.js';
 import { shownProfile } from './bannerBlend.js';
+import { removalStatements, removeFiles } from '../mediaRemovals.js';
 
 const ID = 'profile_photos';
 /** The role is already the lower one while the Super Admin views the site as someone else (actor.js applyViewAs). */
@@ -80,6 +81,16 @@ export async function photoFileRule(env, actor, path) {
   return Boolean(reader.mine || reader.all) || kitModuleOn(env, ID);
 }
 
+/** Whether this file name, whatever its ending, is already a photo on that member's profile. No before the tables exist. */
+export async function photoNameTaken(env, ownerId, file) {
+  try {
+    return Boolean(await env.DB.prepare('select 1 from profile_photos where path = ?1').bind(`${ownerId}/${file.replace(/\.[^.]*$/, '')}.webp`).first());
+  } catch (e) {
+    if (/no such table/i.test(String(e?.message ?? e))) return false;
+    throw e;
+  }
+}
+
 /** Whether an uploaded photo is really in the media storage, as an image. Yes where the storage isn't bound (local, tests). */
 export async function photoFileStored(env, path) {
   if (!env.MEDIA) return true;
@@ -101,4 +112,14 @@ export async function deletePhotoFiles(env, path) {
   keys.push(...objects.map((o) => o.key));
   await env.MEDIA.delete(keys);
   return keys.length;
+}
+
+/** Deletes the files of an upload that never became a photo; what the storage refuses now, the 10-minute job deletes. */
+export async function dropPhotoFiles(env, path) {
+  const m = /^([0-9a-f-]{36}\/[A-Za-z0-9_-]{8,64})\.webp$/.exec(path);
+  if (!m) return;
+  const files = [`portfolio/${m[1]}.`, `originals/portfolio/${m[1]}.`];
+  const notes = await removalStatements(env, files);
+  if (notes.length) await env.DB.batch(notes);
+  await removeFiles(env, files);
 }
