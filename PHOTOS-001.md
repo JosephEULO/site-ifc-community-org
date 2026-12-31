@@ -18,3 +18,45 @@ build first, and answered "Photos".
 - Not affected: Featured Work and the video work on #220 and #174 (`ProfileOverview.tsx`, `PortfolioEditor.tsx`, `renderers.tsx`), and the languages work on #217.
 - Not in this task: comments on photos, videos, credits, focus, and projects in development. Each is its own later part.
 - Rollback: turn the switch off, or revert the merge. The tables can stay.
+
+## MODULE-REGISTRY supplement
+
+| Field | Value |
+|---|---|
+| ID, name | `profile_photos`, "Photos on profiles" |
+| Kind, parent, level | Kit feature; `core_profiles`; every level from Community Member |
+| Switch | Off to start; a missing row reads off |
+| Database | `0480_profile_photos.sql`: `profile_photos`, `profile_photo_reports` (block 0480-0489). Not applied anywhere |
+| Routes | Under `/m/profile-photos/`; the media service asks the same rule before it hands out a file |
+| Used by | Member profile (Studio and classic), Moderation page |
+| Uses | Photo upload and storage, blocks, profile privacy, audit log |
+| Owner, status | Owner: Joseph Eulo. Built, not merged, not released, not switched on |
+
+## BUILD-LOG supplement
+
+- Correction: the starting entry above carries the wrong time; it was written at about 03:21.
+- [2026-12-31T03:37:00-05:00 | Claude Duet | Anthropic cloud session | model not recorded | PHOTOS-001 | Completed, awaiting independent review] Built the module's rules and routes (26985714), then the screens, words in four languages and tests (b2a54824). Details: `community-app/modules/profile_photos/MODULE.md`.
+- Shared files touched, each by a few lines: `StudioProfile.tsx`, `ProfilePage.tsx`, `ModerationPage.tsx`, `ReportDialog.tsx` (an optional custom report); data service `media.js`, `public.js`, `memberLinks.js`, `moduleCatalog.js`.
+- [2026-12-31T03:41:00-05:00 | Claude Duet | PHOTOS-001 | recovery point] Before bringing main in: branch and GitHub both at b2a54824, main at e987fc26 (PR #220 merged). No clash. The module script reports its files up to date.
+- Overlap to expect: #174 and #217 add to the same generated module files, `moduleCatalog.js` and test list. Whichever merges second runs `pnpm gen:modules` again and keeps both entries. #217 brings more languages, so this module's words need those languages too once it is in.
+
+## VERIFICATION-LOG supplement
+
+- [2026-12-31T03:41:00-05:00 | Claude Duet | PHOTOS-001 | builder's own checks, not an independent review]
+  - `node scripts/modules/check.mjs`: 0 problems. Words in four languages carry the same keys and blanks.
+  - Data service, in the builder's sandbox with Node's own SQLite standing in for Cloudflare's local runtime (the app's packages aren't installed there): the module's 16 tests pass, before and after bringing main in, and `kit.test.mjs` 9 of 9.
+  - 21 rules were taken out one at a time (audience, blocks, hiding, reports, ownership, limits, file checks). The tests caught all 21.
+  - Nothing was uploaded to the live storage, and no live database was read or changed.
+- Not checked: a real phone or foldable, a real upload to the storage, and the Spanish, French and Portuguese words by a native speaker.
+
+## HANDOFF supplement
+
+- Next: an independent review of the pull request's exact commit. Then, each on the owner's own yes: merge, apply `0480_profile_photos.sql`, release, and switch on `profile_photos`.
+- Order matters: the two tables come before the switch.
+- Worth a careful look in review: `profilePhotos.js` and its hook in `media.js`, since every portfolio file now passes through it.
+- The owner was first told that photos need no database change except for hiding single photos. They need two new tables; tell him plainly.
+- Found along the way, in the site as it is today and not changed here: when a member deletes their own account, the files they uploaded stay in storage. Only the Super Admin's delete clears them. A fix is a task of its own, for the owner to decide.
+
+## CHANGELOG supplement
+
+- Unreleased: members can show photos on their profile, in collections and an order they choose, with a viewer, a choice of who sees each one, and reporting (`profile_photos`, off).
