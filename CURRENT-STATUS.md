@@ -12,17 +12,17 @@ Updated: 2026-12-30T12:12:00-05:00 | Claude Duet | Anthropic cloud session | LOG
 Updated: 2026-12-30T12:35:00-05:00 | Claude Duet | Anthropic cloud session | LOGKEEP-001 | #198 and #200 ready to merge, #208 approved, #209 reviewed, #211 opened
 Updated: 2026-12-30T12:48:00-05:00 | Claude Duet | Anthropic cloud session | LOGKEEP-001 | #196, #208 and #209 ready to merge; #199 and #211 noted
 Updated: 2026-12-30T13:00:00-05:00 | Claude Duet | Anthropic cloud session | LOGKEEP-001 | every open build PR approved and ready to merge
-Updated: 2026-12-31T02:25:00-05:00 | Claude Duet | Anthropic cloud session | REEL-002 | #215 released; live version, switches and migrations read again; the build board's other rows not re-checked
+Updated: 2026-12-31T02:16:00-05:00 | Claude Duet | Anthropic cloud session | REEL-002 | #215 released; live version, switches and migrations read again; the build board's other rows not re-checked
 
 This file says what is actually running in the live app right now. Unlike the logs, it is **replaced in place**: keep only the current state, under about 100 lines. The history of how it got there stays in BUILD-LOG.md and CHANGELOG.md.
 
-Last checked: 2026-12-31, 2:10 to 2:20 AM ET (07:10 to 07:20 UTC) | Claude Duet | REEL-002. How: GitHub's merge and workflow run records, a read of Cloudflare's live deployments, reads of the production database (`community_modules`, `d1_migrations`), and the live site opened signed out in a browser. "Observed" means seen there; "reported" names who said it. Lines marked Dec 29 or Dec 30 were not re-checked.
+Last checked: 2026-12-31, 2:10 to 2:15 AM ET (07:10 to 07:15 UTC) | Claude Duet | REEL-002. How: GitHub's merge and workflow run records, a read of Cloudflare's live deployments, reads of the production database (`community_modules`, `d1_migrations`), and the live site opened signed out in a browser. "Observed" means seen there; "reported" names who said it. Lines marked Dec 29 or Dec 30 were not re-checked.
 
 ## Live app
 - Status: Live (observed: deploy-production run 52921314685 succeeded, 2026-12-31 07:11 UTC, 2:11 AM ET).
 - Deployed version: there are no release tags; the commit is the version. Live commit `df1ca502` (main after PR #215 REEL-002), observed on Pages `ifc-community-prod`, with new versions of the Workers `ifc-data-prod` and `ifc-media-prod` from the same run.
 - Super Admin site: Pages `ifc-superadmin` on `8c36f380` from 2026-12-13 as of the Dec 29 check (not re-checked).
-- Merged to main since the live commit: nothing, as of 2:20 AM ET Dec 31 (observed).
+- Merged to main since the live commit: nothing, as of 2:15 AM ET Dec 31 (observed).
 - Previous live commit, for a rollback: `d15de252` (main after #196, deploy run 52891871721, 2026-12-31 03:12 UTC), observed. Before that `92cd997b` (main after #208, run 52847962594, 2026-12-30 21:56 UTC), which also carried #193 and #204.
 - Tests on `df1ca502`: whole data service list 1,418 of 1,418 (reported by the separate reviewer thread). On the reviewed branch commit `d9c57059`, whose content is the same: app 3,003 passed, 17 skipped; browser 239 passed, 5 failed, and the same 5 fail on `d15de252` (GitHub runs, observed).
 - Smoke test (16 read-only checks, signed out): passed on `df1ca502` (run 52921507230, 07:11 UTC) and on `d15de252` (run 52892067527), observed. By eye, signed out: the home page and one member profile load, with the new Featured Work card. Not seen: a profile with two videos, a video playing, any signed-in page.
