@@ -43,3 +43,10 @@ beside it on a member's profile; fill in the title and length once a member past
 ## CHANGELOG supplement
 
 - [2026-12-31T01:03:00-05:00 | Claude Duet | Anthropic cloud session | REEL-002 | Proposed] Featured Work on a profile shows two videos side by side with the title and length under each, and no arrows; on narrow screens they stack. Behind a switch that starts off, a reel's title and length fill in after the link is pasted.
+
+## RELEASE supplement
+
+- [2026-12-31T02:16:00-05:00 | Claude Duet | Anthropic cloud session | model not recorded | REEL-002 | Released] Separate review approved d9c57059 with six small notes. The owner said yes to the merge, then to going live after the tests, straight to production. PR #215 merged as df1ca502; deploy-production run 52921314685 and smoke run 52921507230 (16 of 16) passed. Previous live commit for a rollback: d15de252.
+- Seen on the live site, signed out: the home page and one member profile load, the video's title and label are under it, and there are no arrows. Not seen: a profile with two videos, a video playing, signed-in pages, real lookups at YouTube and Vimeo.
+- Open, the review's notes for later: an old filled-in title stays when the link is removed (ReelAutofill.tsx); two players share one screen reader name (MediaEmbed.tsx); "Add a second video" opens the top of Edit profile, not the reel section (ProfileOverview.tsx); at window widths of about 1,024 to 1,149 px the videos stack; the lookup limit counts per running copy of the service (routes.js); one line in MODULE.md about the off state.
+- [2026-12-31T02:20:00-05:00 | Claude Duet | Anthropic cloud session | model not recorded | REEL-002 | Switch on] video_autofill turned on in production at 07:18 UTC, on the owner's word. One real YouTube video and one real Vimeo video checked against the two sites' public details addresses, not through a member's own paste on the live site.
