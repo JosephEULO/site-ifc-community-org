@@ -1,0 +1,34 @@
+{
+  "module": {
+    "label": "Banner ng profile: hanay ng badge at mga connection",
+    "description": "Binabago ang ayos ng banner ng miyembro (Bagong banner ng profile, na dapat naka-on): isang hanay para sa mga badge, Founding Member, at mga laurel ng festival, isang linya kung ilan ang connection ng miyembro at ang mga mukha nila, at isang gintong button. Makikita na ng mga naka-sign in na miyembro kung kanino naka-connect ang isang miyembro, na dati ay silang dalawa lang ang nakakakita; puwedeng itago ng bawat miyembro ang kanya sa Mga Setting, Privacy. Hindi kailanman nakikita ng mga bisita ang mga connection. Kailangan muna ang update nito sa database. Naka-off sa simula."
+  },
+  "banner": {
+    "connections_one": "connection",
+    "connections_other": "na connection",
+    "faces": "Ilan sa mga connection ni {{name}}",
+    "hiddenToOthers": "Ikaw lang ang nakakakita nito",
+    "awards": "Mga badge at laurel",
+    "featured": "Itinatampok",
+    "earned": "Nakuha noong {{date}}",
+    "joinedBefore": "Sumali bago ang 2027",
+    "seeAll": "Tingnan lahat ({{count}})",
+    "seeAllLabel": "Tingnan ang lahat ng badge at laurel ({{count}})",
+    "details": "Mga detalye",
+    "firstBadge": "Ang una mong badge: {{badge}}",
+    "pinTitle": "Magpakita ng badge dito",
+    "pinHint": "I-pin ang isa sa mga badge mo sa Home, at lalabas ito sa banner mo.",
+    "share": "Ibahagi",
+    "shareLabel": "Ibahagi ang profile ni {{name}}"
+  },
+  "sheet": {
+    "laurels": "Mga laurel ng festival",
+    "summary": "Ang mga nakuha ni {{name}} at ipinapakita sa profile niya."
+  },
+  "settings": {
+    "title": "Ipakita ang mga connection ko",
+    "on": "Nakikita ng mga naka-sign in na miyembro kung kanino ka naka-connect, sa banner ng profile mo at sa kanila. Hindi ito kailanman nakikita ng mga bisita.",
+    "off": "Walang ibang nakakakita kung kanino ka naka-connect, at hindi ka lumalabas sa mga banner ng ibang miyembro.",
+    "failed": "Hindi iyan na-save. Subukan ulit."
+  }
+}

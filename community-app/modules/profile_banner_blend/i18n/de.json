@@ -1,0 +1,34 @@
+{
+  "module": {
+    "label": "Profilbanner: Abzeichenreihe und Kontakte",
+    "description": "Ändert den Aufbau des Mitgliederbanners (Neues Profilbanner, das eingeschaltet sein muss): eine Reihe für Abzeichen, Gründungsmitglied und Festival-Lorbeerkränze, eine Zeile mit der Zahl der Kontakte eines Mitglieds und ihren Gesichtern und ein goldener Button. Angemeldete Mitglieder sehen dann, mit wem ein Mitglied vernetzt ist; bisher sahen das nur die beiden selbst. Jedes Mitglied kann die eigenen Kontakte unter Einstellungen, Privatsphäre ausblenden. Gäste sehen Kontakte nie. Braucht zuerst das zugehörige Datenbank-Update. Anfangs ausgeschaltet."
+  },
+  "banner": {
+    "connections_one": "Kontakt",
+    "connections_other": "Kontakte",
+    "faces": "Einige Kontakte von {{name}}",
+    "hiddenToOthers": "Nur du siehst das",
+    "awards": "Abzeichen und Lorbeerkränze",
+    "featured": "Hervorgehoben",
+    "earned": "Erhalten: {{date}}",
+    "joinedBefore": "Vor 2027 beigetreten",
+    "seeAll": "Alle ansehen ({{count}})",
+    "seeAllLabel": "Alle Abzeichen und Lorbeerkränze ansehen ({{count}})",
+    "details": "Details",
+    "firstBadge": "Dein erstes Abzeichen: {{badge}}",
+    "pinTitle": "Zeig hier ein Abzeichen",
+    "pinHint": "Heft auf der Startseite eines deiner Abzeichen an, dann erscheint es auf deinem Banner.",
+    "share": "Teilen",
+    "shareLabel": "Profil von {{name}} teilen"
+  },
+  "sheet": {
+    "laurels": "Festival-Lorbeerkränze",
+    "summary": "Was {{name}} erhalten hat und im Profil zeigt."
+  },
+  "settings": {
+    "title": "Meine Kontakte zeigen",
+    "on": "Angemeldete Mitglieder sehen auf deinem und auf ihrem Profilbanner, mit wem du vernetzt bist. Gäste sehen es nie.",
+    "off": "Niemand sonst sieht, mit wem du vernetzt bist, und du erscheinst nicht auf den Bannern anderer Mitglieder.",
+    "failed": "Das wurde nicht gespeichert. Versuch es noch mal."
+  }
+}

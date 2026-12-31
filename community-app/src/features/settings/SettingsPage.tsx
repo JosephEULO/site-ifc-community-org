@@ -12,6 +12,7 @@ import { OutreachSettings } from '@/features/outreach/OutreachSettings';
 import { Button, ButtonLink, EmptyState, ErrorList, Icon, MockBadge, PageHeader, Skeleton, Switch, inputClass } from '@/design-system';
 import { useRefreshSession } from '../account/SessionSync';
 import { DataSection, SignInSection } from './AccountSections';
+import { ShowConnectionsRow } from './ShowConnectionsRow';
 import { Row, Section, selectClass } from './SettingsParts';
 import { BlockedMembers } from '@/features/collab/MessagesPage';
 import { ACCENTS, DEFAULT_ACCENT, useAccentPickerShown } from '@/core/settings/accent';
@@ -236,6 +237,7 @@ function PrivacySection({ settings, save }: { settings: MemberSettings; save: (p
       <Row label={L('blocked')} hint={L('blockedHint')}><BlockedMembers /></Row>
       <Row label={L('showLocation')}><Switch label={L('showLocation')} checked={p.showLocation} onChange={(v) => setP('showLocation', v)} /></Row>
       <Row label={L('showOnline')}><Switch label={L('showOnline')} checked={p.showOnline} onChange={(v) => setP('showOnline', v)} /></Row>
+      <ShowConnectionsRow />
     </Section>
   );
 }

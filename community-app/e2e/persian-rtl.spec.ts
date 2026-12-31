@@ -130,3 +130,28 @@ test('the English Terms read left to right on the Persian page, and Settings say
   await expect(note).toBeVisible();
   if (SHOTS) for (const size of sizes()) { await page.setViewportSize(size); await note.scrollIntoViewIfNeeded(); await settled(page); await page.screenshot({ path: `${SHOTS}/persian-still-english-${size.width}.jpg`, type: 'jpeg', quality: 45 }); }
 });
+
+test('the blended member banner turns round: words on the right, picture shade with them, nothing off the side', async ({ page }) => {
+  await use(page, 'fa', 'member', true, { profile_banner_v2: true, profile_banner_blend: true, badges: true, founding_member_badge: true, screening_film_details: true });
+  await page.addInitScript(() => {
+    const at = '2026-12-01T12:00:00.000Z';
+    localStorage.setItem('ifc-demo-connections-v1', JSON.stringify({ sends: [], rows: ['m-maya', 'm-theo', 'm-rosa', 'm-sam', 'm-dev', 'm-joseph', 'm-june', 'm-luis'].map((f, i) => (
+      { id: `conn-${i}`, requesterId: 'm-amara', addresseeId: f, status: 'accepted', createdAt: at, respondedAt: at })) }));
+  });
+  await page.goto('/members/amara-lin');
+  const banner = page.locator('[data-blend]');
+  for (const size of sizes()) {
+    await page.setViewportSize(size);
+    await settled(page);
+    await expect(banner.locator('[data-banner-connections]')).toContainText('ارتباط');
+    await expect(banner.locator('[data-banner-awards] > button')).toContainText('دیدن همه');
+    const frame = (await banner.boundingBox())!;
+    const [name, crumb] = [(await banner.locator('h1').boundingBox())!, (await banner.locator('nav').first().boundingBox())!];
+    const middle = frame.x + frame.width / 2;
+    expect(name.x + name.width, `${size.width}: the name is on the right`).toBeGreaterThan(middle);
+    expect(crumb.x, `${size.width}: the way back is on the right`).toBeGreaterThan(middle);
+    if (await banner.getAttribute('data-blend') === 'wide') expect(await banner.locator('[data-banner-overlay]').evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('270deg');
+    expect(await sideways(page)).toBeLessThanOrEqual(1);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-banner-${size.width}.png` });
+  }
+});

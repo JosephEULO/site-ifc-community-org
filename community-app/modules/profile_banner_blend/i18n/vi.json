@@ -1,0 +1,33 @@
+{
+  "module": {
+    "label": "Ảnh bìa hồ sơ: hàng huy hiệu và kết nối",
+    "description": "Thay đổi bố cục ảnh bìa của thành viên (Ảnh bìa hồ sơ mới, phải đang bật): một hàng cho huy hiệu, Thành viên sáng lập và vòng nguyệt quế liên hoan phim, một dòng cho biết thành viên có bao nhiêu kết nối cùng ảnh của họ, và một nút màu vàng. Khi đó, thành viên đã đăng nhập thấy được một thành viên kết nối với ai, điều mà trước đây chỉ hai người đó thấy; mỗi thành viên có thể ẩn kết nối của mình trong Cài đặt, Quyền riêng tư. Khách không bao giờ thấy kết nối. Cần cập nhật cơ sở dữ liệu trước. Ban đầu tắt."
+  },
+  "banner": {
+    "connections_other": "kết nối",
+    "faces": "Một số kết nối của {{name}}",
+    "hiddenToOthers": "Chỉ bạn thấy mục này",
+    "awards": "Huy hiệu và vòng nguyệt quế",
+    "featured": "Nổi bật",
+    "earned": "Đạt được: {{date}}",
+    "joinedBefore": "Tham gia trước năm 2027",
+    "seeAll": "Xem tất cả {{count}}",
+    "seeAllLabel": "Xem tất cả {{count}} huy hiệu và vòng nguyệt quế",
+    "details": "Chi tiết",
+    "firstBadge": "Huy hiệu đầu tiên của bạn: {{badge}}",
+    "pinTitle": "Hiển thị một huy hiệu ở đây",
+    "pinHint": "Ghim một huy hiệu của bạn ở Trang chủ, huy hiệu đó sẽ hiện trên ảnh bìa của bạn.",
+    "share": "Chia sẻ",
+    "shareLabel": "Chia sẻ hồ sơ của {{name}}"
+  },
+  "sheet": {
+    "laurels": "Vòng nguyệt quế liên hoan phim",
+    "summary": "Những gì {{name}} đã đạt được và hiển thị trên hồ sơ."
+  },
+  "settings": {
+    "title": "Hiển thị kết nối của tôi",
+    "on": "Thành viên đã đăng nhập thấy bạn kết nối với ai, trên ảnh bìa hồ sơ của bạn và của họ. Khách không bao giờ thấy.",
+    "off": "Không ai khác thấy bạn kết nối với ai, và bạn không xuất hiện trên ảnh bìa của thành viên khác.",
+    "failed": "Chưa lưu được. Hãy thử lại."
+  }
+}
