@@ -22,18 +22,18 @@ function Star({ className }: { className?: string }) {
   return <svg aria-hidden viewBox="0 0 24 24" className={className} fill="currentColor"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" /></svg>;
 }
 
-/** A badge's mark at any size: Ambassador's gold star medal, or the badge's own art. */
-function Medal({ id, size }: { id: BannerBadgeId; size: 'sm' | 'lg' }) {
+/** A badge's mark at any size: Ambassador's gold star medal, or the badge's own art. `row`: the blended banner's badge row. */
+export function Medal({ id, size }: { id: BannerBadgeId; size: 'sm' | 'row' | 'lg' }) {
   if (id === 'ambassador') {
     return (
       <span aria-hidden className={clsx('relative grid shrink-0 place-items-center rounded-full bg-[#EAB308] text-[#422006]',
-        size === 'lg' ? 'size-28 border-[6px] border-[#FDE68A] shadow-[0_10px_24px_rgba(0,0,0,0.35)]' : 'size-8 border-2 border-white/80')}>
+        size === 'lg' ? 'size-28 border-[6px] border-[#FDE68A] shadow-[0_10px_24px_rgba(0,0,0,0.35)]' : size === 'row' ? 'size-9 border-2 border-white/80 sm:size-[42px]' : 'size-8 border-2 border-white/80')}>
         {size === 'lg' && <span className="absolute inset-2 rounded-full border-[1.5px] border-dashed border-white/55" />}
-        <Star className={size === 'lg' ? 'size-12' : 'size-4'} />
+        <Star className={size === 'lg' ? 'size-12' : size === 'row' ? 'size-5' : 'size-4'} />
       </span>
     );
   }
-  return isBadgeId(id) ? <BadgeMark id={id} className={size === 'lg' ? 'size-28' : 'size-8'} /> : null;
+  return isBadgeId(id) ? <BadgeMark id={id} className={size === 'lg' ? 'size-28' : size === 'row' ? 'size-9 sm:size-[42px]' : 'size-8'} /> : null;
 }
 
 /** The featured pill and "+N badges", side by side next to the name. */
@@ -61,9 +61,11 @@ export function BadgePills({ badges, onOpen, compact = false }: { badges: Banner
 }
 
 /** The full badge sheet. The owner can choose the featured badge from it; `choosing` opens it in that mode. */
-export function BadgeSheet({ memberId, memberName, badges, isOwner, choosing: startChoosing = false, onChoose, onClose, busy, errors }: {
+export function BadgeSheet({ memberId, memberName, badges, isOwner, choosing: startChoosing = false, onChoose, onClose, busy, errors, summary, more }: {
   memberId: string; memberName: string; badges: BannerBadges; isOwner: boolean; choosing?: boolean;
   onChoose: (id: BannerBadgeId) => Promise<boolean>; onClose: () => void; busy?: boolean; errors?: readonly string[];
+  /** The blended banner's own line under the title, and what it shows besides badges (Founding Member, laurels). */
+  summary?: string; more?: React.ReactNode;
 }) {
   const { t } = useT('profiles');
   const name = useBadgeName();
@@ -83,8 +85,8 @@ export function BadgeSheet({ memberId, memberName, badges, isOwner, choosing: st
             <div className="flex flex-col gap-1.5">
               <Dialog.Title className="font-display text-4xl font-semibold">{choosing ? t('BannerV2.chooseFeatured') : t('BannerV2.badgesOf', { name: first })}</Dialog.Title>
               <Dialog.Description className="text-[15px] text-muted">
-                {choosing ? t('BannerV2.chooseHelp') : badges.featured
-                  ? t('BannerV2.badgesSummary', { count: badges.all.length, badge: name(badges.featured) }) : t('BannerV2.noBadges')}
+                {choosing ? t('BannerV2.chooseHelp') : summary ?? (badges.featured
+                  ? t('BannerV2.badgesSummary', { count: badges.all.length, badge: name(badges.featured) }) : t('BannerV2.noBadges'))}
               </Dialog.Description>
             </div>
             {isOwner && !choosing && badges.all.length > 1 && (
@@ -104,7 +106,7 @@ export function BadgeSheet({ memberId, memberName, badges, isOwner, choosing: st
                 </label>
               ))}
             </fieldset>
-          ) : (
+          ) : badges.all.length > 0 && (
             <ul className="grid gap-5 sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]">
               {badges.all.map((id) => (
                 <li key={id} className="flex flex-col items-center gap-3.5 rounded-[18px] border border-line bg-surface-2 px-5 pb-5 pt-7 text-center">
@@ -117,6 +119,7 @@ export function BadgeSheet({ memberId, memberName, badges, isOwner, choosing: st
               ))}
             </ul>
           )}
+          {!choosing && more}
           {errors && errors.length > 0 && <ul role="alert" className="text-sm text-danger">{errors.map((e) => <li key={e}>{e}</li>)}</ul>}
           <div className="flex justify-end gap-2">
             {choosing && isOwner && (

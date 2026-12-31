@@ -16,3 +16,42 @@ build, with the faces of everyone the member is connected to.
 - Affected: the member profile (Studio and classic layouts), its signed-out card, one new row in Settings, two new data-service routes and one setting route.
 - Not affected: `ProfileOverview.tsx` and Featured Work (REEL-002, PR #215), member cards, the connections page.
 - Rollback: turn the switch off, or revert the merge. The table can stay.
+
+## MODULE-REGISTRY supplement
+
+| Field | Value |
+|---|---|
+| ID, name | `profile_banner_blend`, "Profile banner: badge row and connections" |
+| Kind, parent, level | Kit feature; `core_profiles`; every level from Community Member |
+| Switch | Off to start; a missing row reads off. Needs `profile_banner_v2` on, checked by the app |
+| Database | `0470_profile_banner_blend.sql`: `profile_banner_blend_settings` (block 0470-0479). Not applied anywhere |
+| Routes | `GET /m/profile-banner-blend/members/:id`, `GET` and `PUT /m/profile-banner-blend/settings`, signed in only |
+| Used by | Member profile (Studio and classic), its signed-out card, Settings > Privacy |
+| Uses | Connections, badges, Founding Member, Screening Room film details, challenges, each under its own switch |
+| Owner, status | Owner: Joseph Eulo. Built, not merged, not released, not switched on |
+
+## BUILD-LOG supplement
+
+- Correction: the starting entry above carries the wrong time; it was written at about 01:15 (see the commit f0c2a3d1).
+- [2026-12-31T01:26:00-05:00 | Claude Duet | Anthropic cloud session | model not recorded | BANNER-001 | Completed, awaiting independent review] Built the module, the blended layout for wide screens and phones, the signed-out card, the Settings row and the tests. Details: `community-app/modules/profile_banner_blend/MODULE.md`.
+- Shared files touched, each by a few lines: `ProfileBannerV2.tsx` (hands its pieces to the new layout while the switch is on), `StudioProfile.tsx`, `ProfilePage.tsx`, `BannerBadges.tsx`, `FoundingMemberBadge.tsx`, `SettingsPage.tsx`; data service `people.js` (three names exported), `public.js`, `memberLinks.js`, `moduleCatalog.js`.
+- Overlap to expect with PR #215: the generated module files, `moduleCatalog.js`, `MIGRATION-BLOCKS.md` and the test list in `cloudflare/data/package.json`. Whichever merges second runs `pnpm gen:modules` again and keeps both entries.
+- The door the modules use (`public.js`) grew by three names, so the list in `test/kit.test.mjs` that guards it was extended on purpose.
+
+## VERIFICATION-LOG supplement
+
+- [2026-12-31T01:26:00-05:00 | Claude Duet | BANNER-001 | builder's own checks, not an independent review]
+  - `node scripts/modules/check.mjs`: 0 problems. Words in four languages carry the same keys.
+  - Data service, in the builder's sandbox with Node's own SQLite standing in for Cloudflare's local runtime (the app's packages aren't installed there): the module's 10 tests pass. Removing the hide rule or either block rule makes them fail, as it should.
+  - The app's own suites, types, lint and browser tests run on GitHub; results are on the pull request.
+- Not checked: a real browser, a real phone or foldable, and the Spanish, French and Portuguese words by a native speaker.
+
+## HANDOFF supplement
+
+- Next: an independent review of the pull request's exact commit. Then, each on the owner's own yes: merge, release, apply `0470_profile_banner_blend.sql`, and switch on `profile_banner_blend` (and `profile_banner_v2` where it is off).
+- Worth a careful look in review: the connection rules in `bannerBlend.js`, since this shows members something that was private.
+- For the owner before it is switched on: members should be told their connections will show, and where to hide them.
+
+## CHANGELOG supplement
+
+- Unreleased: the member banner can show badges, Founding Member and festival laurels in one row, with a member's connections and one gold button (`profile_banner_blend`, off).

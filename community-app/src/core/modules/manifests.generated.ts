@@ -106,5 +106,20 @@ export const MANIFEST_MODULES = [
       "below": "locked"
     },
     "sample": false
+  },
+  {
+    "id": "profile_banner_blend",
+    "label": "Profile banner: badge row and connections",
+    "description": "Changes how the member banner (New profile banner, which must be on) is laid out: one row for badges, Founding Member and festival laurels, a line with how many connections a member has and their faces, and one gold button. Signed-in members then see who a member is connected with, which until now only the two people could; each member can hide theirs in Settings, Privacy. Visitors never see connections. Needs its database update first. Starts off.",
+    "kind": "feature",
+    "parent": "core_profiles",
+    "group": "you",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
   }
 ] as const;

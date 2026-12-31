@@ -1,0 +1,34 @@
+{
+  "module": {
+    "label": "Bannière du profil : badges et connexions",
+    "description": "Change la disposition de la bannière du membre (Nouvelle bannière de profil, qui doit être activée) : une rangée pour les badges, Membre fondateur et les lauriers de festivals, une ligne avec le nombre de connexions d’un membre et leurs visages, et un seul bouton doré. Les membres connectés au site voient alors avec qui un membre est connecté, ce que seules les deux personnes voyaient jusqu’ici ; chacun peut masquer les siennes dans Paramètres, Confidentialité. Les visiteurs ne voient jamais les connexions. Demande d’abord sa mise à jour de la base de données. Désactivé au départ."
+  },
+  "banner": {
+    "connections_one": "connexion",
+    "connections_many": "connexions",
+    "connections_other": "connexions",
+    "faces": "Quelques connexions de {{name}}",
+    "hiddenToOthers": "Visible par vous seulement",
+    "awards": "Badges et lauriers",
+    "featured": "À la une",
+    "earned": "Obtenu en {{date}}",
+    "joinedBefore": "Membre avant 2027",
+    "seeAll": "Tout voir ({{count}})",
+    "seeAllLabel": "Voir les {{count}} badges et lauriers",
+    "firstBadge": "Votre premier badge : {{badge}}",
+    "pinTitle": "Affichez un badge ici",
+    "pinHint": "Épinglez un de vos badges sur l’Accueil et il s’affiche sur votre bannière.",
+    "share": "Partager",
+    "shareLabel": "Partager le profil de {{name}}"
+  },
+  "sheet": {
+    "laurels": "Lauriers de festivals",
+    "summary": "Ce que {{name}} a obtenu et affiche sur son profil."
+  },
+  "settings": {
+    "title": "Afficher mes connexions",
+    "on": "Les membres connectés au site voient avec qui vous êtes connecté·e, sur votre bannière et sur la leur. Les visiteurs, jamais.",
+    "off": "Personne d’autre ne voit avec qui vous êtes connecté·e, et vous n’apparaissez pas sur la bannière des autres membres.",
+    "failed": "L’enregistrement a échoué. Réessayez."
+  }
+}

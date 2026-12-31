@@ -2155,6 +2155,18 @@ export const MODULE_CATALOG = Object.freeze({
       "code": "F-BETA-TO-TEST",
       "parent": "beta_hq",
       "gate": "beta_hq"
+    },
+    {
+      "id": "profile_banner_blend",
+      "label": "Profile banner: badge row and connections",
+      "description": "Changes how the member banner (New profile banner, which must be on) is laid out: one row for badges, Founding Member and festival laurels, a line with how many connections a member has and their faces, and one gold button. Signed-in members then see who a member is connected with, which until now only the two people could; each member can hide theirs in Settings, Privacy. Visitors never see connections. Needs its database update first. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-PROFILE-BANNER-BLEND",
+      "parent": "core_profiles",
+      "gate": null
     }
   ]
 });

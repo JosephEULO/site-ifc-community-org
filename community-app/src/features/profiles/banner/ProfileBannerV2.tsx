@@ -12,6 +12,7 @@
  *    buttons, such as the staff links, move into ⋯), the name, small badge pills, the roles on one line, place, title and
  *    year on one muted line, and the link tiles in one row that scrolls. On wider screens everything sits on the banner.
  *    Menus and pop-ups use the theme's tokens and the member's accent (--color-tungsten).
+ *  - With the blended banner's switch on as well (profile_banner_blend, BANNER-001), the same pieces go to BlendedBanner.tsx.
  *  - The year is the one the Super Admin set (member_since_year, migration 0042), else the join year. The Super Admin
  *    sets it from ⋯ (Member since year…) or the member's profile editor.
  */
@@ -28,8 +29,10 @@ import { useOnline } from '@/core/community/onlineStore';
 import { useT } from '@/core/i18n';
 import { canEditMemberImages, isSuperAdmin } from '@/core/permissions';
 import { getBannerExtras, lookImageStyle, saveBannerLook, type BannerBadgeId, type BannerLook } from '@/core/profileBanner';
+import { bannerBlendOn, getBannerBlend } from '@/core/profileBanner/blend';
 import { usePhone } from '@/core/useMediaQuery';
 import { rankedRoleLabels } from '@/core/taxonomy';
+import { shortRoleTitle } from '@/core/taxonomy/shortTitles';
 import type { Member } from '@/core/types';
 import { AiBadge, showsAiTag } from '@/design-system';
 import { PictureEditorDialog } from '@/features/media/PictureEditor';
@@ -38,6 +41,7 @@ import { AdjustDialog, type AdjustPart } from './AdjustDialog';
 import { BadgePills, BadgeSheet, useBadgeName } from './BannerBadges';
 import { FoundingMemberBadge } from '@/features/badges/FoundingMemberBadge';
 import { BannerLinks, bannerLinks } from './BannerLinks';
+import { BlendedBanner, BlendedSheetMore } from './BlendedBanner';
 import { MemberCardPreview } from './MemberCardPreview';
 import { MemberSinceDialog } from './MemberSince';
 import { placeLinks } from './place';
@@ -50,7 +54,7 @@ type Open = null | 'badges' | 'choose' | 'card' | 'banner' | 'avatar' | 'since';
 /** A page link that moves into ⋯ on a phone (staff Edit and Admin). */
 export interface BannerMenuLink { label: string; to: string }
 
-export function ProfileBannerV2({ member, isOwner, actions, compactActions, menuLinks = [], fallbackBanner }: {
+export function ProfileBannerV2({ member, isOwner, actions, compactActions, menuLinks = [], fallbackBanner, tags }: {
   member: Member;
   isOwner: boolean;
   /** The page's own buttons (Invite, Connect, Message, staff Edit), drawn beside the ⋯ menu. */
@@ -61,14 +65,20 @@ export function ProfileBannerV2({ member, isOwner, actions, compactActions, menu
   menuLinks?: readonly BannerMenuLink[];
   /** A picture for members with no banner yet (the Studio layout's cover photo); otherwise the plain backdrop. */
   fallbackBanner?: string;
+  /** The blended banner only: the page's small labels (Moderator, Open to collaborate); its buttons are its own. */
+  tags?: React.ReactNode;
 }) {
   const { t } = useT('profiles');
-  const { viewer } = useViewer();
+  const { t: tb } = useT('mod_profile_banner_blend');
+  const { viewer, account } = useViewer();
   const version = useSession((s) => s.storeVersion);
   const refresh = useRefreshAfterPicture();
   const badgeName = useBadgeName();
   const { data: extras } = useQuery({ queryKey: ['banner-extras', member.id, version, member.bannerLook, member.bannerBadges, member.memberSinceYear], queryFn: () => getBannerExtras(viewer, member) });
   const phone = usePhone();
+  const blend = bannerBlendOn();
+  // Under ['connections'], so connecting or accepting refreshes the count and the faces too.
+  const { data: blendData } = useQuery({ queryKey: ['connections', 'banner', member.id, account.id, version], queryFn: () => getBannerBlend(viewer, member.id), enabled: blend });
   const superAdmin = isSuperAdmin(viewer);
   const chaptersOn = isModuleOn('chapters');
   const { data: chapters } = useQuery({ queryKey: ['chapters', 'banner', version], queryFn: () => listChapters(viewer), enabled: chaptersOn && Boolean(member.location), staleTime: 60_000 });
@@ -125,8 +135,8 @@ export function ProfileBannerV2({ member, isOwner, actions, compactActions, menu
   );
   const roleLinks = roles.map((r, i) => (
     <span key={r.role.id}>
-      {i > 0 && <span aria-hidden className={phone ? 'text-muted' : 'text-[#94A3B8]'}> • </span>}
-      <Link to={`/members?role=${encodeURIComponent(r.role.id)}`} className={PLAIN_LINK} title={t('BannerV2.everyoneRole', { role: r.label })}>{r.label}</Link>
+      {i > 0 && <span aria-hidden className={phone ? 'text-muted' : blend ? 'text-white/60' : 'text-[#94A3B8]'}> • </span>}
+      <Link to={`/members?role=${encodeURIComponent(r.role.id)}`} className={PLAIN_LINK} title={t('BannerV2.everyoneRole', { role: r.label })}>{blend && phone ? shortRoleTitle(r.label) ?? r.label : r.label}</Link>
     </span>
   ));
   const placeEl = places.length > 0 && (
@@ -143,7 +153,7 @@ export function ProfileBannerV2({ member, isOwner, actions, compactActions, menu
     <Dropdown.Root modal={false}>
       <Dropdown.Trigger aria-label={t('BannerV2.more')} className={clsx(
         'grid shrink-0 place-items-center rounded-full bg-transparent leading-none hover:border-tungsten hover:text-tungsten focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten',
-        phone ? 'relative size-[34px] border border-line text-base after:absolute after:-inset-[5px] after:content-[""]' : 'size-11 border-[1.5px] border-current text-lg')}>
+        phone ? 'relative size-[34px] border border-line text-base after:absolute after:-inset-[5px] after:content-[""]' : clsx('size-11 border-[1.5px] text-lg', blend ? 'border-line !bg-[rgba(13,13,15,.72)]' : 'border-current'))}>
         <span aria-hidden>⋯</span>
       </Dropdown.Trigger>
       <Dropdown.Portal>
@@ -158,8 +168,8 @@ export function ProfileBannerV2({ member, isOwner, actions, compactActions, menu
               <MenuItem onSelect={() => startAdjust('picture')}>{t('BannerV2.adjustPicture')}</MenuItem>
             </>
           )}
-          {/* On a phone the page's staff links (Edit, Admin) live here instead of the button row. */}
-          {phone && menuLinks.map((l) => <MenuItem key={l.to} asChild><Link to={l.to}>{l.label}</Link></MenuItem>)}
+          {/* On a phone, and on the blended banner, the page's staff links (Edit, Admin) live here instead of the button row. */}
+          {(phone || blend) && menuLinks.map((l) => <MenuItem key={l.to} asChild><Link to={l.to}>{l.label}</Link></MenuItem>)}
           {/* SA-001: the Super Admin adjusts any member's banner and picture (the server logs it). */}
           {!isOwner && superAdmin && (
             <>
@@ -178,11 +188,12 @@ export function ProfileBannerV2({ member, isOwner, actions, compactActions, menu
   const dialogs = (
     <>
       <p role="status" className="sr-only">{note}</p>
-      {note && <p className="px-5 pb-2 text-sm text-muted sm:absolute sm:bottom-2 sm:right-7 sm:p-0 sm:text-white/80" aria-hidden>{note}</p>}
+      {note && <p className={blend ? 'px-1 pt-2 text-sm text-muted' : 'px-5 pb-2 text-sm text-muted sm:absolute sm:bottom-2 sm:right-7 sm:p-0 sm:text-white/80'} aria-hidden>{note}</p>}
 
       {(open === 'badges' || open === 'choose') && (
         <BadgeSheet memberId={member.id} memberName={member.displayName} badges={badges} isOwner={isOwner} choosing={open === 'choose'}
-          onChoose={(id: BannerBadgeId) => save({ featuredBadge: id })} onClose={() => { setOpen(null); setErrors([]); }} busy={busy} errors={errors} />
+          onChoose={(id: BannerBadgeId) => save({ featuredBadge: id })} onClose={() => { setOpen(null); setErrors([]); }} busy={busy} errors={errors}
+          {...(blend ? { summary: tb('sheet.summary', { name: member.displayName.split(' ')[0] }), more: <BlendedSheetMore member={member} laurels={blendData?.laurels ?? []} /> } : {})} />
       )}
       {open === 'card' && look && (
         <MemberCardPreview member={member} look={look} roles={roles.map((r) => r.label).join(' • ')} meta={meta}
@@ -214,6 +225,17 @@ export function ProfileBannerV2({ member, isOwner, actions, compactActions, menu
       )}
     </>
   );
+
+  if (blend) {
+    return (
+      <section aria-label={t('BannerV2.label', { name: member.displayName })} className="relative text-text" data-profile-banner="v2" data-compact={phone || undefined}>
+        <BlendedBanner member={member} isOwner={isOwner} phone={phone} avatarFace={avatarFace} bannerImage={bannerImage} roles={roles.length > 0 && roleLinks} place={placeEl}
+          menu={menu} tags={tags} meta={meta} online={online} look={look} links={links} badges={badges} blend={blendData}
+          onMemberCard={() => setOpen('card')} onBadges={() => setOpen('badges')} onShare={() => void share()} />
+        {dialogs}
+      </section>
+    );
+  }
 
   if (phone) {
     // The phone layout (iPhone.dc.html): compact, so the tabs show on the first screen. The page already has its side inset.

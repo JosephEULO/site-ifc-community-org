@@ -300,7 +300,8 @@ function notify(memberId: string | null | undefined, kind: NotificationKind, act
 
 // Direct messages ---------------------------------------------------------------------------------------------
 
-const blockedBetween = (a: string, b: string) => state.blocks.some((x) => (x.blocker === a && x.blocked === b) || (x.blocker === b && x.blocked === a));
+/** Whether either member blocked the other. */
+export const blockedBetween = (a: string, b: string) => state.blocks.some((x) => (x.blocker === a && x.blocked === b) || (x.blocker === b && x.blocked === a));
 const sharesSpace = (a: string, b: string) => membershipStore.spacesOf(a).some((s) => s !== 'space-collective' && spaceStore.byId(s)?.slug !== 'lounge' && membershipStore.has(b, s));
 
 /**

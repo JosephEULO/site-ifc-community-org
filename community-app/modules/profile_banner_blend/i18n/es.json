@@ -1,0 +1,34 @@
+{
+  "module": {
+    "label": "Banner del perfil: fila de insignias y conexiones",
+    "description": "Cambia cómo se organiza el banner del miembro (Nuevo banner de perfil, que debe estar activado): una fila para las insignias, Miembro fundador y los laureles de festivales, una línea con cuántas conexiones tiene un miembro y sus fotos, y un solo botón dorado. Los miembros con sesión iniciada ven entonces con quién está conectado un miembro, algo que hasta ahora solo veían las dos personas; cada miembro puede ocultar las suyas en Configuración, Privacidad. Los visitantes nunca ven las conexiones. Necesita antes su actualización de la base de datos. Empieza desactivado."
+  },
+  "banner": {
+    "connections_one": "conexión",
+    "connections_many": "conexiones",
+    "connections_other": "conexiones",
+    "faces": "Algunas conexiones de {{name}}",
+    "hiddenToOthers": "Solo tú ves esto",
+    "awards": "Insignias y laureles",
+    "featured": "Destacada",
+    "earned": "Conseguida en {{date}}",
+    "joinedBefore": "Se unió antes de 2027",
+    "seeAll": "Ver las {{count}}",
+    "seeAllLabel": "Ver las {{count}} insignias y laureles",
+    "firstBadge": "Tu primera insignia: {{badge}}",
+    "pinTitle": "Muestra una insignia aquí",
+    "pinHint": "Fija una de tus insignias en Inicio y aparecerá en tu banner.",
+    "share": "Compartir",
+    "shareLabel": "Compartir el perfil de {{name}}"
+  },
+  "sheet": {
+    "laurels": "Laureles de festivales",
+    "summary": "Lo que {{name}} ha conseguido y muestra en su perfil."
+  },
+  "settings": {
+    "title": "Mostrar mis conexiones",
+    "on": "Los miembros con sesión iniciada ven con quién estás conectado, en tu banner y en el suyo. Los visitantes, nunca.",
+    "off": "Nadie más ve con quién estás conectado, y no apareces en los banners de otros miembros.",
+    "failed": "No se ha guardado. Inténtalo de nuevo."
+  }
+}
