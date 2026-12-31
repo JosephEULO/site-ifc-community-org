@@ -74,8 +74,8 @@ export function EventCard({ event: e, onEdit, standalone = false, locked = false
             {e.approval === 'declined' && <Pill className="border-danger/60 text-danger">{e.approvalNote ? t('EventCard.declinedNote', { note: e.approvalNote }) : t('EventCard.declined')}</Pill>}
           </div>
           {standalone
-            ? <h1 className="mt-2 font-display text-3xl sm:text-4xl">{e.title}</h1>
-            : <h2 className="mt-2 font-display text-2xl"><Link to={`/events/${e.id}`} className="hover:text-tungsten focus-visible:underline">{e.title}</Link></h2>}
+            ? <h1 className="mt-2 font-display text-3xl sm:text-4xl as-written">{e.title}</h1>
+            : <h2 className="mt-2 font-display text-2xl"><Link to={`/events/${e.id}`} className="hover:text-tungsten focus-visible:underline as-written">{e.title}</Link></h2>}
           <p className="mt-1 text-sm text-muted">{d.full} · {e.location}</p>
           <TranslatedText kind="event" id={e.id} field="summary" text={e.summary} className="mt-2 text-sm text-text/85" />
           {!standalone && <Link to={`/events/${e.id}`} className="mt-2 inline-block text-sm text-tungsten hover:underline">{t('EventCard.view')}<span className="sr-only">: {e.title}</span></Link>}

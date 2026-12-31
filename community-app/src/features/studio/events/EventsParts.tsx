@@ -100,9 +100,9 @@ export function EventCard({ entry, featuredIds, onEdit }: { entry: EventDirEntry
         </span>
         <ReviewBadge event={e} />
         <h3 className="text-lg font-medium leading-tight">
-          <Link to={to} className="after:absolute after:inset-0 hover:text-tungsten">{e.title}</Link>
+          <Link to={to} className="after:absolute after:inset-0 hover:text-tungsten as-written">{e.title}</Link>
         </h3>
-        <p className="line-clamp-2 text-sm text-text/85">{e.summary}</p>
+        <p className="line-clamp-2 text-sm text-text/85 as-written">{e.summary}</p>
         <div className="mt-auto flex items-end justify-between gap-2 pt-1">
           <div className="min-w-0 text-[13px] text-text/85">
             <p className="flex items-center gap-1.5 break-words"><LineIcon name="calendar" className="text-tungsten" />{eventDateLabel(e)}</p>
@@ -131,8 +131,8 @@ export function FeaturedEventBanner({ entry }: { entry: EventDirEntry }) {
       <div className="relative min-h-44"><PhotoImg photo={photo} /></div>
       <div className="flex flex-col justify-center gap-2 p-5 sm:border-s sm:border-tungsten/40 sm:p-6">
         <p className="studio-eyebrow">{t('Featured.eyebrow')}</p>
-        <h2 id="featured-event-title" className="font-display text-3xl leading-tight sm:text-4xl">{e.title}</h2>
-        <p className="text-[15px] text-text/85">{e.summary}</p>
+        <h2 id="featured-event-title" className="font-display text-3xl leading-tight sm:text-4xl as-written">{e.title}</h2>
+        <p className="text-[15px] text-text/85 as-written">{e.summary}</p>
         <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-text/85">
             <span className="inline-flex items-center gap-1.5"><LineIcon name="calendar" className="text-tungsten" />{eventDateLabel(e)}</span>
@@ -187,7 +187,7 @@ function MyEventRow({ entry, onCancel }: { entry: EventDirEntry; onCancel: () =>
       {isModuleOn('event_cards') && <DateTile iso={e.startsAt} size="sm" eventId={e.id} />}
       <Link to={`/events/${e.id}`} tabIndex={-1} aria-hidden className="block h-11 w-16 shrink-0 overflow-hidden rounded-md border border-line"><PhotoImg photo={photo} /></Link>
       <div className="min-w-0 flex-1">
-        <Link to={`/events/${e.id}`} className="block break-words text-sm font-medium leading-tight hover:text-tungsten">{e.title}</Link>
+        <Link to={`/events/${e.id}`} className="block break-words text-sm font-medium leading-tight hover:text-tungsten as-written">{e.title}</Link>
         <p className="text-xs text-text/85">{short}{word ? ` · ${word}` : ''}{!word && e.approval === 'pending' ? ` · ${t('Card.waiting')}` : ''}{!word && e.approval === 'declined' ? ` · ${t('Card.declined')}` : ''}</p>
       </div>
       {entry.myRsvp === 'interested'

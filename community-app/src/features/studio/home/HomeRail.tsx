@@ -60,7 +60,7 @@ function EventRow({ event }: { event: CommunityEvent }) {
       <Link to={`/events/${event.id}`} className="group flex items-center gap-3 py-3">
         <DateChip iso={event.startsAt} eventId={event.id} />
         <span className="min-w-0 flex-1">
-          <span className="line-clamp-2 text-[15px] font-semibold leading-snug group-hover:text-tungsten">{event.title}</span>
+          <span className="line-clamp-2 text-[15px] font-semibold leading-snug group-hover:text-tungsten as-written">{event.title}</span>
           <span className="mt-0.5 block break-words text-xs text-text/90">{event.location}</span>
           <span className="block text-xs text-text/90">{whenLabel(event.startsAt)}</span>
           {event.status === 'postponed' && <Pill tone="rose" className="mt-1">{t('Rail.postponed')}</Pill>}

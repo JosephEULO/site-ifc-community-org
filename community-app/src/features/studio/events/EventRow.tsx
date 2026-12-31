@@ -90,9 +90,9 @@ export function EventRow({ event: e, onEdit, past = false }: { event: CommunityE
       <EventPhotoWithTile event={e} to={`/events/${e.id}`} place="edge" className="h-28 w-full sm:h-24 sm:w-48" />
       <div className="min-w-0">
         <h3 className="text-[17px] font-semibold leading-snug">
-          <Link to={`/events/${e.id}`} className="hover:text-tungsten focus-visible:underline">{e.title}</Link>
+          <Link to={`/events/${e.id}`} className="hover:text-tungsten focus-visible:underline as-written">{e.title}</Link>
         </h3>
-        <p className="mt-1 text-sm text-text/85">{e.summary}</p>
+        <p className="mt-1 text-sm text-text/85 as-written">{e.summary}</p>
         <p className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px] text-text/85">
           <span className="inline-flex items-center gap-1.5"><LineIcon name="pin" />{e.location}</span>
           <span className="inline-flex items-center gap-1.5"><LineIcon name="clock" />{whenLabel(e.startsAt)}</span>

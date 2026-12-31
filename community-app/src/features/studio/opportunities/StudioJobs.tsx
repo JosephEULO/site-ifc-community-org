@@ -68,7 +68,7 @@ export function JobCard({ job: j, saved, layout = 'list' }: { job: Job; saved: b
         <div className="flex items-start gap-3">
           <DeptTile department={j.department} className="size-14" />
           <div className="min-w-0 flex-1">
-            <h3 className="line-clamp-2 text-lg font-medium leading-tight"><Link to={`/jobs/${j.id}`} className="after:absolute after:inset-0 hover:text-tungsten">{j.title}</Link></h3>
+            <h3 className="line-clamp-2 text-lg font-medium leading-tight"><Link to={`/jobs/${j.id}`} className="after:absolute after:inset-0 hover:text-tungsten as-written">{j.title}</Link></h3>
             <p className="break-words text-sm text-text/85">{jobLine(j)}</p>
           </div>
           <span className="relative z-10"><SaveListingButton target={{ jobId: j.id }} saved={saved} title={j.title} /></span>
@@ -82,7 +82,7 @@ export function JobCard({ job: j, saved, layout = 'list' }: { job: Job; saved: b
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-line bg-surface p-3">
       <JobThumb job={j} className="size-16" />
       <div className="min-w-[12rem] flex-1 basis-56">
-        <h3 className="break-words text-lg font-medium leading-tight"><Link to={`/jobs/${j.id}`} className="hover:text-tungsten">{j.title}</Link></h3>
+        <h3 className="break-words text-lg font-medium leading-tight"><Link to={`/jobs/${j.id}`} className="hover:text-tungsten as-written">{j.title}</Link></h3>
         <p className="break-words text-sm text-text/85">{jobLine(j)}{j.dates ? ` • ${j.dates}` : ''}</p>
         <div className="mt-1.5"><JobPills job={j} /></div>
       </div>
@@ -107,7 +107,7 @@ function Spotlight({ jobs }: { jobs: Job[] }) {
             <JobThumb job={j} className="size-16" />
             <div className="min-w-0">
               <Pill tone="goldSolid">{t('Common.spotlight')}</Pill>
-              <h3 className="mt-1 font-display text-2xl leading-tight"><Link to={`/jobs/${j.id}`} className="after:absolute after:inset-0 hover:text-tungsten">{j.title}</Link></h3>
+              <h3 className="mt-1 font-display text-2xl leading-tight"><Link to={`/jobs/${j.id}`} className="after:absolute after:inset-0 hover:text-tungsten as-written">{j.title}</Link></h3>
               <p className="text-sm text-text/85">{jobLine(j)}</p>
               <p className="text-sm font-semibold text-tungsten">{rateLine(j)}</p>
             </div>

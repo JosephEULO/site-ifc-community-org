@@ -510,6 +510,11 @@ body {
 }
 [dir='rtl'] .lab-hero-fade { transform: scaleX(-1); }
 
+/* Titles and summaries members wrote, on a page that reads from the right (Arabic, Persian): most are in English, and
+   without this "30-Day Short Film Challenge" shows as "Day Short Film Challenge-30". They keep their own direction and
+   stay on the page's side. Pages that read from the left are as they were. */
+[dir='rtl'] .as-written { unicode-bidi: plaintext; text-align: right; }
+
 /* Logo hover animation (Joey, 2026-11-28: "Can we make the logo animate on hover like the front site?"), behind the
    logo_hover switch. Copied from the front site's sections/hero.html: the clapper's top arm is a second picture cut
    from the same logo at the hinge (30.6% down), laid exactly over the rest; a soft gold glow flashes behind it during the

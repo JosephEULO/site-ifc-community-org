@@ -48,7 +48,7 @@ export function NearList({ id, title, to, rows, children }: { id: string; title:
             <li key={r.id} className="relative flex items-center gap-3 border-t border-line pt-3 first:border-t-0 first:pt-0">
               {r.iso ? <DateChip iso={r.iso} eventId={r.id} /> : <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-lg bg-tungsten/15"><Icon name={r.icon ?? 'globe'} className="size-5 text-tungsten" /></span>}
               <div className="min-w-0 flex-1">
-                <h3 className="break-words text-sm font-medium"><Link to={r.to} className="after:absolute after:inset-0 hover:text-tungsten">{r.title}</Link></h3>
+                <h3 className="break-words text-sm font-medium"><Link to={r.to} className="after:absolute after:inset-0 hover:text-tungsten as-written">{r.title}</Link></h3>
                 <p className="break-words text-xs text-text/85">{[r.line, r.iso ? whenLabel(r.iso) : ''].filter(Boolean).join(' • ')}</p>
               </div>
               <MiniIcon name="chevronRight" className="size-4 shrink-0 text-tungsten" />

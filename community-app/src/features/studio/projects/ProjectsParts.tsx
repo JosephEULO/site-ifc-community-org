@@ -114,7 +114,7 @@ export function FeaturedProjects({ projects }: { projects: DirProject[] }) {
               <Link to={projectPath(p)} tabIndex={-1} aria-hidden><ProjectCardImage project={p} className="aspect-[16/9]" decorative /></Link>
               <BookmarkButton project={p} className="absolute end-2 top-2 bg-ink/70" />
               <div className="flex flex-1 flex-col gap-2 p-3">
-                <h3 className="font-display text-lg leading-tight"><Link to={projectPath(p)} className="hover:text-tungsten">{p.title}</Link></h3>
+                <h3 className="font-display text-lg leading-tight"><Link to={projectPath(p)} className="hover:text-tungsten as-written">{p.title}</Link></h3>
                 <p className="line-clamp-2 text-sm text-text/85">{projectBlurb(p)}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {p.dir.format && <Pill tone="violet">{formatText(p.dir.format)}</Pill>}
@@ -149,7 +149,7 @@ export function ProjectItem({ project: p, layout, featuredIds, onEdit }: { proje
         <StudioCard as="article" className="flex h-full flex-col overflow-hidden">
           <ProjectCardImage project={p} className="aspect-[16/9]" decorative />
           <div className="flex flex-1 flex-col gap-2 p-3">
-            <h3 className="font-display text-lg leading-tight">{p.title}</h3>
+            <h3 className="font-display text-lg leading-tight as-written">{p.title}</h3>
             {projectLine(p) && <p className="text-xs text-text/85">{projectLine(p)}</p>}
             <div><Pill tone={STAGE_TONE[p.dir.stageKey]}>{stageKeyText(p.dir.stageKey)}</Pill></div>
             {seeking && <p className="text-sm"><span className="text-text/85">{t('Parts.seekingPrefix')}</span>{seeking}</p>}
@@ -168,7 +168,7 @@ export function ProjectItem({ project: p, layout, featuredIds, onEdit }: { proje
         <div className="grid gap-x-5 gap-y-3 p-3 @xl:grid-cols-[8rem_minmax(0,1fr)_minmax(0,1fr)] @xl:items-center @4xl:grid-cols-[8rem_minmax(0,1.2fr)_minmax(0,1fr)_20.5rem]">
           <ProjectCardImage project={p} className="aspect-[16/9] w-full rounded-md" decorative />
           <div className="min-w-0">
-            <h3 className="break-words font-display text-lg leading-tight">{p.title}</h3>
+            <h3 className="break-words font-display text-lg leading-tight as-written">{p.title}</h3>
             {projectLine(p) && <p className="mt-0.5 break-words text-xs text-text/85">{projectLine(p)}</p>}
             <div className="mt-2"><Pill tone={STAGE_TONE[p.dir.stageKey]}>{stageKeyText(p.dir.stageKey)}</Pill></div>
           </div>
@@ -235,7 +235,7 @@ export function MyProjectsCard({ projects, onViewAll }: { projects: DirProject[]
             <Link to={projectPath(p)} className="flex items-center gap-3 rounded-lg p-1 hover:bg-surface-2">
               <ProjectCardImage project={p} className="aspect-square w-12 shrink-0 rounded-md" decorative />
               <span className="min-w-0 flex-1">
-                <span className="block break-words font-medium">{p.title}</span>
+                <span className="block break-words font-medium as-written">{p.title}</span>
                 <Pill tone={STAGE_TONE[p.dir.stageKey]}>{stageKeyText(p.dir.stageKey)}</Pill>
               </span>
               <Icon name="chevron" className="size-4 -rotate-90 text-text/85 rtl:rotate-90" />
@@ -277,7 +277,7 @@ export function ProjectSpotlight({ project }: { project: DirProject | undefined 
       <div className="flex gap-3">
         <ProjectCardImage project={project} className="aspect-[3/4] w-28 shrink-0 rounded-md" decorative />
         <div className="flex min-w-0 flex-col gap-2">
-          <h3 className="font-display text-lg leading-tight">{project.title}</h3>
+          <h3 className="font-display text-lg leading-tight as-written">{project.title}</h3>
           <p className="line-clamp-4 text-sm text-text/85">{projectBlurb(project)}</p>
           {project.dir.needs.includes('cast') && <div><Pill tone="violet">{t('Parts.castingNow')}</Pill></div>}
         </div>
