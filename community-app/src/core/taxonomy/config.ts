@@ -270,3 +270,16 @@ export const portfolioSections: PortfolioSectionDef[] = [
   { id: 'equipment', label: 'Equipment', description: 'Gear you own or bring to set.', layout: 'chips', maxItems: 30,
     fields: [{ key: 'item', label: 'Item', type: 'text', required: true }] },
 ];
+
+/**
+ * What a video in Featured Work can be (Joseph, Dec 31, 2026; switch video_types): saved in English beside the video, shown in
+ * the reader's language. The reels follow the roles above; a member can also write their own, up to VIDEO_KIND_MAX characters.
+ */
+export const VIDEO_KINDS: readonly string[] = [
+  'Demo reel', 'Acting reel', 'Edit reel', 'Directing reel', 'Cinematography reel',
+  'Camera reel', 'Steadicam reel', 'Drone reel', 'Color reel', 'VFX reel',
+  'Motion graphics reel', 'Animation reel', 'Sound reel', 'Music reel', 'Commercial reel',
+  'Hosting reel', 'Voice-over reel', 'Stunt reel', 'Dance reel', 'Short film',
+  'Scene', 'Trailer', 'Music video', 'Commercial', 'Behind the scenes',
+];
+export const VIDEO_KIND_MAX = 40;

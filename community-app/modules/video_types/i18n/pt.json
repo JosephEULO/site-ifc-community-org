@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Tipo de vídeo",
+    "description": "Os membros escolhem em um menu o que é cada vídeo do Trabalho em destaque (demo reel, reel de edição, reel de atuação etc.) ou escrevem o próprio. Um vídeo sem escolha mantém o rótulo que tem hoje. Desligado: o menu some e cada vídeo volta a mostrar o nome da sua seção; o que foi escolhido fica guardado. Não precisa de mudança no banco de dados. Começa desligado."
+  }
+}
