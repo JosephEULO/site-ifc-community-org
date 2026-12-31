@@ -118,7 +118,8 @@
   "FieldInput": {
     "srFor": "for {{item}}",
     "mediaNote": "Uploads arrive in milestone 3. A placeholder frame stands in for now.",
-    "choose": "Choose…"
+    "choose": "Choose…",
+    "caption": "Caption"
   },
   "VideoField": {
     "uploadedFile": "Uploaded file",
@@ -402,5 +403,21 @@
     "own": "Let me type my own…",
     "ownLabel": "Your pronouns",
     "ownPlaceholder": "e.g. ze/zir"
+  },
+  "PhotoField": {
+    "alt": "Photo, {{item}}",
+    "hint": "JPG, PNG or WebP, up to {{mb}} MB. Save your profile to keep the change.",
+    "ownOnly": "Only the member can upload their photos.",
+    "upload": "Upload a photo",
+    "replace": "Replace photo",
+    "remove": "Remove photo",
+    "uploading": "Uploading…",
+    "failed": "The photo didn’t upload. Try again.",
+    "wrongType": "{{name}} can’t be used: choose a JPG, PNG or WebP photo.",
+    "tooBig": "{{name}} is over {{mb}} MB. Try exporting a smaller one."
+  },
+  "MediaGrid": {
+    "alt": "{{section}}, photo {{n}}",
+    "credit": "Photo: {{name}}"
   }
 }

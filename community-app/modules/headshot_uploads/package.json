@@ -1,0 +1,11 @@
+{
+  "name": "@ifc-module/headshot_uploads",
+  "private": true,
+  "type": "module",
+  "description": "Kit module headshot_uploads. Its tests run with the app's (`pnpm test` and the data Worker's `npm test`); these scripts run only this module's.",
+  "scripts": {
+    "test": "pnpm --dir ../.. exec vitest run --project headshot_uploads",
+    "test:worker": "cd ../../cloudflare/data && node --test test/headshot-uploads.test.mjs",
+    "check": "node ../../scripts/modules/check.mjs"
+  }
+}

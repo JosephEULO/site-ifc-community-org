@@ -10,16 +10,22 @@ import type { PortfolioEntry } from '@/core/types';
 import { Button, MockBadge, Still } from '@/design-system';
 import { RichTextField } from '@/features/richtext';
 import { ReelAutofill } from './ReelAutofill';
+import { PhotoField, photoUploadsOn } from './PortfolioPhoto';
 
 let tempSeq = 0;
 const newEntry = (): PortfolioEntry => ({ id: `pe-draft-${Date.now().toString(36)}-${++tempSeq}`, values: {} });
 
 const inputClass = 'w-full border border-line bg-[var(--color-input)] px-3 py-2.5 text-sm placeholder:text-muted focus:border-tungsten focus:outline-none';
 
-function FieldInput({ sectionId, field, value, onChange, entryLabel }: { sectionId: string; field: FieldDef; value: string; onChange: (v: string) => void; entryLabel: string }) {
+function FieldInput({ sectionId, field, value, onChange, entryLabel, photos }: {
+  sectionId: string; field: FieldDef; value: string; onChange: (v: string) => void; entryLabel: string;
+  /** Photo uploads (headshot_uploads): undefined while the switch is off; canUpload only on the member's own profile. */
+  photos?: { canUpload: boolean; credit: boolean };
+}) {
   const { t } = useT('profiles');
   const id = useId();
-  const fieldLabel = fieldText(sectionId, field);
+  // With a photographer credit beside it, the headshot's other line is just its caption.
+  const fieldLabel = photos?.credit && field.key === 'caption' ? t('FieldInput.caption') : fieldText(sectionId, field);
   const placeholder = fieldPlaceholderText(sectionId, field);
   const label = (
     <label htmlFor={id} className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
@@ -27,6 +33,9 @@ function FieldInput({ sectionId, field, value, onChange, entryLabel }: { section
       <span className="sr-only"> {t('FieldInput.srFor', { item: entryLabel })}</span>
     </label>
   );
+  if (field.type === 'media' && photos) {
+    return <PhotoField value={value} onChange={onChange} label={fieldLabel} itemLabel={entryLabel} canUpload={photos.canUpload} />;
+  }
   if (field.type === 'media') {
     return (
       <div>
@@ -111,11 +120,20 @@ function VideoField({ id, label, placeholder, value, onChange }: { id: string; l
 }
 
 /** Edits the entries of one portfolio section, driven entirely by the section's field definitions. */
-export function PortfolioSectionEditor({ section, entries, onChange }: { section: PortfolioSectionDef; entries: PortfolioEntry[]; onChange: (next: PortfolioEntry[]) => void }) {
+export function PortfolioSectionEditor({ section, entries, onChange, ownProfile = false }: {
+  section: PortfolioSectionDef; entries: PortfolioEntry[]; onChange: (next: PortfolioEntry[]) => void;
+  /** The member editing their own profile (only they upload photos; staff can remove one). */
+  ownProfile?: boolean;
+}) {
   const { t } = useT('profiles');
   const name = sectionText(section);
   const atLimit = entries.length >= section.maxItems;
-  const compact = section.fields.length === 1;
+  // Photo uploads (switch headshot_uploads): real photos instead of the placeholder frame, and the fields that only
+  // make sense beside a real photo (the headshot's photographer credit).
+  const hasMedia = section.fields.some((f) => f.type === 'media');
+  const photos = hasMedia && photoUploadsOn() ? { canUpload: ownProfile, credit: section.fields.some((f) => f.uploadsOnly) } : undefined;
+  const fields = section.fields.filter((f) => !f.uploadsOnly || photos);
+  const compact = fields.length === 1;
 
   // Reels only: a section with a video, a title and a length (switch video_autofill, off until the Super Admin turns it on).
   const autofill = ['video', 'title', 'length'].every((k) => section.fields.some((f) => f.key === k)) && isModuleOn('video_autofill');
@@ -131,7 +149,7 @@ export function PortfolioSectionEditor({ section, entries, onChange }: { section
         <span className="text-xs text-muted">{t('PortfolioSectionEditor.count', { count: entries.length, max: section.maxItems })}</span>
       </div>
       <p className="mt-1 text-sm text-muted">{sectionDescriptionText(section)}</p>
-      {section.fields.some((f) => f.type === 'media') && <MockBadge className="mt-2">{t('PortfolioSectionEditor.mockMedia')}</MockBadge>}
+      {hasMedia && !photos && <MockBadge className="mt-2">{t('PortfolioSectionEditor.mockMedia')}</MockBadge>}
 
       <ol className={clsx('mt-4 flex flex-col gap-3', compact && 'sm:grid sm:grid-cols-2')}>
         {entries.map((entry, i) => {
@@ -139,9 +157,9 @@ export function PortfolioSectionEditor({ section, entries, onChange }: { section
           return (
             <li key={entry.id} className="border border-line/70 p-3">
               <div className={clsx('grid gap-3', !compact && 'sm:grid-cols-2')}>
-                {section.fields.map((f) => (
+                {fields.map((f) => (
                   <Fragment key={f.key}>
-                    <FieldInput sectionId={section.id} field={f} entryLabel={entryLabel} value={entry.values[f.key] ?? ''} onChange={(v) => patch(entry.id, { [f.key]: v })} />
+                    <FieldInput sectionId={section.id} field={f} entryLabel={entryLabel} photos={photos} value={entry.values[f.key] ?? ''} onChange={(v) => patch(entry.id, { [f.key]: v })} />
                     {autofill && f.key === 'video' && (
                       <ReelAutofill url={entry.values.video ?? ''} title={entry.values.title ?? ''} length={entry.values.length ?? ''} itemLabel={entryLabel} onFill={(v) => patch(entry.id, v)} />
                     )}

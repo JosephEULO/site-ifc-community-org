@@ -156,6 +156,7 @@ function Editor({ member }: { member: Member }) {
             <PortfolioSectionEditor
               key={section.id}
               section={section}
+              ownProfile={isOwn}
               entries={draft.portfolio[section.id] ?? []}
               onChange={(next) => draft.setPortfolio({ ...draft.portfolio, [section.id]: next })}
             />

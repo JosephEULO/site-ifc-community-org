@@ -136,7 +136,11 @@
       "description": "Portraits récents avec le crédit du photographe.",
       "fields": {
         "media": "Image",
+        "photographer": "Photographe",
         "caption": "Photographe ou légende"
+      },
+      "placeholders": {
+        "photographer": "Qui a pris la photo"
       }
     },
     "acting-reel": {

@@ -8,7 +8,7 @@
  * Kept as they are, like before: animated GIFs and WebPs. Also kept as is: AVIF, which Cloudflare Images
  * can't read on this plan (the app already turns photos into WebP in the browser, so this is rare).
  */
-import { checkUpload, fitWithin, jpegOrientation, MediaError, parseIncomingPath, planOutputs, WEBP_QUALITY, type MediaBucket } from '../../../supabase/functions/_shared/media';
+import { checkPortfolioPhoto, checkUpload, fitWithin, jpegOrientation, MediaError, parseIncomingPath, planOutputs, WEBP_QUALITY, type MediaBucket } from '../../../supabase/functions/_shared/media';
 
 /** Makes one WebP that fits inside width × height, upright and without metadata. */
 export type MakeWebp = (bytes: Uint8Array, width: number, height: number, quality: number) => Promise<Uint8Array>;
@@ -30,6 +30,7 @@ export async function optimiseOnCloudflare(path: string, bytes: Uint8Array, user
   const check = checkUpload(bytes);
   if (!check.ok) throw new MediaError(check.error, check.status);
   if (check.animated && upload.purpose === 'poster') throw new MediaError('Use a still image for a video thumbnail.', 422);
+  checkPortfolioPhoto(upload, check);
 
   const keepAsIs = check.animated || check.type === 'avif';
   const plan = planOutputs(upload, { ...check, animated: keepAsIs });

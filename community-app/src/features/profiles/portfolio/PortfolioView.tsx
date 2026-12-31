@@ -5,6 +5,7 @@ import { useT } from '@/core/i18n';
 import type { Member } from '@/core/types';
 import { Card, MockBadge } from '@/design-system';
 import { sectionRenderers } from './renderers';
+import { isPhotoValue, photoUploadsOn } from './PortfolioPhoto';
 
 /**
  * A member's portfolio: sections from their current roles, primary role first.
@@ -25,11 +26,13 @@ export function PortfolioView({ member, isOwner }: { member: Member; isOwner: bo
       {shown.map((section) => {
         const entries = member.portfolio[section.id] ?? [];
         const Renderer = sectionRenderers[section.layout];
+        // A photo section where every entry has a real photo (switch headshot_uploads) is no placeholder any more.
+        const realPhotos = section.layout === 'media-grid' && photoUploadsOn() && entries.every((e) => isPhotoValue(e.values.media));
         return (
           <Card as="section" key={section.id} className="p-5 sm:p-6">
             <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="min-w-0 break-words font-display text-2xl">{sectionText(section)}</h3>
-              {(section.layout === 'media-grid' || section.layout === 'reel') && entries.length > 0 && <MockBadge>{t('PortfolioView.placeholderMedia')}</MockBadge>}
+              {(section.layout === 'media-grid' || section.layout === 'reel') && entries.length > 0 && !realPhotos && <MockBadge>{t('PortfolioView.placeholderMedia')}</MockBadge>}
             </div>
             {entries.length > 0 ? (
               <>

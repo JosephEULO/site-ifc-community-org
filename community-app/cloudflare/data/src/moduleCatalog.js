@@ -2169,6 +2169,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": "beta_hq"
     },
     {
+      "id": "headshot_uploads",
+      "label": "Photo uploads on profiles",
+      "description": "Lets members upload their own photos to the Headshots and Gallery sections in Edit profile (JPG, PNG or WebP, up to 10 MB each), with a photographer credit under each headshot. They can replace or remove a photo; a removed photo is deleted from storage when they save, and all of them go when the account is deleted. Photos show to whoever may see the profile. Off: the placeholder frames come back, nobody can add a new photo, and photos already added are kept for when it's back on. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-HEADSHOT-UPLOADS",
+      "parent": "core_profiles",
+      "gate": null
+    },
+    {
       "id": "video_autofill",
       "label": "Fill in video details",
       "description": "When a member pastes a YouTube or Vimeo link in Edit profile, fills in the reel's title and length. They can change both, and nothing they typed is replaced. The data service asks YouTube or Vimeo for the public details of that link, with no key and at no cost, and keeps nothing. YouTube gives its length only once its player starts. Profile reels only, never auditions. Starts off.",

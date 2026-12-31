@@ -136,7 +136,11 @@
       "description": "Fotos de rosto atuais com crédito do fotógrafo.",
       "fields": {
         "media": "Imagem",
+        "photographer": "Fotógrafo",
         "caption": "Fotógrafo ou legenda"
+      },
+      "placeholders": {
+        "photographer": "Quem tirou a foto"
       }
     },
     "acting-reel": {

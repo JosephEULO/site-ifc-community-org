@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Envio de fotos nos perfis",
+    "description": "Permite que os membros enviem as próprias fotos para as seções Fotos de rosto e Galeria em Editar perfil (JPG, PNG ou WebP, até 10 MB cada), com o crédito do fotógrafo sob cada foto de rosto. Eles podem substituir ou remover uma foto; uma foto removida é apagada do armazenamento ao salvar, e todas saem quando a conta é excluída. As fotos aparecem para quem pode ver o perfil. Desligado: os quadros de exemplo voltam, ninguém pode adicionar uma foto nova e as fotos já adicionadas ficam guardadas para quando for religado. Começa desligado."
+  }
+}

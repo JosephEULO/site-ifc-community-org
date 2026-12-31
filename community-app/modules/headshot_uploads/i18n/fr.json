@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Envoi de photos sur les profils",
+    "description": "Permet aux membres d’envoyer leurs propres photos dans les sections Portraits et Galerie de Modifier le profil (JPG, PNG ou WebP, jusqu’à 10 Mo chacune), avec le crédit du photographe sous chaque portrait. Ils peuvent remplacer ou retirer une photo ; une photo retirée est effacée du stockage à l’enregistrement, et toutes partent quand le compte est supprimé. Les photos sont visibles par quiconque peut voir le profil. Désactivé : les cadres d’exemple reviennent, personne ne peut ajouter de nouvelle photo et les photos déjà ajoutées sont gardées pour sa réactivation. Désactivé au départ."
+  }
+}

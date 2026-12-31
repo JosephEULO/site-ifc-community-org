@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Subida de fotos en los perfiles",
+    "description": "Permite a los miembros subir sus propias fotos a las secciones Retratos y Galería en Editar perfil (JPG, PNG o WebP, hasta 10 MB cada una), con el crédito del fotógrafo bajo cada retrato. Pueden reemplazar o quitar una foto; una foto quitada se borra del almacenamiento al guardar, y todas se borran cuando se elimina la cuenta. Las fotos las ve quien pueda ver el perfil. Apagado: vuelven los marcos de ejemplo, nadie puede añadir una foto nueva y las fotos ya añadidas se guardan para cuando se vuelva a encender. Empieza apagado."
+  }
+}
