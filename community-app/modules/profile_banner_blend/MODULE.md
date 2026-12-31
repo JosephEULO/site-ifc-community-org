@@ -25,6 +25,7 @@ the screen (`cloudflare/data/src/modules/bannerBlend.js`):
 
 - signed-in members only, and only while Connections (`connections`) is on;
 - nothing when the reader and the member have blocked each other, and nobody the reader has a block with;
+- no hibernated member, on anyone's banner or their own, except for staff;
 - each member can switch off **Settings › Privacy › Show my connections**. Then nobody else sees theirs (the team
   included), and they aren't shown or counted on anyone else's banner. It starts on, as the owner asked;
 - a member always sees all of their own, marked "Only you see this" when hidden;

@@ -7,20 +7,22 @@
 //   - nothing when the reader and the member have blocked each other,
 //   - a person the reader has blocked, or who blocked the reader, isn't shown or counted,
 //   - a person who hides their own connections isn't shown or counted on anyone else's banner either.
-// The member sees all of their own.
+// The member sees all of their own, but for the last rule: a hibernated member (hibernation.js) is hidden from profile
+// pages for everyone but staff, so they are on nobody's banner, and their own banner answers only themselves and staff.
 import { demoOn } from '../profiles.js';
 import { viewerOf } from '../posts.js';
 import { moduleOn } from '../modules.js';
 import { CONNECTION_SHOWS, blockedBetween, connectionsOn } from './people.js';
 import { filmDetailsOn } from './filmDetails.js';
 import { readableFilms, watcher } from './films.js';
+import { hiddenFrom, hideHibernatedSql } from './hibernation.js';
 
 const parse = (s) => { if (s == null) return null; try { return JSON.parse(s); } catch { return null; } };
 
-/** A member whose profile is here: not deleted, not in the trash, not an AI guide, demo people only while demo is on. */
-export async function shownProfile(env, id) {
+/** A member whose profile is here for this reader: not deleted, trashed or hibernated, not an AI guide, demo people only while demo is on. */
+export async function shownProfile(env, actor, id) {
   const p = typeof id === 'string' ? await env.DB.prepare('select is_ai, is_demo from profiles where id = ?1 and deleted_at is null and trashed_at is null').bind(id).first() : null;
-  if (!p) return false;
+  if (!p || (await hiddenFrom(env, actor, id))) return false;
   return p.is_demo === 1 ? demoOn(env) : p.is_ai !== 1;
 }
 
@@ -38,9 +40,10 @@ export async function profileConnections(env, actor, memberId, limit) {
   if (!actor.signedIn || !(await connectionsOn(env))) return null;
   if (actor.id !== memberId && (await blockedBetween(env, actor.id, memberId))) return null;
   const binds = [memberId, (await demoOn(env)) ? 1 : 0, actor.id];
+  const shown = `${SHOWN}${await hideHibernatedSql(env, actor, 'f')}`;
   const [n, faces] = await Promise.all([
-    env.DB.prepare(`select count(*) as n ${SHOWN}`).bind(...binds).first(),
-    env.DB.prepare(`select f.id, f.handle, f.display_name, case when ${HAS_FACE} then f.avatar end as avatar ${SHOWN}
+    env.DB.prepare(`select count(*) as n ${shown}`).bind(...binds).first(),
+    env.DB.prepare(`select f.id, f.handle, f.display_name, case when ${HAS_FACE} then f.avatar end as avatar ${shown}
       order by ${HAS_FACE} desc, coalesce(c.responded_at, c.created_at) desc, f.id limit ?4`).bind(...binds, limit).all(),
   ]);
   return { count: n.n, faces: faces.results.map((f) => ({ id: f.id, handle: f.handle, displayName: f.display_name, avatar: parse(f.avatar) })) };

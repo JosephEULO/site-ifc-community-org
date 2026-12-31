@@ -22,7 +22,7 @@ async function showsConnections(env, id) {
 async function bannerOf({ env, actor, params }) {
   const no = await requireLevel(env, actor, ID);
   if (no) return no;
-  if (!(await shownProfile(env, params.id))) return refused('That member isn\'t here.', 404);
+  if (!(await shownProfile(env, actor, params.id))) return refused('That member isn\'t here.', 404);
   const mine = params.id === actor.id;
   const shown = await showsConnections(env, params.id);
   const [connections, laurels] = await Promise.all([

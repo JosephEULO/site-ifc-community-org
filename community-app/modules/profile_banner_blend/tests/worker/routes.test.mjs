@@ -106,6 +106,24 @@ test('someone who is not here is not found, and is on nobody’s banner', async 
   assert.equal((await banner(theo, { id: 'nobody' })).status, 404);
 });
 
+test('a hibernated member is on nobody’s banner but staff’s, and their own banner answers only themselves and staff', async () => {
+  const [host, sleeper] = [await session('Host'), await session('Sleeper')];
+  await connect(host, sleeper); await connect(host, theo);
+  await w.db.prepare("insert into member_activity (profile_id, last_active_at, hibernated_at, updated_at) values (?1, '2026-01-01T00:00:00.000Z', '2026-06-01T00:00:00.000Z', '2026-06-01T00:00:00.000Z')").bind(sleeper.id).run();
+  await turn('account_hibernation', false);
+  assert.deepEqual(names(await banner(stranger, host)), ['Theo', 'Sleeper']);
+  await turn('account_hibernation', true);
+  for (const who of [stranger, host]) {
+    const r = await banner(who, host);
+    assert.deepEqual(names(r), ['Theo']);
+    assert.equal(r.body.connections.count, 1);
+  }
+  assert.equal((await banner(staff, host)).body.connections.count, 2);
+  assert.equal((await banner(stranger, sleeper)).status, 404);
+  assert.equal((await banner(staff, sleeper)).status, 200);
+  await turn('account_hibernation', false);
+});
+
 test('a member who left takes their choice with them', async () => {
   const x = await session('Leaving');
   await w.call('/m/profile-banner-blend/settings', { method: 'PUT', token: x.token, body: { showConnections: false } });
