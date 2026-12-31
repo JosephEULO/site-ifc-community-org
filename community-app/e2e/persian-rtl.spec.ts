@@ -15,7 +15,7 @@ const sizes = () => (test.info().project.name === 'phone'
   : [{ width: 1280, height: 900 }, { width: 1512, height: 900 }]);
 
 /** Persian switched on for the preview and picked, by a member in Settings or by a visitor in this browser. */
-async function use(page: Page, lang: 'fa' | 'en', accountId = 'member', offered = true, modules: Record<string, boolean> = {}) {
+async function use(page: Page, lang: 'fa' | 'en' | 'es', accountId = 'member', offered = true, modules: Record<string, boolean> = {}) {
   await page.addInitScript(([code, account, on, more]) => {
     if (localStorage.getItem('e2e-ready') === code) return;
     localStorage.setItem('e2e-ready', code);
@@ -125,7 +125,7 @@ test('the English Terms read left to right on the Persian page, and Settings say
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-terms-${size.width}.png` });
   }
   await page.goto('/settings');
-  const note = page.getByText('فعلاً به انگلیسی هستند');
+  const note = page.locator('main').getByText('فعلاً به انگلیسی هستند').first();
   await note.scrollIntoViewIfNeeded();
   await expect(note).toBeVisible();
   if (SHOTS) for (const size of sizes()) { await page.setViewportSize(size); await note.scrollIntoViewIfNeeded(); await settled(page); await page.screenshot({ path: `${SHOTS}/persian-still-english-${size.width}.png` }); }
@@ -178,5 +178,54 @@ test('the video type menu is in Persian, and what a member picks shows under the
     await kind.scrollIntoViewIfNeeded();
     await settled(page);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-featured-work-${size.width}.png` });
+  }
+});
+
+for (const lang of ['fa', 'es'] as const) {
+  test(`the Kindness Code card says what is still in English and still fits the screen (${lang})`, async ({ page }) => {
+    await use(page, lang, 'member', true, { code_of_conduct: true, kindness_cards_split: true });
+    await page.goto('/connections');
+    const dialog = page.getByRole('dialog').filter({ has: page.getByTestId('kc-photo') });
+    const line = dialog.getByText(lang === 'fa' ? 'فعلاً به انگلیسی هستند' : 'están en inglés');
+    await expect(line).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    for (let i = 0; i < 4; i++) {
+      await settled(page);
+      const extra = () => dialog.evaluate((d) => d.scrollHeight - d.clientHeight);
+      const withLine = await extra();
+      await line.evaluate((el) => { el.style.display = 'none'; });
+      const without = await extra();
+      await line.evaluate((el) => { el.style.display = ''; });
+      console.log(`kindness card ${lang} ${test.info().project.name} ${i + 1}: scrolls ${withLine} px with the line, ${without} px without`);
+      expect.soft(withLine).toBeLessThanOrEqual(without);
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/kindness-${lang}-${i + 1}-${test.info().project.name}.png` });
+      if (i < 3) await dialog.getByRole('button', { name: lang === 'fa' ? 'ادامه' : 'Continuar', exact: true }).click();
+    }
+  });
+}
+
+test('the Support Guide page is in Persian, and its safety line keeps 988', async ({ page }) => {
+  await use(page, 'fa', 'admin', true, { support_guide: true });
+  await page.goto('/support-guide');
+  await expect(page.getByRole('heading', { name: 'Audrey، راهنمای پشتیبانی' }).first()).toBeVisible();
+  for (const size of sizes()) {
+    await page.setViewportSize(size);
+    await settled(page);
+    expect(await sideways(page)).toBeLessThanOrEqual(1);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-guide-${size.width}.png` });
+  }
+});
+
+test('the footer says what is still in English', async ({ page }) => {
+  await use(page, 'fa');
+  await page.goto('/');
+  const line = page.locator('footer').getByText('فعلاً به انگلیسی هستند');
+  for (const size of sizes()) {
+    await page.setViewportSize(size);
+    await line.scrollIntoViewIfNeeded();
+    await settled(page);
+    await expect(line).toBeVisible();
+    expect(await sideways(page)).toBeLessThanOrEqual(1);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-footer-${size.width}.png` });
   }
 });

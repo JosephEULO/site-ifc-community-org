@@ -70,6 +70,7 @@
     "connectionAccepted": "{{who}} hat deine Kontaktanfrage angenommen",
     "usageAlertDetail": "{{detail}}. Prüf das Limit unter Admin, Live.",
     "usageAlert": "Die Videoanrufe nähern sich dem Limit für diesen Monat. Sieh unter Admin, Live nach.",
+    "guideCrisis": "Dringend: Jemand könnte in einer Krise sein. Der Support-Guide hat die 988 und die anderen Hilfetelefone genannt. Öffne das Protokoll.",
     "live": "{{who}} ist live",
     "liveIn": "{{who}} ist live in {{space}}",
     "fallback": "Es gibt etwas Neues für dich",

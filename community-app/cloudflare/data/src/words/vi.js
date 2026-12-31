@@ -230,6 +230,7 @@ export default {
   'push.film_award': 'Phim của bạn đã đoạt giải',
   'push.film_feedback': '{{who}} đã góp ý cho phim của bạn',
   'push.film_review': '{{who}} đã đánh giá phim của bạn',
+  'push.guide_crisis': 'Khẩn cấp: một tin nhắn gửi đến Hướng dẫn hỗ trợ cần bạn xử lý',
   'push.invite_accepted': '{{who}} đã chấp nhận lời mời của bạn',
   'push.join_answer': 'Yêu cầu tham gia dự án của bạn đã có câu trả lời',
   'push.join_request': 'Có người xin tham gia dự án của bạn',

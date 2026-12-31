@@ -38,3 +38,7 @@ export { betaRewardsOn, giveTesterOfPhase, withdrawTesterOfPhase, pendingRewards
 // The blended member banner (profile_banner_blend, BANNER-001): a member's connections and laurels under the site's own
 // rules for who sees whom and which films (src/modules/bannerBlend.js).
 export { shownProfile, profileConnections, profileLaurels } from './modules/bannerBlend.js';
+/** An urgent alert to every Super Admin: a notification, a push, and an email of fixed words. Never put a member's words in it. */
+export { superAdminAlert } from './staffAlert.js';
+/** Cloudflare's own AI only (free each day, doesn't train on what it's sent): the words, or null when it isn't connected or fails. */
+export { askCloudflareAi, cloudflareAiReady } from './guideAi.js';

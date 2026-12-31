@@ -230,6 +230,7 @@ export default {
   'push.film_award': '你的影片获奖了',
   'push.film_feedback': '{{who}} 对你的影片留下了反馈',
   'push.film_review': '{{who}} 评论了你的影片',
+  'push.guide_crisis': '紧急：一条发给支持向导的消息需要你处理',
   'push.invite_accepted': '{{who}} 接受了你的邀请',
   'push.join_answer': '你加入项目的请求已有答复',
   'push.join_request': '有人请求加入你的项目',

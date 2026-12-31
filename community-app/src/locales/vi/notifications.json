@@ -68,6 +68,7 @@
     "connectionAccepted": "{{who}} đã chấp nhận lời mời kết nối của bạn",
     "usageAlertDetail": "{{detail}}. Hãy kiểm tra hạn mức trong Quản trị, Trực tiếp.",
     "usageAlert": "Cuộc gọi video sắp chạm hạn mức tháng này. Hãy kiểm tra Quản trị, Trực tiếp.",
+    "guideCrisis": "Khẩn cấp: có thể ai đó đang khủng hoảng. Hướng dẫn hỗ trợ đã đưa số 988 và các đường dây trợ giúp khác. Hãy mở nhật ký.",
     "live": "{{who}} đang phát trực tiếp",
     "liveIn": "{{who}} đang phát trực tiếp trong {{space}}",
     "fallback": "Có điều mới dành cho bạn",
