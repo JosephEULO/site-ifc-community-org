@@ -32,3 +32,6 @@ export { isFoundingMember } from './modules/foundingMember.js';
 // one-click link, so every later send skips that address (src/modules/emailTracking.js).
 export { optedOutAddresses, recordUnsubscribe } from './modules/emailTracking.js';
 export { stillWanted } from './moduleEmail.js';
+// Rewards engine (beta_rewards, REWARDS-001) for the Pilot desk (modules/beta_admin): the Tester of the Phase month and
+// the months waiting for approval. Approve, decline and reverse stay at /admin/builder/rewards/:id (builder.js, betaRewards.js).
+export { betaRewardsOn, giveTesterOfPhase, withdrawTesterOfPhase, pendingRewards, phaseTesters } from './modules/betaRewards.js';

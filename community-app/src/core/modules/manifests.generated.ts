@@ -18,6 +18,21 @@ export const MANIFEST_MODULES = [
     "sample": true
   },
   {
+    "id": "beta_admin",
+    "label": "Pilot desk",
+    "description": "The Pilot desk, for the Super Admin: one page to confirm bug reports and set how serious they are, name a Tester of the Phase for each testing phase (worth one free month of Collective+, approved like every other month), announce bug bash weekends, and approve or decline the months members have earned. Members see nothing from it. Needs Pilot points (2027 rules) on. Starts off.",
+    "kind": "feature",
+    "parent": "beta_builder_scorecard",
+    "group": "you",
+    "defaultOn": false,
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
     "id": "beta_email_send",
     "label": "Send pilot emails",
     "description": "Lets the Super Admin send Founding email 7, The pilot begins, from Admin › Pilot emails: only its approved words, only to Founding Members, once each, and only when the Super Admin presses Send. Switching it off stops any of them still waiting. Members see nothing but the email. Needs Pilot emails on. Starts off.",
