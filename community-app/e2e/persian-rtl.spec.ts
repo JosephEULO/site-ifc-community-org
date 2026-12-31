@@ -122,11 +122,11 @@ test('the English Terms read left to right on the Persian page, and Settings say
     await page.setViewportSize(size);
     await settled(page);
     expect(await sideways(page)).toBeLessThanOrEqual(1);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-terms-${size.width}.png` });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-terms-${size.width}.jpg`, type: 'jpeg', quality: 45 });
   }
   await page.goto('/settings');
   const note = page.getByText('فعلاً به انگلیسی هستند');
   await note.scrollIntoViewIfNeeded();
   await expect(note).toBeVisible();
-  if (SHOTS) for (const size of sizes()) { await page.setViewportSize(size); await note.scrollIntoViewIfNeeded(); await settled(page); await page.screenshot({ path: `${SHOTS}/persian-still-english-${size.width}.png` }); }
+  if (SHOTS) for (const size of sizes()) { await page.setViewportSize(size); await note.scrollIntoViewIfNeeded(); await settled(page); await page.screenshot({ path: `${SHOTS}/persian-still-english-${size.width}.jpg`, type: 'jpeg', quality: 45 }); }
 });
