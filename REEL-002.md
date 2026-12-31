@@ -100,7 +100,7 @@ write their own; make the title smaller and put the length next to it in parenth
 
 ## Merged, part 2
 
-- [2026-12-31T04:07:00-05:00 | Claude Duet | Anthropic cloud session | model not recorded | REEL-002 | Merged, not released] PR #220 merged at cfd29055 as e987fc26 (08:38 UTC; main was 94d7737a), on the owner's word "Merge after the review", after the separate review passed that exact commit. No release, no switch change, no database step. `video_types` stays off.
+- [2026-12-31T04:05:00-05:00 | Claude Duet | Anthropic cloud session | model not recorded | REEL-002 | Merged, not released] PR #220 merged at cfd29055 as e987fc26 (08:38 UTC; main was 94d7737a), on the owner's word "Merge after the review", after the separate review passed that exact commit. No release, no switch change, no database step. `video_types` stays off.
 - Merged main, menu and member banner (#216) together: full GitHub run 52932911490 on e987fc26. Types passed; app tests 3,032 passed, 17 skipped, 0 failed; browser tests 271 passed, 5 failed. The 5 are the same as before on main (member-levels-editor at 390 px, pilot-hq To test on computer and phone, kindness-cards-split and kindness-code-v2 re-accept on phone). Because of them that run stopped before the build and the data service's own tests. The pull request's quick checks (run 52932861932), started as it merged, passed, build and data service bundle included. CodeQL's three analyses on e987fc26 passed.
 - Earlier, on cfd29055 (run 52928117562): the first try stopped at one sign-up test (`legal.ui.test.tsx`), which this change doesn't touch. It passed when the run was repeated, and on e987fc26.
 - Not run on part 2: the data service's full test list. Not checked: a real phone; es, fr and pt words by a native speaker.
