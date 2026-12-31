@@ -1,5 +1,5 @@
 /**
- * Which of the site's fifteen languages a text is written in, or null when it's too short or unclear to tell (then nothing
+ * Which of the site's sixteen languages a text is written in, or null when it's too short or unclear to tell (then nothing
  * is translated on its own). The data service decides it when something is saved, by the same rules
  * (cloudflare/data/src/rules/content.js, detectLang): change both together, detect.test.ts compares the two.
  */
@@ -14,8 +14,9 @@ const LANGS = ([
   ['pt', re('[ãõ]|ção\\M|ções\\M|\\mlh|nh(a|o)\\M'), 'o os as da do das dos e é são está estão uma um por para com que mas como muito eu você nós meu minha isso este esta obrigado obrigada procuro procuramos alguém filmagem filme curta olá quero tenho preciso também quando onde sim não na no nas nos em'],
 ] as Row[]).map(([code, marks, words]) => ({ code, marks, words: new Set(words.split(' ')) }));
 
-// The eleven newer languages (LANG-015). Chinese, Japanese, Korean, Hindi, Arabic, Thai and Russian are told by their letters;
-// Italian, German, Tagalog and Vietnamese by their small words, beside the four above, which keep their own rule untouched.
+// The twelve newer languages (LANG-015; Persian, LANG-016). Chinese, Japanese, Korean, Hindi, Arabic, Persian, Thai and
+// Russian are told by their letters; Italian, German, Tagalog and Vietnamese by their small words, beside the four above,
+// which keep their own rule untouched.
 /** Letters of languages written without spaces between words, or that glue endings onto a name (Korean). */
 const UNSPACED = '\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}\\p{Script=Thai}';
 // (Each pattern starts at a word's edge, so a very long word can't make it slow.)
@@ -45,12 +46,25 @@ const [HANGUL, DEVANAGARI, ARABIC, CYRILLIC, LATIN] = ['Hangul', 'Devanagari', '
 const CHINESE_ONLY = /[这這们們吗嗎很你您她么麼吧呢啊咗嘅唔哋谢还对时说为过让]/u;
 const JAPANESE_ONLY = /映画|撮影|俳優|声優|短編|編集|募集中|歓迎|[働込畑図広売読円駅関対実発変気楽応県戦観続検験帰沢浜歳様労営単厳訳価両巻択]/u;
 // Other languages in the same letters, by letters and small words of their own: Ukrainian, Bulgarian, Serbian and Kazakh
-// beside Russian; Persian, Urdu and Kurdish beside Arabic; Marathi and Nepali beside Hindi. The site has none of them.
+// beside Russian; Urdu, Pashto and Kurdish beside Arabic and Persian; Marathi and Nepali beside Hindi. The site has none of them.
 const NEIGHBOURS: Partial<Record<string, RegExp>> = {
   ru: re('\\m\\w*(?:[ієїґўјљњђћџѓќѕәғқңөұүһ]|ъ(?![еёюя]))\\w*|\\m(?:дякую|шукаю|шукаємо|та|або|що|це|съм|това|много|благодаря|тражим|сам|хвала)\\M'),
-  ar: re('\\m\\w*[پچژگکیٹڈڑںھہےښځڼېێۆەڕڵ]\\w*|\\m(?:است|از|را|این|كه|مي)\\M'),
+  // Urdu, Pashto, Kurdish and Sindhi, by letters neither Arabic nor Persian has.
+  ar: re('\\m\\w*[ٹڈڑںھہےۓښځڅډړڼڕڵېێۆۇۈەڪٻ]\\w*'),
   hi: re('\\m\\w*ळ\\w*|(?<![\\p{L}\\p{M}])(?:आहे|आहेत|आणि|नाही|मला|माझ्या|मी|आम्ही|पाहिजे|छ|छन्|छु|छौं|हुन्छ|मेरो|हाम्रो|लागि|गर्न|र|भन्ने)(?![\\p{L}\\p{M}])'),
 };
+
+// Persian beside Arabic (LANG-016): its own letters (پ چ ژ گ, and its ک and ی, which Arabic writes ك and ي) and small words
+// written with letters both share, leaving out the ones Arabic has too (من, به, هم, اما, سلام). And what only Arabic writes.
+const PERSIAN = re('\\m\\w*[پچژگکی]\\w*|\\m(?:است|هست|هستم|هستند|بود|بودم|بودند|شده|شدم|شود|را|در|از|با|تا|اگر|دارم|دارد|دارند|دنبال|ممنون|سپاس|خوب|امروز|فردا|شنبه|روز|دو|كه|مي|براي|يك|كنم|كنيد|شما|همان|شوند|باشد|باشند)(?!\\p{M})\\M');
+const ARABIC_ONLY = re('\\m\\w*[ةىكي]\\w*|\\mال\\w\\w+');
+
+/** Arabic or Persian: Persian words all through say Persian; one borrowed word in an Arabic post says nothing. */
+function arabicOrPersian(s: string, size: number): string | null {
+  const persian = count(s, PERSIAN) / size;
+  if (persian >= 0.25 && persian >= count(s, ARABIC_ONLY) / size) return 'fa';
+  return persian >= 0.12 ? null : 'ar';
+}
 
 /** Chinese or Japanese: Japanese nearly always has kana, and a few characters settle the rest. */
 function chineseOrJapanese(s: string, han: number, kana: number): string | null {
@@ -71,7 +85,8 @@ function byLetters(s: string): { lang: string | null; share: number; size: numbe
   const tooShort = count(s, /[\p{Script=Hangul}\p{Script=Thai}\p{Script=Devanagari}\p{Script=Arabic}\p{Script=Cyrillic}]/gu) < (code === 'ko' ? 3 : 5);
   const theirs = NEIGHBOURS[code];
   const neighbour = theirs ? count(s, theirs) : 0;
-  return { lang: tooShort || (neighbour > 0 && neighbour >= size * 0.12) ? null : code, share, size };
+  if (tooShort || (neighbour > 0 && neighbour >= size * 0.12)) return { lang: null, share, size };
+  return { lang: code === 'ar' ? arabicOrPersian(s, size) : code, share, size };
 }
 
 const URLS = /https?:\/\/[^\s，。！？、；：）】」』]+|www\.[^\s，。！？、；：）】」』]+/g;

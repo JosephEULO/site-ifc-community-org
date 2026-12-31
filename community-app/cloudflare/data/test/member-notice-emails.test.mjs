@@ -10,6 +10,7 @@ import { noticeRoom, runEmailOutbox, runScheduled } from '../src/modules/senders
 import { nyDay } from '../src/email.js';
 import { isDue, runNoticeEmails, renderNoticeEmail, NOTICE_TEMPLATE, ROOM_KEPT, WAIT_MS, HELD_MS, GAP_MS } from '../src/modules/noticeEmails.js';
 import { NOTICE_WORDS } from '../src/modules/noticeEmailWords.js';
+import { SITE_LANGS } from '../src/words/index.js';
 
 const SITE = 'https://ifc-staging.pages.dev';
 const API = 'https://api-staging.example.test';
@@ -420,10 +421,10 @@ test('isDue: the timing on its own', () => {
   assert.equal(isDue([row('reaction', 3 * HOUR)], { at: now }), true);
 });
 
-test('the words: every kind in four languages, both looks, and a name can’t break the email', () => {
+test('the words: every kind in every language, both looks, and a name can’t break the email', () => {
   const kinds = Object.keys(NOTICE_WORDS.en.line);
   const shape = (o) => Object.entries(o).map(([k, v]) => (v && typeof v === 'object' ? [k, shape(v)] : [k, typeof v]));
-  for (const lang of ['en', 'es', 'fr', 'pt']) {
+  for (const lang of SITE_LANGS) {
     assert.deepEqual(shape(NOTICE_WORDS[lang]), shape(NOTICE_WORDS.en), lang);
     for (const v2 of [true, false]) {
       for (const kind of kinds) {

@@ -72,7 +72,7 @@ describe('the picker', () => {
     await waitFor(async () => expect((await getMyLanguage(viewer))?.autoTranslate).toBe(false));
   });
 
-  it('lists every language a Super Admin switched on, each in its own letters, and Arabic turns the page round', async () => {
+  it('lists every language a Super Admin switched on, each in its own letters, and Arabic and Persian turn the page round', async () => {
     expect((await setLanguageSettings(buildViewer('m-joseph'), LANGUAGES.map((l) => l.code), true)).ok).toBe(true);
     useSession.setState({ accountId: 'visitor' });
     const user = userEvent.setup();
@@ -82,7 +82,10 @@ describe('the picker', () => {
     expect(options(select).map((o) => o.lang)).toEqual(LANGUAGES.map((l) => l.tag ?? l.code));
     await user.selectOptions(select, 'ar');
     await waitFor(() => expect(document.documentElement.dir).toBe('rtl'));
-    await user.selectOptions(await screen.findByRole('combobox', { name: /اللغة/ }), 'en');
+    await user.selectOptions(await screen.findByRole('combobox', { name: /اللغة/ }), 'fa');
+    await waitFor(() => expect(document.documentElement.lang).toBe('fa'));
+    expect(document.documentElement.dir).toBe('rtl');
+    await user.selectOptions(await screen.findByRole('combobox', { name: /زبان/ }), 'en');
     await waitFor(() => expect(document.documentElement.dir).toBe('ltr'));
   });
 

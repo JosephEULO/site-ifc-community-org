@@ -750,7 +750,7 @@ const pt = {
     stillMemberHope: 'Você continua sendo membro pleno do Indie Film Collective, com todos os seus Espaços e eventos, e espero ver você lá.',
   },
 };
-// The eleven languages of LANG-015 have the same words in ../words/. The names in the sign-offs stay as Spanish has them.
+// The twelve newer languages (LANG-015, LANG-016) have the same words in ../words/. The names in the sign-offs stay as Spanish has them.
 const WORDS = withNewLanguages({ en, es, fr, pt }, 'mail', (words, lang) => ({ ...words, locale: NEW_LOCALES[lang], membershipSignOff: es.membershipSignOff, teamSignOff: es.teamSignOff }));
 /** The words for a recipient's language (English when it's unknown or missing). */
 function emailWords(lang) {

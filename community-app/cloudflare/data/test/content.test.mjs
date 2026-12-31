@@ -67,10 +67,10 @@ test('rules: language, @handles, #tags, links, attachments and excerpts match th
   assert.equal(clip('**Big** news'), 'Big news');
 });
 
-test('a post’s language, in all fifteen: told by its letters or its small words (LANG-015)', () => {
+test('a post’s language, in all sixteen: told by its letters or its small words (LANG-015, LANG-016)', () => {
   const { about, null: untold, ...samples } = JSON.parse(readFileSync(new URL('./fixtures/language-samples.json', import.meta.url), 'utf8'));
   assert.ok(about);
-  assert.equal(Object.keys(samples).length, 15);
+  assert.equal(Object.keys(samples).length, 16);
   for (const [lang, texts] of Object.entries(samples)) {
     assert.ok(texts.length >= 10, lang);
     const missed = texts.filter((t) => detectLang(t) !== lang);

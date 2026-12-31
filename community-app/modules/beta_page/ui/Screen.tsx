@@ -58,7 +58,7 @@ export default function Screen({ load = getInfo }: { load?: () => Promise<PilotI
               {info.phases.map((p, i) => (
                 <li key={p.id}>
                   <Card className={`h-full p-4 ${info.current_phase === p.id ? 'border-tungsten' : ''}`}>
-                    <p className="label-caps text-xs text-muted">{i + 1}{info.current_phase === p.id && <span className="ml-2 text-tungsten">{t('phases.now')}</span>}</p>
+                    <p className="label-caps text-xs text-muted">{i + 1}{info.current_phase === p.id && <span className="ms-2 text-tungsten">{t('phases.now')}</span>}</p>
                     <h3 className="mt-1 font-display text-xl">{t(`phases.${p.id}`)}</h3>
                     <p className="text-sm">{t('phases.dates', { from: day(p.starts_on), to: day(p.ends_on) })}</p>
                     <p className="mt-1 text-sm text-muted">{t(`phases.${p.id}Body`)}</p>

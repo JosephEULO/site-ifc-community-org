@@ -1,12 +1,13 @@
 /**
  * Letters for the languages the site's own fonts don't draw (LANG-015). Inter and Cormorant Garamond cover Latin,
- * Vietnamese and Cyrillic; Arabic, Devanagari, Thai, Chinese, Japanese and Korean use the matching Noto family. Each
+ * Vietnamese and Cyrillic; Arabic and Persian, Devanagari, Thai, Chinese, Japanese and Korean use the matching Noto family. Each
  * one loads from Google Fonts, like the site's other fonts, and only when its language is on screen, so nobody else
  * downloads it. styles.css names the families per language (`:root:lang(ar)` and so on); without them the reader's own
  * device fonts show instead.
  */
 const FAMILIES: Readonly<Record<string, readonly [sans: string, serif: string]>> = {
   ar: ['Noto+Sans+Arabic', 'Noto+Naskh+Arabic'],
+  fa: ['Noto+Sans+Arabic', 'Noto+Naskh+Arabic'],
   hi: ['Noto+Sans+Devanagari', 'Noto+Serif+Devanagari'],
   ja: ['Noto+Sans+JP', 'Noto+Serif+JP'],
   ko: ['Noto+Sans+KR', 'Noto+Serif+KR'],

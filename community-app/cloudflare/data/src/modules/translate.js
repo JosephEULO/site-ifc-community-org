@@ -35,7 +35,7 @@ const utcDay = () => new Date().toISOString().slice(0, 10);
 
 // The site's languages ----------------------------------------------------------------------------------------------
 
-/** The original four, offered from the start. The eleven newer ones (LANG-015) wait until the Super Admin turns each one on. */
+/** The original four, offered from the start. The newer ones (LANG-015, LANG-016) wait until the Super Admin turns each one on. */
 const STARTING_LANGUAGES = ['en', 'es', 'fr', 'pt'];
 /** The single language_settings row (made by file 60); missing, it reads as its defaults. */
 const DEFAULT_LANGUAGES = { id: 1, enabled_languages: '["en","es","fr","pt"]', auto_translate: 1, daily_token_cap: 300000, member_daily_token_cap: 20000 };
@@ -158,8 +158,8 @@ export async function takeBudget(env, tokens, memberId = null) {
 
 // Translation rules (supabase/functions/_shared/translate.ts) ---------------------------------------------------------
 
-/** The model (M2M100) names all fifteen by the site's own codes, "zh" and "tl" included, so they're sent as they are. */
-export const TRANSLATABLE_LANGUAGES = ['en', 'es', 'fr', 'pt', 'zh', 'ja', 'ko', 'hi', 'it', 'de', 'tl', 'ar', 'ru', 'vi', 'th'];
+/** The model (M2M100) names all sixteen by the site's own codes, "zh" and "tl" included, so they're sent as they are. */
+export const TRANSLATABLE_LANGUAGES = ['en', 'es', 'fr', 'pt', 'zh', 'ja', 'ko', 'hi', 'it', 'de', 'tl', 'ar', 'fa', 'ru', 'vi', 'th'];
 export const TRANSLATION_MODEL = '@cf/meta/m2m100-1.2b';
 export const TRANSLATABLE = { post: ['body'], comment: ['body'], message: ['body'], lounge: ['body'], profile: ['bio'], listing: ['headline'], event: ['summary', 'description'], project: ['summary'] };
 const isTranslatable = (kind, field) => typeof kind === 'string' && typeof field === 'string' && (Object.prototype.hasOwnProperty.call(TRANSLATABLE, kind) && TRANSLATABLE[kind].includes(field));

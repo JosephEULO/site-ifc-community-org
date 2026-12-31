@@ -29,7 +29,7 @@ const parse = (s) => { if (s == null) return null; try { return JSON.parse(s); }
 export const CHAPTER_LIMITS = Object.freeze({ name: 80, area: 80, description: 1000, slug: 32 });
 /** The languages chapters.language may hold (its check in migration 0029), and the ones chapters.newer_language holds (0082). */
 const FIRST_LANGUAGES = Object.freeze(['en', 'es', 'fr', 'pt']);
-export const CHAPTER_LANGUAGES = Object.freeze([...FIRST_LANGUAGES, 'zh', 'ja', 'ko', 'hi', 'it', 'de', 'tl', 'ar', 'ru', 'vi', 'th']);
+export const CHAPTER_LANGUAGES = Object.freeze([...FIRST_LANGUAGES, 'zh', 'ja', 'ko', 'hi', 'it', 'de', 'tl', 'ar', 'fa', 'ru', 'vi', 'th']);
 /** Subdomains the Collective keeps for itself (the table's check refuses them too). */
 export const RESERVED_SUBDOMAINS = Object.freeze([
   'www', 'api', 'api-dev', 'api-staging', 'app', 'admin', 'community', 'staging', 'dev', 'mail', 'email', 'smtp', 'festival',

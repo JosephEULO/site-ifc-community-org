@@ -51,7 +51,7 @@ export const nonprofitLine = (lang) => NONPROFIT_LINE[langOf(lang)] ?? NONPROFIT
 /** The founder's sign-off, until the Super Admin changes it (email_settings). */
 export const DEFAULT_SIGNATURE = Object.freeze({ name: 'Joseph Eulo', title: 'Founder, Indie Film Collective' });
 
-/** The words the layout itself needs, in every language the emails are written in (the eleven of LANG-015 from words/). */
+/** The words the layout itself needs, in every language the emails are written in (the twelve newer ones from words/). */
 const WORDS = withNewLanguages({
   en: { logoAlt: 'Indie Film Collective', unsubscribe: 'Unsubscribe', settings: 'Email settings', howOften: 'Change how often', rsvp: 'Save your seat', read: 'Read and reply', view: 'Open', tz: 'ET', by: 'By',
     whyRequired: 'You get this email because of your account with the Indie Film Collective.', online: 'Online',

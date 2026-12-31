@@ -1,5 +1,5 @@
 /**
- * The site's fifteen languages (LANG-015): each folder's _meta.json, which ones start switched on, which one a browser
+ * The site's sixteen languages (LANG-015, LANG-016): each folder's _meta.json, which ones start switched on, which one a browser
  * gets, the page's lang, direction and letters, and counts, dates and "5 min ago" in each. Whether every word is there
  * is the languages check's job (src/test/i18n.test.ts).
  */
@@ -9,22 +9,22 @@ import { buildViewer } from '@/core/api/mockApi';
 import { DEFAULT_LANGUAGE, fmtAgo, fmtDate, fmtList, fmtMoney, fmtNumber, fmtTime, i18next, LANGUAGE_CODES, LANGUAGES, loadLanguage, matchBrowserLanguage, showLanguage, STARTING_LANGUAGES, t } from '.';
 import { scriptFontUrl } from './fonts';
 
-const FIFTEEN = ['ar', 'de', 'en', 'es', 'fr', 'hi', 'it', 'ja', 'ko', 'pt', 'ru', 'th', 'tl', 'vi', 'zh'];
+const ALL = ['ar', 'de', 'en', 'es', 'fa', 'fr', 'hi', 'it', 'ja', 'ko', 'pt', 'ru', 'th', 'tl', 'vi', 'zh'];
 const fontLinks = () => [...document.head.querySelectorAll<HTMLLinkElement>('link[data-script-font]')];
 
 beforeEach(() => fontLinks().forEach((l) => l.remove()));
 afterEach(() => showLanguage(DEFAULT_LANGUAGE));
 
 describe('the languages', () => {
-  it('are the fifteen, English first', () => {
+  it('are the sixteen, English first', () => {
     expect(LANGUAGE_CODES[0]).toBe('en');
-    expect([...LANGUAGE_CODES].sort()).toEqual(FIFTEEN);
+    expect([...LANGUAGE_CODES].sort()).toEqual(ALL);
   });
 
   it.each(LANGUAGES.map((l) => [l.code, l] as const))('%s has its names, its direction and locales the browser knows', (code, l) => {
     expect(l.name.trim()).not.toBe('');
     expect(l.native.trim()).not.toBe('');
-    expect(l.dir).toBe(code === 'ar' ? 'rtl' : 'ltr');
+    expect(l.dir).toBe(['ar', 'fa'].includes(code) ? 'rtl' : 'ltr');
     expect(Intl.DateTimeFormat.supportedLocalesOf(l.intl)).toHaveLength(1);
     expect(Intl.PluralRules.supportedLocalesOf(l.intl)).toHaveLength(1);
     // The page's lang is a language tag in its usual form, and the same language as the folder.
@@ -53,8 +53,8 @@ describe('which languages are offered', () => {
   });
 
   it('a browser gets its language under any of its names, and only when it is switched on', () => {
-    for (const [asked, code] of [['fil-PH', 'tl'], ['tl', 'tl'], ['zh-CN', 'zh'], ['zh-Hans', 'zh'], ['zh-TW', 'zh'], ['cmn-Hans-CN', 'zh'], ['de-AT', 'de'], ['ar-EG', 'ar'], ['th-TH', 'th'], ['pt_BR', 'pt'], ['es-419', 'es']] as const) {
-      expect(matchBrowserLanguage([asked], FIFTEEN), asked).toBe(code);
+    for (const [asked, code] of [['fil-PH', 'tl'], ['tl', 'tl'], ['zh-CN', 'zh'], ['zh-Hans', 'zh'], ['zh-TW', 'zh'], ['cmn-Hans-CN', 'zh'], ['de-AT', 'de'], ['ar-EG', 'ar'], ['fa-IR', 'fa'], ['fa', 'fa'], ['th-TH', 'th'], ['pt_BR', 'pt'], ['es-419', 'es']] as const) {
+      expect(matchBrowserLanguage([asked], ALL), asked).toBe(code);
       expect(matchBrowserLanguage([asked], ['en']), `${asked} switched off`).toBeNull();
     }
     expect(matchBrowserLanguage(['de-DE', 'pt-BR'], STARTING_LANGUAGES)).toBe('pt');
@@ -63,11 +63,11 @@ describe('which languages are offered', () => {
 });
 
 describe('showing a language', () => {
-  it('Arabic turns the page right-to-left, and going back to English turns it round again', async () => {
-    expect(await showLanguage('ar')).toBe('ar');
-    expect(document.documentElement).toHaveAttribute('lang', 'ar');
+  it.each([['ar', 'حفظ'], ['fa', 'ذخیره']])('%s turns the page right-to-left, and going back to English turns it round again', async (code, save) => {
+    expect(await showLanguage(code)).toBe(code);
+    expect(document.documentElement).toHaveAttribute('lang', code);
     expect(document.documentElement).toHaveAttribute('dir', 'rtl');
-    expect(t('common:save')).toBe('حفظ');
+    expect(t('common:save')).toBe(save);
     await showLanguage('en');
     expect(document.documentElement).toHaveAttribute('lang', 'en');
     expect(document.documentElement).toHaveAttribute('dir', 'ltr');
@@ -79,7 +79,7 @@ describe('showing a language', () => {
     expect(document.documentElement).toHaveAttribute('lang', tag);
     await showLanguage('en');
     await showLanguage(code);
-    const needs = ['ar', 'hi', 'ja', 'ko', 'th', 'zh'].includes(code);
+    const needs = ['ar', 'fa', 'hi', 'ja', 'ko', 'th', 'zh'].includes(code);
     expect(scriptFontUrl(code) !== null).toBe(needs);
     expect(fontLinks().map((l) => [l.dataset.scriptFont, l.getAttribute('href')])).toEqual(needs ? [[code, scriptFontUrl(code)]] : []);
   });
@@ -94,6 +94,7 @@ const PLURALS: Record<string, Record<number, string>> = {
   it: { 0: 'other', 1: 'one', 2: 'other' },
   de: { 0: 'other', 1: 'one', 2: 'other' },
   hi: { 0: 'one', 1: 'one', 2: 'other' },
+  fa: { 0: 'one', 1: 'one', 2: 'other' },
   tl: { 1: 'one', 2: 'one', 3: 'one', 4: 'other', 5: 'one', 6: 'other', 9: 'other', 10: 'one', 14: 'other' },
   ru: { 0: 'many', 1: 'one', 2: 'few', 5: 'many', 11: 'many', 21: 'one', 22: 'few' },
   ar: { 0: 'zero', 1: 'one', 2: 'two', 3: 'few', 11: 'many', 100: 'other' },
@@ -128,7 +129,7 @@ describe('dates and numbers', () => {
     for (const s of shown) expect(s).not.toMatch(/[\u0660-\u0669\u06f0-\u06f9\u0e50-\u0e59\u0966-\u096f]/);
   });
 
-  it('Thai counts years as the rest of the site does (2026, not 2569), and Arabic uses the Gregorian months', async () => {
+  it('Thai counts years as the rest of the site does (2026, not 2569), and Arabic and Persian use the Gregorian months', async () => {
     await showLanguage('th');
     expect(fmtDate(noon)).toBe('16 พ.ย. 2026');
     expect(fmtNumber(1234.5)).toBe('1,234.5');
@@ -136,6 +137,10 @@ describe('dates and numbers', () => {
     expect(fmtDate(noon)).toMatch(/^16 نوفمبر 2026$/);
     expect(fmtNumber(1234.5)).toBe('1,234.5');
     expect(fmtList(['Maya', 'Sam', 'Lena'])).toBe('Maya وSam وLena');
+    await showLanguage('fa');
+    expect(fmtDate(noon)).toBe('16 نوامبر 2026');
+    expect(fmtNumber(1234.5)).toBe('1,234.5');
+    expect(fmtList(['Maya', 'Sam', 'Lena'])).toBe('Maya،\u200f Sam، و Lena');
   });
 
   const AGO: Record<string, [string, string, string]> = {
@@ -144,6 +149,7 @@ describe('dates and numbers', () => {
     fr: ['il y a 5 min', 'il y a 2 h', 'il y a 3 j'],
     pt: ['há 5 min.', 'há 2 h', 'há 3 dias'],
     ar: ['قبل 5 دقائق', 'قبل ساعتين', 'قبل 3 أيام'],
+    fa: ['5 دقیقه پیش', '2 ساعت پیش', '3 روز پیش'],
     th: ['5 นาทีที่แล้ว', '2 ชม. ที่แล้ว', '3 วันที่แล้ว'],
     zh: ['5分钟前', '2小时前', '3天前'],
     ja: ['5 分前', '2 時間前', '3 日前'],

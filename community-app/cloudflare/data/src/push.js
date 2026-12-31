@@ -31,7 +31,7 @@ import { withNewLanguages, phraseWithNewLanguages } from './words/index.js';
 export const NO_PUSH_KINDS = ['reaction', 'report_outcome'];
 export const PUSH_HEADING = 'Indie Film Collective';
 
-/** private.push_text and private.push_text_in: each kind's words; who is the actor's name. LANG-015's eleven languages are in words/. */
+/** private.push_text and private.push_text_in: each kind's words; who is the actor's name. The twelve newer languages (LANG-015, LANG-016) are in words/. */
 export const PUSH_TEXT = withNewLanguages({
   en: {
     mention: (who) => who + ' mentioned you',

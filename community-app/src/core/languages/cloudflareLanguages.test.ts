@@ -60,8 +60,8 @@ describe('languages', () => {
     expect(calls.at(-1)!.body).toEqual({ lang: null, auto: true });
   });
 
-  it('takes all fifteen languages as they come, and shows a chapter site’s own language only while it’s switched on (LANG-015)', async () => {
-    const languages = ['ar', 'de', 'en', 'es', 'fr', 'hi', 'it', 'ja', 'ko', 'pt', 'ru', 'th', 'tl', 'vi', 'zh'];
+  it('takes all sixteen languages as they come, and shows a chapter site’s own language only while it’s switched on (LANG-015, LANG-016)', async () => {
+    const languages = ['ar', 'de', 'en', 'es', 'fa', 'fr', 'hi', 'it', 'ja', 'ko', 'pt', 'ru', 'th', 'tl', 'vi', 'zh'];
     script['POST /languages/settings'] = { body: { ...config, languages } };
     expect(await cf.setLanguageSettings(me, languages, true)).toEqual({ ok: true, value: { ...config, languages } });
     expect(calls.at(-1)!.body).toEqual({ enabled: languages, translate: true });

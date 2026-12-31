@@ -100,8 +100,8 @@ function PhasePicker({ data, onPick }: { data: ToTestList; onPick: (p: PhaseId) 
         const now = p.starts_on <= today && today <= p.ends_on;
         return (
           <button key={p.id} type="button" aria-pressed={on} onClick={() => onPick(p.id)}
-            className={`${tap} flex flex-col items-start justify-center border px-3 py-1.5 text-left text-sm ${on ? 'border-tungsten bg-tungsten-soft text-tungsten' : 'border-line text-text hover:border-tungsten'}`}>
-            <span className="font-medium">{i + 1}. {t(`phase.${p.id}`)}{now && <span className="ml-2 label-caps text-xs">{t('phase.now')}</span>}</span>
+            className={`${tap} flex flex-col items-start justify-center border px-3 py-1.5 text-start text-sm ${on ? 'border-tungsten bg-tungsten-soft text-tungsten' : 'border-line text-text hover:border-tungsten'}`}>
+            <span className="font-medium">{i + 1}. {t(`phase.${p.id}`)}{now && <span className="ms-2 label-caps text-xs">{t('phase.now')}</span>}</span>
             <span className="text-xs text-muted">{t('phase.dates', { from: day(p.starts_on), to: day(p.ends_on) })}</span>
           </button>
         );
@@ -120,7 +120,7 @@ function DevicePicker({ device, onPick }: { device: Device; onPick: (d: Device) 
         {DEVICES.map((d) => (
           <button key={d} type="button" role="radio" aria-checked={d === device} onClick={() => onPick(d)}
             className={`${tap} min-w-11 border px-4 text-sm ${d === device ? 'border-tungsten bg-tungsten-soft text-tungsten' : 'border-line hover:border-tungsten'}`}>
-            {d === device && <Icon name="check" className="mr-1 inline size-4" />}{t(`device.${d}`)}
+            {d === device && <Icon name="check" className="me-1 inline size-4" />}{t(`device.${d}`)}
           </button>
         ))}
       </div>
@@ -157,7 +157,7 @@ function ItemCard({ item, device, pointsOn, api, canEdit, onChanged }: { item: I
   return (
     <Card as="article" className={`p-4 sm:p-5 ${item.retired ? 'opacity-60' : ''}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <h2 className="font-display text-xl">{item.title}{item.retired && <span className="ml-2 label-caps text-xs text-muted">{t('admin.retired')}</span>}</h2>
+        <h2 className="font-display text-xl">{item.title}{item.retired && <span className="ms-2 label-caps text-xs text-muted">{t('admin.retired')}</span>}</h2>
         {item.link && <Link to={item.link} className={`${tap} inline-flex items-center gap-1 text-sm text-tungsten hover:underline`}>{t('open')}<Icon name="arrow" className="size-4" /></Link>}
       </div>
       {item.steps && <p className="mt-1 whitespace-pre-line text-sm text-muted">{item.steps}</p>}

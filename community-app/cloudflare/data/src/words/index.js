@@ -1,7 +1,7 @@
 /**
- * The eleven languages added on Dec 23, 2026 (LANG-015), for everything this service sends: emails, push notifications
+ * The languages added after the first four (eleven on Dec 23, 2026, LANG-015; Persian on Dec 31, LANG-016), for everything this service sends: emails, push notifications
  * and call notices. English, Spanish, French and Portuguese keep their words where they always were (push.js, callPush.js,
- * emailLayout.js, emailSignatureArea.js, modules/senders.js, modules/outreach.js); each new language is one file here of
+ * emailLayout.js, emailSignatureArea.js, modules/senders.js, modules/outreach.js, modules/noticeEmailWords.js); each new language is one file here of
  * flat phrases ('mail.hi': '…{{name}}…'), and withNewLanguages() turns them into the same shape as the English object
  * beside it, functions included, so a new language simply joins the existing ones.
  *
@@ -17,11 +17,12 @@ import it from './it.js';
 import de from './de.js';
 import tl from './tl.js';
 import ar from './ar.js';
+import fa from './fa.js';
 import ru from './ru.js';
 import vi from './vi.js';
 import th from './th.js';
 
-export const PHRASES = { zh, ja, ko, hi, it, de, tl, ar, ru, vi, th };
+export const PHRASES = { zh, ja, ko, hi, it, de, tl, ar, fa, ru, vi, th };
 export const ORIGINAL_LANGS = Object.freeze(['en', 'es', 'fr', 'pt']);
 export const NEW_LANGS = Object.freeze(Object.keys(PHRASES).filter((l) => Object.keys(PHRASES[l]).length > 0));
 /** Every language this service writes in. */
@@ -34,10 +35,10 @@ export function siteLang(lang) {
   return SITE_LANGS.includes(known) ? known : 'en';
 }
 
-/** The new languages' locales for dates and times: Arabic and Thai with the Gregorian calendar and the digits 0 to 9. */
+/** The new languages' locales for dates and times: Arabic, Persian and Thai with the Gregorian calendar and the digits 0 to 9. */
 export const NEW_LOCALES = Object.freeze({
   zh: 'zh-CN', ja: 'ja-JP', ko: 'ko-KR', hi: 'hi-IN', it: 'it-IT', de: 'de-DE', tl: 'fil-PH',
-  ar: 'ar-u-ca-gregory-nu-latn', ru: 'ru-RU', vi: 'vi-VN', th: 'th-TH-u-ca-gregory-nu-latn',
+  ar: 'ar-u-ca-gregory-nu-latn', fa: 'fa-IR-u-ca-gregory-nu-latn', ru: 'ru-RU', vi: 'vi-VN', th: 'th-TH-u-ca-gregory-nu-latn',
 });
 
 /** The arguments, in order, of every phrase that is a function in the English objects. */

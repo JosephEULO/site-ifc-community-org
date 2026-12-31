@@ -205,7 +205,7 @@ test('Super Admin edits: settings, pages, places, order and new chapters, each l
   assert.equal((await audits('Restored the Rome chapter')).length, 1);
 });
 
-test('a chapter’s site can open in any of the fifteen languages; the newer ones are kept in newer_language (LANG-015, migration 0082)', async () => {
+test('a chapter’s site can open in any of the sixteen languages; the newer ones are kept in newer_language (LANG-015, migration 0082)', async () => {
   const row = () => w.db.prepare('select language, newer_language from chapters where id = ?1').bind(PARIS).first();
   const paris = async () => (await get(admin, '/chapters/slug/paris')).body;
   const start = await paris();
@@ -215,7 +215,7 @@ test('a chapter’s site can open in any of the fifteen languages; the newer one
     assert.equal((await paris()).language, language);
     assert.deepEqual(await row(), ['en', 'es', 'fr', 'pt'].includes(language) ? { language, newer_language: null } : { language: 'en', newer_language: language });
   }
-  assert.equal(CHAPTER_LANGUAGES.length, 15);
+  assert.equal(CHAPTER_LANGUAGES.length, 16);
   assert.equal(JSON.parse((await audits('Edited the Paris chapter')).at(-1).detail).changed, 'Changed language to th');
   // Saving something else leaves it, and going back to one of the first four clears it.
   await post(admin, `/chapters/${PARIS}/edit`, draftOf(await paris(), { area: 'Paris' }));

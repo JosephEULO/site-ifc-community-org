@@ -33,19 +33,33 @@
           en: ['Getting the newest version of the site…', 'The page did not load. Check your connection and try again.', 'Try again'],
           es: ['Cargando la versión más reciente del sitio…', 'La página no se cargó. Revisa tu conexión e inténtalo de nuevo.', 'Intentar de nuevo'],
           fr: ['Chargement de la dernière version du site…', 'La page ne s’est pas chargée. Vérifiez votre connexion et réessayez.', 'Réessayer'],
-          pt: ['Carregando a versão mais recente do site…', 'A página não carregou. Verifique sua conexão e tente novamente.', 'Tentar novamente']
+          pt: ['Carregando a versão mais recente do site…', 'A página não carregou. Verifique sua conexão e tente novamente.', 'Tentar novamente'],
+          // The newer languages start switched off (LANG-015, LANG-016), so only somebody who picked one on the site sees it here.
+          zh: ['正在获取网站的最新版本…', '页面没有加载出来。请检查网络连接，然后重试。', '重试'],
+          ja: ['サイトの最新バージョンを読み込んでいます…', 'ページを読み込めませんでした。接続を確認して、もう一度お試しください。', 'もう一度試す'],
+          ko: ['사이트의 최신 버전을 불러오는 중…', '페이지를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.', '다시 시도'],
+          hi: ['साइट का सबसे नया संस्करण लाया जा रहा है…', 'पेज लोड नहीं हुआ। अपना कनेक्शन जाँचें और फिर से कोशिश करें।', 'फिर से कोशिश करें'],
+          it: ['Stiamo caricando la versione più recente del sito…', 'La pagina non si è caricata. Controlla la connessione e riprova.', 'Riprova'],
+          de: ['Die neueste Version der Website wird geladen…', 'Die Seite wurde nicht geladen. Prüf deine Verbindung und versuch es noch einmal.', 'Erneut versuchen'],
+          tl: ['Kinukuha ang pinakabagong bersyon ng site…', 'Hindi nag-load ang page. Suriin ang koneksyon mo at subukan ulit.', 'Subukan ulit'],
+          ar: ['جارٍ جلب أحدث نسخة من الموقع…', 'لم يتم تحميل الصفحة. تحقق من اتصالك وحاول مرة أخرى.', 'إعادة المحاولة'],
+          fa: ['در حال دریافت تازه‌ترین نسخهٔ سایت…', 'صفحه باز نشد. اتصال اینترنت خود را بررسی کنید و دوباره امتحان کنید.', 'تلاش دوباره'],
+          ru: ['Загружаем самую новую версию сайта…', 'Страница не загрузилась. Проверьте соединение и попробуйте ещё раз.', 'Повторить'],
+          vi: ['Đang tải phiên bản mới nhất của trang…', 'Không tải được trang. Hãy kiểm tra kết nối rồi thử lại.', 'Thử lại'],
+          th: ['กำลังโหลดเว็บไซต์เวอร์ชันล่าสุด…', 'โหลดหน้าไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง', 'ลองอีกครั้ง']
         };
+        var FIRST = 'en es fr pt', TAGS = { zh: 'zh-Hans', tl: 'fil' };
         var running = false;
         // Browsers list only the first 250 files a page asked for unless told otherwise; files() reads that list.
         if (window.performance && performance.setResourceTimingBufferSize) performance.setResourceTimingBufferSize(1000);
 
         function words() {
-          var list = [];
-          try { list.push(localStorage.getItem('ifc-language')); } catch (e) { /* storage blocked */ }
-          list = list.concat(navigator.languages || [navigator.language]);
+          var picked = '';
+          try { picked = localStorage.getItem('ifc-language'); } catch (e) { /* storage blocked */ }
+          var list = [picked].concat(navigator.languages || [navigator.language]);
           for (var i = 0; i < list.length; i++) {
             var code = String(list[i] || '').slice(0, 2).toLowerCase();
-            if (WORDS.hasOwnProperty(code)) return { code: code, text: WORDS[code] };
+            if (WORDS.hasOwnProperty(code) && (i === 0 || FIRST.indexOf(code) >= 0)) return { code: TAGS[code] || code, text: WORDS[code] };
           }
           return { code: 'en', text: WORDS.en };
         }
@@ -60,6 +74,7 @@
             box.id = 'ifc-fresh-files';
             box.setAttribute('role', 'status');
             box.lang = w.code;
+            box.dir = w.code === 'ar' || w.code === 'fa' ? 'rtl' : 'ltr';
             box.style.cssText = 'position:fixed;inset:0;z-index:2147483647;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center;font:500 17px/1.5 Inter,system-ui,sans-serif;background:var(--color-ink,#0b0b0d);color:var(--color-text,#f5f1e8)';
             box.appendChild(document.createElement('p')).style.margin = '0';
             document.body.appendChild(box);

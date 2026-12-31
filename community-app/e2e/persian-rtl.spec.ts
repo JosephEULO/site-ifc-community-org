@@ -1,0 +1,99 @@
+/**
+ * Persian (LANG-016) in a real browser, on preview data: the site right to left at a phone's width, a foldable's (closed
+ * and open) and a computer's. Checks: the page says it is Persian and right to left, its words are Persian, nothing scrolls
+ * sideways that doesn't in English, the phone side menu opens from the left and stays inside the screen, the picker offers
+ * Persian only once it is switched on, and picking English turns the page round again.
+ * With SHOTS=<dir> it also saves screenshots as persian-<screen>-<width>.png.
+ */
+import { expect, test, type Page } from '@playwright/test';
+
+const SHOTS = process.env.SHOTS;
+const PERSIAN = /[\u067e\u0686\u0698\u06af\u06a9\u06cc]/; // پ چ ژ گ ک ی: letters Arabic doesn't have
+/** The computer project keeps its mouse and the phone project its touch; a foldable is a phone that opens. */
+const sizes = () => (test.info().project.name === 'phone'
+  ? [{ width: 390, height: 844 }, { width: 344, height: 882 }, { width: 690, height: 829 }, { width: 884, height: 1104 }]
+  : [{ width: 1280, height: 900 }, { width: 1512, height: 900 }]);
+
+/** Persian switched on for the preview and picked, by a member in Settings or by a visitor in this browser. */
+async function use(page: Page, lang: 'fa' | 'en', accountId = 'member', offered = true) {
+  await page.addInitScript(([code, account, on]) => {
+    if (localStorage.getItem('e2e-ready') === code) return;
+    localStorage.setItem('e2e-ready', code);
+    localStorage.setItem('ifc-demo-session', JSON.stringify({ state: { accountId: account, joinedMemberId: null }, version: 0 }));
+    localStorage.setItem('ifc-demo-admin-v1', JSON.stringify({ modules: { languages: true } }));
+    localStorage.setItem('ifc-demo-languages-v1', JSON.stringify({ enabled: ['en', 'es', 'fr', 'pt', ...(on ? ['fa'] : [])], autoTranslate: false, byMember: { 'm-maya': { language: code, autoTranslate: false }, 'm-joseph': { language: code, autoTranslate: false } } }));
+    localStorage.setItem('ifc-language', code);
+  }, [lang, accountId, offered] as const);
+}
+const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+const settled = async (page: Page) => { await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(500); };
+
+const SCREENS: [name: string, path: string, account: string][] = [
+  ['home', '/', 'member'], ['rooms', '/spaces', 'member'], ['events', '/events', 'member'], ['projects', '/projects', 'member'], ['members', '/members', 'member'],
+  ['profile', '/members/maya-okafor', 'member'], ['casting', '/casting', 'member'], ['settings', '/settings', 'member'], ['sign-in', '/sign-in', 'visitor'], ['welcome', '/', 'visitor'],
+];
+for (const [name, path, account] of SCREENS) {
+  test(`${name}: Persian, right to left, and no wider than the English page`, async ({ page, context }) => {
+    test.setTimeout(120_000);
+    const own = page.viewportSize()!;
+    const english = await context.browser()!.newContext({ ...(test.info().project.use), baseURL: test.info().project.use.baseURL });
+    const other = await english.newPage();
+    await use(other, 'en', account);
+    await use(page, 'fa', account);
+    await Promise.all([other.goto(path), page.goto(path)]);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(page.locator('#main, main').first()).toContainText(PERSIAN, { timeout: 15_000 });
+    for (const size of sizes()) {
+      await Promise.all([page.setViewportSize(size), other.setViewportSize(size)]);
+      await Promise.all([settled(page), settled(other)]);
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-${name}-${size.width}.png` });
+      const [mine, theirs] = [await sideways(page), await sideways(other)];
+      expect.soft(mine, `${name} at ${size.width}: ${mine}px too wide, English ${theirs}px`).toBeLessThanOrEqual(Math.max(theirs, 0) + 1);
+    }
+    await page.setViewportSize(own);
+    await english.close();
+  });
+}
+
+test('the side menu opens from the left, stays inside the screen, and closes', async ({ page }) => {
+  test.skip(test.info().project.name !== 'phone', 'the side menu is for phones and tablets');
+  await use(page, 'fa');
+  await page.goto('/');
+  for (const size of sizes()) {
+    await page.setViewportSize(size);
+    await settled(page);
+    const tab = page.locator('[data-side-menu-tab]');
+    const at = (await tab.boundingBox())!;
+    expect(at.x).toBeLessThanOrEqual(1);
+    await tab.click();
+    const panel = page.locator('.ifc-side-menu');
+    await expect(panel).toBeVisible();
+    await page.waitForTimeout(400);
+    const box = (await panel.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(-1);
+    expect(box.x).toBeLessThanOrEqual(1);
+    expect(box.width).toBeLessThanOrEqual(Math.min(300, size.width * 0.82) + 1);
+    await expect(panel).toContainText(PERSIAN);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-menu-${size.width}.png` });
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+  }
+});
+
+test('Persian is offered only once it is switched on', async ({ page }) => {
+  await use(page, 'fa', 'visitor', false);
+  await page.goto('/sign-in');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  await expect(page.locator('option[value="fa"]')).toHaveCount(0);
+});
+
+test('picking English turns the page round again', async ({ page }) => {
+  await use(page, 'fa', 'visitor');
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await page.locator('select:has(option[value="fa"])').first().selectOption('en');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});

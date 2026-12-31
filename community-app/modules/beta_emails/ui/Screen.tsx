@@ -212,7 +212,7 @@ function WordField({ field, value, onChange }: { field: Field; value: string; on
       <label htmlFor={id} className="text-sm font-medium">{t(`field.${field.key}`)}</label>
       {field.multiline ? <textarea rows={field.key === 'body' ? 10 : 3} {...common} /> : <input type="text" {...common} />}
       <span id={`${id}-help`} className={length > field.max ? 'text-xs text-danger' : 'text-xs text-muted'}>
-        {field.allowed.length ? <>{t('edit.canUse')} {field.allowed.map((p) => <code key={p} className="mr-1 rounded bg-surface-2 px-1">{`{{${p}}}`}</code>)} · </> : null}
+        {field.allowed.length ? <>{t('edit.canUse')} {field.allowed.map((p) => <code key={p} className="me-1 rounded bg-surface-2 px-1">{`{{${p}}}`}</code>)} · </> : null}
         {t('edit.count', { used: length, max: field.max })}
       </span>
     </div>

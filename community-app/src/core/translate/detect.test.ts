@@ -1,6 +1,6 @@
 /**
  * The app's language detector (detect.ts) against the data service's (cloudflare/data/src/rules/content.js, detectLang),
- * which has its own tests of the answers: the two must always say the same (LANG-015).
+ * which has its own tests of the answers: the two must always say the same (LANG-015, LANG-016).
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -24,7 +24,7 @@ describe('which language a text is in', () => {
     expect(texts.filter((t) => detectLanguage(t) !== detectLang(t))).toEqual([]);
   });
 
-  it('knows a post in each of the fifteen languages, and says so when it can’t tell', () => {
+  it('knows a post in each of the sixteen languages, and says so when it can’t tell', () => {
     for (const [lang, posts] of Object.entries(samples)) {
       if (lang !== 'about' && lang !== 'null') expect(detectLanguage((posts as string[])[0]), lang).toBe(lang);
     }

@@ -25,8 +25,8 @@
  * contact card only from CONTACT_CARD_URL. This Worker has none of them today, so those rows are left out (the website's
  * own emails show them). signatureAreaOptions(env) reads them, so setting them later fills the rows in with no code change.
  *
- * Small labels are in every email language (all but English await a native speaker's review; the eleven added in LANG-015
- * are in words/); the name, title and the "Lights. Camera. Community." line stay as the owner wrote them. In Arabic the
+ * Small labels are in every email language (all but English await a native speaker's review; the twelve added in
+ * LANG-015 and LANG-016 are in words/); the name, title and the "Lights. Camera. Community." line stay as the owner wrote them. In Arabic and Persian the
  * signature block keeps its left-to-right layout (a name, addresses and icons); only the footer's words run right to left.
  */
 import { withNewLanguages, phraseWithNewLanguages } from './words/index.js';

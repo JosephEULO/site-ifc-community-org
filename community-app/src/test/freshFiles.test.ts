@@ -219,12 +219,16 @@ describe('recovering from a file that failed to load', () => {
     [['es-MX'], null, 'es', 'Cargando la versión más reciente del sitio…'],
     [['fr-CA', 'en'], null, 'fr', 'Chargement de la dernière version du site…'],
     [['en-US'], 'pt', 'pt', 'Carregando a versão mais recente do site…'],
-    [['ja-JP'], null, 'en', 'Getting the newest version of the site…'],
+    [['ja-JP'], null, 'en', 'Getting the newest version of the site…'], // Japanese starts switched off
+    [['en-US'], 'fa', 'fa', 'در حال دریافت تازه‌ترین نسخهٔ سایت…'],
+    [['en-US'], 'zh', 'zh-Hans', '正在获取网站的最新版本…'],
+    [['en-US'], 'tl', 'fil', 'Kinukuha ang pinakabagong bersyon ng site…'],
   ])('speaks the member’s language: %s, picked %s', (languages, picked, code, words) => {
     if (picked) window.localStorage.setItem('ifc-language', picked);
     const t = load({ languages });
     t.fail(t.main);
     expect(box()?.lang).toBe(code);
+    expect(box()?.dir).toBe(code === 'fa' ? 'rtl' : 'ltr');
     expect(box()?.textContent).toBe(words);
   });
 });

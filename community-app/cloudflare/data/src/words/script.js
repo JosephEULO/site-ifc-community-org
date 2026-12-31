@@ -1,11 +1,11 @@
 /**
- * What an email's markup needs for the way a language is written (LANG-015): Arabic runs right to left, and Arabic, Hindi
- * and Thai letters join or stack, so spaced-out capitals and tight headings break them. The layouts stay written once, for
+ * What an email's markup needs for the way a language is written (LANG-015): Arabic and Persian run right to left, and their,
+ * Hindi's and Thai's letters join or stack, so spaced-out capitals and tight headings break them. The layouts stay written once, for
  * left to right; forScript() turns the finished email round. English, Spanish, French and Portuguese come back untouched.
  * No fonts are named here: a letter Inter, Georgia or Arial doesn't have is drawn with the reader's own system font.
  */
-const RTL = ['ar'];
-const JOINED = ['ar', 'hi', 'th'];
+const RTL = ['ar', 'fa'];
+const JOINED = ['ar', 'fa', 'hi', 'th'];
 /** The language tag for the page, where the site's code isn't the usual one (as in the app's _meta.json). */
 const TAGS = { zh: 'zh-Hans', tl: 'fil' };
 
@@ -27,7 +27,7 @@ function styleFor(lang, css) {
     if (name === 'letter-spacing') return `${name}:0`;
     if (name === 'line-height' && Number(value) > 1 && Number(value) < 1.35) return `${name}:1.35`;
     if (!isRtl(lang)) return rule;
-    // Arabic has no italics; a slanted one leans the wrong way.
+    // Arabic letters have no italics; a slanted one leans the wrong way.
     if (name === 'font-style') return `${name}:normal`;
     if (/^(margin|padding|border)-(left|right)$/.test(name)) return `${otherSide(name)}:${value}`;
     if (name === 'text-align') return `${name}:${otherSide(value)}`;

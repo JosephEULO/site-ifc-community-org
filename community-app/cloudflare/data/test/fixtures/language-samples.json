@@ -1,5 +1,5 @@
 {
-  "about": "Made-up posts and comments in the site's fifteen languages (LANG-015), short and long, for detectLang (cloudflare/data/src/rules/content.js) and its twin in the app (src/core/translate/detect.ts). null: a text the site leaves untold.",
+  "about": "Made-up posts and comments in the site's sixteen languages (LANG-015, LANG-016), short and long, for detectLang (cloudflare/data/src/rules/content.js) and its twin in the app (src/core/translate/detect.ts). null: a text the site leaves untold.",
   "en": [
     "Looking for a gaffer this Saturday in Queens.",
     "Thanks for the notes, they really helped the second act.",
@@ -171,6 +171,21 @@
     "أعمل على DaVinci Resolve و Premiere Pro منذ سنوات.",
     "ما رأيكم في النهاية؟ أشعر أن الموسيقى تدخل مبكرا."
   ],
+  "fa": [
+    "سلام، برای شنبه دنبال یک صدابردار هستم.",
+    "ممنون از نظرهایتان، خیلی به من کمک کرد.",
+    "ماه آینده در تهران یک فیلم کوتاه می‌سازیم و به طراح صحنه نیاز داریم.",
+    "فیلم من به اولین جشنواره‌اش راه پیدا کرد! از همهٔ کسانی که کمک کردند سپاسگزارم.",
+    "کسی آخر هفته دوربینی برای قرض دادن دارد؟ پروژهٔ خیلی کوچکی است.",
+    "من فیلمنامه‌نویس هستم و داستانی دربارهٔ مادربزرگم دارم که می‌خواهم از آن مستند بسازم.",
+    "نور این صحنه فوق‌العاده است.",
+    "فیلمبرداری در ماه مارس است. گروه کوچکی هستیم، ولی هزینهٔ رفت‌وآمد و ناهار با ماست.",
+    "سلام @maya-okafor، تدوین تازه اینجاست: https://example.com/film",
+    "من دنبال یک فیلمبردار برای فیلم کوتاه هستم.",
+    "با Sony FX3 و DaVinci Resolve کار می‌کنم",
+    "نظرتان دربارهٔ پایان فیلم چیست؟ به نظرم موسیقی کمی زود شروع می‌شود.",
+    "من دنبال يك صدابردار براي فيلم كوتاه هستم."
+  ],
   "ru": [
     "Ищу звукорежиссёра на субботу.",
     "Спасибо за отзывы, они очень помогли.",
@@ -208,12 +223,13 @@
     "Дякую за допомогу, це було чудово!",
     "Търся оператор за късометражен филм в София, снимките са през март.",
     "Тражим сниматеља за кратки филм у Београду.",
-    "من دنبال یک فیلمبردار برای فیلم کوتاه هستم.",
     "مجھے اپنی مختصر فلم کے لیے کیمرہ مین چاہیے۔",
     "मला माझ्या लघुपटासाठी कॅमेरामन पाहिजे आहे.",
     "मलाई मेरो छोटो फिल्मको लागि क्यामेराम्यान चाहिएको छ।",
     "Ik zoek een cameraman voor mijn korte film, wie heeft er tijd in maart?",
     "Halo, saya mencari juru kamera untuk film pendek yang akan syuting di Jakarta.",
-    "Ψάχνω διευθυντή φωτογραφίας για ταινία μικρού μήκους."
+    "Ψάχνω διευθυντή φωτογραφίας για ταινία μικρού μήκους.",
+    "زه د لنډ فلم لپاره د کیمرې یو کس لټوم.",
+    "من بەدوای وێنەگرێکدا دەگەڕێم بۆ فیلمێکی کورت."
   ]
 }

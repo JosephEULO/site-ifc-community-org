@@ -3,9 +3,9 @@
  * a _meta.json (its names, writing direction and the locale used for dates and numbers) and one JSON file per
  * namespace. Adding a language is dropping in a folder: nothing here lists them by hand.
  *
- * Fifteen languages ship (LANG-015, Dec 23 2026). The first four are offered from the start; the others wait, switched
+ * Sixteen languages ship (LANG-015, Dec 23 2026; Persian, LANG-016, Dec 31 2026). The first four are offered from the start; the others wait, switched
  * off, until a Super Admin turns them on in Admin, Modules (the live site keeps that list in language_settings).
- * Arabic is right-to-left: dir "rtl" sets <html dir>, and layouts mirror through logical classes (ms-, pe-, start-, ...).
+ * Arabic and Persian are right-to-left: dir "rtl" sets <html dir>, and layouts mirror through logical classes (ms-, pe-, start-, ...).
  */
 export interface LanguageMeta {
   /** The language's name in English, e.g. "Spanish". */

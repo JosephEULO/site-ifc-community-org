@@ -1,6 +1,6 @@
 /**
  * src/locales/pending.json (LANG-015): the English still waiting for a translation, language by language, so new wording
- * can ship before all fifteen languages have it. `pnpm i18n:pending` writes it, `pnpm check:i18n` reads it, and
+ * can ship before all sixteen languages have it. `pnpm i18n:pending` writes it, `pnpm check:i18n` reads it, and
  * `pnpm new:module` adds a new module to it. Node only, no dependencies.
  *
  *   { "ja": ["feed:Post.pinned", "feed:Post.likes_other", "modules/mentorship:*"] }

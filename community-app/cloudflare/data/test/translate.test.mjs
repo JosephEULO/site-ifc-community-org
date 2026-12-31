@@ -146,8 +146,8 @@ test('what can’t or needn’t be translated: same, unknown, missing, off, and 
   assert.deepEqual((await post(null, '/translate', { to: 'es', items: [item('secret')] })).body.items.map((x) => x.status), ['unavailable'], 'a saved copy of something they can\'t read stays hidden');
 });
 
-test('the fifteen languages: all can be switched on, and until one is, nothing is translated into it or out of it (LANG-015)', async () => {
-  const all = ['ar', 'de', 'en', 'es', 'fr', 'hi', 'it', 'ja', 'ko', 'pt', 'ru', 'th', 'tl', 'vi', 'zh'];
+test('the sixteen languages: all can be switched on, and until one is, nothing is translated into it or out of it (LANG-015)', async () => {
+  const all = ['ar', 'de', 'en', 'es', 'fa', 'fr', 'hi', 'it', 'ja', 'ko', 'pt', 'ru', 'th', 'tl', 'vi', 'zh'];
   assert.deepEqual([...TRANSLATABLE_LANGUAGES].sort(), all);
   const chinese = crypto.randomUUID();
   await w.db.prepare("insert into posts (id, author_id, visibility, body, lang) values (?1, ?2, 'public', '谢谢@benito的帮助，新的剪辑在这里：https://example.com/film，欢迎提意见。', 'zh')").bind(chinese, ben.id).run();
@@ -188,7 +188,7 @@ test('the fifteen languages: all can be switched on, and until one is, nothing i
 test('long texts without spaces go in pieces cut at 。！？, ؟, । or Thai’s spaces; between the original four a part still goes whole (LANG-015)', async () => {
   const long = {
     zh: '我们下个月在上海拍一部短片，正在找美术指导。你有空吗？', ja: '来月、京都で短編映画を撮影します。手伝ってくれませんか？', ko: '다음 달에 단편 영화를 찍습니다. 도와주실 분 계신가요? ',
-    hi: 'हम अगले महीने एक फ़िल्म शूट कर रहे हैं। क्या कोई मदद कर सकता है? ', ar: 'نصور فيلما قصيرا الشهر القادم. هل يمكن لأحد المساعدة؟ ', ru: 'Мы снимаем короткометражку в марте. Кто может помочь? ',
+    hi: 'हम अगले महीने एक फ़िल्म शूट कर रहे हैं। क्या कोई मदद कर सकता है? ', ar: 'نصور فيلما قصيرا الشهر القادم. هل يمكن لأحد المساعدة؟ ', fa: 'ماه آینده یک فیلم کوتاه می‌سازیم. کسی می‌تواند کمک کند؟ ', ru: 'Мы снимаем короткометражку в марте. Кто может помочь? ',
     th: 'เดือนหน้าเราจะถ่ายหนังสั้นที่เชียงใหม่ กำลังหาคนช่วยครับ ',
   };
   for (const [lang, line] of Object.entries(long)) {

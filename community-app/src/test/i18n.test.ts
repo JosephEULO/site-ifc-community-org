@@ -8,7 +8,7 @@ import { checkWords, compareWords, pendingFrom, pluralForms } from '../../script
 /**
  * Every screen's words come from the translation files (pnpm check:i18n). New English typed straight into a screen,
  * or a key missing from a language, fails here, so CI catches it. New English still waiting for its
- * other eleven languages is listed in src/locales/pending.json (pnpm i18n:pending).
+ * other twelve languages is listed in src/locales/pending.json (pnpm i18n:pending).
  */
 describe('translations', () => {
   it('no screen has English typed straight in, and every language has every key', () => {
