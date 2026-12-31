@@ -186,16 +186,18 @@ async function roleGroupCounts({ env, request }) {
 // Connections -------------------------------------------------------------------------------------------------
 
 /** private.connections_on: off unless its row says on (a missing row means off, unlike other modules). */
-async function connectionsOn(env) {
+export async function connectionsOn(env) {
   const row = await env.DB.prepare("select enabled from community_modules where id = 'connections'").first();
   return row ? row.enabled === 1 : false;
 }
 
 /** private.connection_shows as SQL over connections c: both people here (demo people only while demo content is on), no block. ?2 is demo on. */
-const SHOWS = `not exists (select 1 from profiles p where p.id in (c.requester_id, c.addressee_id)
+export const CONNECTION_SHOWS = `not exists (select 1 from profiles p where p.id in (c.requester_id, c.addressee_id)
     and (p.deleted_at is not null or p.trashed_at is not null or (p.is_demo = 1 and ?2 = 0)))
   and not exists (select 1 from member_blocks x where (x.blocker_id = c.requester_id and x.blocked_id = c.addressee_id)
     or (x.blocker_id = c.addressee_id and x.blocked_id = c.requester_id))`;
+
+const SHOWS = CONNECTION_SHOWS;
 
 /** The connections read rule ("only the two people in a connection see it"), as SQL. ?1 is the reader. */
 const VISIBLE = `?1 in (c.requester_id, c.addressee_id) and ${SHOWS}
@@ -209,7 +211,7 @@ async function visibleConnections(env, actor, columns, extra = '', binds = [], t
 }
 
 /** private.blocked_between */
-const blockedBetween = async (env, a, b) => Boolean(await env.DB.prepare(
+export const blockedBetween = async (env, a, b) => Boolean(await env.DB.prepare(
   'select 1 from member_blocks where (blocker_id = ?1 and blocked_id = ?2) or (blocker_id = ?2 and blocked_id = ?1)').bind(a, b).first());
 
 const pairKey = (a, b) => (a < b ? `${a}:${b}` : `${b}:${a}`);

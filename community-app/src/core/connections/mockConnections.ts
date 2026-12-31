@@ -78,6 +78,15 @@ export function areConnected(a: string, b: string): boolean {
   return on() && pairOf(a, b)?.status === 'accepted';
 }
 
+/** Everyone a member is connected with, pictures first and then newest (the blended banner); null while Connections is off. */
+export function shownConnectionsOf(memberId: string): Member[] | null {
+  if (!on()) return null;
+  const face = (m: Member) => Number(Boolean(m.avatar.src) && m.showAvatar !== false);
+  return state.rows.filter((r) => r.status === 'accepted' && (r.requesterId === memberId || r.addresseeId === memberId))
+    .sort((a, b) => (b.respondedAt ?? b.createdAt).localeCompare(a.respondedAt ?? a.createdAt))
+    .flatMap((r) => present(other(r, memberId)) ?? []).sort((a, b) => face(b) - face(a));
+}
+
 export function getConnectionStates(claimed: Viewer): Promise<ConnectionStates> {
   const v = trusted(claimed);
   const me = v.member?.id;

@@ -23,6 +23,8 @@ import type { Member } from '@/core/types';
 import { ProfileSections } from './ProfileSections';
 import { ProfileBannerV2 } from './banner/ProfileBannerV2';
 import { isModuleOn } from '@/core/api';
+import { bannerBlendOn } from '@/core/profileBanner/blend';
+import { VisitorBanner } from './banner/VisitorBanner';
 import { InviteFriendsButton } from '@/features/billing/InviteFriendsButton';
 
 
@@ -56,10 +58,16 @@ export function ProfilePage() {
 
   // The new banner (switch profile_banner_v2, off to start): Edit profile moves into its ⋯ menu; the rest stays beside it.
   const bannerV2 = isModuleOn('profile_banner_v2');
-  const v2Actions = (
+  const editLink = !isOwner && canEditMemberProfile(viewer, member) ? `/members/${member.handle}/edit` : null;
+  const tags = (
     <>
       {member.platformRole === 'moderator' && <Pill tone="tungsten">{t('common:moderator')}</Pill>}
       {member.openToCollaborate && <Pill tone="tungsten">{t('openToCollaborate')}</Pill>}
+    </>
+  );
+  const v2Actions = (
+    <>
+      {tags}
       {isOwner && <InviteFriendsButton />}
       {!isOwner && canEditMemberProfile(viewer, member) && <ButtonLink to={`/members/${member.handle}/edit`} variant="secondary">{t('ProfilePage.editProfile')}</ButtonLink>}
       {!isOwner && <ConnectButton member={member} className="inline-flex items-center gap-1.5 rounded-lg border border-current px-4 py-2 text-sm hover:border-tungsten hover:text-tungsten disabled:opacity-60" fallback={null} showConnected />}
@@ -69,7 +77,7 @@ export function ProfilePage() {
 
   return (
     <div className="flex flex-col gap-8">
-      {bannerV2 ? <ProfileBannerV2 member={member} isOwner={isOwner} actions={v2Actions} /> : (
+      {bannerV2 ? <ProfileBannerV2 member={member} isOwner={isOwner} actions={v2Actions} tags={tags} menuLinks={bannerBlendOn() && editLink ? [{ label: t('ProfilePage.editProfile'), to: editLink }] : []} /> : (
       <Card className="overflow-hidden">
         <HeroBanner banner={member.banner} hero={member.hero} label={member.displayName} showAdminNotes={isSuperAdmin(viewer)} decorative className="h-36 sm:h-52" />
         <div className={clsx('flex flex-col gap-5 px-6 pb-6 sm:flex-row sm:items-start sm:px-8', showAvatar ? '-mt-14' : 'pt-6')}>
@@ -107,7 +115,7 @@ export function ProfilePage() {
       {/* The Engagement Card (Joey, Nov 30): numbers only; the data service decides who sees it. */}
       {!isOwner && <EngagementCard memberId={member.id} />}
       {/* The badges the member pinned, for everyone. Their full set is on their Home (BADGE-001). */}
-      <PinnedBadges memberId={member.id} />
+      {!bannerBlendOn() && <PinnedBadges memberId={member.id} />}
       {/* Chapters (Nov 18): the chapters they joined; on their own profile, choosing them. */}
       <ProfileChapters memberId={member.id} isOwner={isOwner} />
       {/* Invites (Nov 20: "Unless invited"): the Super Admin and a chapter's coordinators invite a member from elsewhere. */}
@@ -127,6 +135,7 @@ function ProfileCardView({ member }: { member: Member }) {
   const category = profileCategory(member.roles);
   return (
     <div className="flex flex-col gap-8">
+      {bannerBlendOn() ? <VisitorBanner member={member} /> : (
       <Card className="overflow-hidden">
         <Still still={member.banner} decorative className="h-36 sm:h-52" />
         <div className="-mt-14 flex flex-col gap-5 px-6 pb-6 sm:flex-row sm:items-start sm:px-8">
@@ -140,6 +149,7 @@ function ProfileCardView({ member }: { member: Member }) {
           {member.platformRole === 'moderator' && <div className="self-start sm:pt-[4.5rem]"><Pill tone="tungsten">{t('common:moderator')}</Pill></div>}
         </div>
       </Card>
+      )}
       <Card as="section" className="flex flex-col items-start gap-4 p-6 sm:p-8">
         <h2 className="font-display text-3xl">{t('ProfileCardView.signInTitle')}</h2>
         <p className="max-w-xl text-muted">{t('ProfileCardView.shares', { name: member.displayName.split(' ')[0] })}</p>

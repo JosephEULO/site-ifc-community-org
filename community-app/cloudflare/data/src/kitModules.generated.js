@@ -74,6 +74,16 @@ export const KIT_MODULES = Object.freeze([
     "sample": false
   },
   {
+    "id": "profile_banner_blend",
+    "parent": "core_profiles",
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
     "id": "video_autofill",
     "parent": "core_profiles",
     "rule": {

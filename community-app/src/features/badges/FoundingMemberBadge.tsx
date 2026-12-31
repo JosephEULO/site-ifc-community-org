@@ -10,7 +10,7 @@ import { useT } from '@/core/i18n';
 import type { Member } from '@/core/types';
 
 /** A five-point star on a round medal: the badge's mark. */
-function Medal({ className }: { className?: string }) {
+export function FoundingMedal({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
       <circle cx="12" cy="12" r="11" fill="#fcc01a" />
@@ -26,7 +26,7 @@ export function FoundingMemberBadge({ member, variant = 'pill', className }: { m
   if (variant === 'mark') {
     return (
       <span data-testid="founding-member-badge" className={clsx('inline-flex shrink-0', className)} title={label}>
-        <Medal className="size-4" />
+        <FoundingMedal className="size-4" />
         <span className="sr-only">{label}</span>
       </span>
     );
@@ -34,7 +34,7 @@ export function FoundingMemberBadge({ member, variant = 'pill', className }: { m
   return (
     <span data-testid="founding-member-badge" title={t('founding.about')}
       className={clsx('inline-flex items-center gap-1.5 border border-[#fcc01a] bg-[#fcc01a] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0b0b0d]', className)}>
-      <Medal className="size-3.5" />
+      <FoundingMedal className="size-3.5" />
       {label}
     </span>
   );
