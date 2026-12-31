@@ -88,3 +88,12 @@ write their own; make the title smaller and put the length next to it in parenth
 ## HANDOFF supplement, part 2
 
 - Waiting for: an independent review of the exact commit, then the owner's yes to merge, his yes to release, and his yes to turn video_types on. None has been given. Blockers: none.
+
+## Corrections after the separate review of 0cc0abc3 (part 2)
+
+- [2026-12-31T03:03:00-05:00 | Claude Duet | Anthropic cloud session | model not recorded | REEL-002 | Ready for the reviewer to look again] The review passed 0cc0abc3 with notes. Closed here:
+  1. The data service now cleans a written-in type when a profile is saved: one line, no direction marks, at most 40 characters (`cleanVideoKind`, called from `cleanPortfolio`). Before, only the form and the display limited it. This is the one change to the data service's code in part 2; it corrects the "Affected" line above.
+  2. A video with no working link showed its length twice, on the picture and beside the title. It now shows beside the title only, on the Reels tab and in Featured Work.
+  3. The member's own words stay in the form while they look at other menu lines, until they save or leave.
+- **Seen by everyone once released, with the switch on or off (layout, no switch):** in Featured Work the type label ("Demo reel", "Acting reel") moves to a line of its own under the title, gets smaller (14 px to 12 px), and shows in the reader's language instead of always in English; the title gets smaller and the length moves beside it in parentheses.
+- Order: the owner said to merge this after the review. The merge waits until the member banner (#216) is released from main, so that release doesn't carry this layout before the owner has said yes to it.

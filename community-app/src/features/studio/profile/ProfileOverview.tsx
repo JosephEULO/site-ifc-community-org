@@ -57,7 +57,6 @@ function ReelPlayer({ item }: { item: ReelItem }) {
     <div className="relative overflow-hidden rounded-lg border border-line">
       <Still still={item.entry.still ?? { from: '#3a3226', to: '#0b0b0d', alt: item.entry.values.title || tr('studioProfile:Overview.reel') }} decorative className="aspect-video w-full" />
       <span aria-hidden className="absolute inset-0 grid place-items-center"><span className="grid size-14 place-items-center rounded-full bg-black/55 text-white ring-1 ring-white/40"><Icon name="play" className="ms-1 size-5" /></span></span>
-      {item.entry.values.length && <span className="absolute bottom-2 end-2 rounded bg-black/70 px-1.5 py-0.5 text-xs tabular-nums text-white">{item.entry.values.length}</span>}
     </div>
   );
 }

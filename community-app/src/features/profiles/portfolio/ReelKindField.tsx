@@ -15,6 +15,8 @@ export function ReelKindField({ section, value, onChange, entryLabel, inputClass
   const id = useId();
   const listed = VIDEO_KINDS.includes(value);
   const [own, setOwn] = useState(Boolean(value) && !listed);
+  // The member's own words stay here while the form is open, so looking at another menu line and coming back loses nothing.
+  const [words, setWords] = useState(own ? value : '');
   const name = sectionText(section);
   const forItem = <span className="sr-only"> {t('FieldInput.srFor', { item: entryLabel })}</span>;
   return (
@@ -25,7 +27,7 @@ export function ReelKindField({ section, value, onChange, entryLabel, inputClass
           onChange={(e) => {
             const picked = e.target.value;
             setOwn(picked === OWN);
-            onChange(picked === OWN ? '' : picked);
+            onChange(picked === OWN ? words : picked);
           }}>
           <option value="">{name}</option>
           {VIDEO_KINDS.filter((k) => k !== section.label).map((k) => <option key={k} value={k}>{videoKindText(k)}</option>)}
@@ -35,7 +37,7 @@ export function ReelKindField({ section, value, onChange, entryLabel, inputClass
       {own && (
         <div>
           <label htmlFor={`${id}-own`} className={labelClass}>{t('ReelKind.ownLabel')}{forItem}</label>
-          <input id={`${id}-own`} type="text" value={value} maxLength={VIDEO_KIND_MAX} placeholder={t('ReelKind.ownExample')} aria-describedby={`${id}-help`} onChange={(e) => onChange(e.target.value)} className={inputClass} />
+          <input id={`${id}-own`} type="text" value={value} maxLength={VIDEO_KIND_MAX} placeholder={t('ReelKind.ownExample')} aria-describedby={`${id}-help`} onChange={(e) => { setWords(e.target.value); onChange(e.target.value); }} className={inputClass} />
           <p id={`${id}-help`} className="mt-1 text-xs text-muted">{t('ReelKind.ownHelp', { max: VIDEO_KIND_MAX, name })}</p>
         </div>
       )}

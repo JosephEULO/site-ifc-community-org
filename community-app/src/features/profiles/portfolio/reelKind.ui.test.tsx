@@ -62,6 +62,15 @@ describe('the type of a video', () => {
     expect(last().kind).toBe('Scene');
   });
 
+  it('keeps the member’s own words while they look at other menu lines, and saves only what is picked', async () => {
+    open('demo-reel', { title: 'Cuts', kind: 'Fight scenes' });
+    await userEvent.selectOptions(menu(), 'Trailer');
+    expect(last().kind).toBe('Trailer');
+    await userEvent.selectOptions(menu(), 'Write your own…');
+    expect(own()).toHaveValue('Fight scenes');
+    expect(last().kind).toBe('Fight scenes');
+  });
+
   it('opens the box again with the words a member wrote before', () => {
     open('demo-reel', { title: 'Cuts', kind: 'Fight scenes' });
     expect(picked()).toBe('Write your own…');
@@ -80,5 +89,6 @@ describe('the type of a video', () => {
     expect(screen.getAllByRole('listitem').map((li) => [...li.querySelectorAll('p')].map((p) => p.textContent))).toEqual([
       ['Cuts (7:18)', 'Edit reel', sample], ['Older (2:00)', sample], ['No length', sample],
     ]);
+    expect(screen.getAllByText(/7:18/)).toHaveLength(1); // beside the title only, not on the picture too
   });
 });

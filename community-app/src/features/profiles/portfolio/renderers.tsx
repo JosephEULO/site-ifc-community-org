@@ -71,7 +71,6 @@ function Reel({ entries }: RendererProps) {
             <span className="absolute inset-0 grid place-items-center">
               <span className="grid size-14 place-items-center rounded-full bg-black/50 text-white ring-1 ring-white/30"><Icon name="play" className="ml-1 size-5" /></span>
             </span>
-            {e.values.length && <span className="absolute bottom-2 start-2 bg-black/60 px-1.5 py-0.5 text-xs tabular-nums text-white">{e.values.length}</span>}
           </div>
           <ReelWords values={e.values} />
           <p className="text-[11px] text-muted">{t('Reel.sample')}</p>

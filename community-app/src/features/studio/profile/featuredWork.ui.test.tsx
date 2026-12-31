@@ -32,7 +32,8 @@ describe('Featured Work', () => {
     expect(titles(card)).toEqual(['Reel 1 (1:01)', 'Reel 2 (1:02)']);
     expect(card.queryByRole('button', { name: /previous|next/i })).not.toBeInTheDocument();
     expect(dots(card)).toHaveLength(0);
-    const [first] = card.getAllByRole('listitem');
+    const [first, second] = card.getAllByRole('listitem');
+    expect(second!.textContent!.match(/1:02/g)).toHaveLength(1); // a reel with no link: beside the title only
     const title = within(first!).getByRole('heading', { name: 'Reel 1 (1:01)' });
     const video = first!.querySelector('iframe, figure, a[href*="youtube"]')!;
     expect(video.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
