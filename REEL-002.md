@@ -97,3 +97,13 @@ write their own; make the title smaller and put the length next to it in parenth
   3. The member's own words stay in the form while they look at other menu lines, until they save or leave.
 - **Seen by everyone once released, with the switch on or off (layout, no switch):** in Featured Work the type label ("Demo reel", "Acting reel") moves to a line of its own under the title, gets smaller (14 px to 12 px), and shows in the reader's language instead of always in English; the title gets smaller and the length moves beside it in parentheses.
 - Order: the owner said to merge this after the review. The merge waits until the member banner (#216) is released from main, so that release doesn't carry this layout before the owner has said yes to it.
+
+## Merged, part 2
+
+- [2026-12-31T04:07:00-05:00 | Claude Duet | Anthropic cloud session | model not recorded | REEL-002 | Merged, not released] PR #220 merged at cfd29055 as e987fc26 (08:38 UTC; main was 94d7737a), on the owner's word "Merge after the review", after the separate review passed that exact commit. No release, no switch change, no database step. `video_types` stays off.
+- Merged main, menu and member banner (#216) together: full GitHub run 52932911490 on e987fc26. Types passed; app tests 3,032 passed, 17 skipped, 0 failed; browser tests 271 passed, 5 failed. The 5 are the same as before on main (member-levels-editor at 390 px, pilot-hq To test on computer and phone, kindness-cards-split and kindness-code-v2 re-accept on phone). Because of them that run stopped before the build and the data service's own tests. The pull request's quick checks (run 52932861932), started as it merged, passed, build and data service bundle included. CodeQL's three analyses on e987fc26 passed.
+- Earlier, on cfd29055 (run 52928117562): the first try stopped at one sign-up test (`legal.ui.test.tsx`), which this change doesn't touch. It passed when the run was repeated, and on e987fc26.
+- Not run on part 2: the data service's full test list. Not checked: a real phone; es, fr and pt words by a native speaker.
+- **The next release of main carries this**, whatever that release is for: the smaller title, the length beside it in parentheses and the type label on its own smaller line have no switch. The owner has not yet said yes to that going live.
+- Still separate, each with its own yes: the release, and turning `video_types` on.
+- Second to merge fixes the overlap: #174 (reel pop-up) conflicts in `renderers.tsx` and `ProfileOverview.tsx`. Its tile should use `ReelWords` and no longer pass the length, or the length shows twice.
