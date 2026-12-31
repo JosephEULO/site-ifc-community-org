@@ -683,7 +683,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "reel_popup",
       "label": "Demo reels in a pop-up card",
-      "description": "Demo and acting reels on profiles, Featured Work and Actors & Crew cards open in a card over the page and play there; X, Escape or a click outside closes it. Works with YouTube, Vimeo and video files; any other link still opens on its own site in a new tab. So does every link in a casting application: a self-tape is never played on the page. Off: reels play in place on profiles, and links open a new tab, as now. Starts off.",
+      "description": "Demo and acting reels on profiles, Featured Work and Actors & Crew cards open in a card over the page and play there; X, Escape or a click outside closes it. On a profile, people can swipe in the card to the member’s other reels (or use its arrows). Works with YouTube, Vimeo and video files; any other link still opens on its own site in a new tab. So does every link in a casting application: a self-tape is never played on the page. Off: reels play in place on profiles, and links open a new tab, as now. Starts off.",
       "group": "you",
       "defaultOn": false,
       "optIn": true,

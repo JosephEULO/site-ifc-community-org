@@ -74,6 +74,9 @@
   "ReelPopup": {
     "close": "Close the reel",
     "play": "Play the reel: {{title}}",
-    "reelOf": "{{name}}’s reel"
+    "reelOf": "{{name}}’s reel",
+    "previous": "Previous video",
+    "next": "Next video",
+    "position": "{{n}} of {{total}}"
   }
 }

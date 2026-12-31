@@ -1,7 +1,8 @@
 /**
  * Demo reels in a pop-up card (REEL-001, reel_popup) in a real browser, on preview data. The card is measured at the
  * owner's device list (R-006): regular phones, the closed and open iPhone Duo and Galaxy Fold, tablets and a computer.
- * The video site is answered here, so no test ever reaches it. With SHOTS=<dir> it also saves reel-<size>.png.
+ * The video site is answered here, so no test ever reaches it. With SHOTS=<dir> it also saves reel-<size>.png
+ * and gallery-<size>.png.
  */
 import { expect, test, type Page } from '@playwright/test';
 
@@ -89,4 +90,110 @@ test('Escape and a click outside close the card, and the video stops with it', a
   await page.mouse.click(5, 5);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('iframe')).toHaveCount(0);
+});
+
+/** Maya's profile with this many reels, each its own YouTube id, seen in the Studio look. */
+async function openGallery(page: Page, count: number, rtl = false) {
+  await open(page, true);
+  await page.goto('/members/maya-okafor');
+  await page.evaluate(async (n) => {
+    const path = '/src/core/api/store.ts';
+    const { store } = await import(/* @vite-ignore */ path) as { store: { byId(id: string): { portfolio: object }; upsert(m: object): void } };
+    const maya = store.byId('m-maya');
+    store.upsert({ ...maya, portfolio: { ...maya.portfolio, 'demo-reel': Array.from({ length: n }, (_, i) => ({
+      id: `reel-${i + 1}`, values: { video: `https://youtu.be/abcDEF1234${i + 1}`, title: `Reel ${i + 1}`, length: '1:05' },
+    })) } });
+  }, count);
+  await page.reload();
+  if (rtl) await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+  return page.getByRole('region', { name: 'Featured Work' });
+}
+/** The card shows reel n of 5: its title, its player and no other, sitting exactly in the card. */
+async function showsReel(page: Page, n: number) {
+  const card = page.getByRole('dialog', { name: `Reel ${n}`, exact: true });
+  await expect(card).toBeVisible();
+  await expect(card.getByText(new RegExp(`^${n} of 5`))).toBeVisible();
+  await expect(card.locator('iframe')).toHaveCount(1);
+  await expect(card.locator('iframe')).toHaveAttribute('src', new RegExp(`abcDEF1234${n}.*autoplay=1`));
+  await expect.poll(async () => {
+    const [cardBox, player] = [(await card.boundingBox())!, (await card.locator('iframe').boundingBox())!];
+    return Math.abs(player.x - cardBox.x) < 3 && Math.abs(player.x + player.width - cardBox.x - cardBox.width) < 3;
+  }, { message: `reel ${n} is in place` }).toBe(true);
+  return card;
+}
+
+test('the card moves through all of the member’s reels and fits every screen', async ({ page }) => {
+  const work = await openGallery(page, 5);
+  for (const { name, width, height } of SIZES) {
+    await test.step(name, async () => {
+      await page.setViewportSize({ width, height });
+      await work.getByRole('button', { name: 'Play the reel: Reel 2' }).click();
+      let card = await showsReel(page, 2);
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/gallery-${name}-${test.info().project.name}.png` });
+      const box = (await card.boundingBox())!;
+      expect(box.x, name).toBeGreaterThanOrEqual(0);
+      expect(box.y, name).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, name).toBeLessThanOrEqual(width);
+      expect(box.y + box.height, name).toBeLessThanOrEqual(height);
+      for (const label of ['Previous video', 'Next video', 'Close the reel']) {
+        const button = (await card.getByRole('button', { name: label }).boundingBox())!;
+        expect(Math.min(button.width, button.height), `${label}, ${name}`).toBeGreaterThanOrEqual(44);
+        expect(button.x + button.width, `${label}, ${name}`).toBeLessThanOrEqual(box.x + box.width);
+        expect(button.y + button.height, `${label}, ${name}`).toBeLessThanOrEqual(box.y + box.height);
+      }
+      await card.getByRole('button', { name: 'Next video' }).click();
+      await showsReel(page, 3);
+      await page.keyboard.press('ArrowLeft');
+      card = await showsReel(page, 2);
+      await card.getByRole('button', { name: 'Close the reel' }).click();
+      await expect(page.locator('[role=dialog] iframe')).toHaveCount(0);
+      await expect(work.getByRole('button', { name: 'Play the reel: Reel 2' })).toBeFocused();
+    });
+  }
+});
+
+test('a swipe that starts on the player itself, which is another site’s page, moves to the next reel and stops the last one', async ({ page, isMobile }) => {
+  const work = await openGallery(page, 5);
+  await work.getByRole('button', { name: 'Play the reel: Reel 1' }).click();
+  let card = await showsReel(page, 1);
+  const browser = await page.context().newCDPSession(page);
+  // To the next reel (1), and back (-1): a finger on a phone, a sideways wheel or trackpad on a computer.
+  const swipe = async (way: 1 | -1) => {
+    const player = (await card.locator('iframe').boundingBox())!;
+    const [x, y] = [player.x + player.width * (way > 0 ? 0.85 : 0.15), player.y + player.height / 2];
+    if (isMobile) await browser.send('Input.synthesizeScrollGesture', { x, y, xDistance: -way * player.width * 0.65, yDistance: 0, speed: 1200, gestureSourceType: 'touch' });
+    else { await page.mouse.move(x, y); await page.mouse.wheel(way * player.width * 0.8, 0); }
+  };
+  await swipe(1);
+  card = await showsReel(page, 2);
+  await swipe(1);
+  card = await showsReel(page, 3);
+  await swipe(-1);
+  await showsReel(page, 2);
+});
+
+test('a phone turned or unfolded with the card open stays on the same reel', async ({ page }) => {
+  const work = await openGallery(page, 5);
+  await page.setViewportSize({ width: 416, height: 657 });
+  await work.getByRole('button', { name: 'Play the reel: Reel 2' }).click();
+  await showsReel(page, 2);
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await showsReel(page, 4);
+  await page.setViewportSize({ width: 816, height: 616 });
+  await showsReel(page, 4);
+  await page.setViewportSize({ width: 657, height: 416 });
+  await showsReel(page, 4);
+});
+
+test('in a language read right to left, the left arrow goes on', async ({ page }) => {
+  const work = await openGallery(page, 5, true);
+  await work.getByRole('button', { name: 'Play the reel: Reel 1' }).click();
+  await showsReel(page, 1);
+  await page.keyboard.press('ArrowLeft');
+  await showsReel(page, 2);
+  await page.getByRole('button', { name: 'Next video' }).click();
+  await showsReel(page, 3);
+  await page.keyboard.press('ArrowRight');
+  await showsReel(page, 2);
 });

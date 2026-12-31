@@ -1,6 +1,6 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminStore } from '@/core/api/adminStore';
 import { buildModuleCatalog } from '@/core/modules/catalog';
 import { portfolioSections } from '@/core/taxonomy';
@@ -134,5 +134,93 @@ describe('demo reels in a pop-up card (Joey, 2026-11-26)', () => {
   it('is listed in both Super Admin areas: off to start, a feature of profiles, in the You group', () => {
     const entry = buildModuleCatalog().modules.find((m) => m.id === 'reel_popup');
     expect(entry).toMatchObject({ defaultOn: false, optIn: true, level: 'feature', parent: 'core_profiles', group: 'you', code: 'F-REEL-POPUP' });
+  });
+});
+
+describe('swiping to the other reels in the card (Joseph, 2026-12-31)', () => {
+  const four = [
+    ...entries,
+    { id: 'r3', values: { video: 'https://example.com/my-reel', title: 'Elsewhere' } } as PortfolioEntry,
+    { id: 'r4', values: { video: 'https://cdn.example.com/reel.mp4' } } as PortfolioEntry,
+  ];
+  const scrollBy = vi.fn();
+  const row = (card: HTMLElement) => card.querySelector<HTMLElement>('.snap-x')!;
+  const players = (card: HTMLElement) => card.querySelectorAll('iframe, video');
+  async function openAt(name: string, list = four) {
+    render(<Reel section={demoReel} entries={list} />);
+    await userEvent.click(screen.getByRole('button', { name: `Play the reel: ${name}` }));
+    return screen.findByRole('dialog');
+  }
+
+  beforeEach(() => {
+    adminStore.setModule('reel_popup', true);
+    Element.prototype.scrollBy = scrollBy; // jsdom has none
+  });
+  afterEach(() => {
+    adminStore.setModule('reel_popup', false);
+    scrollBy.mockReset();
+    vi.restoreAllMocks();
+  });
+
+  it('opens on the reel they pressed and counts every reel the card can play', async () => {
+    const card = await openAt('Color reel');
+    expect(card).toHaveAccessibleName('Color reel');
+    expect(within(card).getByText(/^2 of 3/)).toBeInTheDocument(); // the example.com link can't play, so it isn't a stop
+    expect(players(card)).toHaveLength(1);
+    expect(within(card).getByTitle('Vimeo video player')).toBeInTheDocument();
+  });
+
+  it('Next and Previous move through them, and the reel being left is taken off the page, so it stops', async () => {
+    const card = await openAt('Director reel');
+    const next = within(card).getByRole('button', { name: 'Next video' });
+    const previous = within(card).getByRole('button', { name: 'Previous video' });
+    expect(previous).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(next);
+    expect(card).toHaveAccessibleName('Color reel');
+    expect(scrollBy).toHaveBeenCalledTimes(1);
+    expect(players(card)).toHaveLength(1);
+    expect(within(card).queryByTitle('YouTube video player')).not.toBeInTheDocument();
+    expect(within(card).getByRole('link', { name: /Watch on Vimeo/ })).toHaveAttribute('href', 'https://vimeo.com/76979871');
+    await userEvent.click(next);
+    expect(card).toHaveAccessibleName('Reel'); // a reel with no title
+    expect(card.querySelector('video')).toHaveAttribute('src', 'https://cdn.example.com/reel.mp4');
+    // At the end Next stays where it is, keeps the keyboard's place, and does nothing.
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    expect(next).toHaveFocus();
+    await userEvent.click(next);
+    expect(within(card).getByText(/^3 of 3/)).toBeInTheDocument();
+    await userEvent.click(previous);
+    expect(card).toHaveAccessibleName('Color reel');
+  });
+
+  it('the arrow keys move too, except inside a video file, where they move through the video', async () => {
+    const card = await openAt('Director reel');
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(card).toHaveAccessibleName('Director reel');
+    await userEvent.keyboard('{ArrowRight}');
+    expect(card).toHaveAccessibleName('Color reel');
+    await userEvent.keyboard('{ArrowRight}');
+    fireEvent.keyDown(card.querySelector('video')!, { key: 'ArrowLeft' });
+    expect(within(card).getByText(/^3 of 3/)).toBeInTheDocument();
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(card).toHaveAccessibleName('Color reel');
+  });
+
+  it('a finished swipe plays the reel that came into view', async () => {
+    const card = await openAt('Director reel');
+    const slides = Array.from(row(card).children);
+    slides.forEach((slide, n) => vi.spyOn(slide, 'getBoundingClientRect').mockReturnValue({ left: (n - 2) * 300 } as DOMRect));
+    fireEvent.scroll(row(card));
+    expect(card).toHaveAccessibleName('Director reel'); // still moving
+    await waitFor(() => expect(within(card).getByText(/^3 of 3/)).toBeInTheDocument());
+    expect(players(card)).toHaveLength(1);
+  });
+
+  it('with one reel there is nothing to move to', async () => {
+    const card = await openAt('Director reel', entries.slice(0, 1));
+    expect(within(card).queryByRole('button', { name: /video$/ })).not.toBeInTheDocument();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(card).toHaveAccessibleName('Director reel');
+    expect(scrollBy).not.toHaveBeenCalled();
   });
 });

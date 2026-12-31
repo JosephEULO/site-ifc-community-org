@@ -601,7 +601,7 @@
     },
     "reel_popup": {
       "label": "Reels num cartão pop-up",
-      "description": "Os reels de demonstração e de atuação nos perfis, Trabalhos em destaque e nos cartões de Atores e equipe abrem num cartão sobre a página e tocam ali; o X, Esc ou um clique fora fecham-no. Funciona com YouTube, Vimeo e arquivos de vídeo; qualquer outro link continua abrindo no próprio site, numa nova aba, assim como todos os links das candidaturas a castings: um self-tape nunca toca na página. Desligado: os reels tocam nos perfis e os links abrem numa nova aba, como agora. Começa desligado."
+      "description": "Os reels de demonstração e de atuação nos perfis, Trabalhos em destaque e nos cartões de Atores e equipe abrem num cartão sobre a página e tocam ali; o X, Esc ou um clique fora fecham-no. Num perfil, dá para deslizar no cartão para os outros reels do membro (ou usar as setas). Funciona com YouTube, Vimeo e arquivos de vídeo; qualquer outro link continua abrindo no próprio site, numa nova aba, assim como todos os links das candidaturas a castings: um self-tape nunca toca na página. Desligado: os reels tocam nos perfis e os links abrem numa nova aba, como agora. Começa desligado."
     },
     "email_template_v2": {
       "label": "Layout de e-mail com a marca",

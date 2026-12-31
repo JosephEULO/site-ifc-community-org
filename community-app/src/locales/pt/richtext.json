@@ -74,6 +74,9 @@
   "ReelPopup": {
     "close": "Fechar o reel",
     "play": "Reproduzir o reel: {{title}}",
-    "reelOf": "Reel de {{name}}"
+    "reelOf": "Reel de {{name}}",
+    "previous": "Vídeo anterior",
+    "next": "Próximo vídeo",
+    "position": "{{n}} de {{total}}"
   }
 }

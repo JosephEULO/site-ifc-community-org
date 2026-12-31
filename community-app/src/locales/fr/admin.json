@@ -601,7 +601,7 @@
     },
     "reel_popup": {
       "label": "Bandes démo dans une fenêtre",
-      "description": "Les bandes démo et bandes de jeu des profils, de Travaux à la une et des fiches Comédiens et équipe s’ouvrent dans une fenêtre au-dessus de la page et s’y lisent ; le X, Échap ou un clic à côté la ferment. Fonctionne avec YouTube, Vimeo et les fichiers vidéo ; tout autre lien s’ouvre toujours sur son site, dans un nouvel onglet, tout comme les liens des candidatures aux castings : une self-tape n’est jamais lue dans la page. Désactivé : les bandes démo se lisent dans les profils et les liens s’ouvrent dans un nouvel onglet, comme aujourd’hui. Désactivé au départ."
+      "description": "Les bandes démo et bandes de jeu des profils, de Travaux à la une et des fiches Comédiens et équipe s’ouvrent dans une fenêtre au-dessus de la page et s’y lisent ; le X, Échap ou un clic à côté la ferment. Sur un profil, on peut balayer dans la fenêtre pour voir les autres bandes démo du membre (ou utiliser ses flèches). Fonctionne avec YouTube, Vimeo et les fichiers vidéo ; tout autre lien s’ouvre toujours sur son site, dans un nouvel onglet, tout comme les liens des candidatures aux castings : une self-tape n’est jamais lue dans la page. Désactivé : les bandes démo se lisent dans les profils et les liens s’ouvrent dans un nouvel onglet, comme aujourd’hui. Désactivé au départ."
     },
     "email_template_v2": {
       "label": "Mise en page des e-mails à la marque",

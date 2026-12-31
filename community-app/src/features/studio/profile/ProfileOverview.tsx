@@ -5,13 +5,13 @@
  * cards (Joey, Nov 16: "Yes, draggable"): drag by the handle, or Up, Down and the column button; everyone sees that order.
  */
 import clsx from 'clsx';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { embedFromUrl } from '@/core/richtext';
 import { linkLabel, type ProfileLink } from '@/core/profile/links';
 import type { Member } from '@/core/types';
 import { Icon, Still } from '@/design-system';
-import { MediaEmbed, ReelPopupTile, reelPlayable, useReelPopupOn } from '@/features/richtext';
+import { MediaEmbed, ReelGallery, ReelPopupTile, reelPlayable, useReelPopupOn } from '@/features/richtext';
 import { iconKindFor, SocialIcon } from '@/features/profiles/SocialIcon';
 import { PhotoImg, photoOr, Pill, StudioCard, toneFor, useStudioPhoto } from '../kit';
 import { poolPhoto } from '../photos';
@@ -45,13 +45,14 @@ function TabJump({ label, onClick }: { label: string; onClick: () => void }) {
 
 /**
  * One reel: a real player when the link is YouTube, Vimeo or a video file, otherwise its still (as the classic page does).
- * With the reel_popup switch on (Joey, 2026-11-26), a playable reel is a picture that opens in a pop-up card.
+ * With the reel_popup switch on (Joey, 2026-11-26), a playable reel is a picture that opens in a pop-up card, which
+ * swipes to the member's other reels (the ReelGallery around Featured Work, below).
  */
 function ReelPlayer({ item }: { item: ReelItem }) {
   const video = item.entry.values.video?.trim();
   const embed = video ? embedFromUrl(video) : null;
   const playable = useReelPopupOn() ? reelPlayable(video) : null;
-  if (playable) return <ReelPopupTile key={item.entry.id} info={playable} title={item.entry.values.title || tr('studioProfile:Overview.reel')} length={item.entry.values.length} still={item.entry.still} className="rounded-lg" />;
+  if (playable) return <ReelPopupTile key={item.entry.id} id={item.entry.id} info={playable} title={item.entry.values.title || tr('studioProfile:Overview.reel')} still={item.entry.still} className="rounded-lg" />;
   if (video && embed?.player === 'iframe') return <MediaEmbed url={video} className="my-0 rounded-lg" />;
   if (video && (video.startsWith('blob:') || embed?.player === 'video')) {
     return <video src={video} controls preload="metadata" className="block aspect-video w-full rounded-lg border border-line bg-black" aria-label={item.entry.values.title || tr('studioProfile:Overview.reel')} />;
@@ -253,6 +254,7 @@ export function ProfileOverview({ member, isOwner, editTo, projects, onTab, canA
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const order = draft ?? saved;
+  const reels = useMemo(() => reelsOf(member).map((r) => r.entry), [member]);
   const cards: Record<CardId, React.ReactNode> = {
     about: (
       <StudioCard aria-labelledby="about" className="flex flex-col gap-3 p-5">
@@ -262,7 +264,7 @@ export function ProfileOverview({ member, isOwner, editTo, projects, onTab, canA
           : <p className="text-sm text-text/85">{isOwner ? <>{t('Overview.bioPrompt')} <Link to="/me/edit" className="text-tungsten hover:underline">{t('Overview.addBio')}</Link></> : t('Overview.noBio')}</p>}
       </StudioCard>
     ),
-    work: <FeaturedWork member={member} isOwner={isOwner} onAll={() => onTab('work')} />,
+    work: <ReelGallery entries={reels} untitled={t('Overview.reel')}><FeaturedWork member={member} isOwner={isOwner} onAll={() => onTab('work')} /></ReelGallery>,
     projects: <RecentProjects projects={projects} onAll={() => onTab('projects')} />,
     glance: <Glance member={member} />,
     roles: <RolesSkillsCard member={member} editTo={editTo} />,
