@@ -103,7 +103,6 @@ function ReelCard({ reels, start }: { reels: readonly CardReel[]; start: number 
   const showing = useRef(start); // the same number, for the listeners below
   const row = useRef<HTMLDivElement>(null);
   const at = Math.min(index, reels.length - 1);
-  const { info, title } = reels[at];
   const many = reels.length > 1;
 
   const show = (n: number) => { showing.current = n; setIndex(n); };
@@ -149,6 +148,9 @@ function ReelCard({ reels, start }: { reels: readonly CardReel[]; start: number 
     go(at + (e.key === forward ? 1 : -1));
   };
 
+  const shown = reels[at];
+  if (!shown) return null;
+  const { info, title } = shown;
   return (
     <Dialog.Content
       aria-describedby={undefined}
