@@ -70,7 +70,6 @@ function ReelDialog({ reels, start = 0, children }: { reels: readonly CardReel[]
     <Dialog.Root>
       <Dialog.Trigger asChild>{children}</Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay data-testid="reel-popup-overlay" className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm" />
         <ReelCard reels={reels} start={start} />
       </Dialog.Portal>
     </Dialog.Root>
@@ -85,15 +84,21 @@ function distance(row: HTMLElement, n: number): number {
   return slide ? slide.getBoundingClientRect().left - row.getBoundingClientRect().left : 0;
 }
 
-/** How long a row that can't say "scrolling ended" has to be still before we count the swipe as finished. */
-const SETTLE_MS = 150;
+/** The arrow key that goes on to the next reel: right, or left in a language read right to left. */
+const forward = (el: Element) => (getComputedStyle(el).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight');
+
+/** How long the row has to be still before we count the move as finished. */
+const SETTLE_MS = 120;
+/** How far a finger goes on the card's own title or buttons, or on the dark page around it, to count as a swipe. */
+const SWIPE_PX = 40;
 
 /**
  * The card: the reel's title, the player (starting at once, since they just asked for it), a link to its site and, with
  * more than one reel, the way to the others: a swipe, Previous and Next, or the arrow keys.
  *
  * The swipe is the browser's own sideways scroll, stopping at each reel, not a touch handler: a YouTube or Vimeo player is
- * another site's page, so this page never hears a finger on it, but the browser still scrolls the row under that finger.
+ * another site's page, so this page never hears a finger on it, but the browser can still scroll the row under it. A
+ * swipe on the title, the buttons or the dark page around the card does the same.
  * Only the reel on show has a player. The others are pictures, so moving on takes the last player off the page, which
  * stops it, sound and all.
  */
@@ -118,41 +123,73 @@ function ReelCard({ reels, start }: { reels: readonly CardReel[]; start: number 
     return () => observer.disconnect();
   }, []);
 
-  // When a swipe comes to rest, the reel in view is the one that plays.
+  // When the row comes to rest, the reel in view is the one that plays. After a button or a key it is the reel they asked
+  // for (goal), whatever else moved the row meanwhile; after a swipe it is the nearest one.
   const count = reels.length;
+  const goal = useRef<number | null>(null);
+  const rest = useRef(() => {});
   useEffect(() => {
     const el = row.current;
     if (!el || count < 2) return;
-    let still: ReturnType<typeof setTimeout> | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const settled = () => {
       const away = Array.from(el.children, (_, n) => Math.abs(distance(el, n)));
-      show(away.indexOf(Math.min(...away)));
+      const n = goal.current ?? away.indexOf(Math.min(...away));
+      goal.current = null;
+      if ((away[n] ?? 0) > 1) el.scrollLeft += distance(el, n);
+      show(n);
     };
-    const moving = () => { clearTimeout(still); still = setTimeout(settled, SETTLE_MS); };
-    const [event, onEvent] = 'onscrollend' in window ? ['scrollend', settled] as const : ['scroll', moving] as const;
-    el.addEventListener(event, onEvent);
-    return () => { clearTimeout(still); el.removeEventListener(event, onEvent); };
+    rest.current = () => { clearTimeout(timer); timer = setTimeout(settled, SETTLE_MS); };
+    // Where the browser says when scrolling ends, a finger that holds still halfway is not the end of a swipe.
+    const saysEnd = 'onscrollend' in window;
+    const onScroll = () => { if (saysEnd && goal.current === null) clearTimeout(timer); else rest.current(); };
+    const onEnd = () => rest.current();
+    el.addEventListener('scroll', onScroll);
+    el.addEventListener('scrollend', onEnd);
+    return () => { clearTimeout(timer); el.removeEventListener('scroll', onScroll); el.removeEventListener('scrollend', onEnd); };
   }, [count]);
 
   const go = (n: number) => {
-    if (n < 0 || n >= count) return;
+    const el = row.current;
+    if (n < 0 || n >= count || !el) return;
+    goal.current = n;
     show(n);
     const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (row.current) row.current.scrollBy({ left: distance(row.current, n), behavior: calm ? 'instant' : 'smooth' });
+    el.scrollTo({ left: el.scrollLeft + distance(el, n), behavior: calm ? 'instant' : 'smooth' });
+    rest.current();
   };
   const onKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
     if (!many || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (e.target instanceof HTMLVideoElement) return; // there the arrows move through the video
     e.preventDefault();
-    const forward = getComputedStyle(e.currentTarget).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
-    go(at + (e.key === forward ? 1 : -1));
+    go(at + (e.key === forward(e.currentTarget) ? 1 : -1));
+  };
+  // The row scrolls by itself. This is the same swipe on the parts of the card, and of the dark page, that don't scroll.
+  const finger = useRef<{ x: number; y: number } | null>(null);
+  const swipe = {
+    onTouchStart: (e: React.TouchEvent<HTMLElement>) => {
+      const [touch] = Array.from(e.touches);
+      finger.current = many && touch && e.touches.length === 1 && !row.current?.contains(e.target as Node) ? { x: touch.clientX, y: touch.clientY } : null;
+    },
+    onTouchEnd: (e: React.TouchEvent<HTMLElement>) => {
+      const from = finger.current;
+      const [touch] = Array.from(e.changedTouches);
+      finger.current = null;
+      if (!from || !touch) return;
+      const x = touch.clientX - from.x;
+      if (Math.abs(x) < SWIPE_PX || Math.abs(x) < 2 * Math.abs(touch.clientY - from.y)) return;
+      go(at + ((x < 0) === (forward(e.currentTarget) === 'ArrowRight') ? 1 : -1));
+    },
+    onTouchCancel: () => { finger.current = null; },
   };
 
   const shown = reels[at];
   if (!shown) return null;
   const { info, title } = shown;
-  return (
+  return (<>
+    <Dialog.Overlay {...swipe} data-testid="reel-popup-overlay" className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm" />
     <Dialog.Content
+      {...swipe}
       aria-describedby={undefined}
       onKeyDown={onKeyDown}
       className="fixed left-1/2 top-1/2 z-50 flex w-[min(94vw,1100px,calc((100dvh_-_9rem)*16/9))] min-w-[min(94vw,280px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border border-line bg-surface text-text shadow-2xl"
@@ -194,7 +231,7 @@ function ReelCard({ reels, start }: { reels: readonly CardReel[]; start: number 
         </div>
       )}
     </Dialog.Content>
-  );
+  </>);
 }
 
 /** A reel's picture with a play sign: YouTube's own still, else the entry's still or a dark gradient. */

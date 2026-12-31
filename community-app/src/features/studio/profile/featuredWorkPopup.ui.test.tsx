@@ -13,7 +13,7 @@ import { useLayoutStore } from '@/core/layout';
 beforeEach(() => {
   useLayoutStore.setState({ choice: 'studio', openGroups: {} });
   adminStore.setModule('reel_popup', true);
-  Element.prototype.scrollBy ??= () => {}; // jsdom has none
+  Element.prototype.scrollTo ??= () => {}; // jsdom has none
 });
 afterEach(() => { adminStore.setModule('reel_popup', false); store.reset(); });
 

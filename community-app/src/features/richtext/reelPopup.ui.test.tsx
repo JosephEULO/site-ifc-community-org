@@ -143,7 +143,7 @@ describe('swiping to the other reels in the card (Joseph, 2026-12-31)', () => {
     { id: 'r3', values: { video: 'https://example.com/my-reel', title: 'Elsewhere' } } as PortfolioEntry,
     { id: 'r4', values: { video: 'https://cdn.example.com/reel.mp4' } } as PortfolioEntry,
   ];
-  const scrollBy = vi.fn();
+  const scrollTo = vi.fn();
   const row = (card: HTMLElement) => card.querySelector<HTMLElement>('.snap-x')!;
   const players = (card: HTMLElement) => card.querySelectorAll('iframe, video');
   async function openAt(name: string, list = four) {
@@ -154,11 +154,11 @@ describe('swiping to the other reels in the card (Joseph, 2026-12-31)', () => {
 
   beforeEach(() => {
     adminStore.setModule('reel_popup', true);
-    Element.prototype.scrollBy = scrollBy; // jsdom has none
+    Element.prototype.scrollTo = scrollTo; // jsdom has none
   });
   afterEach(() => {
     adminStore.setModule('reel_popup', false);
-    scrollBy.mockReset();
+    scrollTo.mockReset();
     vi.restoreAllMocks();
   });
 
@@ -177,7 +177,7 @@ describe('swiping to the other reels in the card (Joseph, 2026-12-31)', () => {
     expect(previous).toHaveAttribute('aria-disabled', 'true');
     await userEvent.click(next);
     expect(card).toHaveAccessibleName('Color reel');
-    expect(scrollBy).toHaveBeenCalledTimes(1);
+    expect(scrollTo).toHaveBeenCalledTimes(1);
     expect(players(card)).toHaveLength(1);
     expect(within(card).queryByTitle('YouTube video player')).not.toBeInTheDocument();
     expect(within(card).getByRole('link', { name: /Watch on Vimeo/ })).toHaveAttribute('href', 'https://vimeo.com/76979871');
@@ -230,11 +230,30 @@ describe('swiping to the other reels in the card (Joseph, 2026-12-31)', () => {
     } finally { restore(); }
   });
 
+  it('a swipe on the title or on the dark page around the card moves too; a short or a downward one doesn’t', async () => {
+    const card = await openAt('Director reel');
+    const swipe = (on: HTMLElement, x: number, y = 0) => {
+      fireEvent.touchStart(on, { touches: [{ clientX: 200, clientY: 300 }] });
+      fireEvent.touchEnd(on, { changedTouches: [{ clientX: 200 + x, clientY: 300 + y }] });
+    };
+    const title = () => within(card).getByRole('heading');
+    swipe(title(), -20);
+    swipe(title(), -60, 90);
+    swipe(title(), 80); // back, from the first one
+    expect(card).toHaveAccessibleName('Director reel');
+    swipe(title(), -80);
+    expect(card).toHaveAccessibleName('Color reel');
+    swipe(screen.getByTestId('reel-popup-overlay'), -80);
+    expect(within(card).getByText(/^3 of 3/)).toBeInTheDocument();
+    swipe(screen.getByTestId('reel-popup-overlay'), 80);
+    expect(card).toHaveAccessibleName('Color reel');
+  });
+
   it('with one reel there is nothing to move to', async () => {
     const card = await openAt('Director reel', entries.slice(0, 1));
     expect(within(card).queryByRole('button', { name: /video$/ })).not.toBeInTheDocument();
     await userEvent.keyboard('{ArrowRight}');
     expect(card).toHaveAccessibleName('Director reel');
-    expect(scrollBy).not.toHaveBeenCalled();
+    expect(scrollTo).not.toHaveBeenCalled();
   });
 });

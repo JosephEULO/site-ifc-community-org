@@ -108,6 +108,15 @@ async function openGallery(page: Page, count: number, rtl = false) {
   if (rtl) await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
   return page.getByRole('region', { name: 'Featured Work' });
 }
+/** One finger, down at x, y, across by dx, and up, the way a hand does it: in steps, over about a quarter of a second. */
+async function touchSwipe(page: Page, x: number, y: number, dx: number) {
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', at?: number) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at === undefined ? [] : [{ x: at, y }] });
+  await touch('touchStart', x);
+  for (let step = 1; step <= 12; step += 1) { await touch('touchMove', x + (dx * step) / 12); await page.waitForTimeout(20); }
+  await touch('touchEnd');
+  await cdp.detach();
+}
 /** The card shows reel n of 5: its title, its player and no other, sitting exactly in the card. */
 async function showsReel(page: Page, n: number) {
   const card = page.getByRole('dialog', { name: `Reel ${n}`, exact: true });
@@ -156,12 +165,11 @@ test('a swipe that starts on the player itself, which is another site’s page, 
   const work = await openGallery(page, 5);
   await work.getByRole('button', { name: 'Play the reel: Reel 1' }).click();
   let card = await showsReel(page, 1);
-  const browser = await page.context().newCDPSession(page);
   // To the next reel (1), and back (-1): a finger on a phone, a sideways wheel or trackpad on a computer.
   const swipe = async (way: 1 | -1) => {
     const player = (await card.locator('iframe').boundingBox())!;
     const [x, y] = [player.x + player.width * (way > 0 ? 0.85 : 0.15), player.y + player.height / 2];
-    if (isMobile) await browser.send('Input.synthesizeScrollGesture', { x, y, xDistance: -way * player.width * 0.65, yDistance: 0, speed: 1200, gestureSourceType: 'touch' });
+    if (isMobile) await touchSwipe(page, x, y, -way * player.width * 0.7);
     else { await page.mouse.move(x, y); await page.mouse.wheel(way * player.width * 0.8, 0); }
   };
   await swipe(1);
@@ -169,6 +177,19 @@ test('a swipe that starts on the player itself, which is another site’s page, 
   await swipe(1);
   card = await showsReel(page, 3);
   await swipe(-1);
+  await showsReel(page, 2);
+});
+
+test('a swipe on the title, and on the page around the card, moves too', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only');
+  const work = await openGallery(page, 5);
+  await work.getByRole('button', { name: 'Play the reel: Reel 1' }).click();
+  const box = (await (await showsReel(page, 1)).boundingBox())!;
+  await touchSwipe(page, box.x + box.width * 0.7, box.y + 30, -160);
+  await showsReel(page, 2);
+  await touchSwipe(page, 300, box.y + box.height + 80, -160);
+  await showsReel(page, 3);
+  await touchSwipe(page, 80, box.y + box.height + 80, 160);
   await showsReel(page, 2);
 });
 
