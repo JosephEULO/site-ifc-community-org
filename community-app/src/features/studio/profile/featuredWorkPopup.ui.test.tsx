@@ -49,11 +49,14 @@ function twoSections() {
   useSession.setState({ accountId: 'applicant' });
 }
 
-it.each([['the Work tab', 'studio', '/members/maya-okafor?tab=work'], ['the classic profile', 'classic', '/members/maya-okafor']] as const)('on %s the card goes on into the member’s other reel sections, in the page’s order, and shows nothing the page doesn’t', async (_, choice, path) => {
+const openWorkTab = async () => userEvent.click(await screen.findByRole('tab', { name: 'Reels & Work' }, { timeout: 5000 }));
+
+it.each([['the Work tab', 'studio'], ['the classic profile', 'classic']] as const)('on %s the card goes on into the member’s other reel sections, in the page’s order, and shows nothing the page doesn’t', async (_, choice) => {
   useLayoutStore.setState({ choice, openGroups: {} });
   adminStore.setModule('video_types', true);
   twoSections();
-  open(path);
+  open('/members/maya-okafor');
+  if (choice === 'studio') await openWorkTab();
   await userEvent.click(await screen.findByRole('button', { name: 'Play the reel: Reel 2' }, { timeout: 5000 }));
   const card = await screen.findByRole('dialog', { name: 'Reel 2 (1:05)' });
   expect(within(card).getByText(/^2 of 4/)).toBeInTheDocument();
@@ -68,7 +71,8 @@ it.each([['the Work tab', 'studio', '/members/maya-okafor?tab=work'], ['the clas
 
 it('with the types of video switched off, the card says the section, not the type the member picked', async () => {
   twoSections();
-  open('/members/maya-okafor?tab=work');
+  open('/members/maya-okafor');
+  await openWorkTab();
   await userEvent.click(await screen.findByRole('button', { name: 'Play the reel: Reel 3' }, { timeout: 5000 }));
   const card = await screen.findByRole('dialog', { name: 'Reel 3 (2:10)' });
   expect(within(card).queryByText('Trailer')).not.toBeInTheDocument();
