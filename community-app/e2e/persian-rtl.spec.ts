@@ -47,7 +47,7 @@ for (const [name, path, account] of SCREENS) {
     for (const size of sizes()) {
       await Promise.all([page.setViewportSize(size), other.setViewportSize(size)]);
       await Promise.all([settled(page), settled(other)]);
-      if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-${name}-${size.width}.png` });
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-${name}-${size.width}.jpg`, quality: 60 });
       const [mine, theirs] = [await sideways(page), await sideways(other)];
       expect.soft(mine, `${name} at ${size.width}: ${mine}px too wide, English ${theirs}px`).toBeLessThanOrEqual(Math.max(theirs, 0) + 1);
     }
@@ -75,7 +75,7 @@ test('the side menu opens from the left, stays inside the screen, and closes', a
     expect(box.x).toBeLessThanOrEqual(1);
     expect(box.width).toBeLessThanOrEqual(Math.min(300, size.width * 0.82) + 1);
     await expect(panel).toContainText(PERSIAN);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-menu-${size.width}.png` });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-menu-${size.width}.jpg`, quality: 60 });
     await page.keyboard.press('Escape');
     await expect(panel).toHaveCount(0);
   }

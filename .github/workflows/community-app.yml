@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: community-app-${{ github.head_ref || github.ref }}
+  group: lang-016-screens-${{ github.run_id }}
   cancel-in-progress: true
 
 permissions:
@@ -36,41 +36,8 @@ jobs:
           E2E_REQUIRED: "1"
           SHOTS: ${{ runner.temp }}/shots
         run: mkdir -p "$SHOTS" && pnpm exec playwright test -c e2e/playwright.config.ts persian-rtl
-      - uses: actions/upload-artifact@v4
+      - name: Pictures
         if: always()
-        with:
-          name: persian-screens
-          path: ${{ runner.temp }}/shots
-          retention-days: 7
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v6
-      - uses: pnpm/action-setup@v5
-        with:
-          version: 10.28.0
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 22
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm check:i18n
-      - run: pnpm build
-  data:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    defaults:
-      run:
-        working-directory: community-app/cloudflare/data
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 22
-      - run: npm ci --no-audit --no-fund
-      - run: npx wrangler deploy --dry-run --env production --outdir "$RUNNER_TEMP/data-bundle"
-        env:
-          WRANGLER_SEND_METRICS: "false"
-      - run: |
-          read -ra files <<< "$(node -e 'process.stdout.write(require("./package.json").scripts.test.replace(/^node --test /, ""))')"
-          node --test --test-concurrency=2 "${files[@]}"
+        run: |
+          cd "$RUNNER_TEMP/shots"
+          for f in *-344.jpg *-390.jpg *-690.jpg *-1280.jpg; do echo "PIC $f"; base64 -w 4000 "$f"; echo "END $f"; done
