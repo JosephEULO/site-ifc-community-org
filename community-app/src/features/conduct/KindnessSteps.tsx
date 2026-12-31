@@ -198,7 +198,7 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
       </ol>
       <span aria-hidden="true" className="text-center text-xs text-[var(--kc-muted)] sm:whitespace-nowrap sm:text-sm">
         <span className="whitespace-nowrap">{t('Steps.count', { step: step + 1, total: TOTAL })}</span>
-        {step < TOTAL - 1 && <>{' '}<span className="whitespace-nowrap max-[23.7rem]:whitespace-normal">· {t('Steps.readTime')}</span></>}
+        {step < TOTAL - 1 && <>{' '}<span className="whitespace-nowrap max-[23.7rem]:inline-block max-[23.7rem]:whitespace-normal">· {t('Steps.readTime')}</span></>}
       </span>
     </div>
   );
