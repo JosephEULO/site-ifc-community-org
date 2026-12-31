@@ -40,10 +40,10 @@ export function ProfilePhotos({ member, view, onSeeAll, className }: {
   return (
     <section aria-labelledby={headingId} data-profile-photos={view} className={clsx('studio-card flex flex-col gap-4 rounded-xl border border-line bg-surface p-4 sm:p-5', className)}>
       <div className="flex flex-wrap items-center justify-between gap-x-4 border-b border-line pb-3">
-        <h2 id={headingId} className="font-display text-[1.6rem] leading-tight">{t('section.title')}{photos.length > 0 && <span className="ms-2 align-middle font-sans text-sm text-muted">{photos.length}</span>}</h2>
+        <h2 id={headingId} className="font-display text-[1.6rem] leading-tight">{t('section.title')}{' '}{photos.length > 0 && <span className="ms-1 align-middle font-sans text-sm text-muted">{photos.length}</span>}</h2>
         <div className="flex items-center gap-4">
           {all && isOwner && photos.length > 1 && !arranging && <button type="button" className={action} onClick={() => setArranging(true)}>{t('section.arrange')}</button>}
-          {!all && photos.length > 0 && onSeeAll && <button type="button" className={action} onClick={onSeeAll}>{t('common:seeAll')}<span className="sr-only"> {t('section.title')}</span></button>}
+          {!all && photos.length > 0 && onSeeAll && <button type="button" className={action} onClick={onSeeAll} aria-label={`${t('common:seeAll')} ${t('section.title')}`}>{t('common:seeAll')}</button>}
         </div>
       </div>
 

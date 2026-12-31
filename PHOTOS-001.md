@@ -48,6 +48,8 @@ build first, and answered "Photos".
   - 21 rules were taken out one at a time (audience, blocks, hiding, reports, ownership, limits, file checks). The tests caught all 21.
   - Nothing was uploaded to the live storage, and no live database was read or changed.
 - Not checked: a real phone or foldable, a real upload to the storage, and the Spanish, French and Portuguese words by a native speaker.
+- [2026-12-31T03:46:00-05:00 | Claude Duet | PHOTOS-001 | builder's own checks] First full run on GitHub, 52932763983 at b2a54824: types pass; app tests 3,038 passed, 17 skipped, 4 failed, all four in this task's own new screen test. One was a real fault: while a member's own photos loaded, or when they couldn't be read, the section told them they had none. Now it waits for the answer (b3124626). Browser tests don't start when an app test fails, so none ran.
+- [2026-12-31T03:58:00-05:00 | Claude Duet | PHOTOS-001 | builder's own checks] Second full run, 52933867863 at b3124626 with main e987fc26 in: types pass; app tests 3,051 passed, 17 skipped, 2 failed, both on the name a screen reader gets for "See all", which could run into the next word. Named in full now. Browser tests again not started.
 
 ## HANDOFF supplement
 
