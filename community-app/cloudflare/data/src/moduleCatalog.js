@@ -597,6 +597,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "app_actors_studio",
+      "label": "Actors Studio app",
+      "description": "The Actors Studio (actorsstudio.theindiefilmcollective.org), an app for actors; Line Learner is its first tool. It’s separate from the Studio site and from the Actors’ Studio Room. On, members can sign in to it with their community account. Off: the data service refuses every call from it; nothing is deleted. Starts off.",
+      "group": "staff",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "app",
+      "code": "A-APP-ACTORS-STUDIO",
+      "parent": null,
+      "gate": null
+    },
+    {
       "id": "front_site",
       "label": "Front site panel",
       "description": "Admin, Front site: a switch for each section of the public front site (www.theindiefilmcollective.org), from Our purpose to Join. Turning this off only hides the panel; the front site keeps the last saved choices. Starts on.",
@@ -2203,6 +2215,18 @@ export const MODULE_CATALOG = Object.freeze({
       "code": "F-CHANGELOG-COMMENTS",
       "parent": "changelog",
       "gate": "changelog"
+    },
+    {
+      "id": "video_autofill",
+      "label": "Fill in video details",
+      "description": "When a member pastes a YouTube or Vimeo link in Edit profile, fills in the reel's title and length. They can change both, and nothing they typed is replaced. The data service asks YouTube or Vimeo for the public details of that link, with no key and at no cost, and keeps nothing. YouTube gives its length only once its player starts. Profile reels only, never auditions. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-VIDEO-AUTOFILL",
+      "parent": "core_profiles",
+      "gate": null
     }
   ]
 });

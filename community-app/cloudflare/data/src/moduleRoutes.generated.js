@@ -11,6 +11,7 @@ import { routes as routes6 } from '../../../modules/beta_page/worker/routes.js';
 import { routes as routes7 } from '../../../modules/beta_to_test/worker/routes.js';
 import { routes as routes8 } from '../../../modules/changelog/worker/routes.js';
 import { routes as routes9 } from '../../../modules/changelog_comments/worker/routes.js';
+import { routes as routes10 } from '../../../modules/video_autofill/worker/routes.js';
 
 export const KIT_ROUTES = Object.freeze([
   { module: "example_hello", sample: true, routes: routes0 },
@@ -23,4 +24,5 @@ export const KIT_ROUTES = Object.freeze([
   { module: "beta_to_test", sample: false, routes: routes7 },
   { module: "changelog", sample: false, routes: routes8 },
   { module: "changelog_comments", sample: false, routes: routes9 },
+  { module: "video_autofill", sample: false, routes: routes10 },
 ]);

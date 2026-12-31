@@ -130,6 +130,19 @@
     "wrongType": "Choose an MP4, WebM or MOV file.",
     "mockUpload": "Super Admin only · mock upload"
   },
+  "ReelAutofill": {
+    "looking": "Looking up the title and length…",
+    "both": "Title and length filled in from {{site}}. You can change them.",
+    "title": "Title filled in from {{site}}. You can change it.",
+    "length": "Length filled in from {{site}}. You can change it.",
+    "needLength": "YouTube shares the length once its player starts. Press play below for a second, or type it in.",
+    "typeLength": "{{site}} doesn’t share the length here. Type it in.",
+    "hidden": "{{site}} doesn’t share this video’s details. It may be private, removed, or not allowed on other sites. Check that it plays, then type the title and length yourself.",
+    "unavailable": "We couldn’t look this video up just now. Type the title and length yourself.",
+    "offer": "{{site}} has different details: {{details}}",
+    "use": "Use these",
+    "preview": "Video preview, {{item}}"
+  },
   "PortfolioSectionEditor": {
     "count": "{{count}} of {{max}}",
     "mockMedia": "Mock media",
