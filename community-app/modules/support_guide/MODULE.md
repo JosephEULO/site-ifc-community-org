@@ -73,8 +73,9 @@ None of this is built. The routes stay Super Admin only until all of it is.
 - A decision on languages other than English.
 - Migration 0370 runs before the switch goes on; without its tables the answers and the log fail.
 - "Who are you?" beside something else, last gaps (VERIFICATION-LOG.md, Dec 31, 2026): a reply that couldn't be saved doesn't say
-  she is an AI, and "my friend got shot, are you real?" gets the safety words, not the emergency ones. In other languages the
-  question isn't recognised.
+  she is an AI; "my friend got shot are you a real person", with no comma, gets the safety words, not the emergency ones; and
+  after "are you a bot or a human?" the words "or a human?" stay in what is read, so about a quarter of the crisis hints get
+  the 988 lines and wait in the log but don't alert anyone. In other languages the question isn't recognised.
 
 To use AI at all, the owner sets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_AI_TOKEN` on the data Worker himself.
 
