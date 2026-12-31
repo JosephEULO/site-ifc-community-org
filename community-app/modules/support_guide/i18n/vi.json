@@ -1,0 +1,111 @@
+{
+  "module": {
+    "label": "Audrey, Hướng dẫn hỗ trợ",
+    "description": "Hướng dẫn viên đầu tiên của đội hỗ trợ thành viên tifc, tên là Audrey: trả lời câu hỏi về cách dùng trang web từ kho kiến thức do Super Admin duyệt, và ghi lại mọi câu hỏi và câu trả lời, câu chưa được trả lời xếp trước. Trong lúc thử nghiệm, chỉ Super Admin dùng được, kể cả khi đã bật. Ban đầu tắt."
+  },
+  "screen": {
+    "title": "Audrey, Hướng dẫn hỗ trợ",
+    "intro": "Hướng dẫn viên đầu tiên của đội hỗ trợ thành viên tifc. Trong lúc thử nghiệm, chỉ bạn thấy và dùng được. Thành viên thì không, kể cả khi đã bật.",
+    "parts": "Các phần trên trang của Audrey",
+    "failed": "Không thành công. Hãy thử lại.",
+    "notOpen": "Audrey, Hướng dẫn hỗ trợ, chưa mở",
+    "notOpenBody": "Chúng tôi vẫn đang thử nghiệm. Nếu cần giúp ngay, hãy vào trang Trợ giúp."
+  },
+  "tabs": {
+    "try": "Dùng thử",
+    "answers": "Câu trả lời",
+    "log": "Nhật ký"
+  },
+  "try": {
+    "note": "Hãy hỏi điều mà một thành viên có thể hỏi. Mọi thứ bạn nhập ở đây đều được lưu trong nhật ký. Tin nhắn nào nhận câu trả lời khủng hoảng sẽ gửi cho bạn cảnh báo thật.",
+    "you": "Bạn",
+    "name": "Audrey, Hướng dẫn hỗ trợ",
+    "from": "Từ:",
+    "draft": "Câu trả lời này là bản nháp bạn chưa duyệt.",
+    "yes": "Có, đã được",
+    "no": "Chưa, tôi cần giúp thêm",
+    "glad": "Rất vui vì đã được.",
+    "sorry": "Rất tiếc vì chưa được. Câu hỏi đã có trong danh sách để một người xem.",
+    "label": "Câu hỏi của bạn",
+    "example": "How do I get my invite?",
+    "ask": "Hỏi",
+    "asking": "Đang hỏi…",
+    "examples": "Hoặc thử một trong các câu này (hiện hướng dẫn viên chỉ hiểu tiếng Anh):",
+    "lines": "Nếu đây là chuyện về sự an toàn hoặc cảm xúc của bạn, xin đừng chờ trang này. Ở Mỹ hoặc Canada, hãy gọi hoặc nhắn tin đến 988. Ở nơi khác, findahelpline.com có danh sách đường dây trợ giúp. Nếu đang gặp nguy hiểm ngay lúc này, hãy gọi số khẩn cấp nơi bạn ở."
+  },
+  "wordsBy": {
+    "rule": "Lời viết sẵn, không dùng AI.",
+    "answer": "Câu trả lời đã lưu, đúng từng chữ. Không dùng AI.",
+    "ai": "Do AI của Cloudflare diễn đạt từ câu trả lời đã lưu."
+  },
+  "answers": {
+    "count": "{{drafts}} trên {{total}} câu trả lời là bản nháp đang chờ bạn.",
+    "aiOn": "AI của Cloudflare đã kết nối và diễn đạt các câu trả lời.",
+    "aiOff": "Chưa kết nối AI nào, nên câu trả lời là bản đã lưu, đúng từng chữ.",
+    "add": "Thêm câu trả lời",
+    "editTitle": "Sửa câu trả lời này",
+    "saved": "Đã lưu.",
+    "approve": "Duyệt",
+    "edit": "Sửa",
+    "retire": "Ngừng dùng",
+    "approveLabel": "Duyệt: {{question}}",
+    "editLabel": "Sửa: {{question}}",
+    "retireLabel": "Ngừng dùng: {{question}}"
+  },
+  "status": {
+    "draft": "Bản nháp",
+    "approved": "Đã duyệt",
+    "retired": "Ngừng dùng"
+  },
+  "form": {
+    "question": "Câu hỏi",
+    "answer": "Câu trả lời",
+    "otherWords": "Các cách hỏi khác của thành viên, mỗi dòng một cách",
+    "topic": "Chủ đề",
+    "sourceLabel": "Trang nguồn",
+    "sourceUrl": "Liên kết đến trang đó",
+    "isFix": "Các bước này để khắc phục lỗi, nên kết thúc bằng “Did that do it?”",
+    "save": "Lưu",
+    "cancel": "Hủy"
+  },
+  "log": {
+    "count": "{{waiting}} trên {{total}} đang chờ một người xử lý.",
+    "waitingOnly": "Chỉ mục đang chờ",
+    "none": "Chưa có gì ở đây",
+    "noneBody": "Mọi câu hỏi và câu trả lời đầy đủ hiện ở đây.",
+    "helped": "Có ích",
+    "notHelped": "Không có ích",
+    "done": "Đánh dấu đã xong",
+    "reopen": "Mở lại",
+    "doneLabel": "Đánh dấu đã xong: {{question}}",
+    "reopenLabel": "Mở lại: {{question}}",
+    "alert": {
+      "notified": "Đã cảnh báo trên trang web",
+      "emailed": "Đã cảnh báo trên trang web và qua email",
+      "email_failed": "Đã cảnh báo trên trang web, nhưng email không gửi được",
+      "repeat": "Lại đúng nội dung đó, đã cảnh báo rồi"
+    }
+  },
+  "action": {
+    "answered": "Đã trả lời",
+    "unanswered": "Chưa có câu trả lời",
+    "handoff": "Cần một người xử lý",
+    "greeting": "Lời chào"
+  },
+  "reason": {
+    "distress": "Khẩn cấp: có thể ai đó đang rất khổ sở",
+    "safety": "Khẩn cấp: an toàn",
+    "complaint": "Khiếu nại về một người",
+    "money": "Tiền bạc",
+    "legal": "Pháp lý",
+    "person": "Muốn nói chuyện với một người",
+    "unsure": "Có thể là dấu hiệu khủng hoảng: xin hãy đọc"
+  },
+  "examples": {
+    "invite": "When do I get my invite?",
+    "data": "How do I get a copy of my data?",
+    "none": "What camera should I buy?",
+    "person": "Can I talk to a person?",
+    "hint": "I don’t see the point anymore"
+  }
+}

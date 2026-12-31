@@ -79,6 +79,19 @@ describe('the picker', () => {
     await waitFor(async () => expect((await getMyLanguage(viewer))?.autoTranslate).toBe(false));
   });
 
+  it('says what is still in English in the footer and on the Kindness Code card too, never in English itself', async () => {
+    expect((await setLanguageSettings(buildViewer('m-joseph'), ['en', 'es'], true)).ok).toBe(true);
+    useSession.setState({ accountId: 'visitor' });
+    const user = userEvent.setup();
+    wrap(<><LanguagePicker variant="compact" /><LanguagePicker variant="card" /></>);
+    const [footer] = await screen.findAllByRole('combobox', { name: /Language/ });
+    expect(screen.queryByText(/in English for now/)).toBeNull();
+    await user.selectOptions(footer!, 'es');
+    const lines = await screen.findAllByText(/están en inglés/);
+    expect(lines).toHaveLength(2);
+    screen.getAllByRole('combobox').forEach((box, i) => expect(box).toHaveAttribute('aria-describedby', lines[i]!.id));
+  });
+
   it('lists every language a Super Admin switched on, each in its own letters, and Arabic and Persian turn the page round', async () => {
     expect((await setLanguageSettings(buildViewer('m-joseph'), LANGUAGES.map((l) => l.code), true)).ok).toBe(true);
     useSession.setState({ accountId: 'visitor' });

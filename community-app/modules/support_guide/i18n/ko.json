@@ -1,0 +1,111 @@
+{
+  "module": {
+    "label": "Audrey, 지원 가이드",
+    "description": "tifc 멤버 지원팀의 첫 번째 가이드 Audrey예요. Super Admin이 승인한 자료로 사이트 이용에 관한 질문에 답하고, 모든 질문과 답변을 답하지 못한 것부터 기록해요. 테스트하는 동안에는 켜져 있어도 Super Admin만 쓸 수 있어요. 처음에는 꺼져 있어요."
+  },
+  "screen": {
+    "title": "Audrey, 지원 가이드",
+    "intro": "tifc 멤버 지원팀의 첫 번째 가이드예요. 테스트하는 동안에는 나만 보고 쓸 수 있어요. 스위치가 켜져 있어도 멤버는 쓸 수 없어요.",
+    "parts": "Audrey 페이지의 구성",
+    "failed": "잘되지 않았어요. 다시 시도해 주세요.",
+    "notOpen": "지원 가이드 Audrey는 아직 열리지 않았어요",
+    "notOpenBody": "아직 테스트 중이에요. 지금 도움이 필요하면 도움말 페이지로 가 주세요."
+  },
+  "tabs": {
+    "try": "써 보기",
+    "answers": "답변",
+    "log": "기록"
+  },
+  "try": {
+    "note": "멤버가 물어볼 만한 것을 물어보세요. 여기에 입력한 내용은 모두 기록에 저장돼요. 위기 답변이 나가는 메시지는 실제 알림을 나에게 보내요.",
+    "you": "나",
+    "name": "Audrey, 지원 가이드",
+    "from": "출처:",
+    "draft": "아직 승인하지 않은 초안 답변이에요.",
+    "yes": "네, 해결됐어요",
+    "no": "아니요, 도움이 더 필요해요",
+    "glad": "해결돼서 다행이에요.",
+    "sorry": "해결되지 않아 죄송해요. 사람이 확인할 목록에 올려 두었어요.",
+    "label": "질문",
+    "example": "How do I get my invite?",
+    "ask": "물어보기",
+    "asking": "물어보는 중…",
+    "examples": "또는 이 중 하나를 써 보세요(가이드는 아직 영어만 이해해요):",
+    "lines": "안전이나 지금 느끼는 감정에 관한 일이라면 이 페이지를 기다리지 마세요. 미국이나 캐나다에서는 988로 전화하거나 문자를 보내세요. 그 밖의 지역에서는 findahelpline.com에서 상담 전화를 찾을 수 있어요. 당장 위험하다면 해당 지역의 긴급 전화번호로 전화하세요."
+  },
+  "wordsBy": {
+    "rule": "정해진 문구예요. AI를 쓰지 않았어요.",
+    "answer": "저장된 답변 그대로예요. AI를 쓰지 않았어요.",
+    "ai": "저장된 답변을 바탕으로 Cloudflare의 AI가 썼어요."
+  },
+  "answers": {
+    "count": "답변 {{total}}개 중 {{drafts}}개가 확인을 기다리는 초안이에요.",
+    "aiOn": "Cloudflare의 AI가 연결되어 답변을 써요.",
+    "aiOff": "연결된 AI가 없어서 저장된 답변이 그대로 나가요.",
+    "add": "답변 추가",
+    "editTitle": "이 답변 바꾸기",
+    "saved": "저장했어요.",
+    "approve": "승인",
+    "edit": "바꾸기",
+    "retire": "사용 중지",
+    "approveLabel": "승인: {{question}}",
+    "editLabel": "바꾸기: {{question}}",
+    "retireLabel": "사용 중지: {{question}}"
+  },
+  "status": {
+    "draft": "초안",
+    "approved": "승인됨",
+    "retired": "사용 중지됨"
+  },
+  "form": {
+    "question": "질문",
+    "answer": "답변",
+    "otherWords": "멤버가 다르게 묻는 방식, 한 줄에 하나씩",
+    "topic": "주제",
+    "sourceLabel": "출처 페이지",
+    "sourceUrl": "그 페이지 링크",
+    "isFix": "문제를 해결하는 단계이니 “Did that do it?”으로 끝내기",
+    "save": "저장",
+    "cancel": "취소"
+  },
+  "log": {
+    "count": "{{total}}개 중 {{waiting}}개가 사람의 확인을 기다려요.",
+    "waitingOnly": "기다리는 것만",
+    "none": "아직 아무것도 없어요",
+    "noneBody": "모든 질문과 전체 답변이 여기에 표시돼요.",
+    "helped": "도움이 됐어요",
+    "notHelped": "도움이 안 됐어요",
+    "done": "완료로 표시",
+    "reopen": "다시 열기",
+    "doneLabel": "완료로 표시: {{question}}",
+    "reopenLabel": "다시 열기: {{question}}",
+    "alert": {
+      "notified": "사이트에서 알림을 보냈어요",
+      "emailed": "사이트와 이메일로 알림을 보냈어요",
+      "email_failed": "사이트에서 알림을 보냈지만 이메일은 보내지 못했어요",
+      "repeat": "같은 내용이라 이미 알림을 보냈어요"
+    }
+  },
+  "action": {
+    "answered": "답변함",
+    "unanswered": "아직 답변 없음",
+    "handoff": "사람에게 전달",
+    "greeting": "인사"
+  },
+  "reason": {
+    "distress": "긴급: 힘들어하는 사람이 있을 수 있어요",
+    "safety": "긴급: 안전",
+    "complaint": "사람에 대한 불만 신고",
+    "money": "돈",
+    "legal": "법률",
+    "person": "사람과 이야기하고 싶어 해요",
+    "unsure": "위기 신호일 수 있어요. 꼭 읽어 주세요"
+  },
+  "examples": {
+    "invite": "When do I get my invite?",
+    "data": "How do I get a copy of my data?",
+    "none": "What camera should I buy?",
+    "person": "Can I talk to a person?",
+    "hint": "I don’t see the point anymore"
+  }
+}

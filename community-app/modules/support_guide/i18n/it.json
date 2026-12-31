@@ -1,0 +1,111 @@
+{
+  "module": {
+    "label": "Audrey, guida all’assistenza",
+    "description": "Audrey, la prima guida del team di assistenza ai membri di tifc: risponde alle domande sull’uso del sito partendo da una raccolta di risposte approvate dal Super Admin e registra ogni domanda e risposta, prima quelle rimaste senza risposta. Durante la prova può usarla solo il Super Admin, anche se è attivata. All’inizio è disattivata."
+  },
+  "screen": {
+    "title": "Audrey, guida all’assistenza",
+    "intro": "La prima guida del team di assistenza ai membri di tifc. Durante la prova puoi vederla e usarla solo tu. I membri non possono, nemmeno se è attivata.",
+    "parts": "Parti della pagina di Audrey",
+    "failed": "Non ha funzionato. Riprova.",
+    "notOpen": "Audrey, la guida all’assistenza, non è ancora aperta",
+    "notOpenBody": "La stiamo ancora provando. Se ti serve aiuto adesso, vai alla pagina di aiuto."
+  },
+  "tabs": {
+    "try": "Prova",
+    "answers": "Risposte",
+    "log": "Registro"
+  },
+  "try": {
+    "note": "Chiedi quello che chiederebbe un membro. Tutto ciò che scrivi qui viene salvato nel registro. Un messaggio che riceve la risposta di crisi ti invia l’avviso vero.",
+    "you": "Tu",
+    "name": "Audrey, guida all’assistenza",
+    "from": "Da:",
+    "draft": "Questa risposta è una bozza che non hai ancora approvato.",
+    "yes": "Sì, ha funzionato",
+    "no": "No, mi serve altro aiuto",
+    "glad": "Siamo contenti che abbia funzionato.",
+    "sorry": "Ci dispiace che non abbia funzionato. È nell’elenco per una persona.",
+    "label": "La tua domanda",
+    "example": "How do I get my invite?",
+    "ask": "Chiedi",
+    "asking": "Invio della domanda…",
+    "examples": "Oppure prova una di queste (per ora la guida capisce l’inglese):",
+    "lines": "Se riguarda la tua sicurezza o come ti senti, non aspettare questa pagina. Negli Stati Uniti o in Canada, chiama il 988 o scrivi un SMS allo stesso numero. Ovunque ti trovi altrove, su findahelpline.com c’è un elenco di linee di aiuto. In caso di pericolo immediato, chiama il numero di emergenza locale."
+  },
+  "wordsBy": {
+    "rule": "Parole fisse, senza IA.",
+    "answer": "La risposta salvata, parola per parola. Senza IA.",
+    "ai": "Formulata dall’IA di Cloudflare a partire dalla risposta salvata."
+  },
+  "answers": {
+    "count": "Bozze in attesa di te: {{drafts}} su {{total}} risposte.",
+    "aiOn": "L’IA di Cloudflare è collegata e formula le risposte.",
+    "aiOff": "Nessuna IA è collegata, quindi le risposte sono quelle salvate, parola per parola.",
+    "add": "Aggiungi una risposta",
+    "editTitle": "Modifica questa risposta",
+    "saved": "Salvato.",
+    "approve": "Approva",
+    "edit": "Modifica",
+    "retire": "Ritira",
+    "approveLabel": "Approva: {{question}}",
+    "editLabel": "Modifica: {{question}}",
+    "retireLabel": "Ritira: {{question}}"
+  },
+  "status": {
+    "draft": "Bozza",
+    "approved": "Approvata",
+    "retired": "Ritirata"
+  },
+  "form": {
+    "question": "Domanda",
+    "answer": "Risposta",
+    "otherWords": "Altri modi in cui i membri lo chiedono, uno per riga",
+    "topic": "Argomento",
+    "sourceLabel": "Pagina da cui proviene",
+    "sourceUrl": "Link a quella pagina",
+    "isFix": "Questi passaggi risolvono un problema, quindi termina con “Did that do it?”",
+    "save": "Salva",
+    "cancel": "Annulla"
+  },
+  "log": {
+    "count": "In attesa di una persona: {{waiting}} su {{total}}.",
+    "waitingOnly": "Solo ciò che è in attesa",
+    "none": "Ancora niente qui",
+    "noneBody": "Ogni domanda e la sua risposta completa compaiono qui.",
+    "helped": "È stata utile",
+    "notHelped": "Non è stata utile",
+    "done": "Segna come fatto",
+    "reopen": "Riapri",
+    "doneLabel": "Segna come fatto: {{question}}",
+    "reopenLabel": "Riapri: {{question}}",
+    "alert": {
+      "notified": "Avviso inviato sul sito",
+      "emailed": "Avviso inviato sul sito e via email",
+      "email_failed": "Avviso inviato sul sito, ma l’email non è partita",
+      "repeat": "Di nuovo le stesse parole, avviso già inviato"
+    }
+  },
+  "action": {
+    "answered": "Con risposta",
+    "unanswered": "Ancora senza risposta",
+    "handoff": "Per una persona",
+    "greeting": "Saluto"
+  },
+  "reason": {
+    "distress": "Urgente: qualcuno potrebbe stare molto male",
+    "safety": "Urgente: sicurezza",
+    "complaint": "Un reclamo su una persona",
+    "money": "Denaro",
+    "legal": "Questioni legali",
+    "person": "Ha chiesto di parlare con una persona",
+    "unsure": "Potrebbe far pensare a una crisi: leggilo, per favore"
+  },
+  "examples": {
+    "invite": "When do I get my invite?",
+    "data": "How do I get a copy of my data?",
+    "none": "What camera should I buy?",
+    "person": "Can I talk to a person?",
+    "hint": "I don’t see the point anymore"
+  }
+}

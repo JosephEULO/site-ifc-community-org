@@ -68,6 +68,7 @@
     "connectionAccepted": "{{who}} 接受了你的人脉请求",
     "usageAlertDetail": "{{detail}}。请在“管理后台 › 直播”中查看上限。",
     "usageAlert": "视频通话用量即将达到本月上限。请查看“管理后台 › 直播”。",
+    "guideCrisis": "紧急：可能有人正处于危机之中。支持向导已提供 988 和其他求助热线。请打开它的记录。",
     "live": "{{who}} 正在直播",
     "liveIn": "{{who}} 正在 {{space}} 直播",
     "fallback": "你有新消息",

@@ -230,6 +230,7 @@ export default {
   'push.film_award': 'Nanalo ng award ang pelikula mo',
   'push.film_feedback': 'Nag-iwan si {{who}} ng feedback sa pelikula mo',
   'push.film_review': 'Ni-review ni {{who}} ang pelikula mo',
+  'push.guide_crisis': 'Agaran: may mensahe sa Gabay sa Suporta na nangangailangan sa iyo',
   'push.invite_accepted': 'Tinanggap ni {{who}} ang imbitasyon mo',
   'push.join_answer': 'Nasagot na ang request mong sumali sa isang proyekto',
   'push.join_request': 'May humiling na sumali sa proyekto mo',

@@ -70,6 +70,7 @@
     "connectionAccepted": "Tinanggap ni {{who}} ang connection request mo",
     "usageAlertDetail": "{{detail}}. Tingnan ang cap sa Admin, Live.",
     "usageAlert": "Malapit nang umabot ang mga video call sa cap ngayong buwan. Tingnan ang Admin, Live.",
+    "guideCrisis": "Agaran: maaaring may taong nasa krisis. Ibinigay sa kanila ng Gabay sa Suporta ang 988 at ang iba pang helpline. Buksan ang talaan nito.",
     "live": "Naka-live si {{who}}",
     "liveIn": "Naka-live si {{who}} sa {{space}}",
     "fallback": "May bago para sa iyo",

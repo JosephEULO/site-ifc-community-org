@@ -230,6 +230,7 @@ export default {
   'push.film_award': 'あなたの作品が賞を受賞しました',
   'push.film_feedback': '{{who}} さんがあなたの作品にフィードバックを残しました',
   'push.film_review': '{{who}} さんがあなたの作品にレビューを書きました',
+  'push.guide_crisis': '緊急：サポートガイドへのメッセージに対応が必要です',
   'push.invite_accepted': '{{who}} さんがあなたの招待を承諾しました',
   'push.join_answer': 'プロジェクトへの参加リクエストに返答がありました',
   'push.join_request': 'あなたのプロジェクトに参加リクエストが届きました',

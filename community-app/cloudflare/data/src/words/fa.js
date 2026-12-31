@@ -230,6 +230,7 @@ export default {
   'push.film_award': 'فیلم شما جایزه گرفت',
   'push.film_feedback': '{{who}} برای فیلم شما بازخورد نوشت',
   'push.film_review': '{{who}} برای فیلم شما نقد نوشت',
+  'push.guide_crisis': 'فوری: پیامی به راهنمای پشتیبانی به رسیدگی شما نیاز دارد',
   'push.invite_accepted': '{{who}} دعوت شما را پذیرفت',
   'push.join_answer': 'به درخواست شما برای پیوستن به یک پروژه پاسخ داده شد',
   'push.join_request': 'یک نفر درخواست پیوستن به پروژهٔ شما را دارد',

@@ -230,6 +230,7 @@ export default {
   'push.film_award': 'หนังของคุณได้รางวัล',
   'push.film_feedback': '{{who}} ให้ฟีดแบ็กหนังของคุณ',
   'push.film_review': '{{who}} รีวิวหนังของคุณ',
+  'push.guide_crisis': 'ด่วน: มีข้อความถึงผู้ช่วยแนะนำที่ต้องการให้คุณดูแล',
   'push.invite_accepted': '{{who}} ตอบรับคำเชิญของคุณ',
   'push.join_answer': 'คำขอเข้าร่วมโปรเจกต์ของคุณได้รับคำตอบแล้ว',
   'push.join_request': 'มีคนขอเข้าร่วมโปรเจกต์ของคุณ',

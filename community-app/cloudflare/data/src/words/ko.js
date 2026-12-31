@@ -230,6 +230,7 @@ export default {
   'push.film_award': '회원님의 영화가 상을 받았어요',
   'push.film_feedback': '{{who}} 님이 회원님의 영화에 피드백을 남겼어요',
   'push.film_review': '{{who}} 님이 회원님의 영화에 리뷰를 남겼어요',
+  'push.guide_crisis': '긴급: 지원 가이드에 온 메시지를 확인해 주세요',
   'push.invite_accepted': '{{who}} 님이 초대를 수락했어요',
   'push.join_answer': '프로젝트 참여 요청에 답변이 왔어요',
   'push.join_request': '내 프로젝트에 참여 요청이 왔어요',

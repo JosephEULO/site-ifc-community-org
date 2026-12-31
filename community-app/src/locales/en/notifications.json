@@ -70,6 +70,7 @@
     "connectionAccepted": "{{who}} accepted your connection request",
     "usageAlertDetail": "{{detail}}. Check the cap in Admin, Live.",
     "usageAlert": "Video calls are nearing this month’s cap. Check Admin, Live.",
+    "guideCrisis": "Urgent: someone may be in crisis. The Support Guide gave them 988 and the other lines. Open its log.",
     "live": "{{who}} is live",
     "liveIn": "{{who}} is live in {{space}}",
     "fallback": "Something new for you",

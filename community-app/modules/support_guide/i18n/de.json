@@ -1,0 +1,111 @@
+{
+  "module": {
+    "label": "Audrey, Support-Guide",
+    "description": "Audrey, der erste Guide des Support-Teams für tifc-Mitglieder: beantwortet Fragen zur Nutzung der Website aus einer Wissenssammlung, die der Super Admin freigibt, und protokolliert jede Frage und Antwort, die unbeantworteten zuerst. Während der Testphase kann nur der Super Admin sie nutzen, auch wenn sie eingeschaltet ist. Anfangs ausgeschaltet."
+  },
+  "screen": {
+    "title": "Audrey, Support-Guide",
+    "intro": "Der erste Guide des Support-Teams für tifc-Mitglieder. Während du testest, kannst nur du sie sehen und nutzen. Mitglieder können das nicht, auch nicht bei eingeschaltetem Schalter.",
+    "parts": "Bereiche von Audreys Seite",
+    "failed": "Das hat nicht geklappt. Versuche es noch einmal.",
+    "notOpen": "Audrey, der Support-Guide, ist noch nicht geöffnet",
+    "notOpenBody": "Wir testen noch. Wenn du jetzt Hilfe brauchst, geh zur Hilfeseite."
+  },
+  "tabs": {
+    "try": "Ausprobieren",
+    "answers": "Antworten",
+    "log": "Protokoll"
+  },
+  "try": {
+    "note": "Frag, was ein Mitglied fragen könnte. Alles, was du hier schreibst, wird im Protokoll gespeichert. Eine Nachricht, auf die die Krisenantwort folgt, schickt dir den echten Alarm.",
+    "you": "Du",
+    "name": "Audrey, Support-Guide",
+    "from": "Von:",
+    "draft": "Diese Antwort ist ein Entwurf, den du noch nicht freigegeben hast.",
+    "yes": "Ja, das hat geholfen",
+    "no": "Nein, ich brauche mehr Hilfe",
+    "glad": "Schön, dass es geholfen hat.",
+    "sorry": "Schade, dass es nicht geholfen hat. Es steht auf der Liste für einen Menschen.",
+    "label": "Deine Frage",
+    "example": "How do I get my invite?",
+    "ask": "Fragen",
+    "asking": "Wird gefragt…",
+    "examples": "Oder probiere eine davon (der Guide versteht vorerst Englisch):",
+    "lines": "Wenn es um deine Sicherheit geht oder darum, wie es dir geht, warte bitte nicht auf diese Seite. In den USA oder Kanada: Ruf die 988 an oder schreib eine SMS an die 988. Überall sonst findest du auf findahelpline.com Hilfetelefone. Bei unmittelbarer Gefahr ruf den Notruf vor Ort an."
+  },
+  "wordsBy": {
+    "rule": "Feste Worte, keine KI.",
+    "answer": "Die gespeicherte Antwort, Wort für Wort. Keine KI.",
+    "ai": "Von der KI von Cloudflare aus der gespeicherten Antwort formuliert."
+  },
+  "answers": {
+    "count": "{{drafts}} von {{total}} Antworten sind Entwürfe, die auf dich warten.",
+    "aiOn": "Die KI von Cloudflare ist verbunden und formuliert die Antworten.",
+    "aiOff": "Es ist keine KI verbunden, daher sind die Antworten Wort für Wort die gespeicherten.",
+    "add": "Antwort hinzufügen",
+    "editTitle": "Diese Antwort ändern",
+    "saved": "Gespeichert.",
+    "approve": "Freigeben",
+    "edit": "Ändern",
+    "retire": "Zurückziehen",
+    "approveLabel": "Freigeben: {{question}}",
+    "editLabel": "Ändern: {{question}}",
+    "retireLabel": "Zurückziehen: {{question}}"
+  },
+  "status": {
+    "draft": "Entwurf",
+    "approved": "Freigegeben",
+    "retired": "Zurückgezogen"
+  },
+  "form": {
+    "question": "Frage",
+    "answer": "Antwort",
+    "otherWords": "Andere Formulierungen der Mitglieder, eine pro Zeile",
+    "topic": "Thema",
+    "sourceLabel": "Seite, von der sie stammt",
+    "sourceUrl": "Link zu dieser Seite",
+    "isFix": "Diese Schritte beheben etwas, also mit „Did that do it?“ enden",
+    "save": "Speichern",
+    "cancel": "Abbrechen"
+  },
+  "log": {
+    "count": "{{waiting}} von {{total}} warten auf einen Menschen.",
+    "waitingOnly": "Nur Wartendes",
+    "none": "Noch nichts hier",
+    "noneBody": "Hier erscheint jede Frage mit ihrer vollständigen Antwort.",
+    "helped": "Hat geholfen",
+    "notHelped": "Hat nicht geholfen",
+    "done": "Als erledigt markieren",
+    "reopen": "Wieder öffnen",
+    "doneLabel": "Als erledigt markieren: {{question}}",
+    "reopenLabel": "Wieder öffnen: {{question}}",
+    "alert": {
+      "notified": "Alarm auf der Website",
+      "emailed": "Alarm auf der Website und per E-Mail",
+      "email_failed": "Alarm auf der Website, aber die E-Mail ging nicht raus",
+      "repeat": "Wieder dieselben Worte, Alarm schon gesendet"
+    }
+  },
+  "action": {
+    "answered": "Beantwortet",
+    "unanswered": "Noch keine Antwort",
+    "handoff": "Für einen Menschen",
+    "greeting": "Begrüßung"
+  },
+  "reason": {
+    "distress": "Dringend: Jemand könnte in Not sein",
+    "safety": "Dringend: Sicherheit",
+    "complaint": "Eine Beschwerde über eine Person",
+    "money": "Geld",
+    "legal": "Rechtliches",
+    "person": "Möchte mit einem Menschen sprechen",
+    "unsure": "Könnte auf eine Krise hindeuten: bitte lesen"
+  },
+  "examples": {
+    "invite": "When do I get my invite?",
+    "data": "How do I get a copy of my data?",
+    "none": "What camera should I buy?",
+    "person": "Can I talk to a person?",
+    "hint": "I don’t see the point anymore"
+  }
+}

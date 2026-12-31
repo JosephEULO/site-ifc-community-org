@@ -70,6 +70,7 @@
     "connectionAccepted": "{{who}} a accepté votre demande de connexion",
     "usageAlertDetail": "{{detail}}. Vérifiez le plafond dans Admin, Direct.",
     "usageAlert": "Les appels vidéo approchent du plafond de ce mois. Vérifiez Admin, Direct.",
+    "guideCrisis": "Urgent : quelqu’un est peut-être en crise. Le Guide d’assistance lui a donné le 988 et les autres lignes. Ouvrez son journal.",
     "live": "{{who}} est en direct",
     "liveIn": "{{who}} est en direct dans {{space}}",
     "fallback": "Du nouveau pour vous",

@@ -72,6 +72,7 @@
     "connectionAccepted": "{{who}} ha accettato la tua richiesta di collegamento",
     "usageAlertDetail": "{{detail}}. Controlla il limite in Admin, Diretta.",
     "usageAlert": "Le videochiamate si avvicinano al limite di questo mese. Controlla Admin, Diretta.",
+    "guideCrisis": "Urgente: qualcuno potrebbe essere in crisi. La guida all’assistenza ha dato il 988 e le altre linee di aiuto. Apri il registro.",
     "live": "{{who}} è in diretta",
     "liveIn": "{{who}} è in diretta in {{space}}",
     "fallback": "C’è una novità per te",

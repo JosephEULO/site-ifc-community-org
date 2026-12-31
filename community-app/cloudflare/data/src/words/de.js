@@ -230,6 +230,7 @@ export default {
   'push.film_award': 'Dein Film hat einen Preis gewonnen',
   'push.film_feedback': '{{who}} hat Feedback zu deinem Film gegeben',
   'push.film_review': '{{who}} hat deinen Film bewertet',
+  'push.guide_crisis': 'Dringend: Eine Nachricht an den Support-Guide braucht dich',
   'push.invite_accepted': '{{who}} hat deine Einladung angenommen',
   'push.join_answer': 'Deine Anfrage, bei einem Projekt mitzumachen, wurde beantwortet',
   'push.join_request': 'Jemand möchte bei deinem Projekt mitmachen',

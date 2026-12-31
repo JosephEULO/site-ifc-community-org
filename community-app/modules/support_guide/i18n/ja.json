@@ -1,0 +1,111 @@
+{
+  "module": {
+    "label": "Audrey（サポートガイド）",
+    "description": "tifcメンバーサポートチームの最初のガイド、Audreyです。Super Adminが承認した情報をもとにサイトの使い方の質問に答え、すべての質問と回答を、未回答のものから順に記録します。テスト中は、オンにしてもSuper Adminだけが使えます。最初はオフです。"
+  },
+  "screen": {
+    "title": "Audrey（サポートガイド）",
+    "intro": "tifcメンバーサポートチームの最初のガイドです。テスト中は、あなただけが見て使えます。スイッチがオンでも、メンバーは使えません。",
+    "parts": "Audreyのページの各部分",
+    "failed": "うまくいきませんでした。もう一度お試しください。",
+    "notOpen": "サポートガイドのAudreyはまだ公開されていません",
+    "notOpenBody": "まだテスト中です。今すぐ助けが必要な場合は、ヘルプページをご覧ください。"
+  },
+  "tabs": {
+    "try": "試す",
+    "answers": "回答",
+    "log": "記録"
+  },
+  "try": {
+    "note": "メンバーが聞きそうなことを聞いてみてください。ここに入力した内容はすべて記録に残ります。危機対応の返信が出るメッセージでは、本物のアラートがあなたに届きます。",
+    "you": "あなた",
+    "name": "Audrey（サポートガイド）",
+    "from": "出典：",
+    "draft": "この回答は、まだ承認していない下書きです。",
+    "yes": "はい、解決しました",
+    "no": "いいえ、もっと助けが必要です",
+    "glad": "解決してよかったです。",
+    "sorry": "解決できず申し訳ありません。担当者が確認するリストに入れました。",
+    "label": "あなたの質問",
+    "example": "How do I get my invite?",
+    "ask": "質問する",
+    "asking": "質問中…",
+    "examples": "または、こちらを試してください（ガイドは今のところ英語に対応しています）：",
+    "lines": "あなたの安全や今の気持ちに関わることなら、このページを待たないでください。アメリカまたはカナダでは、988に電話するか、テキストメッセージを送ってください。それ以外の地域では、findahelpline.comに相談窓口の一覧があります。差し迫った危険があるときは、お住まいの地域の緊急通報番号に電話してください。"
+  },
+  "wordsBy": {
+    "rule": "決まった文面です。AIは使っていません。",
+    "answer": "保存された回答をそのまま表示しています。AIは使っていません。",
+    "ai": "保存された回答をもとに、CloudflareのAIが文章にしました。"
+  },
+  "answers": {
+    "count": "{{total}}件の回答のうち、{{drafts}}件が確認待ちの下書きです。",
+    "aiOn": "CloudflareのAIが接続されていて、返信の文章を作ります。",
+    "aiOff": "AIは接続されていないため、返信は保存された回答そのままです。",
+    "add": "回答を追加",
+    "editTitle": "この回答を変更",
+    "saved": "保存しました。",
+    "approve": "承認",
+    "edit": "変更",
+    "retire": "使用をやめる",
+    "approveLabel": "承認：{{question}}",
+    "editLabel": "変更：{{question}}",
+    "retireLabel": "使用をやめる：{{question}}"
+  },
+  "status": {
+    "draft": "下書き",
+    "approved": "承認済み",
+    "retired": "使用終了"
+  },
+  "form": {
+    "question": "質問",
+    "answer": "回答",
+    "otherWords": "メンバーのほかの聞き方（1行に1つ）",
+    "topic": "トピック",
+    "sourceLabel": "出典のページ",
+    "sourceUrl": "そのページへのリンク",
+    "isFix": "この手順は問題を解決するものなので、最後に「Did that do it?」を付けます",
+    "save": "保存",
+    "cancel": "キャンセル"
+  },
+  "log": {
+    "count": "{{total}}件のうち、{{waiting}}件が担当者の対応待ちです。",
+    "waitingOnly": "対応待ちのみ",
+    "none": "まだ何もありません",
+    "noneBody": "すべての質問と回答の全文がここに表示されます。",
+    "helped": "役に立った",
+    "notHelped": "役に立たなかった",
+    "done": "完了にする",
+    "reopen": "再び開く",
+    "doneLabel": "完了にする：{{question}}",
+    "reopenLabel": "再び開く：{{question}}",
+    "alert": {
+      "notified": "サイトでアラートを送信",
+      "emailed": "サイトとメールでアラートを送信",
+      "email_failed": "サイトでアラートを送信しましたが、メールは送れませんでした",
+      "repeat": "同じ内容のため、アラートは送信済みです"
+    }
+  },
+  "action": {
+    "answered": "回答済み",
+    "unanswered": "まだ回答なし",
+    "handoff": "担当者へ",
+    "greeting": "あいさつ"
+  },
+  "reason": {
+    "distress": "緊急：苦しんでいる人がいるかもしれません",
+    "safety": "緊急：安全",
+    "complaint": "人に関する苦情",
+    "money": "お金",
+    "legal": "法律",
+    "person": "人と話すことを希望",
+    "unsure": "危機のサインかもしれません。読んでください"
+  },
+  "examples": {
+    "invite": "When do I get my invite?",
+    "data": "How do I get a copy of my data?",
+    "none": "What camera should I buy?",
+    "person": "Can I talk to a person?",
+    "hint": "I don’t see the point anymore"
+  }
+}
