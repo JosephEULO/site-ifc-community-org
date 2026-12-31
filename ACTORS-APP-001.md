@@ -54,6 +54,5 @@ The sections below were written before the address was chosen. Where they say no
 
 ### Handoff
 - Next, each with the owner's own yes: the production release, switching the app on, creating the address in Cloudflare, and the Actors Studio's own server and publishing. No migration.
-- The address is not to be created or published at before the coordinator confirms that the community side is ready for it.
 - The switch lets in every member. There is no list for a few chosen members.
 - The 5 failing browser tests need their own fix; until then every full run stops before the data worker suite.
