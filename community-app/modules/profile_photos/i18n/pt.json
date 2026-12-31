@@ -1,1 +1,123 @@
-{"module":{"label":"x","description":"y"}}
+{
+  "module": {
+    "label": "Fotos nos perfis",
+    "description": "Adiciona uma seção de Fotos aos perfis dos membros. Cada membro adiciona até 40 fotos (JPG, PNG ou WebP, de até 10 MB cada), separa em Retratos, Cenas e No set, coloca em ordem, escreve uma descrição e escolhe quem vê cada uma: quem pode ver o perfil, só membros conectados ou só a própria pessoa. O local é removido antes de a foto sair do aparelho. Os membros podem denunciar uma foto, e os moderadores a ocultam ou a deixam no ar na página de Moderação. Remover uma foto apaga os arquivos dela. Precisa antes da atualização do banco de dados. Começa desativado."
+  },
+  "section": {
+    "title": "Fotos",
+    "all": "Todas as fotos",
+    "show": "Quais fotos mostrar",
+    "add": "Adicionar uma foto",
+    "arrange": "Organizar",
+    "open": "Abrir foto: {{photo}}",
+    "empty": "Mostre seus retratos, cenas dos seus filmes e fotos dos seus sets."
+  },
+  "collections": {
+    "headshots": "Retratos",
+    "stills": "Cenas",
+    "on_set": "No set"
+  },
+  "photo": {
+    "unnamed": "{{collection}}, foto {{n}}"
+  },
+  "tile": {
+    "members": "Só membros",
+    "me": "Só você",
+    "hidden": "Oculta"
+  },
+  "fields": {
+    "description": "Descrição",
+    "descriptionHint": "O que a foto mostra e quem a tirou. {{n}} de {{max}} caracteres.",
+    "collection": "Coleção",
+    "who": "Quem pode ver"
+  },
+  "who": {
+    "everyone": "Quem pode ver meu perfil",
+    "members": "Membros conectados",
+    "me": "Só eu"
+  },
+  "whoHint": {
+    "everyone": "Visitantes sem conta conectada só a veem se o seu perfil estiver aberto a todos em Configurações.",
+    "members": "Visitantes sem conta conectada nunca a veem.",
+    "me": "Nenhum outro membro ou moderador a vê. Só o Super Admin do site poderia."
+  },
+  "add": {
+    "title": "Adicionar uma foto",
+    "help": "Ela aparece no seu perfil, na coleção que você escolher.",
+    "choose": "Escolher uma foto",
+    "chooseAnother": "Escolher outra foto",
+    "preview": "A foto que você escolheu",
+    "fileHint": "JPG, PNG ou WebP, de até 10 MB.",
+    "location": "O local onde foi tirada e os dados da sua câmera são removidos antes de ela sair do seu aparelho.",
+    "submit": "Adicionar foto",
+    "adding": "Adicionando…",
+    "sending": "Adicionando sua foto, {{percent}}%"
+  },
+  "viewer": {
+    "title": "Fotos de {{name}}",
+    "collection": "Coleção para ver",
+    "place": "{{n}} de {{total}}",
+    "previous": "Foto anterior",
+    "next": "Próxima foto",
+    "strip": "Fotos desta coleção",
+    "details": "Sobre esta foto",
+    "by": "De {{name}}",
+    "added": "Adicionada em",
+    "noDescription": "Ainda sem descrição.",
+    "editTitle": "Editar foto",
+    "earlier": "Antes",
+    "later": "Depois",
+    "hiddenOwn": "Um moderador ocultou esta foto. Só você e a equipe podem vê-la.",
+    "hiddenTeam": "Esta foto está oculta. Só o membro dela e a equipe podem vê-la."
+  },
+  "remove": {
+    "title": "Remover esta foto para sempre?",
+    "help": "Ela sai do perfil, e os arquivos são apagados do armazenamento de fotos. Isso não pode ser desfeito.",
+    "keep": "Manter",
+    "confirm": "Remover para sempre",
+    "removing": "Removendo…"
+  },
+  "arrange": {
+    "help": "Arraste as fotos para a ordem que quiser, ou use Antes e Depois. A primeira aparece maior no seu perfil.",
+    "save": "Salvar ordem",
+    "handle": "Mover {{photo}}",
+    "earlier": "Mover {{photo}} para antes",
+    "later": "Mover {{photo}} para depois",
+    "instructions": "Pressione Espaço para pegar uma foto, as setas para movê-la, Espaço de novo para soltar ou Esc para cancelar.",
+    "pickedUp": "Você pegou {{photo}}.",
+    "isNow": "{{photo}} agora é a {{n}} de {{total}}.",
+    "cancelled": "{{photo}} voltou para onde estava."
+  },
+  "report": {
+    "button": "Denunciar",
+    "title": "Denunciar esta foto",
+    "description": "Os moderadores vão analisá-la. {{name}} não saberá quem denunciou.",
+    "thanks": "Obrigado. Você não verá mais esta foto, e um moderador vai analisá-la."
+  },
+  "queue": {
+    "title": "Fotos denunciadas",
+    "empty": "Nenhuma foto denunciada no momento.",
+    "failed": "Não foi possível carregar as fotos denunciadas. Recarregue a página para tentar de novo.",
+    "stillUp": "Continua no ar enquanto espera",
+    "byOwner": "Do perfil de <a>{{name}}</a>",
+    "photo": "A foto denunciada",
+    "hide": "Ocultar foto",
+    "keepHidden": "Manter oculta"
+  },
+  "errors": {
+    "choose": "Escolha uma foto primeiro.",
+    "type": "Escolha uma foto JPG, PNG ou WebP.",
+    "size": "Essa foto tem mais de 10 MB. Escolha uma menor.",
+    "redraw": "Este aparelho não conseguiu preparar a foto, então nada foi enviado. Salve como JPG e tente de novo.",
+    "full": "Seu perfil comporta até {{max}} fotos. Remova uma para adicionar outra.",
+    "signIn": "Entre para adicionar fotos.",
+    "collection": "Escolha uma coleção para a foto.",
+    "who": "Escolha quem pode ver a foto.",
+    "long": "A descrição precisa ter menos de {{max}} caracteres.",
+    "gone": "Essa foto não está aqui.",
+    "changed": "Suas fotos mudaram desde que você abriu isto. Abra seu perfil de novo e coloque-as em ordem.",
+    "own": "Essa foto é sua. Você pode removê-la.",
+    "ownReview": "Outro moderador precisa analisar uma foto sua.",
+    "reported": "Você já denunciou esta foto."
+  }
+}

@@ -3,6 +3,7 @@ import { reportContent } from '@/core/api';
 import { reportProject } from '@/core/projectsDir';
 import { useViewer } from '@/core/auth/useViewer';
 import { t as tr, useT } from '@/core/i18n';
+import type { WriteResult } from '@/core/profile/schema';
 import { MAX_REPORT_NOTE, REPORT_REASONS, reportProblems, type ReportReason } from '@/core/moderation/reports';
 import { Button } from '@/design-system';
 import { AdminDialog, Errors, inputClass } from '@/features/admin/AdminDialog';
@@ -18,9 +19,11 @@ function translateProblem(p: string): string {
 /**
  * Report a post, comment or project to the moderators (milestone 3; projects since Nov 16). One reason from a fixed
  * list and an optional note (needed for "Something else"). The reporter isn't named in the moderation queue. A reported
- * project is hidden from everyone but its owner and moderators until a moderator looks at it.
+ * project is hidden from everyone but its owner and moderators until a moderator looks at it. Something else that can be
+ * reported (a profile photo, PHOTOS-001) brings its own words and its own way to send, as `custom`.
  */
-export function ReportDialog({ postId, commentId, projectId, authorName, onClose, onDone }: { postId?: string; commentId?: string; projectId?: string; authorName: string; onClose: () => void; onDone?: () => void }) {
+export interface CustomReport { title: string; description: string; thanks: string; send: (reason: ReportReason, note: string) => Promise<WriteResult<unknown>> }
+export function ReportDialog({ postId, commentId, projectId, custom, authorName, onClose, onDone }: { postId?: string; commentId?: string; projectId?: string; custom?: CustomReport; authorName: string; onClose: () => void; onDone?: () => void }) {
   const { viewer } = useViewer();
   const { t } = useT('moderation');
   const what = projectId ? 'project' : commentId ? 'comment' : 'post';
@@ -34,20 +37,20 @@ export function ReportDialog({ postId, commentId, projectId, authorName, onClose
 
   if (sent) {
     return (
-      <AdminDialog title={t('ReportDialog.thanks')} description={t(`ReportDialog.thanksHelp.${what}`)} onClose={onClose}>
+      <AdminDialog title={t('ReportDialog.thanks')} description={custom?.thanks ?? t(`ReportDialog.thanksHelp.${what}`)} onClose={onClose}>
         <div className="mt-6 flex justify-end"><Button type="button" onClick={onDone ?? onClose}>{t('common:done')}</Button></div>
       </AdminDialog>
     );
   }
 
   return (
-    <AdminDialog title={t(`ReportDialog.title.${what}`)} description={t(`ReportDialog.description.${what}`, { name: authorName })} onClose={onClose}>
+    <AdminDialog title={custom?.title ?? t(`ReportDialog.title.${what}`)} description={custom?.description ?? t(`ReportDialog.description.${what}`, { name: authorName })} onClose={onClose}>
       <form className="mt-5 flex flex-col gap-4" onSubmit={async (e) => {
         e.preventDefault();
         const problems = reportProblems(reason, note).map(translateProblem);
         if (problems.length) return setErrors(problems);
         setSending(true);
-        const result = projectId ? await reportProject(viewer, projectId, reason!, note) : await reportContent(viewer, { postId: postId!, commentId, reason: reason!, note });
+        const result = custom ? await custom.send(reason!, note) : projectId ? await reportProject(viewer, projectId, reason!, note) : await reportContent(viewer, { postId: postId!, commentId, reason: reason!, note });
         setSending(false);
         if (!result.ok) return setErrors(result.errors);
         setSent(true);
