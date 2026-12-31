@@ -1,13 +1,13 @@
 /**
  * The banner on a chapter's page (COVER-001), in a real browser on preview data, at the owner's device list (R-006).
- * The artwork is a stand-in, drawn here in the shape of the New York City banner: 2172 × 724, its lettering between 23%
- * and 80% of the width and down to 67% of the height. The old frame cut that lettering off at the bottom on a computer.
+ * The artwork is a stand-in, drawn here in the shape of the New York City banner: 2172 × 724, its lettering from 23.8%
+ * to 79% of the width (measured on the real one) and down to 67% of the height. The old frame cut that lettering off at the bottom on a computer.
  * With SHOTS=<dir> it also saves chapter-cover-<size>.png.
  */
 import { expect, test, type Page } from '@playwright/test';
 
 const SHOTS = process.env.SHOTS;
-const WORDS = { left: 0.23, right: 0.8 };
+const WORDS = { left: 0.238, right: 0.79 };
 /** Below this much room the frame is taller than the artwork's shape, so the sides are trimmed (three times 176px). */
 const WHOLE_FROM = 528;
 const SIZES = [
@@ -50,7 +50,7 @@ const shown = (page: Page) => page.locator('#main img[src^="data:image/svg"]').e
   const box = img.getBoundingClientRect();
   const frame = img.closest('.overflow-hidden')!.getBoundingClientRect();
   const scale = Math.max(box.width / img.naturalWidth, box.height / img.naturalHeight);
-  return { room: frame.width, height: frame.height, across: frame.width / (img.naturalWidth * scale), down: frame.height / (img.naturalHeight * scale) };
+  return { top: frame.top, room: frame.width, height: frame.height, across: frame.width / (img.naturalWidth * scale), down: frame.height / (img.naturalHeight * scale) };
 });
 
 test('the whole artwork shows from an open phone up, and all its lettering on every phone', async ({ page }) => {
@@ -63,20 +63,21 @@ test('the whole artwork shows from an open phone up, and all its lettering on ev
       await page.evaluate(() => scrollTo(0, 0));
       const s = await shown(page);
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/chapter-cover-${name}-${test.info().project.name}.png` });
-      expect(s.down, `${name}: top to bottom`).toBeGreaterThan(0.99);
-      if (s.room >= WHOLE_FROM) expect(s.across, `${name}: side to side`).toBeGreaterThan(0.99);
+      expect.soft(s.down, `${name}: top to bottom`).toBeGreaterThan(0.99);
+      if (s.room >= WHOLE_FROM) expect.soft(s.across, `${name}: side to side`).toBeGreaterThan(0.99);
       else {
-        expect(0.5 - s.across / 2, `${name}: first letter`).toBeLessThan(WORDS.left);
-        expect(0.5 + s.across / 2, `${name}: last letter`).toBeGreaterThan(WORDS.right);
-        expect(s.height, `${name}: not a thin strip`).toBeGreaterThanOrEqual(159);
+        expect.soft(0.5 - s.across / 2, `${name}: first letter`).toBeLessThan(WORDS.left);
+        expect.soft(0.5 + s.across / 2, `${name}: last letter`).toBeGreaterThan(WORDS.right);
+        expect.soft(s.height, `${name}: not a thin strip`).toBeGreaterThanOrEqual(159);
       }
-      expect(s.height, `${name}: upper limit`).toBeLessThanOrEqual(449);
-      // The chapter's name is on the first screen, except on a phone held sideways.
+      expect.soft(s.height, `${name}: upper limit`).toBeLessThanOrEqual(449);
+      // The chapter's name is on the first screen, except on a phone held sideways. Measured from the banner down, under the
+      // page's own 80px header, because the preview's sample-data strip isn't on the site.
       if (height > 500) {
         const title = (await page.getByRole('heading', { level: 1, name: 'Chicago' }).boundingBox())!;
-        expect(title.y + title.height, `${name}: name in view`).toBeLessThanOrEqual(height);
+        expect.soft(80 + title.y + title.height - s.top, `${name}: name in view`).toBeLessThanOrEqual(height);
       }
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), name).toBeLessThanOrEqual(1);
+      expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), name).toBeLessThanOrEqual(1);
     });
   }
 });
