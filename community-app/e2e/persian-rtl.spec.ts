@@ -5,7 +5,7 @@
  * Persian only once it is switched on, and picking English turns the page round again.
  * With SHOTS=<dir> it also saves screenshots as persian-<screen>-<width>.png.
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const SHOTS = process.env.SHOTS;
 const PERSIAN = /[\u067e\u0686\u0698\u06af\u06a9\u06cc]/; // پ چ ژ گ ک ی: letters Arabic doesn't have
@@ -47,7 +47,7 @@ for (const [name, path, account] of SCREENS) {
     for (const size of sizes()) {
       await Promise.all([page.setViewportSize(size), other.setViewportSize(size)]);
       await Promise.all([settled(page), settled(other)]);
-      if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-${name}-${size.width}.jpg`, type: 'jpeg', quality: 45 });
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-${name}-${size.width}.png` });
       const [mine, theirs] = [await sideways(page), await sideways(other)];
       expect.soft(mine, `${name} at ${size.width}: ${mine}px too wide, English ${theirs}px`).toBeLessThanOrEqual(Math.max(theirs, 0) + 1);
     }
@@ -75,7 +75,7 @@ test('the side menu opens from the left, stays inside the screen, and closes', a
     expect(box.x).toBeLessThanOrEqual(1);
     expect(box.width).toBeLessThanOrEqual(Math.min(300, size.width * 0.82) + 1);
     await expect(panel).toContainText(PERSIAN);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-menu-${size.width}.jpg`, type: 'jpeg', quality: 45 });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-menu-${size.width}.png` });
     await page.keyboard.press('Escape');
     await expect(panel).toHaveCount(0);
   }
@@ -122,13 +122,13 @@ test('the English Terms read left to right on the Persian page, and Settings say
     await page.setViewportSize(size);
     await settled(page);
     expect(await sideways(page)).toBeLessThanOrEqual(1);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-terms-${size.width}.jpg`, type: 'jpeg', quality: 45 });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-terms-${size.width}.png` });
   }
   await page.goto('/settings');
   const note = page.locator('main').getByText('فعلاً به انگلیسی هستند').first();
   await note.scrollIntoViewIfNeeded();
   await expect(note).toBeVisible();
-  if (SHOTS) for (const size of sizes()) { await page.setViewportSize(size); await note.scrollIntoViewIfNeeded(); await settled(page); await page.screenshot({ path: `${SHOTS}/persian-still-english-${size.width}.jpg`, type: 'jpeg', quality: 45 }); }
+  if (SHOTS) for (const size of sizes()) { await page.setViewportSize(size); await note.scrollIntoViewIfNeeded(); await settled(page); await page.screenshot({ path: `${SHOTS}/persian-still-english-${size.width}.png` }); }
 });
 
 test('the blended member banner turns round: words on the right, picture shade with them, nothing off the side', async ({ page }) => {
@@ -152,7 +152,7 @@ test('the blended member banner turns round: words on the right, picture shade w
     expect(crumb.x, `${size.width}: the way back is on the right`).toBeGreaterThan(middle);
     if (await banner.getAttribute('data-blend') === 'wide') expect(await banner.locator('[data-banner-overlay]').evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('270deg');
     expect(await sideways(page)).toBeLessThanOrEqual(1);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-banner-${size.width}.jpg`, type: 'jpeg', quality: 45 });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-banner-${size.width}.png` });
   }
 });
 
@@ -167,7 +167,7 @@ test('the video type menu is in Persian, and what a member picks shows under the
     await menu.scrollIntoViewIfNeeded();
     await settled(page);
     expect(await sideways(page)).toBeLessThanOrEqual(1);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-video-type-${size.width}.jpg`, type: 'jpeg', quality: 45 });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-video-type-${size.width}.png` });
   }
   await page.getByRole('button', { name: 'ذخیرهٔ پروفایل' }).click();
   await page.waitForURL(/\/members\//);
@@ -177,14 +177,43 @@ test('the video type menu is in Persian, and what a member picks shows under the
     await page.setViewportSize(size);
     await kind.scrollIntoViewIfNeeded();
     await settled(page);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-featured-work-${size.width}.jpg`, type: 'jpeg', quality: 45 });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-featured-work-${size.width}.png` });
   }
 });
+
+const LAST_CARD = { fa: ['فعلاً به انگلیسی هستند', 'ادامه'], es: ['están en inglés', 'Continuar'], de: ['auf Englisch', 'Weiter'], ru: ['на английском', 'Продолжить'], fr: ['en anglais', 'Continuer'] } as const;
+for (const [lang, [words, next]] of Object.entries(LAST_CARD)) {
+  test(`the last Kindness Code card says what is still in English, and the buttons stay inside the cards (${lang})`, async ({ page }) => {
+    await use(page, lang, 'member', true, { code_of_conduct: true, kindness_cards_split: true });
+    await page.goto('/connections');
+    const dialog = page.getByRole('dialog').filter({ has: page.getByTestId('kc-photo') });
+    const line = dialog.getByText(words);
+    await page.evaluate(() => document.fonts.ready);
+    const inside = async (button: Locator) => {
+      const card = (await dialog.locator('.kc-screen').boundingBox())!;
+      const b = (await button.boundingBox())!;
+      expect(b.x).toBeGreaterThanOrEqual(card.x + 8);
+      expect(b.x + b.width).toBeLessThanOrEqual(card.x + card.width - 8);
+    };
+    for (let i = 0; i < 3; i++) {
+      await expect(line).toHaveCount(0);
+      const go = dialog.getByRole('button', { name: next, exact: true });
+      await inside(go);
+      await go.click();
+    }
+    await expect(line).toBeVisible();
+    await settled(page);
+    // German and Russian words are longer: on a phone that card scrolls a little, with or without the line.
+    if (lang === 'fa' || lang === 'es') expect(await dialog.evaluate((d) => d.scrollHeight - d.clientHeight)).toBeLessThanOrEqual(0);
+    await inside(dialog.locator('button[type="submit"]'));
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/kindness-${lang}-${test.info().project.name}.png` });
+  });
+}
 
 test('HELPER measure the last card in every language', async ({ browser }, info) => {
   test.setTimeout(300_000);
   const { readFileSync } = await import('node:fs');
-  for (const lang of ['es', 'fr', 'pt', 'it', 'de', 'zh', 'hi', 'ar', 'ja', 'ko', 'ru', 'vi', 'th', 'tl', 'fa']) {
+  for (const lang of ['en', 'es', 'fr', 'pt', 'it', 'de', 'zh', 'hi', 'ar', 'ja', 'ko', 'ru', 'vi', 'th', 'tl', 'fa']) {
     const next = JSON.parse(readFileSync(`src/locales/${lang}/conduct.json`, 'utf8')).Steps.continue as string;
     const { defaultBrowserType: _, ...use_ } = info.project.use as Record<string, unknown>;
     const context = await browser.newContext(use_); const page = await context.newPage();
@@ -194,7 +223,7 @@ test('HELPER measure the last card in every language', async ({ browser }, info)
     await page.evaluate(() => document.fonts.ready);
     const wide = [];
     const edge = async (b: ReturnType<typeof dialog.locator>) => { const card = (await dialog.locator('.kc-screen').boundingBox())!; const x = (await b.boundingBox())!; return Math.round(Math.min(x.x - card.x, card.x + card.width - x.x - x.width)); };
-    for (let i = 0; i < 3; i++) { const b = dialog.getByRole('button', { name: next, exact: true }); wide.push(await edge(b)); await b.click(); }
+    for (let i = 0; i < 3; i++) { const b = dialog.getByRole('button', { name: next, exact: true }); wide.push(await edge(b)); if (SHOTS && i === 1) await page.screenshot({ path: `${SHOTS}/card2-${lang}-${info.project.name}.jpg`, type: 'jpeg', quality: 45 }); await b.click(); }
     await page.waitForTimeout(400);
     const down = await dialog.evaluate((d) => d.scrollHeight - d.clientHeight);
     const note = await dialog.locator('select').evaluate((s) => { const id = s.getAttribute('aria-describedby'); const n = id && document.getElementById(id.split(' ').pop()!); return n ? Math.round(n.getBoundingClientRect().height) : 0; });
@@ -212,7 +241,7 @@ test('the Support Guide page is in Persian, and its safety line keeps 988', asyn
     await page.setViewportSize(size);
     await settled(page);
     expect(await sideways(page)).toBeLessThanOrEqual(1);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-guide-${size.width}.jpg`, type: 'jpeg', quality: 45 });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-guide-${size.width}.png` });
   }
 });
 
@@ -226,6 +255,6 @@ test('the footer says what is still in English', async ({ page }) => {
     await settled(page);
     await expect(line).toBeVisible();
     expect(await sideways(page)).toBeLessThanOrEqual(1);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-footer-${size.width}.jpg`, type: 'jpeg', quality: 45 });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-footer-${size.width}.png` });
   }
 });
