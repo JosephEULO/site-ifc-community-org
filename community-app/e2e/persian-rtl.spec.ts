@@ -182,25 +182,20 @@ test('the video type menu is in Persian, and what a member picks shows under the
 });
 
 for (const lang of ['fa', 'es'] as const) {
-  test(`the Kindness Code card says what is still in English and still fits the screen (${lang})`, async ({ page }) => {
+  test(`the last Kindness Code card says what is still in English, and fits the screen (${lang})`, async ({ page }) => {
     await use(page, lang, 'member', true, { code_of_conduct: true, kindness_cards_split: true });
     await page.goto('/connections');
     const dialog = page.getByRole('dialog').filter({ has: page.getByTestId('kc-photo') });
     const line = dialog.getByText(lang === 'fa' ? 'فعلاً به انگلیسی هستند' : 'están en inglés');
-    await expect(line).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    for (let i = 0; i < 4; i++) {
-      await settled(page);
-      const extra = () => dialog.evaluate((d) => d.scrollHeight - d.clientHeight);
-      const withLine = await extra();
-      await line.evaluate((el) => { el.style.display = 'none'; });
-      const without = await extra();
-      await line.evaluate((el) => { el.style.display = ''; });
-      console.log(`kindness card ${lang} ${test.info().project.name} ${i + 1}: scrolls ${withLine} px with the line, ${without} px without`);
-      expect.soft(withLine).toBeLessThanOrEqual(without);
-      if (SHOTS) await page.screenshot({ path: `${SHOTS}/kindness-${lang}-${i + 1}-${test.info().project.name}.png` });
-      if (i < 3) await dialog.getByRole('button', { name: lang === 'fa' ? 'ادامه' : 'Continuar', exact: true }).click();
+    for (let i = 0; i < 3; i++) {
+      await expect(line).toHaveCount(0);
+      await dialog.getByRole('button', { name: lang === 'fa' ? 'ادامه' : 'Continuar', exact: true }).click();
     }
+    await expect(line).toBeVisible();
+    await settled(page);
+    expect(await dialog.evaluate((d) => d.scrollHeight - d.clientHeight)).toBeLessThanOrEqual(0);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/kindness-${lang}-${test.info().project.name}.png` });
   });
 }
 
