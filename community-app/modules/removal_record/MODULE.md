@@ -16,6 +16,7 @@ When the team removes a member, their address is kept scrambled, with the reason
 - If that address signs up again, the Super Admin sees a note on the card, with a question to ask: what has changed, and how can you show it?
 - **It informs and never blocks.** The card can be invited like any other.
 - No address, name or id is kept, only an HMAC made with the service's own secret. A changed secret makes old records unmatchable.
+- The Delete dialog asks for the reason. A removal from the trash asks for none and is kept as Other.
 - Someone who deletes their own account is never recorded.
 
 ## Before switching it on

@@ -18,6 +18,7 @@
     ]
   },
   "tables": [
-    "ai_moderator_checks"
+    "ai_moderator_checks",
+    "ai_moderator_days"
   ]
 }

@@ -33,7 +33,7 @@ import { serviceModuleReady } from './services.js';
 import { gateOpen } from '../modules.js';
 import { ACCOUNT_SENDER_NAME } from '../email.js';
 import { signatureAreaBlock, signatureAreaOptions } from '../emailSignatureArea.js';
-import { newsletterChoiceSql } from './newsletterChoice.js';
+import { choseNewsletter, newsletterChoiceSql } from './newsletterChoice.js';
 import { trackingFlag } from '../regionalTracking.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
@@ -361,7 +361,7 @@ async function myNewsletterOptIn({ env, actor }) {
   if (actor.signedIn) {
     const r = await env.DB.prepare('select coalesce(s.newsletter_opt_in, 1) as o, s.newsletter_chosen_at as chosen, p.is_ai, p.is_demo from profiles p left join account_settings s on s.profile_id = p.id where p.id = ?1')
       .bind(actor.id).first();
-    optIn = Boolean(r && r.o === 1 && r.is_ai !== 1 && r.is_demo !== 1 && (!askFirst || r.chosen));
+    optIn = Boolean(r && r.o === 1 && r.is_ai !== 1 && r.is_demo !== 1 && (!askFirst || r.chosen || (await choseNewsletter(env, actor.id))));
   }
   return json({ optIn, available: await serviceModuleOn(env, 'newsletter'), ...(askFirst ? { askFirst } : {}) });
 }
@@ -599,7 +599,7 @@ async function signupRequest(env, address, ip) {
   if (memberId) {
     const s = await env.DB.prepare('select newsletter_opt_in as v, newsletter_chosen_at as chosen from account_settings where profile_id = ?1').bind(memberId).first();
     // newsletter_ask_first: a member who never chose isn't getting it yet, so they get the confirm email like anyone else.
-    if ((s?.v ?? 1) === 1 && (s?.chosen || (await newsletterChoiceSql(env)) === '')) return { result: 'ok' };
+    if ((s?.v ?? 1) === 1 && (s?.chosen || (await newsletterChoiceSql(env)) === '' || (await choseNewsletter(env, memberId)))) return { result: 'ok' };
   }
   const sub = await env.DB.prepare('select id, confirmed_at from newsletter_subscribers where email = ?1').bind(e).first();
   if (!memberId && sub?.confirmed_at) return { result: 'ok' };

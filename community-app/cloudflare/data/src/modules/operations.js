@@ -32,7 +32,7 @@ import { demoOn } from '../profiles.js';
 import { byIds } from '../posts.js';
 import { Problems, btrim } from '../rules/profile.js';
 import { memberSweepStatements } from '../memberLinks.js';
-import { erasuresStuck, queueErasureStatements, withTimeLimits } from './privacyCare.js';
+import { erasuresStuck, previewTimeLimits, queueErasureStatements, removalStatements, withTimeLimits } from './privacyCare.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -190,7 +190,6 @@ export async function eraseStatements(env, target) {
   // erase_everywhere: the work outside this database (the website, Brevo, OneSignal, uploads), queued in this same batch.
   const everywhere = await queueErasureStatements(env, target, p.email);
   return [
-    ...everywhere,
     // Credits on other people's projects keep the member's name as plain text (owner, 2026-12-19), with nothing that
     // points at the account; the rows that did point at it go with the sweep below.
     ...ifTable('project_former_credits', env.DB.prepare(`insert into project_former_credits (project_id, name, role, joined_at)
@@ -208,6 +207,7 @@ export async function eraseStatements(env, target) {
     ...ifTable('email_codes', env.DB.prepare('delete from email_codes where lower(email) = lower(?1)').bind(p.email)),
     ...ifTable('newsletter_subscribers', env.DB.prepare('delete from newsletter_subscribers where lower(email) = lower(?1)').bind(p.email)),
     ...mail,
+    ...everywhere,
     translationsOf(env, 'comment', 'select c.id from comments c join posts x on x.id = c.post_id where x.author_id = ?1', target),
     translationsOf(env, 'post', 'select id from posts where author_id = ?1', target),
     translationsOf(env, 'comment', 'select id from comments where author_id = ?1', target),
@@ -346,7 +346,9 @@ async function purgeStatements(env, t, at) {
   } else if (t.kind === 'comment') {
     out.push(translationsOf(env, 'comment', '?1', id), env.DB.prepare('delete from comments where id = ?1').bind(id));
   } else if (t.kind === 'member') {
-    out.push(...(await eraseStatements(env, id)));
+    // removal_record (PRIV-001): the trash is the team's removal too. It asks for no reason, so it is kept as Other.
+    const address = (await env.DB.prepare('select email from profiles where id = ?1 and deleted_at is null').bind(id).first())?.email;
+    out.push(...(await removalStatements(env, address, null)), ...(await eraseStatements(env, id)));
   }
   out.push(env.DB.prepare(`update trash_items set purged_at = ?2, snapshot = '{"removed":true}' where id = ?1`).bind(t.id, at));
   return out;
@@ -711,7 +713,9 @@ export async function previewUpkeep(env) {
     rules.push({ key: s.key, table: s.table, olderThan: s.binds[0], n });
   }
   const { id: _i, updated_by: _u, ...retention } = r;
-  return { at, retention, wouldRemove, trashDueByKind: Object.fromEntries(due.map((row) => [row.kind, Number(row.n)])), rules };
+  return { at, retention, wouldRemove, trashDueByKind: Object.fromEntries(due.map((row) => [row.kind, Number(row.n)])), rules,
+    // data_time_limits (PRIV-001): what its limits would remove today, counted also while the switch is off.
+    timeLimits: await previewTimeLimits(env) };
 }
 
 /** GET /upkeep/preview: the dry run, for the Super Admin only. A read: it changes nothing and works while paused. */

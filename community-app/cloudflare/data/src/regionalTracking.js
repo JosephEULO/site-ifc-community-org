@@ -4,21 +4,31 @@
 // email is built exactly as before and nothing is read. Brevo acts on the flag only once its per-contact tracking consent
 // setting is on for the account (the owner's step, see modules/regional_email_tracking/MODULE.md).
 import { kitModuleOn } from './entitlements.js';
+import { countryName } from './rules/places.js';
 
-/** EU members, the rest of the EEA (Iceland, Liechtenstein, Norway) and the UK: ISO codes, and the names cards may hold. */
-const COUNTRIES = {
-  AT: 'austria', BE: 'belgium', BG: 'bulgaria', HR: 'croatia', CY: 'cyprus', CZ: 'czechia', DK: 'denmark', EE: 'estonia', FI: 'finland',
-  FR: 'france', DE: 'germany', GR: 'greece', HU: 'hungary', IE: 'ireland', IT: 'italy', LV: 'latvia', LT: 'lithuania', LU: 'luxembourg',
-  MT: 'malta', NL: 'netherlands', PL: 'poland', PT: 'portugal', RO: 'romania', SK: 'slovakia', SI: 'slovenia', ES: 'spain', SE: 'sweden',
-  IS: 'iceland', LI: 'liechtenstein', NO: 'norway', GB: 'united kingdom',
-};
-const NO_TRACKING = new Set([...Object.keys(COUNTRIES).map((c) => c.toLowerCase()), ...Object.values(COUNTRIES),
-  'uk', 'el', 'czech republic', 'the netherlands', 'great britain', 'england', 'scotland', 'wales', 'northern ireland']);
+/** EU members with their outermost regions and Åland, the rest of the EEA (Iceland, Liechtenstein, Norway) and the UK. */
+const NO_TRACKING = new Set(('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE '
+  + 'AX GF GP MF MQ RE YT IS LI NO GB').split(' '));
+/** Ways to write the United States that the country list doesn't have. Any other name it doesn't have isn't tracked. */
+const US = new Set(['usa', 'u.s.', 'u.s.a.', 'united states of america']);
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+let names = null; // the country list by name, made once
 
-/** Whether opens and clicks may be tied to a person in this country. An unknown country counts as no. */
+/** The two-letter code for a code or an English country name, or null when we can't tell. */
+function countryCode(country) {
+  const t = String(country ?? '').trim();
+  if (/^[a-z]{2}$/i.test(t)) return countryName(t.toUpperCase()) !== null ? t.toUpperCase() : null;
+  if (!names) {
+    names = new Map();
+    for (const a of LETTERS) for (const b of LETTERS) { const n = countryName(a + b); if (n !== null) names.set(n.toLowerCase(), a + b); }
+  }
+  return US.has(t.toLowerCase()) ? 'US' : names.get(t.toLowerCase()) ?? null;
+}
+
+/** Whether opens and clicks may be tied to a person in this country. One we don't know, or can't read, counts as no. */
 export function mayTrackCountry(country) {
-  const c = String(country ?? '').trim().toLowerCase();
-  return c !== '' && !NO_TRACKING.has(c);
+  const code = countryCode(country);
+  return code !== null && !NO_TRACKING.has(code);
 }
 
 /** The switch, for a run of many emails to read once. */

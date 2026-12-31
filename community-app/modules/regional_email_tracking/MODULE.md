@@ -14,7 +14,8 @@ Opens and clicks aren't tied to anyone in the EU, the wider EEA or the UK (owner
 ## How it is built
 
 - `cloudflare/data/src/regionalTracking.js` adds `contactPixelTrackingConsent: false` to the recipient of each email sent through Brevo.
-- **Someone whose country we don't know isn't tracked either.** When the lookup fails, the email still goes, untracked.
+- The EU's outermost regions and Åland count as the EU. A country is read as a code or as the country list writes it.
+- **Someone whose country we don't know, or can't read, isn't tracked either.** When the lookup fails, the email still goes, untracked.
 - Emails sent from Brevo's own site aren't covered; only what the community sends.
 
 ## Before switching it on

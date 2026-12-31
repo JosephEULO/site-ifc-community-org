@@ -76,6 +76,8 @@ describe('Admin › Members: member actions', () => {
     const second = await screen.findByRole('dialog', { name: 'Type to confirm' });
     const yes = within(second).getByRole('button', { name: 'Delete for good' });
     expect(yes).toBeDisabled();
+    expect(within(second).getByRole('combobox', { name: 'Reason' })).toHaveValue('other');
+    await user.selectOptions(within(second).getByRole('combobox', { name: 'Reason' }), 'threats');
     await user.type(within(second).getByTestId('delete-confirm-input'), 'not the name');
     expect(yes).toBeDisabled();
     await user.clear(within(second).getByTestId('delete-confirm-input'));

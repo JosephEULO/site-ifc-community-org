@@ -40,8 +40,8 @@ export const liftSuspension: typeof Mock.liftSuspension = async (_c, id) => {
   const r = await call(`/admin/members/${id_(id)}/lift`, { body: {} });
   return r.ok ? { ok: true, value: { state: null } } : errs(r.error);
 };
-export const deleteMember: typeof Mock.deleteMember = async (_c, id, confirmText) => {
-  const r = await call(`/admin/members/${id_(id)}/delete`, { body: { confirm_text: confirmText } });
+export const deleteMember: typeof Mock.deleteMember = async (_c, id, confirmText, reason) => {
+  const r = await call(`/admin/members/${id_(id)}/delete`, { body: { confirm_text: confirmText, ...(reason ? { reason } : {}) } });
   return r.ok ? { ok: true, value: { deleted: true } } : errs(r.error);
 };
 export const confirmSanction: typeof Mock.confirmSanction = async (_c, id, confirmText) => {
