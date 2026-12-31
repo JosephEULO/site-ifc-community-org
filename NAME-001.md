@@ -50,6 +50,8 @@ Once this is merged, the new check fails on those branches until their words are
 ## Evidence
 
 - Run here: the new check (0 places in 1,464 files), its own cases in plain Node, every language file parses.
-- Not run here: anything that needs the app's packages (types, app tests, data Worker tests, build, translation check, browser tests). See the pull request for GitHub's runs.
+- On GitHub, for commit afb35e3e. Quick run 53022634808 passed: types, the 25 tests in the four app test files changed, the build, the data Worker's production bundle (dry run, nothing deployed) and the 73 tests in the three data Worker test files changed. Full app run 53021023655: 3,037 app tests passed and 17 skipped; browser tests 271 passed and 5 failed.
+- The same 5 browser tests failed on main earlier the same day (run 52932911490, e987fc26): member-levels-editor at 390 px, pilot-hq on computer and phone, kindness-cards-split and kindness-code-v2 on phone. None is about this change.
+- Not run: the whole data Worker suite and the Super Admin site's build (the full run stops at the failed browser tests, and the app's packages were not installed in this session).
 - Width: in Inter, the site's font, "tifc" is no wider than "IFC" (1.48 against 1.59 of the letter size), so screens gain no width. All changed sentences wrap. The two sender names are one letter longer.
 - Not checked: a real phone, a real inbox, a native speaker's read of the Spanish, French and Portuguese lines.
