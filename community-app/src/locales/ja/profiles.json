@@ -142,6 +142,13 @@
     "use": "これを使う",
     "preview": "動画のプレビュー、{{item}}"
   },
+  "ReelKind": {
+    "label": "動画の種類",
+    "own": "自分で書く…",
+    "ownLabel": "自分の言葉で",
+    "ownExample": "格闘シーンのリール",
+    "ownHelp": "{{max}} 文字まで。空欄のままだと「{{name}}」と表示されます。"
+  },
   "PortfolioSectionEditor": {
     "count": "{{count}} / {{max}}",
     "mockMedia": "仮の画像・動画",

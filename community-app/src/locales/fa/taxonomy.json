@@ -254,6 +254,33 @@
     "mix": "میکس",
     "soundDesign": "طراحی صدا"
   },
+  "videoKinds": {
+    "demoReel": "شوریل",
+    "actingReel": "شوریل بازیگری",
+    "editReel": "شوریل تدوین",
+    "directingReel": "شوریل کارگردانی",
+    "cinematographyReel": "شوریل فیلم‌برداری",
+    "cameraReel": "شوریل دوربین",
+    "steadicamReel": "شوریل استدی‌کم",
+    "droneReel": "شوریل پهپاد (هلی‌شات)",
+    "colorReel": "شوریل اصلاح رنگ",
+    "vfxReel": "شوریل جلوه‌های بصری",
+    "motionGraphicsReel": "شوریل موشن گرافیک",
+    "animationReel": "شوریل انیمیشن",
+    "soundReel": "شوریل صدا",
+    "musicReel": "شوریل موسیقی",
+    "commercialReel": "شوریل تیزرهای تبلیغاتی",
+    "hostingReel": "شوریل اجرا",
+    "voiceOverReel": "شوریل گویندگی",
+    "stuntReel": "شوریل بدلکاری",
+    "danceReel": "شوریل رقص",
+    "shortFilm": "فیلم کوتاه",
+    "scene": "صحنه",
+    "trailer": "تریلر",
+    "musicVideo": "موزیک‌ویدیو",
+    "commercial": "تیزر تبلیغاتی",
+    "behindTheScenes": "پشت صحنه"
+  },
   "groups": {
     "actors": {
       "label": "بازیگران",

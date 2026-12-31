@@ -155,3 +155,28 @@ test('the blended member banner turns round: words on the right, picture shade w
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-banner-${size.width}.png` });
   }
 });
+
+test('the video type menu is in Persian, and what a member picks shows under the video', async ({ page }) => {
+  await use(page, 'fa', 'member', true, { video_types: true });
+  await page.goto('/me/edit');
+  const menu = page.locator('select:has(option[value="Edit reel"])').first();
+  await expect(menu.locator('option[value="Edit reel"]')).toHaveText('شوریل تدوین');
+  await menu.selectOption('Edit reel');
+  for (const size of sizes()) {
+    await page.setViewportSize(size);
+    await menu.scrollIntoViewIfNeeded();
+    await settled(page);
+    expect(await sideways(page)).toBeLessThanOrEqual(1);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-video-type-${size.width}.png` });
+  }
+  await page.getByRole('button', { name: 'ذخیرهٔ پروفایل' }).click();
+  await page.waitForURL(/\/members\//);
+  const kind = page.getByText('شوریل تدوین', { exact: true }).first();
+  await expect(kind).toBeVisible();
+  for (const size of sizes()) {
+    await page.setViewportSize(size);
+    await kind.scrollIntoViewIfNeeded();
+    await settled(page);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-featured-work-${size.width}.png` });
+  }
+});

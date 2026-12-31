@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Tipo di video",
+    "description": "I membri scelgono da un menu che cos’è ogni video in Lavori in evidenza (Showreel, Showreel di montaggio, Showreel di recitazione e così via) oppure lo scrivono con parole proprie. Un video per cui nessuno ha scelto mantiene l’etichetta che ha oggi. Se disattivato: il menu è nascosto e ogni video mostra di nuovo il nome della sua sezione; ciò che i membri hanno scelto viene conservato. Non richiede modifiche al database. All’inizio è disattivato."
+  }
+}

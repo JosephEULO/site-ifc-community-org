@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Loại video",
+    "description": "Thành viên chọn từ menu xem mỗi video trong Tác phẩm nổi bật là gì (Demo reel, Reel dựng phim, Reel diễn xuất, v.v.) hoặc tự viết. Video chưa được chọn giữ nguyên nhãn như hiện nay. Khi tắt: menu được ẩn và mỗi video lại hiện tên mục của nó; những gì thành viên đã chọn vẫn được giữ. Không cần thay đổi cơ sở dữ liệu. Ban đầu tắt."
+  }
+}

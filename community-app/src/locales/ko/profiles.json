@@ -142,6 +142,13 @@
     "use": "이 정보 사용",
     "preview": "영상 미리보기, {{item}}"
   },
+  "ReelKind": {
+    "label": "영상 종류",
+    "own": "직접 쓰기…",
+    "ownLabel": "직접 쓴 이름",
+    "ownExample": "액션 장면 릴",
+    "ownHelp": "최대 {{max}}자예요. 비워 두면 “{{name}}”(으)로 표시돼요."
+  },
   "PortfolioSectionEditor": {
     "count": "{{count}} / {{max}}",
     "mockMedia": "모의 미디어",

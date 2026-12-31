@@ -142,6 +142,13 @@
     "use": "ใช้รายละเอียดนี้",
     "preview": "ตัวอย่างวิดีโอ {{item}}"
   },
+  "ReelKind": {
+    "label": "ประเภทวิดีโอ",
+    "own": "เขียนเอง…",
+    "ownLabel": "คำของคุณเอง",
+    "ownExample": "รีลฉากต่อสู้",
+    "ownHelp": "ไม่เกิน {{max}} ตัวอักษร ถ้าเว้นว่างไว้จะแสดง “{{name}}”"
+  },
   "PortfolioSectionEditor": {
     "count": "{{count}} จาก {{max}}",
     "mockMedia": "สื่อจำลอง",

@@ -254,6 +254,33 @@
     "mix": "มิกซ์",
     "soundDesign": "ซาวด์ดีไซน์"
   },
+  "videoKinds": {
+    "demoReel": "เดโมรีล",
+    "actingReel": "รีลการแสดง",
+    "editReel": "รีลตัดต่อ",
+    "directingReel": "รีลกำกับ",
+    "cinematographyReel": "รีลกำกับภาพ",
+    "cameraReel": "รีลงานกล้อง",
+    "steadicamReel": "รีลสเตดิแคม",
+    "droneReel": "รีลโดรน",
+    "colorReel": "รีลเกรดสี",
+    "vfxReel": "รีล VFX",
+    "motionGraphicsReel": "รีลโมชันกราฟิก",
+    "animationReel": "รีลแอนิเมชัน",
+    "soundReel": "รีลเสียง",
+    "musicReel": "รีลดนตรี",
+    "commercialReel": "รีลโฆษณา",
+    "hostingReel": "รีลพิธีกร",
+    "voiceOverReel": "รีลเสียงบรรยาย",
+    "stuntReel": "รีลสตันต์",
+    "danceReel": "รีลเต้น",
+    "shortFilm": "หนังสั้น",
+    "scene": "ฉาก",
+    "trailer": "ตัวอย่างหนัง",
+    "musicVideo": "มิวสิกวิดีโอ",
+    "commercial": "โฆษณา",
+    "behindTheScenes": "เบื้องหลัง"
+  },
   "groups": {
     "actors": {
       "label": "นักแสดง",

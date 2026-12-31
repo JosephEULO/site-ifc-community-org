@@ -143,6 +143,13 @@
     "use": "Utiliser ceux-ci",
     "preview": "Aperçu de la vidéo, {{item}}"
   },
+  "ReelKind": {
+    "label": "Type de vidéo",
+    "own": "Écrire le vôtre…",
+    "ownLabel": "Vos propres mots",
+    "ownExample": "Bande démo de combats",
+    "ownHelp": "{{max}} caractères au maximum. Si vous laissez ce champ vide, « {{name}} » s’affiche."
+  },
   "PortfolioSectionEditor": {
     "count": "{{count}} sur {{max}}",
     "mockMedia": "Médias fictifs",

@@ -254,6 +254,33 @@
     "mix": "मिक्स",
     "soundDesign": "साउंड डिज़ाइन"
   },
+  "videoKinds": {
+    "demoReel": "डेमो रील",
+    "actingReel": "एक्टिंग रील",
+    "editReel": "एडिटिंग रील",
+    "directingReel": "निर्देशन रील",
+    "cinematographyReel": "सिनेमैटोग्राफ़ी रील",
+    "cameraReel": "कैमरा रील",
+    "steadicamReel": "स्टेडीकैम रील",
+    "droneReel": "ड्रोन रील",
+    "colorReel": "कलर रील",
+    "vfxReel": "VFX रील",
+    "motionGraphicsReel": "मोशन ग्राफ़िक्स रील",
+    "animationReel": "एनिमेशन रील",
+    "soundReel": "साउंड रील",
+    "musicReel": "म्यूज़िक रील",
+    "commercialReel": "विज्ञापन रील",
+    "hostingReel": "होस्टिंग रील",
+    "voiceOverReel": "वॉइस-ओवर रील",
+    "stuntReel": "स्टंट रील",
+    "danceReel": "डांस रील",
+    "shortFilm": "शॉर्ट फ़िल्म",
+    "scene": "सीन",
+    "trailer": "ट्रेलर",
+    "musicVideo": "म्यूज़िक वीडियो",
+    "commercial": "विज्ञापन",
+    "behindTheScenes": "पर्दे के पीछे"
+  },
   "groups": {
     "actors": {
       "label": "एक्टर",

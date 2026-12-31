@@ -147,6 +147,13 @@
     "use": "استخدم هذه",
     "preview": "معاينة الفيديو، {{item}}"
   },
+  "ReelKind": {
+    "label": "نوع الفيديو",
+    "own": "اكتبه بنفسك…",
+    "ownLabel": "بكلماتك أنت",
+    "ownExample": "شريط أعمال مشاهد القتال",
+    "ownHelp": "{{max}} حرفًا كحد أقصى. إذا تُرك فارغًا، يظهر «{{name}}»."
+  },
   "PortfolioSectionEditor": {
     "count": "{{count}} من {{max}}",
     "mockMedia": "وسائط وهمية",

@@ -254,6 +254,33 @@
     "mix": "混音",
     "soundDesign": "声音设计"
   },
+  "videoKinds": {
+    "demoReel": "作品集锦",
+    "actingReel": "表演集锦",
+    "editReel": "剪辑集锦",
+    "directingReel": "导演集锦",
+    "cinematographyReel": "摄影集锦",
+    "cameraReel": "摄像集锦",
+    "steadicamReel": "斯坦尼康集锦",
+    "droneReel": "无人机集锦",
+    "colorReel": "调色集锦",
+    "vfxReel": "视效集锦",
+    "motionGraphicsReel": "动态图形集锦",
+    "animationReel": "动画集锦",
+    "soundReel": "声音集锦",
+    "musicReel": "音乐集锦",
+    "commercialReel": "广告集锦",
+    "hostingReel": "主持集锦",
+    "voiceOverReel": "旁白配音集锦",
+    "stuntReel": "特技集锦",
+    "danceReel": "舞蹈集锦",
+    "shortFilm": "短片",
+    "scene": "片段",
+    "trailer": "预告片",
+    "musicVideo": "音乐视频",
+    "commercial": "广告",
+    "behindTheScenes": "幕后花絮"
+  },
   "groups": {
     "actors": {
       "label": "演员",
