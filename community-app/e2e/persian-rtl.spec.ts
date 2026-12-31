@@ -152,6 +152,6 @@ test('the blended member banner turns round: words on the right, picture shade w
     expect(crumb.x, `${size.width}: the way back is on the right`).toBeGreaterThan(middle);
     if (await banner.getAttribute('data-blend') === 'wide') expect(await banner.locator('[data-banner-overlay]').evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('270deg');
     expect(await sideways(page)).toBeLessThanOrEqual(1);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-banner-${size.width}.png` });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-banner-${size.width}.jpg`, type: 'jpeg', quality: 45 });
   }
 });
