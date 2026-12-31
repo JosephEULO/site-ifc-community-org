@@ -10,6 +10,7 @@ import type { PortfolioEntry } from '@/core/types';
 import { Button, MockBadge, Still } from '@/design-system';
 import { RichTextField } from '@/features/richtext';
 import { ReelAutofill } from './ReelAutofill';
+import { ReelKindField } from './ReelKindField';
 
 let tempSeq = 0;
 const newEntry = (): PortfolioEntry => ({ id: `pe-draft-${Date.now().toString(36)}-${++tempSeq}`, values: {} });
@@ -119,6 +120,7 @@ export function PortfolioSectionEditor({ section, entries, onChange }: { section
 
   // Reels only: a section with a video, a title and a length (switch video_autofill, off until the Super Admin turns it on).
   const autofill = ['video', 'title', 'length'].every((k) => section.fields.some((f) => f.key === k)) && isModuleOn('video_autofill');
+  const kinds = section.layout === 'reel' && isModuleOn('video_types');
 
   function patch(id: string, values: PortfolioEntry['values']) {
     onChange(entries.map((e) => (e.id === id ? { ...e, values: { ...e.values, ...values } } : e)));
@@ -147,6 +149,7 @@ export function PortfolioSectionEditor({ section, entries, onChange }: { section
                     )}
                   </Fragment>
                 ))}
+                {kinds && <ReelKindField section={section} value={entry.values.kind ?? ''} onChange={(kind) => patch(entry.id, { kind })} entryLabel={entryLabel} inputClass={inputClass} />}
               </div>
               <button
                 type="button"

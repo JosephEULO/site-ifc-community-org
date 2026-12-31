@@ -254,6 +254,33 @@
     "mix": "مكساج",
     "soundDesign": "تصميم صوت"
   },
+  "videoKinds": {
+    "demoReel": "شريط الأعمال",
+    "actingReel": "شريط أعمال التمثيل",
+    "editReel": "شريط أعمال المونتاج",
+    "directingReel": "شريط أعمال الإخراج",
+    "cinematographyReel": "شريط أعمال التصوير السينمائي",
+    "cameraReel": "شريط أعمال الكاميرا",
+    "steadicamReel": "شريط أعمال Steadicam",
+    "droneReel": "شريط أعمال الطائرة المسيّرة",
+    "colorReel": "شريط أعمال تصحيح الألوان",
+    "vfxReel": "شريط أعمال المؤثرات البصرية",
+    "motionGraphicsReel": "شريط أعمال الرسوم المتحركة التصميمية",
+    "animationReel": "شريط أعمال التحريك",
+    "soundReel": "شريط أعمال الصوت",
+    "musicReel": "شريط أعمال الموسيقى",
+    "commercialReel": "شريط أعمال الإعلانات",
+    "hostingReel": "شريط أعمال التقديم",
+    "voiceOverReel": "شريط أعمال التعليق الصوتي",
+    "stuntReel": "شريط أعمال المشاهد الخطرة",
+    "danceReel": "شريط أعمال الرقص",
+    "shortFilm": "فيلم قصير",
+    "scene": "مشهد",
+    "trailer": "إعلان الفيلم",
+    "musicVideo": "فيديو كليب",
+    "commercial": "إعلان تجاري",
+    "behindTheScenes": "ما وراء الكواليس"
+  },
   "groups": {
     "actors": {
       "label": "الممثلون",

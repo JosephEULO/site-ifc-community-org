@@ -143,6 +143,13 @@
     "use": "Diese übernehmen",
     "preview": "Videovorschau, {{item}}"
   },
+  "ReelKind": {
+    "label": "Art des Videos",
+    "own": "Selbst schreiben…",
+    "ownLabel": "In deinen Worten",
+    "ownExample": "Kampfszenen-Showreel",
+    "ownHelp": "Bis zu {{max}} Zeichen. Bleibt das Feld leer, steht dort „{{name}}“."
+  },
   "PortfolioSectionEditor": {
     "count": "{{count}} von {{max}}",
     "mockMedia": "Beispielmedien",

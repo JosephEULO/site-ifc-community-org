@@ -254,6 +254,33 @@
     "mix": "믹스",
     "soundDesign": "사운드 디자인"
   },
+  "videoKinds": {
+    "demoReel": "데모 릴",
+    "actingReel": "연기 릴",
+    "editReel": "편집 릴",
+    "directingReel": "연출 릴",
+    "cinematographyReel": "촬영 릴",
+    "cameraReel": "카메라 릴",
+    "steadicamReel": "스테디캠 릴",
+    "droneReel": "드론 릴",
+    "colorReel": "색보정 릴",
+    "vfxReel": "VFX 릴",
+    "motionGraphicsReel": "모션 그래픽 릴",
+    "animationReel": "애니메이션 릴",
+    "soundReel": "사운드 릴",
+    "musicReel": "음악 릴",
+    "commercialReel": "광고 릴",
+    "hostingReel": "진행 릴",
+    "voiceOverReel": "보이스오버 릴",
+    "stuntReel": "스턴트 릴",
+    "danceReel": "댄스 릴",
+    "shortFilm": "단편영화",
+    "scene": "장면",
+    "trailer": "예고편",
+    "musicVideo": "뮤직비디오",
+    "commercial": "광고",
+    "behindTheScenes": "비하인드 영상"
+  },
   "groups": {
     "actors": {
       "label": "배우",

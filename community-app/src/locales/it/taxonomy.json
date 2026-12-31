@@ -254,6 +254,33 @@
     "mix": "Mix",
     "soundDesign": "Sound design"
   },
+  "videoKinds": {
+    "demoReel": "Showreel",
+    "actingReel": "Showreel di recitazione",
+    "editReel": "Showreel di montaggio",
+    "directingReel": "Showreel di regia",
+    "cinematographyReel": "Showreel di fotografia",
+    "cameraReel": "Showreel di riprese",
+    "steadicamReel": "Showreel Steadicam",
+    "droneReel": "Showreel con drone",
+    "colorReel": "Showreel di color grading",
+    "vfxReel": "Showreel VFX",
+    "motionGraphicsReel": "Showreel di motion graphics",
+    "animationReel": "Showreel di animazione",
+    "soundReel": "Showreel di suono",
+    "musicReel": "Showreel musicale",
+    "commercialReel": "Showreel di spot pubblicitari",
+    "hostingReel": "Showreel di conduzione",
+    "voiceOverReel": "Showreel di voice-over",
+    "stuntReel": "Showreel di stunt",
+    "danceReel": "Showreel di danza",
+    "shortFilm": "Cortometraggio",
+    "scene": "Scena",
+    "trailer": "Trailer",
+    "musicVideo": "Videoclip",
+    "commercial": "Spot pubblicitario",
+    "behindTheScenes": "Dietro le quinte"
+  },
   "groups": {
     "actors": {
       "label": "Attori",

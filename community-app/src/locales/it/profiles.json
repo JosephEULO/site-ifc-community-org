@@ -144,6 +144,13 @@
     "use": "Usa questi",
     "preview": "Anteprima del video, {{item}}"
   },
+  "ReelKind": {
+    "label": "Tipo di video",
+    "own": "Scrivi il tuo…",
+    "ownLabel": "Con parole tue",
+    "ownExample": "Showreel di scene di combattimento",
+    "ownHelp": "Fino a {{max}} caratteri. Se lo lasci vuoto, appare «{{name}}»."
+  },
   "PortfolioSectionEditor": {
     "count": "{{count}} di {{max}}",
     "mockMedia": "Contenuti fittizi",

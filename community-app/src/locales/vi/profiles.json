@@ -142,6 +142,13 @@
     "use": "Dùng thông tin này",
     "preview": "Xem trước video, {{item}}"
   },
+  "ReelKind": {
+    "label": "Loại video",
+    "own": "Tự viết…",
+    "ownLabel": "Theo lời của bạn",
+    "ownExample": "Reel cảnh đánh nhau",
+    "ownHelp": "Tối đa {{max}} ký tự. Nếu để trống, sẽ hiện “{{name}}”."
+  },
   "PortfolioSectionEditor": {
     "count": "{{count}} trên {{max}}",
     "mockMedia": "Nội dung mô phỏng",

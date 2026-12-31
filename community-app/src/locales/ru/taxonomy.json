@@ -254,6 +254,33 @@
     "mix": "Сведение",
     "soundDesign": "Саунд-дизайн"
   },
+  "videoKinds": {
+    "demoReel": "Шоурил",
+    "actingReel": "Актёрский шоурил",
+    "editReel": "Шоурил монтажа",
+    "directingReel": "Режиссёрский шоурил",
+    "cinematographyReel": "Операторский шоурил",
+    "cameraReel": "Шоурил оператора камеры",
+    "steadicamReel": "Шоурил стедикама",
+    "droneReel": "Шоурил съёмки с дрона",
+    "colorReel": "Шоурил цветокоррекции",
+    "vfxReel": "Шоурил VFX",
+    "motionGraphicsReel": "Шоурил моушн-графики",
+    "animationReel": "Шоурил анимации",
+    "soundReel": "Шоурил звука",
+    "musicReel": "Музыкальный шоурил",
+    "commercialReel": "Шоурил рекламы",
+    "hostingReel": "Шоурил ведущего",
+    "voiceOverReel": "Шоурил озвучивания",
+    "stuntReel": "Каскадёрский шоурил",
+    "danceReel": "Танцевальный шоурил",
+    "shortFilm": "Короткий метр",
+    "scene": "Сцена",
+    "trailer": "Трейлер",
+    "musicVideo": "Музыкальный клип",
+    "commercial": "Реклама",
+    "behindTheScenes": "За кадром"
+  },
   "groups": {
     "actors": {
       "label": "Актёры",

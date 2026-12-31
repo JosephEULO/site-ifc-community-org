@@ -254,6 +254,33 @@
     "mix": "ミックス",
     "soundDesign": "サウンドデザイン"
   },
+  "videoKinds": {
+    "demoReel": "デモリール",
+    "actingReel": "演技リール",
+    "editReel": "編集リール",
+    "directingReel": "監督リール",
+    "cinematographyReel": "撮影リール",
+    "cameraReel": "カメラリール",
+    "steadicamReel": "ステディカムリール",
+    "droneReel": "ドローンリール",
+    "colorReel": "カラーリール",
+    "vfxReel": "VFXリール",
+    "motionGraphicsReel": "モーショングラフィックスリール",
+    "animationReel": "アニメーションリール",
+    "soundReel": "サウンドリール",
+    "musicReel": "音楽リール",
+    "commercialReel": "コマーシャルリール",
+    "hostingReel": "司会リール",
+    "voiceOverReel": "ナレーションリール",
+    "stuntReel": "スタントリール",
+    "danceReel": "ダンスリール",
+    "shortFilm": "短編映画",
+    "scene": "シーン",
+    "trailer": "予告編",
+    "musicVideo": "ミュージックビデオ",
+    "commercial": "コマーシャル",
+    "behindTheScenes": "メイキング"
+  },
   "groups": {
     "actors": {
       "label": "俳優",

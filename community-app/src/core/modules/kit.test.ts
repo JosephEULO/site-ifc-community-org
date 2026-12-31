@@ -269,11 +269,15 @@ describe('module kit: pnpm new:module', () => {
     const later = SITE_LANGS.filter((l) => !COMPLETE_LANGS.includes(l));
     const pending = JSON.parse(readFileSync(pendingFile, 'utf8'));
     expect(pending).toEqual(Object.fromEntries(later.map((l) => [l, ['modules/mentorship:*']])));
+    // The module's own words are what this is about, so the site's languages come without the site's own (all sixteen,
+    // three times over, took seconds).
+    const localesDir = join(dir, 'locales');
+    for (const l of SITE_LANGS) cpSync(resolve(APP, 'src/locales', l, '_meta.json'), join(localesDir, l, '_meta.json'));
     const mine = (p: string) => p.includes('mentorship');
-    expect(checkWords({ modules: dir, pending }).problems.filter(mine)).toEqual([]);
-    expect(checkWords({ modules: dir, pending: {} }).problems.filter(mine)).toEqual(later.map((l) => `modules/mentorship/i18n/${l}.json: missing (no file)`));
+    expect(checkWords({ localesDir, modules: dir, pending }).problems.filter(mine)).toEqual([]);
+    expect(checkWords({ localesDir, modules: dir, pending: {} }).problems.filter(mine)).toEqual(later.map((l) => `modules/mentorship/i18n/${l}.json: missing (no file)`));
     // The words arrive: the check says the list is out of date.
     cpSync(join(dir, 'mentorship/i18n/en.json'), join(dir, `mentorship/i18n/${later[0]}.json`));
-    expect(checkWords({ modules: dir, pending }).problems.filter(mine)).toEqual([`pending.json: ${later[0]} "modules/mentorship:*" isn't missing any more: run pnpm i18n:pending`]);
+    expect(checkWords({ localesDir, modules: dir, pending }).problems.filter(mine)).toEqual([`pending.json: ${later[0]} "modules/mentorship:*" isn't missing any more: run pnpm i18n:pending`]);
   });
 });

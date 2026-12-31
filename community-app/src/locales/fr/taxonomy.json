@@ -254,6 +254,33 @@
     "mix": "Mixage",
     "soundDesign": "Design sonore"
   },
+  "videoKinds": {
+    "demoReel": "Bande démo",
+    "actingReel": "Bande démo de jeu",
+    "editReel": "Bande démo de montage",
+    "directingReel": "Bande démo de réalisation",
+    "cinematographyReel": "Bande démo image",
+    "cameraReel": "Bande démo de cadrage",
+    "steadicamReel": "Bande démo Steadicam",
+    "droneReel": "Bande démo drone",
+    "colorReel": "Bande démo d’étalonnage",
+    "vfxReel": "Bande démo VFX",
+    "motionGraphicsReel": "Bande démo de motion design",
+    "animationReel": "Bande démo d’animation",
+    "soundReel": "Bande démo son",
+    "musicReel": "Bande démo musicale",
+    "commercialReel": "Bande démo publicitaire",
+    "hostingReel": "Bande démo de présentation",
+    "voiceOverReel": "Bande démo voix off",
+    "stuntReel": "Bande démo de cascades",
+    "danceReel": "Bande démo de danse",
+    "shortFilm": "Court métrage",
+    "scene": "Scène",
+    "trailer": "Bande-annonce",
+    "musicVideo": "Clip musical",
+    "commercial": "Publicité",
+    "behindTheScenes": "Making-of"
+  },
   "groups": {
     "actors": {
       "label": "Acteurs",

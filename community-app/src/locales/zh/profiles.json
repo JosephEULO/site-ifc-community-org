@@ -142,6 +142,13 @@
     "use": "使用这些",
     "preview": "视频预览，{{item}}"
   },
+  "ReelKind": {
+    "label": "视频类型",
+    "own": "自己填写…",
+    "ownLabel": "用你自己的话",
+    "ownExample": "打斗戏集锦",
+    "ownHelp": "最多 {{max}} 个字符。留空时显示“{{name}}”。"
+  },
   "PortfolioSectionEditor": {
     "count": "{{count}}/{{max}}",
     "mockMedia": "模拟媒体",

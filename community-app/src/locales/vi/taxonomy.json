@@ -254,6 +254,33 @@
     "mix": "Bản mix",
     "soundDesign": "Thiết kế âm thanh"
   },
+  "videoKinds": {
+    "demoReel": "Demo reel",
+    "actingReel": "Reel diễn xuất",
+    "editReel": "Reel dựng phim",
+    "directingReel": "Reel đạo diễn",
+    "cinematographyReel": "Reel hình ảnh điện ảnh",
+    "cameraReel": "Reel quay phim",
+    "steadicamReel": "Reel Steadicam",
+    "droneReel": "Reel flycam",
+    "colorReel": "Reel chỉnh màu",
+    "vfxReel": "Reel VFX",
+    "motionGraphicsReel": "Reel đồ họa chuyển động",
+    "animationReel": "Reel hoạt hình",
+    "soundReel": "Reel âm thanh",
+    "musicReel": "Reel âm nhạc",
+    "commercialReel": "Reel quảng cáo",
+    "hostingReel": "Reel dẫn chương trình",
+    "voiceOverReel": "Reel thuyết minh",
+    "stuntReel": "Reel đóng thế",
+    "danceReel": "Reel múa",
+    "shortFilm": "Phim ngắn",
+    "scene": "Cảnh phim",
+    "trailer": "Trailer",
+    "musicVideo": "MV ca nhạc",
+    "commercial": "Quảng cáo",
+    "behindTheScenes": "Hậu trường"
+  },
   "groups": {
     "actors": {
       "label": "Diễn viên",
