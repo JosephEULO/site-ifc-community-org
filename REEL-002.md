@@ -24,6 +24,7 @@ beside it on a member's profile; fill in the title and length once a member past
 ## BUILD-LOG supplement
 
 - [2026-12-31T01:03:00-05:00 | Claude Duet | Anthropic cloud session | model not recorded | REEL-002 | In progress] First checkpoint: layout, module, words in four languages, tests written.
+- [2026-12-31T01:36:00-05:00 | Claude Duet | Anthropic cloud session | model not recorded | REEL-002 | Ready for review] Code finished at 0feeeba7 (two across from 448 px). Draft pull request #215. This entry changes records only.
 
 ## ERROR-LOG supplement
 
@@ -32,6 +33,8 @@ beside it on a member's profile; fill in the title and length once a member past
 ## VERIFICATION-LOG supplement
 
 - [2026-12-31T01:03:00-05:00 | Claude Duet | Anthropic cloud session | model not recorded | REEL-002 | Self-check, not independent] `node scripts/modules/check.mjs`: 0 problems. `node --test modules/video_autofill/tests/worker/lookup.test.mjs`: 5 of 5 passed. The app's packages are not installed in this session, so types, app tests and browser tests run on GitHub.
+- [2026-12-31T01:36:00-05:00 | Claude Duet | Anthropic cloud session | model not recorded | REEL-002 | Self-check, not independent] Full GitHub run 52912995828 on 0feeeba7: types passed; app tests 3,003 passed, 17 skipped, 0 failed; browser tests 239 passed, 5 failed. The 5 are the ones that fail on main d15de252 too (run 52900553534): member-levels-editor at 390 px, pilot-hq To test on computer and phone, kindness-cards-split and kindness-code-v2 re-accept on phone. The new browser tests passed: Featured Work with one, two and three videos at 12 screen sizes, and the form filling itself in. Because of those 5, that run stopped before the build and the data service's own tests; the pull request's quick checks cover the build and the tests this change adds, and their result is in the pull request.
+- Not run: the data service's full test list. Not tested: real lookups at YouTube and Vimeo (this session's network refuses both sites; answers were faked, from their published documentation). Whether YouTube's player tells the length before play is pressed isn't known, so the form asks for a press of play. es, fr and pt words are drafts, not read by a native speaker.
 
 ## HANDOFF supplement
 
