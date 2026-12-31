@@ -143,6 +143,13 @@
     "use": "Use these",
     "preview": "Video preview, {{item}}"
   },
+  "ReelKind": {
+    "label": "Type of video",
+    "own": "Write your own…",
+    "ownLabel": "Your own words",
+    "ownExample": "Fight scene reel",
+    "ownHelp": "Up to {{max}} characters. Left empty, it shows “{{name}}”."
+  },
   "PortfolioSectionEditor": {
     "count": "{{count}} of {{max}}",
     "mockMedia": "Mock media",

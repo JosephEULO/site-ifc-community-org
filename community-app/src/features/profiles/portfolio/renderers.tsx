@@ -2,12 +2,14 @@
  * Renderer registry: one component per section layout. A new layout means one new entry here;
  * sections themselves are pure data in core/taxonomy/config.ts.
  */
-import { fieldText, optionText, sectionText, type PortfolioSectionDef, type SectionLayout } from '@/core/taxonomy';
+import { isModuleOn } from '@/core/api';
+import { fieldText, optionText, reelKindText, sectionText, type PortfolioSectionDef, type SectionLayout } from '@/core/taxonomy';
 import { useT } from '@/core/i18n';
 import { embedFromUrl } from '@/core/richtext';
 import { MediaEmbed, RichText } from '@/features/richtext';
 import type { PortfolioEntry } from '@/core/types';
 import { Icon, Still } from '@/design-system';
+import { ReelTitle } from './ReelTitle';
 
 type RendererProps = { section: PortfolioSectionDef; entries: PortfolioEntry[] };
 
@@ -28,6 +30,17 @@ function MediaGrid({ section, entries }: RendererProps) {
   );
 }
 
+/** Under each reel: its title and length, then its type when the member picked one (the section's name is the heading above). */
+function ReelWords({ values }: { values: PortfolioEntry['values'] }) {
+  const kind = isModuleOn('video_types') && reelKindText(values);
+  return (
+    <>
+      <p className="mt-2 break-words text-sm"><ReelTitle title={values.title} length={values.length} /></p>
+      {kind && <p className="break-words text-xs text-muted">{kind}</p>}
+    </>
+  );
+}
+
 /** Reels side by side (Joey, 2026-11-12): a player for each YouTube or Vimeo link, or an uploaded file. */
 function Reel({ entries }: RendererProps) {
   const { t } = useT('profiles');
@@ -39,7 +52,7 @@ function Reel({ entries }: RendererProps) {
           return (
             <li key={e.id} className="min-w-0">
               <MediaEmbed url={video} className="my-0" />
-              <p className="mt-2 text-sm">{e.values.title}{e.values.length && <span className="ms-2 text-xs tabular-nums text-muted">{e.values.length}</span>}</p>
+              <ReelWords values={e.values} />
             </li>
           );
         }
@@ -47,7 +60,7 @@ function Reel({ entries }: RendererProps) {
           return (
             <li key={e.id} className="min-w-0">
               <video src={video} controls preload="metadata" className="block aspect-video w-full border border-line bg-black" aria-label={e.values.title || t('Reel.reel')} />
-              <p className="mt-2 text-sm">{e.values.title}{e.values.length && <span className="ms-2 text-xs tabular-nums text-muted">{e.values.length}</span>}</p>
+              <ReelWords values={e.values} />
             </li>
           );
         }
@@ -60,7 +73,7 @@ function Reel({ entries }: RendererProps) {
             </span>
             {e.values.length && <span className="absolute bottom-2 start-2 bg-black/60 px-1.5 py-0.5 text-xs tabular-nums text-white">{e.values.length}</span>}
           </div>
-          <p className="mt-2 text-sm">{e.values.title}</p>
+          <ReelWords values={e.values} />
           <p className="text-[11px] text-muted">{t('Reel.sample')}</p>
         </li>
         );

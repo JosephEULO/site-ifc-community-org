@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import { categories as configCategories, categoriesV2 as configCategoriesV2, categoryLinks, departments as configDepartments, roles as configRoles, rolesV2 as configRolesV2, portfolioSections, MAX_ROLES, ROLE_CATEGORIES_V2_SWITCH, type Department, type FieldDef, type FieldType, type PortfolioSectionDef, type ProfessionalRole, type ProfileCategory, type SectionLayout } from './config';
+import { categories as configCategories, categoriesV2 as configCategoriesV2, categoryLinks, departments as configDepartments, roles as configRoles, rolesV2 as configRolesV2, portfolioSections, MAX_ROLES, ROLE_CATEGORIES_V2_SWITCH, VIDEO_KIND_MAX, VIDEO_KINDS, type Department, type FieldDef, type FieldType, type PortfolioSectionDef, type ProfessionalRole, type ProfileCategory, type SectionLayout } from './config';
 import type { RoleSelection } from '../types';
 import { t } from '@/core/i18n';
 import { categoryText, roleText, showAsText } from './text';
 
-export { portfolioSections, MAX_ROLES, ROLE_CATEGORIES_V2_SWITCH };
+export { portfolioSections, MAX_ROLES, ROLE_CATEGORIES_V2_SWITCH, VIDEO_KIND_MAX, VIDEO_KINDS };
 export * from './text';
 export type { Department, FieldDef, FieldType, PortfolioSectionDef, ProfessionalRole, ProfileCategory, SectionLayout };
 
