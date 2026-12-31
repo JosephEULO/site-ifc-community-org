@@ -44,3 +44,15 @@ The sections below were written before the address was chosen. Where they say no
 
 ## CHANGELOG supplement
 - Added: the Actors Studio as a connected app, with its own switch, off.
+
+## Merge record, Dec 31, 2026
+- Merged to main at `7267a23d` (07:17 UTC, 2:17 AM ET) from the reviewed commit `35cf09fd`, on the owner's yes to the merge only. The merged content is identical to the reviewer's trial merge with `df1ca502`.
+- Separate review: passed. Whole data worker suite 1,414 of 1,414 on `35cf09fd` and 1,422 of 1,422 on the trial merge (reported by the reviewer thread).
+- GitHub on `7267a23d`, [run 52922277091](https://github.com/JosephEULO/site-ifc-community-org/actions/runs/52922277091): types pass, 3,003 app tests pass, 239 browser tests pass, 5 fail. The same 5 failed on main before this change: member-levels-editor at 390 px, pilot-hq To test on computer and phone, kindness-cards-split and kindness-code-v2 on a phone. The run stops there, so the build, the bundle and the data worker suite did not run in it. CodeQL passes.
+- Live service, read at 07:38 UTC: still the deployment of `df1ca502`. No deploy ran after the merge. The switch has no saved setting, so it is off. No DNS record exists for the address.
+- Not done: a look at the switch in a browser; a native speaker's read of the Spanish, French and Portuguese lines.
+
+### Handoff
+- Next, each with the owner's own yes: the production release, switching the app on, creating the address in Cloudflare, and the Actors Studio's own server and publishing. No migration.
+- The switch lets in every member. There is no list for a few chosen members.
+- The 5 failing browser tests need their own fix; until then every full run stops before the data worker suite.
