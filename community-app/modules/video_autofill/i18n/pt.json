@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Preencher os dados do vídeo",
+    "description": "Quando um membro cola um link do YouTube ou Vimeo em Editar perfil, preenche o título e a duração do reel. Ele pode mudar os dois, e nada do que escreveu é substituído. O serviço de dados pede ao YouTube ou Vimeo os dados públicos desse link, sem chave e sem custo, e não guarda nada. O YouTube só informa a duração quando o player começa. Só para os reels do perfil, nunca para testes de elenco. Começa desativado."
+  }
+}

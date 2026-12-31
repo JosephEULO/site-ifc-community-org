@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Remplir les détails de la vidéo",
+    "description": "Quand un membre colle un lien YouTube ou Vimeo dans Modifier le profil, le titre et la durée de la bande démo sont remplis. Il peut changer les deux, et rien de ce qu’il a écrit n’est remplacé. Le service de données demande à YouTube ou Vimeo les détails publics de ce lien, sans clé et sans frais, et ne garde rien. YouTube ne donne la durée qu’au démarrage de son lecteur. Bandes démo du profil seulement, jamais les auditions. Désactivé au départ."
+  }
+}

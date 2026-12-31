@@ -63,6 +63,40 @@ for (const width of [320, 344, 390, 653, 720, 834, 1024, 1280, 1600]) {
   }
 }
 
+/** The banner and Featured Work's two videos (REEL-002) share one profile, so they are looked at together. */
+test('with two videos in Featured Work: both fit, one under the other, at every width', async ({ page }) => {
+  await page.route(/^https:\/\/(www\.youtube-nocookie\.com|i\.ytimg\.com)\//, (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Video</title>' }));
+  await open(page, 390, 'member');
+  await page.evaluate(async () => {
+    const path = '/src/core/api/store.ts';
+    const { store } = await import(/* @vite-ignore */ path) as { store: { byId(id: string): { portfolio: object }; upsert(m: object): void } };
+    const amara = store.byId('m-amara');
+    store.upsert({ ...amara, portfolio: { ...amara.portfolio, 'demo-reel': [0, 1].map((i) => ({
+      id: `reel-${i}`, values: { video: 'https://youtu.be/abcDEF12345', title: `Sample reel ${i + 1}`, length: '1:05' },
+    })) } });
+  });
+  await page.reload();
+  const b = banner(page);
+  const work = page.getByRole('region', { name: 'Featured Work' });
+  await expect(b.locator('[data-banner-connections]')).toContainText('connections');
+  await expect(b.locator('[data-laurel]').first()).toBeVisible();
+  await expect(work.getByRole('listitem')).toHaveCount(2);
+  for (const width of [320, 344, 390, 653, 720, 834, 1024, 1280, 1600]) {
+    if (test.info().project.name === 'phone' && width >= 640) continue;
+    await test.step(`${width}px`, async () => {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(b).toBeVisible();
+      if (SHOTS) await page.screenshot({ path: `${SHOTS}/banner-and-featured-work-${width}.png`, fullPage: true });
+      const top = (await b.boundingBox())!;
+      const card = (await work.boundingBox())!;
+      expect(card.y, `${width}: Featured Work starts under the banner`).toBeGreaterThanOrEqual(top.y + top.height);
+      expect(card.x, `${width}: the card starts on screen`).toBeGreaterThanOrEqual(0);
+      expect(card.x + card.width, `${width}: the card ends on screen`).toBeLessThanOrEqual(width + 0.5);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${width}: nothing runs off the side`).toBe(true);
+    });
+  }
+});
+
 test('a visitor sees the card only: no connections, no badge row', async ({ page }) => {
   await open(page, 390, 'visitor');
   await expect(page.getByRole('heading', { level: 1, name: /Amara Lin/ })).toBeVisible();
