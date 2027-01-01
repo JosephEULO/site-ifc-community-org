@@ -56,7 +56,7 @@ function ApplyDialog({ chapter, role, elections, onClose, onSent }: { chapter: C
         </label>
         <section aria-labelledby="lead-agreement-h" className="flex flex-col gap-2 border border-line p-3 text-sm">
           <h3 id="lead-agreement-h" className="font-medium">{t('Leadership.agreementTitle')}</h3>
-          <ul className="list-disc pl-5">
+          <ul className="list-disc ps-5">
             <li>{t('Leadership.agreement1')}</li>
             <li>{t('Leadership.agreement2')}</li>
             <li>{t('Leadership.agreement3')}</li>

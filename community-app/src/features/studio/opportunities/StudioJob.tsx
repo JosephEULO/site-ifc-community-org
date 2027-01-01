@@ -52,10 +52,10 @@ export function StudioJob() {
   ];
   return (
     <div className="flex flex-col gap-5">
-      <Link to="/jobs" className="inline-flex items-center gap-1 text-sm text-text/85 hover:text-tungsten"><Icon name="chevron" className="size-4 rotate-180 rtl:rotate-0" />{t('Job.all')}</Link>
+      <Link to="/jobs" className="inline-flex items-center gap-1 text-sm text-text/85 hover:text-tungsten"><Icon name="chevron" className="size-4 rotate-180" />{t('Job.all')}</Link>
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <article className="flex min-w-0 flex-col gap-5">
-          <header className="flex flex-col gap-4 rounded-xl border border-line bg-gradient-to-r from-gold-wash via-surface to-surface p-6 sm:flex-row sm:items-center sm:p-8">
+          <header className="flex flex-col gap-4 rounded-xl border border-line bg-gradient-to-r rtl:bg-gradient-to-l from-gold-wash via-surface to-surface p-6 sm:flex-row sm:items-center sm:p-8">
             <DeptTile department={job.department} className="size-20" />
             <div className="min-w-0 flex flex-col gap-2">
               <div className="flex flex-wrap gap-2">
@@ -66,7 +66,7 @@ export function StudioJob() {
                 {job.archived && <Pill tone="neutral">{t('Parts.archived')}</Pill>}
               </div>
               <p className="studio-eyebrow">{deptText(job.department)}</p>
-              <h1 className="font-display text-4xl leading-tight sm:text-5xl">{job.title}</h1>
+              <h1 className="font-display text-4xl leading-tight sm:text-5xl as-written">{job.title}</h1>
               <p className="text-lg font-semibold text-tungsten">{job.rate}{job.payType ? ` · ${payTypeText(job.payType)}` : ''}</p>
             </div>
           </header>
@@ -77,7 +77,7 @@ export function StudioJob() {
             <dl className="grid gap-3 text-sm sm:grid-cols-4">
               {facts.filter(([, v]) => v).map(([k, v]) => <div key={k}><dt className="text-text/85">{k}</dt><dd className="font-medium">{v}</dd></div>)}
             </dl>
-            <p className="whitespace-pre-line">{job.description}</p>
+            <p className="whitespace-pre-line as-written">{job.description}</p>
             {job.postedBy && <div className="text-sm"><MemberChip member={job.postedBy} note={t('Common.posted', { date: shortDate(job.createdAt) })} /></div>}
           </StudioCard>
 

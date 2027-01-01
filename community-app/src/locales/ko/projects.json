@@ -1,0 +1,57 @@
+{
+  "Kinds": {
+    "Project": "프로젝트",
+    "Challenge": "챌린지"
+  },
+  "Stages": {
+    "development": "개발",
+    "preproduction": "프리프로덕션",
+    "production": "촬영",
+    "postproduction": "후반 작업",
+    "roughcut": "러프컷",
+    "picturelock": "픽처 락",
+    "distribution": "배급",
+    "released": "공개됨"
+  },
+  "ProjectCard": {
+    "closed": "마감됨",
+    "lookingFor": "찾는 사람",
+    "deadline": "마감 {{date}}",
+    "ledBy": "책임자: <a>{{name}}</a> 님",
+    "labMembers": "Lab 멤버",
+    "ownerLabel": "{{title}}"
+  },
+  "ProjectsPage": {
+    "eyebrow": "제작",
+    "challenges": "챌린지",
+    "projects": "프로젝트",
+    "createChallenge": "챌린지 만들기",
+    "createProject": "프로젝트 만들기",
+    "introChallenges": "새 영화를 시작하게 해 주는 주제와 마감이 있어요. 상영관에 있는 영화로 참가하세요.",
+    "introProjects": "커뮤니티에서 진행 중인 영화예요. 팀에 참여를 요청하거나 캐스팅 공고에 지원해 보세요.",
+    "noChallenges": "아직 챌린지가 없어요.",
+    "noProjects": "아직 프로젝트가 없어요."
+  },
+  "ProjectFormDialog": {
+    "editTitle": "{{title}} 수정",
+    "createTitle": "프로젝트 또는 챌린지 만들기",
+    "editDescription": "상세 정보, 마감일, 상태를 변경하세요. 모든 변경은 감사 로그에 남아요.",
+    "createDescription": "프로젝트와 챌린지에 표시돼요. 사진은 나중에 바꿀 수 있어요.",
+    "type": "종류",
+    "status": "상태",
+    "open": "모집 중: 함께할 사람을 찾고 있어요",
+    "title": "제목",
+    "stage": "단계",
+    "stagePlaceholderChallenge": "금요일 시작",
+    "stagePlaceholderProject": "프리프로덕션",
+    "deadline": "마감일(선택)",
+    "summary": "요약",
+    "lookingFor": "찾는 역할(쉼표로 구분)",
+    "lookingForPlaceholder": "감독, 배우, 조명감독",
+    "space": "룸(선택)",
+    "wholeCollective": "Collective 전체",
+    "save": "변경 사항 저장",
+    "createChallenge": "챌린지 만들기",
+    "createProject": "프로젝트 만들기"
+  }
+}

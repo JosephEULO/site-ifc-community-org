@@ -1,0 +1,113 @@
+{
+  "Reasons": {
+    "spam": {
+      "label": "Spam hoặc lừa đảo",
+      "hint": "Quảng cáo, lời mời chào giả, hoặc cùng một nội dung được đăng đi đăng lại."
+    },
+    "harassment": {
+      "label": "Quấy rối hoặc bắt nạt",
+      "hint": "Công kích, xúc phạm hoặc hùa nhau tấn công một người."
+    },
+    "hate": {
+      "label": "Thù ghét hoặc phân biệt đối xử",
+      "hint": "Nhắm vào con người vì chính bản thân họ."
+    },
+    "sexual": {
+      "label": "Nội dung tình dục",
+      "hint": "Hình ảnh khỏa thân hoặc nội dung tình dục không phù hợp ở đây."
+    },
+    "violence": {
+      "label": "Bạo lực hoặc đe dọa",
+      "hint": "Đe dọa hoặc cổ vũ việc gây hại."
+    },
+    "privacy": {
+      "label": "Thông tin riêng tư",
+      "hint": "Địa chỉ, số điện thoại hoặc hình ảnh của ai đó bị chia sẻ khi chưa được họ cho phép."
+    },
+    "copyright": {
+      "label": "Dùng tác phẩm của người khác khi chưa được phép",
+      "hint": "Cảnh quay, nhạc hoặc bài viết được dùng mà không ghi credit hoặc chưa được phép."
+    },
+    "other": {
+      "label": "Lý do khác",
+      "hint": "Cho người kiểm duyệt biết có vấn đề gì."
+    }
+  },
+  "ModerationPage": {
+    "modsOnly": "Chỉ dành cho người kiểm duyệt",
+    "modsOnlyHelp": "Hàng chờ kiểm duyệt dành cho người kiểm duyệt cộng đồng, người kiểm duyệt Phòng và Super Admin.",
+    "eyebrow": "Chăm sóc cộng đồng",
+    "title": "Hàng chờ kiểm duyệt",
+    "intro": "Các bài đăng và bình luận bị báo cáo, cũ nhất trước. Không nêu tên người báo cáo. Mọi quyết định đều được ghi vào Nhật ký kiểm tra.",
+    "introSpaces": "Các bài đăng và bình luận bị báo cáo trong những Phòng bạn kiểm duyệt, cũ nhất trước. Không nêu tên người báo cáo. Mọi quyết định đều được ghi vào Nhật ký kiểm tra.",
+    "open": "Báo cáo đang mở",
+    "nothing": "Không có gì cần xem xét",
+    "nothingHelp": "Hiện không có báo cáo nào đang mở."
+  },
+  "QueueItem": {
+    "failed": "Đã xảy ra lỗi.",
+    "reports_other": "{{count}} báo cáo",
+    "reported": {
+      "post": "Bài đăng bị báo cáo",
+      "comment": "Bình luận bị báo cáo"
+    },
+    "firstReported": "báo cáo lần đầu {{ago}}",
+    "alreadyHidden": "Đã ẩn",
+    "hasMedia": "Bài đăng này còn có ảnh hoặc video.",
+    "openPost": "Mở bài đăng",
+    "openPostOfComment": "Mở bài đăng chứa bình luận này",
+    "reasons": "Lý do",
+    "auditNote": "Ghi chú cho Nhật ký kiểm tra (không bắt buộc)",
+    "keepHidden": {
+      "post": "Tiếp tục ẩn bài đăng",
+      "comment": "Tiếp tục ẩn bình luận"
+    },
+    "hide": {
+      "post": "Ẩn bài đăng",
+      "comment": "Ẩn bình luận"
+    },
+    "dismiss": "Bỏ qua báo cáo"
+  },
+  "ReportDialog": {
+    "pickReason": "Chọn một lý do.",
+    "tooLong": "Ghi chú tối đa {{max}} ký tự.",
+    "sayWhat": "Hãy cho biết có vấn đề gì, để người kiểm duyệt biết cần xem điều gì.",
+    "thanks": "Cảm ơn bạn đã báo cho chúng tôi",
+    "thanksHelp": {
+      "post": "Người kiểm duyệt sẽ xem bài đăng này. Bạn sẽ nhận được thông báo khi họ xem xong.",
+      "comment": "Người kiểm duyệt sẽ xem bình luận này. Bạn sẽ nhận được thông báo khi họ xem xong.",
+      "project": "Người kiểm duyệt sẽ xem dự án này. Cho đến lúc đó, chỉ chủ dự án và người kiểm duyệt thấy được. Bạn sẽ nhận được thông báo khi họ xem xong."
+    },
+    "title": {
+      "post": "Báo cáo bài đăng này",
+      "comment": "Báo cáo bình luận này",
+      "project": "Báo cáo dự án này"
+    },
+    "description": {
+      "post": "Bài đăng của {{name}} có vấn đề gì? Người kiểm duyệt thấy lý do và ghi chú, không thấy tên bạn.",
+      "comment": "Bình luận của {{name}} có vấn đề gì? Người kiểm duyệt thấy lý do và ghi chú, không thấy tên bạn.",
+      "project": "Dự án của {{name}} có vấn đề gì? Người kiểm duyệt thấy lý do và ghi chú, không thấy tên bạn."
+    },
+    "reason": "Lý do",
+    "noteRequired": "Điều người kiểm duyệt nên biết",
+    "noteOptional": "Điều người kiểm duyệt nên biết (không bắt buộc)",
+    "characters": "{{n}}/{{max}} ký tự",
+    "sending": "Đang gửi…",
+    "send": "Gửi báo cáo"
+  },
+  "ProjectReports": {
+    "title": "Dự án bị báo cáo",
+    "empty": "Hiện không có dự án nào bị báo cáo.",
+    "reports_other": "{{count}} báo cáo",
+    "reportedProject": "Dự án bị báo cáo",
+    "firstReported": "báo cáo lần đầu {{ago}}",
+    "alreadyHidden": "Đã ẩn",
+    "hiddenWaiting": "Đang ẩn trong lúc chờ",
+    "byOwner": "của <a>{{name}}</a>",
+    "reasons": "Lý do",
+    "note": "Ghi chú cho Nhật ký kiểm tra (không bắt buộc)",
+    "keepHidden": "Tiếp tục ẩn dự án",
+    "hide": "Ẩn dự án",
+    "leaveUp": "Giữ lại dự án"
+  }
+}

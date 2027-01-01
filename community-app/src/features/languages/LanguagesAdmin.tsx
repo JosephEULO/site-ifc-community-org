@@ -37,7 +37,7 @@ export function LanguagesAdmin() {
       <ul className="mt-2 grid gap-2 sm:grid-cols-2">
         {LANGUAGES.map((l) => (
           <li key={l.code} className="flex flex-wrap items-center justify-between gap-2 border border-line/60 px-3 py-2">
-            <span className="min-w-0 break-words text-sm"><span lang={l.code}>{l.native}</span> <span className="text-muted">({l.name})</span></span>
+            <span className="min-w-0 break-words text-sm"><span lang={l.tag ?? l.code}>{l.native}</span> <span className="text-muted">({l.name})</span></span>
             <Switch
               checked={l.code === 'en' || config.languages.includes(l.code)}
               disabled={l.code === 'en' || saving}

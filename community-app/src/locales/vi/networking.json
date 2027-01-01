@@ -1,0 +1,163 @@
+{
+  "Ring": {
+    "noRole": "Chưa có vai trò chính"
+  },
+  "groups": {
+    "directors": {
+      "label": "Đạo diễn",
+      "glow": "Xanh dương"
+    },
+    "producers": {
+      "label": "Nhà sản xuất",
+      "glow": "Xanh lá"
+    },
+    "actors": {
+      "label": "Diễn viên",
+      "glow": "Vàng"
+    },
+    "camera": {
+      "label": "Đạo diễn hình ảnh / Quay phim",
+      "glow": "Đỏ"
+    },
+    "writers": {
+      "label": "Tác giả / Biên kịch",
+      "glow": "Tím"
+    },
+    "post": {
+      "label": "Dựng phim / Hậu kỳ",
+      "glow": "Cam"
+    },
+    "hmw": {
+      "label": "Trang điểm / Tóc / Phục trang",
+      "glow": "Hồng"
+    },
+    "sound": {
+      "label": "Âm thanh",
+      "glow": "Trắng"
+    },
+    "art": {
+      "label": "Thiết kế mỹ thuật / Tổ mỹ thuật",
+      "glow": "Xanh mòng két"
+    },
+    "lighting": {
+      "label": "Ánh sáng / Grip",
+      "glow": "Xanh chanh"
+    }
+  },
+  "Pass": {
+    "kicker": "Thẻ hậu trường",
+    "also": "Còn làm: {{roles}}",
+    "noRole": "Nhà làm phim",
+    "necklace": "Vòng cổ: {{color}}",
+    "scanToConnect": "Quét để kết nối",
+    "qrProfile": "Mã QR hồ sơ của {{name}}",
+    "qrEvent": "Mã QR của {{event}}",
+    "backTitle": "Tiếp tục cuộc trò chuyện",
+    "backBody": "Quét để tìm những người bạn đã gặp tại {{event}}, kết nối và chia sẻ dự án của bạn.",
+    "tagline": "Ánh sáng. Máy quay. Cộng đồng."
+  },
+  "Glow": {
+    "title": "Thẻ thử vòng cổ phát sáng",
+    "howTo": "Trong phòng tối, đặt từng vòng cổ phát sáng cạnh ô màu tương ứng. Kiểm tra ở khoảng cách một sải tay và từ phía bên kia phòng, cùng vài người (kể cả người mù màu, nếu có). Ghi lại những cặp màu bị nhầm.",
+    "footer": "Mỗi thẻ còn có tên vai trò, mã và màu vòng cổ, nên màu sắc không bao giờ là cách duy nhất để phân biệt vai trò."
+  },
+  "RoleColors": {
+    "title": "Màu vai trò",
+    "intro": "Một màu đơn sắc và một mã ngắn cho mỗi nhóm vai trò. Màu dùng để viền ảnh đại diện của thành viên và tô thẻ hậu trường. Tên vai trò và mã luôn đi kèm màu, nên không ai phải phân biệt màu trong phòng tối.",
+    "off": "Màu vai trò đang tắt, nên ảnh đại diện chưa có viền. Bạn có thể thiết lập màu ở đây trước.",
+    "openModules": "Mở Mô-đun",
+    "liveReadOnly": "Đây là các màu ban đầu. Tính năng lưu thay đổi cho mọi người sẽ có khi chuyển sang Cloudflare; đến lúc đó, bạn có thể thay đổi màu trong bản xem trước.",
+    "closeTitle": "Một số màu dễ bị nhầm ở nơi thiếu sáng",
+    "closePair": "{{a}} và {{b}} trông giống nhau (độ khác biệt {{d}}; dưới 12 là rủi ro). Dùng màu hoặc mã khác sẽ tốt hơn.",
+    "name": "Tên",
+    "namePlaceholder": "Tên nhóm",
+    "code": "Mã",
+    "color": "Màu",
+    "pickColor": "Chọn màu cho {{group}}",
+    "hex": "Mã màu của {{group}}",
+    "glow": "Màu vòng cổ",
+    "retire": "Ngừng dùng",
+    "bringBack": "Dùng lại",
+    "addGroup": "Thêm nhóm",
+    "rolesTitle": "Mỗi vai trò thuộc nhóm nào",
+    "rolesIntro": "Mỗi vai trò lấy nhóm từ bộ phận của mình, hoặc từ danh mục khi không có bộ phận. Chọn một nhóm ở đây để xếp riêng một vai trò.",
+    "source": {
+      "role": "{{group}}, đặt riêng cho vai trò này",
+      "department": "{{group}}, theo bộ phận",
+      "category": "{{group}}, theo danh mục",
+      "none": "{{group}}"
+    },
+    "noColorYet": "Chưa có màu",
+    "roleGroup": "Nhóm của {{role}}",
+    "followGroup": "Theo bộ phận hoặc danh mục",
+    "save": "Lưu thay đổi",
+    "discard": "Bỏ thay đổi",
+    "reset": "Quay lại mười nhóm ban đầu",
+    "resetConfirm": "Đưa về mười nhóm và màu ban đầu?",
+    "resetYes": "Đưa về ban đầu",
+    "saved": "Đã lưu.",
+    "errColor": "{{group}} cần một màu viết theo dạng #2F6BFF.",
+    "errCode": "{{group}} cần một mã gồm 1 đến 4 chữ in hoa hoặc chữ số.",
+    "errName": "Nhóm mới cần có tên.",
+    "errSameCode": "Hai nhóm có cùng một mã. Hãy đặt mã riêng cho mỗi nhóm."
+  },
+  "Printer": {
+    "off": "Kết nối tại sự kiện đang tắt. Bạn có thể thiết lập và in thẻ ở đây; thành viên sẽ không thấy gì cho đến khi tính năng được bật.",
+    "title": "Thẻ hậu trường",
+    "intro": "In thẻ cho một sự kiện trực tiếp. Mỗi thẻ có vai trò chính của người đó trên một dải mang màu vai trò, kèm mã và màu vòng cổ, các vai trò khác, và mã QR dẫn đến hồ sơ của họ.",
+    "untitledEvent": "Sự kiện của Indie Film Collective",
+    "eventName": "Tên sự kiện",
+    "eventNamePlaceholder": "Tiệc giao lưu trên sân thượng",
+    "when": "Ngày và giờ",
+    "whenPlaceholder": "Thứ Năm, 4 tháng 12, 19:00",
+    "chapter": "Chi hội (không bắt buộc)",
+    "chapterPlaceholder": "TP. New York",
+    "prefix": "Số thẻ bắt đầu bằng",
+    "link": "Link sự kiện cho mặt sau của thẻ (không bắt buộc)",
+    "linkPlaceholder": "https://",
+    "peopleTitle": "Ai nhận thẻ",
+    "source": {
+      "members": "Thành viên",
+      "sheet": "Bảng tính"
+    },
+    "search": "Tìm thành viên",
+    "selectShown": "Chọn tất cả những người đang hiển thị",
+    "clear": "Xóa",
+    "picked_other": "Đã chọn {{count}} thành viên",
+    "sheetHelp": "Một tệp CSV có hàng tiêu đề: tên, vai trò chính, vai trò thứ hai, vai trò thứ ba, chi hội và link hồ sơ (chỉ bắt buộc có tên). Vai trò được đối chiếu với danh sách của cộng đồng; vai trò không khớp vẫn được in, bằng màu xám.",
+    "chooseFile": "Chọn tệp CSV",
+    "sample": "Tải tệp mẫu",
+    "loaded_other": "{{name}}: {{count}} người",
+    "unmatched": "Không có trong danh sách vai trò, in màu xám: {{roles}}",
+    "optionsTitle": "Thẻ và giấy",
+    "size": "Cỡ thẻ",
+    "sizes": {
+      "s43": "4 × 3 in, ngang",
+      "s34": "3 × 4 in, dọc",
+      "s46": "4 × 6 in, dọc"
+    },
+    "paper": "Giấy",
+    "letter": "Letter",
+    "a4": "A4",
+    "order": "Thứ tự",
+    "byColor": "Theo màu, rồi theo tên",
+    "byName": "Theo tên",
+    "sides": "Mặt in",
+    "frontAndBack": "Mặt trước và mặt sau",
+    "frontOnly": "Chỉ mặt trước",
+    "inkSaver": "Tiết kiệm mực (nền trắng)",
+    "showMore": "Hiển thị vai trò khác",
+    "showChapter": "Hiển thị chi hội",
+    "showNumber": "Hiển thị số thẻ",
+    "previewTitle": "Xem trước",
+    "glowCard": "In thẻ thử độ sáng",
+    "print_other": "In {{count}} thẻ",
+    "printHelp": "In {{perSheet}} thẻ mỗi tờ theo kích thước thật (đặt tỷ lệ 100%), có đường cắt. Chọn “Lưu dưới dạng PDF” trong cửa sổ in để có tệp PDF. Để in mặt sau, hãy in hai mặt và {{flip}}.",
+    "flipLong": "lật theo cạnh dài",
+    "flipShort": "lật theo cạnh ngắn",
+    "empty": "Chọn thành viên hoặc tải bảng tính lên để xem thẻ.",
+    "showing": "Đang hiển thị {{shown}} trên {{count}}. Tất cả đều sẽ được in.",
+    "phaseNote": "Hiện tại, mã QR ở mặt trước mở hồ sơ của thành viên. Trang sự kiện, check-in do đội đón khách của bạn thực hiện và Phòng kết nối của sự kiện sẽ có ở các giai đoạn tiếp theo.",
+    "sheetNote": "{{event}} · tờ {{n}} trên {{total}}"
+  }
+}

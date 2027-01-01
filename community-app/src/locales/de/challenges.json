@@ -1,0 +1,183 @@
+{
+  "Kinds": {
+    "fallback": "Challenge",
+    "weekly": {
+      "label": "Wöchentlich",
+      "plural": "Wöchentlich",
+      "blurb": "Eine kurze Aufgabe, ein Film in einer Woche."
+    },
+    "monthly": {
+      "label": "Monatlich",
+      "plural": "Monatlich",
+      "blurb": "Ein Monat für einen Kurzfilm."
+    },
+    "festival": {
+      "label": "Festival",
+      "plural": "Festivals",
+      "blurb": "Eine größere Challenge, die mit einem Festival-Screening endet."
+    },
+    "script_to_screen": {
+      "label": "Script to Screen",
+      "plural": "Script to Screen",
+      "blurb": "Einmal im Jahr und nur für Drehbücher. Das beste Drehbuch wird produziert."
+    }
+  },
+  "Phase": {
+    "upcoming": "Demnächst",
+    "open": "Offen für Einreichungen",
+    "judging": "In der Bewertung",
+    "results": "Ergebnisse stehen fest"
+  },
+  "ChallengesGate": {
+    "unavailableTitle": "Diese Seite ist nicht verfügbar",
+    "backHome": "Zurück zur Startseite",
+    "unavailableBody": "Sie ist vielleicht umgezogen oder gerade nicht offen.",
+    "offNote": "Challenges sind ausgeschaltet. Nur du siehst sie, während du sie einrichtest; Mitglieder sehen nichts, bis du das Modul einschaltest.",
+    "adminModules": "Admin, Module"
+  },
+  "ChallengesPage": {
+    "tabs": {
+      "current": "Jetzt offen",
+      "upcoming": "Demnächst",
+      "past": "Vergangene"
+    },
+    "eyebrow": "Machen",
+    "title": "Challenges",
+    "sample": "Beispiel-Challenges",
+    "create": "Challenge erstellen",
+    "intro": "Wöchentliche und monatliche Aufgaben, Festival-Challenges und einmal im Jahr Script to Screen. Mach etwas, reich es ein und sieh es auf der großen Leinwand.",
+    "when": "Wann",
+    "kind": "Art der Challenge",
+    "emptyCurrent": "Gerade ist keine Challenge offen",
+    "emptyUpcoming": "Noch steht nichts an",
+    "emptyPast": "Noch keine vergangenen Challenges",
+    "emptyStaff": "Erstell eine, dann erscheinen Start und Screening unter „Events“.",
+    "emptyMember": "Schau bald wieder vorbei oder sieh in einem anderen Tab nach."
+  },
+  "ChallengeCard": {
+    "kicksOff": "Startet am {{date}}",
+    "deadline": "Einsendeschluss {{date}}",
+    "closed": "Beendet am {{date}}",
+    "entries_one": "{{count}} Einreichung",
+    "entries_other": "{{count}} Einreichungen",
+    "youEntered": "Du hast eingereicht"
+  },
+  "ChallengeFormDialog": {
+    "editTitle": "{{title}} bearbeiten",
+    "description": "Mit dem Veröffentlichen erscheinen Start und Screening unter „Events“ und folgen jeder Änderung, die du hier machst.",
+    "title": "Titel",
+    "kind": "Art",
+    "kindOption": "{{label}}: {{blurb}}",
+    "summary": "Zusammenfassung (steht auf der Karte)",
+    "briefWriters": "Das Briefing fürs Schreiben",
+    "brief": "Das Briefing (die Aufgabe)",
+    "rules": "Regeln (beginn eine Zeile mit „- “ für eine Liste)",
+    "prize": "Preis (optional)",
+    "prizePlaceholder": "Das beste Drehbuch wird vom Collective produziert.",
+    "kickoffPlace": "Ort des Starts",
+    "writingStarts": "Beginn der Schreibphase",
+    "productionStarts": "Beginn der Produktionsphase",
+    "writingEnds": "Ende der Schreibphase",
+    "productionEnds": "Ende der Produktionsphase",
+    "announceAtEvent": "Das Ergebnis bei einem Event bekannt geben",
+    "holdScreening": "Ein Screening veranstalten",
+    "winnerAnnouncement": "Bekanntgabe des Ergebnisses",
+    "announcementPlace": "Ort der Bekanntgabe",
+    "screeningPlace": "Ort des Screenings",
+    "published": "Veröffentlicht: Mitglieder und Gäste sehen sie, und ihre Termine erscheinen unter „Events“",
+    "save": "Challenge speichern",
+    "createButton": "Challenge erstellen",
+    "room": "Raum",
+    "wholeCommunity": "Die ganze Community"
+  },
+  "ChallengePage": {
+    "all": "Alle Challenges",
+    "yearly": "Jährlich",
+    "notPublished": "Nicht veröffentlicht",
+    "prize": "Preis:",
+    "brief": "Das Briefing",
+    "rules": "Regeln"
+  },
+  "Calendar": {
+    "heading": "Kalender",
+    "kickoff": "Start",
+    "writingPeriod": "Schreibphase",
+    "productionPeriod": "Produktionsphase",
+    "range": "{{from}} bis {{to}}",
+    "deadline": "Einsendeschluss",
+    "winnerAnnounced": "Bekanntgabe des Ergebnisses",
+    "screening": "Screening",
+    "seeInEvents": "Unter „Events“ ansehen"
+  },
+  "EntryBox": {
+    "membersEnter": "Mitglieder reichen zwischen Start und Einsendeschluss ein.",
+    "signIn": "Zum Einreichen anmelden",
+    "opensAt": "Einreichen kannst du ab dem Start, {{when}}.",
+    "youEntered": "Du hast „{{title}}“ eingereicht.",
+    "passed": "Der Einsendeschluss ist vorbei, deshalb lässt sich nichts mehr ändern."
+  },
+  "EntryForm": {
+    "yourEntry": "Deine Einreichung",
+    "enter": "Bei dieser Challenge einreichen",
+    "changeIt": "Du kannst sie bis zum Einsendeschluss, {{when}}, ändern oder zurückziehen.",
+    "changeEntry": "Du kannst deine Einreichung bis zum Einsendeschluss, {{when}}, ändern oder zurückziehen.",
+    "scriptTitle": "Titel des Drehbuchs",
+    "filmTitle": "Titel des Films",
+    "logline": "Logline (optional)",
+    "script": "Drehbuch (PDF, höchstens 10 MB)",
+    "uploaded": "Hochgeladen: {{name}}. Wähle eine Datei, um sie zu ersetzen.",
+    "filmLink": "Link zu deinem Film",
+    "credits": "Credits (optional)",
+    "rightsScript": "Ich habe dieses Drehbuch geschrieben und darf es einreichen.",
+    "rightsFilm": "Ich habe diesen Film für diese Challenge gemacht, ich darf ihn einreichen, und alle, die darin vorkommen, sind damit einverstanden.",
+    "scriptPrivacy": "Nur du und das Team könnt dein Drehbuch öffnen. Andere Mitglieder sehen nach dem Einsendeschluss Titel und Logline.",
+    "saved": "Einreichung gespeichert.",
+    "save": "Einreichung speichern",
+    "send": "Einreichung senden",
+    "confirmWithdraw": "Deine Einreichung zurückziehen?",
+    "withdraw": "Zurückziehen"
+  },
+  "Gallery": {
+    "winners": "Preise und Einreichungen",
+    "entries": "Einreichungen",
+    "staffEarly": "Mitglieder sehen die Einreichungen, sobald der Einsendeschluss vorbei ist. Du siehst sie jetzt schon, weil du im Team bist.",
+    "judging": "Das Team entscheidet gerade, wer gewinnt.",
+    "voteMember": "Abstimmung der Mitglieder: Wähl die Einreichung, die dir am besten gefällt. Du kannst deine Stimme ändern, bis das Team die Ergebnisse veröffentlicht.",
+    "voteStaff": "Die Mitglieder stimmen ab. Nur das Team sieht die Zahlen, bis die Ergebnisse veröffentlicht sind; die Einreichung mit den meisten Stimmen bekommt „Wahl der Mitglieder“.",
+    "emptyTitle": "Noch keine Einreichungen",
+    "emptyClosed": "Hier hat niemand etwas eingereicht.",
+    "emptyOpen": "Einreichungen erscheinen hier, sobald sie eingehen.",
+    "signIn": "Melde dich an, um die Einreichungen zu sehen."
+  },
+  "EntryCard": {
+    "aMember": "Ein Mitglied",
+    "previewScript": "In der Vorschau wird das Drehbuch nicht gespeichert. Auf der Live-Website öffnet sich hier das PDF.",
+    "membersChoice": "Wahl der Mitglieder",
+    "hidden": "Vom Team ausgeblendet.",
+    "hiddenReason": "Vom Team ausgeblendet: {{reason}}",
+    "watch": "Ansehen",
+    "openScript": "Drehbuch öffnen",
+    "scriptPrivate": "Drehbuch: Nur wer es geschrieben hat und das Team können es öffnen",
+    "votes_one": "{{count}} Stimme von Mitgliedern",
+    "votes_other": "{{count}} Stimmen von Mitgliedern",
+    "yourVote": "Deine Stimme",
+    "vote": "Abstimmen",
+    "forTitle": "für {{title}}",
+    "takeBack": "Noch einmal drücken, um sie zurückzunehmen.",
+    "award": "Preis",
+    "awardPlaceholder": "Hauptpreis",
+    "place": "Platz",
+    "saveAward": "Preis speichern",
+    "whyHide": "Warum ausblenden? Wer eingereicht hat, sieht den Grund.",
+    "showAgain": "Wieder anzeigen",
+    "hide": "Verbergen"
+  },
+  "StaffBar": {
+    "edit": "Challenge bearbeiten",
+    "takeDown": "Ergebnisse zurücknehmen",
+    "publish": "Ergebnisse veröffentlichen",
+    "confirmRemove": "„{{title}}“ mit allen Einreichungen und Events entfernen?",
+    "awardsHint": "Vergib unten bei den Einreichungen Preise und veröffentliche dann die Ergebnisse. Bis dahin sieht nur das Team die Preise.",
+    "takeDownHint": "Wenn du die Ergebnisse zurücknimmst, ist die Abstimmung der Mitglieder wieder offen, bis du sie erneut veröffentlichst."
+  }
+}

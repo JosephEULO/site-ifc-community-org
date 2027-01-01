@@ -1,4 +1,5 @@
 import clsx from 'clsx';
+import { arrowStep } from './direction';
 
 /** The id of a tab and of the panel it controls, so pages can label their panels. */
 /** Element ids from a tab's name: anything but letters and digits becomes "-", so a name with spaces ("Rough Cuts") still makes one id. */
@@ -37,7 +38,8 @@ export function TabList<T extends string>({ tabs, current, onChange, label, clas
           onClick={() => onChange(t)}
           onKeyDown={(e) => {
             const i = tabs.indexOf(t);
-            const next = e.key === 'ArrowRight' ? tabs[(i + 1) % tabs.length] : e.key === 'ArrowLeft' ? tabs[(i + tabs.length - 1) % tabs.length] : undefined;
+            const step = arrowStep(e.key);
+            const next = step ? tabs[(i + step + tabs.length) % tabs.length] : undefined;
             if (!next) return;
             e.preventDefault();
             onChange(next);

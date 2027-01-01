@@ -1,0 +1,77 @@
+{
+  "Page": {
+    "more": {
+      "about": "紹介",
+      "members": "メンバー",
+      "events": "イベント",
+      "invites": "招待",
+      "admin": "管理",
+      "label": "その他"
+    },
+    "intro": "Indie Film Collective の中心となる場所です。アイデアを共有し、フィードバックをもらい、コラボ相手を見つけて、会話を続けましょう。",
+    "title": "Lounge",
+    "chat": "Lounge チャット",
+    "members_other": "メンバー {{n}} 人",
+    "photoLabel": "Lounge ページのヘッダー",
+    "nothing": "まだ何もありません",
+    "nothingBody": "「ディスカッション」タブから、このカテゴリーのディスカッションを始めましょう。",
+    "unavailable": "このルームは表示できません",
+    "browse": "ルームを見て回る",
+    "unavailableBody": "非公開か、存在しない可能性があります。非公開のルームは、そのメンバーにだけ表示されます。",
+    "tabs": {
+      "activity": "アクティビティ",
+      "discussions": "ディスカッション",
+      "questions": "質問"
+    },
+    "membersOnly": "メンバー専用",
+    "joinSpace": "投稿を読んだり共有したりするには、このルームに参加してください。",
+    "joinCollective": "メンバーがここで共有しているものを見るには、Collective に無料で参加してください。",
+    "sections": "Lounge のセクション",
+    "moreSections": "Lounge のその他のセクション",
+    "paused": "活動は一時停止中です",
+    "pausedBody": "このルームへの投稿は、今はオフになっています。何も削除されていません。",
+    "quiet": "今はまだ静かです",
+    "quietBody": "最初の会話を始めましょう。",
+    "noQuestions": "まだ質問はありません",
+    "noQuestionsBody": "投稿画面で「質問」を選んで、聞いてみましょう。"
+  },
+  "Composer": {
+    "prompt": "Collective のみんなと会話を始めましょう…",
+    "media": "写真か動画を追加",
+    "post": "投稿する"
+  },
+  "Side": {
+    "online": "オンライン中（{{n}}）",
+    "onlineList": "オンライン中のメンバー",
+    "isOnline": "{{name}} さん、オンライン",
+    "andMore": "ほか {{count}} 人",
+    "highlights": "コミュニティのハイライト",
+    "project": "プロジェクト：{{title}}",
+    "seeking": "募集中：{{roles}}",
+    "lab": "Indie Film Lab：{{title}}",
+    "upcoming": "今後の活動",
+    "upcomingList": "今後のイベント",
+    "labTitle": "INDIE FILM LAB",
+    "labTag": "学ぶ。創る。協力する。",
+    "enterLab": "Lab に入る",
+    "labPhoto": "Lounge の Indie Film Lab カード",
+    "aside": "Collective の様子"
+  },
+  "More": {
+    "aboutTitle": "Lounge について",
+    "whoCanJoin": "参加できる人",
+    "moderators": "モデレーター",
+    "rules": "ルームのルール",
+    "rule1": "フィードバックは正直に、具体的に、思いやりをもって。",
+    "rule2": "映像、肖像、連絡先は、共有する許可を得たものだけを共有する。",
+    "rule3": "協力者をクレジットする。",
+    "private": "メンバーの一覧は非公開です",
+    "privateBody": "他に誰がいるかを見られるのは、このルームのメンバーだけです。",
+    "showingRole": "役割が <strong>{{role}}</strong> のメンバーを表示中（{{count}} 人）",
+    "showEveryone": "全員を表示",
+    "noMembers": "表示できるメンバーはまだいません。",
+    "noEvents": "予定されているイベントはありません",
+    "noEventsBody": "Lounge のイベントがここに表示されます。",
+    "owner": "{{name}}"
+  }
+}

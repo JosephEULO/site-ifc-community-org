@@ -86,9 +86,9 @@ export function LoungeEvents({ space }: { space: Space }) {
         <StudioCard as="li" key={e.id} className="relative flex gap-4 p-4">
           <DateChip iso={e.startsAt} eventId={e.id} />
           <span className="min-w-0">
-            <Link to={`/events/${e.id}`} className="block font-display text-xl after:absolute after:inset-0 after:content-[''] hover:text-tungsten focus-visible:outline-none focus-visible:underline">{e.title}</Link>
+            <Link to={`/events/${e.id}`} className="block font-display text-xl after:absolute after:inset-0 after:content-[''] hover:text-tungsten focus-visible:outline-none focus-visible:underline as-written">{e.title}</Link>
             <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-text/85"><Pill tone={toneFor(e.kind)}>{kindText(e.kind)}</Pill>{whenLabel(e.startsAt)} · {e.location}</span>
-            <span className="mt-1 block text-sm text-text/85">{e.summary}</span>
+            <span className="mt-1 block text-sm text-text/85 as-written">{e.summary}</span>
           </span>
         </StudioCard>
       ))}

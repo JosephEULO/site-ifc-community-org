@@ -13,6 +13,7 @@ import { nowIso } from './http.js';
 import { serviceModuleOn } from './modules/services.js';
 import { ONESIGNAL_ENDPOINT, oneSignalConfig, pushUrl, DEFAULT_SITE } from './oneSignal.js';
 import { PUSH_HEADING } from './push.js';
+import { withNewLanguages } from './words/index.js';
 
 export const CALL_PUSH_MODULE = 'messenger_call_push';
 export const RING_SECONDS = 45;
@@ -24,12 +25,12 @@ const PER_CALLER = 3;
 const MISSED_TTL = 6 * 3600;
 const SEND_TIMEOUT_MS = 8_000;
 
-export const CALL_WORDS = {
+export const CALL_WORDS = withNewLanguages({
   en: { ring: (who) => who + ' is calling you', missed: (who) => 'Missed call from ' + who },
   es: { ring: (who) => who + ' te está llamando', missed: (who) => 'Llamada perdida de ' + who },
   fr: { ring: (who) => who + ' vous appelle', missed: (who) => 'Appel manqué de ' + who },
   pt: { ring: (who) => who + ' está ligando para você', missed: (who) => 'Chamada perdida de ' + who },
-};
+}, 'call');
 const ago = (ms) => new Date(Date.now() - ms).toISOString();
 const rowOn = async (env, id) => (await env.DB.prepare('select enabled from community_modules where id = ?1').bind(id).first())?.enabled === 1;
 /** Strict: its own row, chat heads and calls, and push notifications with their keys. A missing row is off. */

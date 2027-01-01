@@ -1,0 +1,74 @@
+{
+  "Kinds": {
+    "local_business": {
+      "label": "Attività locale",
+      "plural": "Attività locali"
+    },
+    "gear": {
+      "label": "Attrezzatura",
+      "plural": "Attrezzatura"
+    },
+    "screening": {
+      "label": "Proiezione",
+      "plural": "Proiezioni"
+    },
+    "software": {
+      "label": "Software",
+      "plural": "Software"
+    },
+    "other": {
+      "label": "Altro",
+      "plural": "Altri"
+    }
+  },
+  "PerksGate": {
+    "signIn": "Accedi per vedere i vantaggi per i membri",
+    "signInButton": "Accedi",
+    "signInBody": "I membri ricevono sconti da attività locali e noleggi di attrezzatura, e posti alle proiezioni riservate ai membri.",
+    "unavailable": "Questa pagina non è disponibile",
+    "home": "Torna alla home",
+    "unavailableBody": "Potrebbe essere stata spostata, oppure al momento non è aperta.",
+    "off": "I vantaggi per i membri sono disattivati. Puoi vederli solo tu mentre li prepari; i membri non vedono nulla finché non attivi il modulo.",
+    "adminModules": "Admin, Moduli"
+  },
+  "PerksPage": {
+    "eyebrow": "Per i membri",
+    "title": "Vantaggi per i membri",
+    "sample": "Vantaggi di esempio",
+    "add": "Aggiungi un vantaggio",
+    "intro": "Sconti da attività locali e noleggi di attrezzatura, e posti alle proiezioni riservate ai membri. I codici sono solo per i membri, quindi non condividerli fuori dal Collective.",
+    "kindFilter": "Tipo di vantaggio",
+    "empty": "Ancora nessun vantaggio",
+    "emptyStaff": "Aggiungi il primo vantaggio per i membri.",
+    "emptyMember": "Il team aggiunge qui i vantaggi. Torna presto a dare un’occhiata."
+  },
+  "PerkCard": {
+    "copyFailed": "Non è stato possibile copiare. Seleziona il codice e copialo a mano.",
+    "expired": "Scaduto il {{date}}",
+    "until": "Fino al {{date}}",
+    "hidden": "Nascosto ai membri",
+    "noLongerSeen": "I membri non lo vedono più",
+    "code": "Codice {{code}}",
+    "copy": "Copia codice",
+    "for": "per {{title}}",
+    "get": "Ottieni il vantaggio",
+    "confirmRemove": "Rimuovere “{{title}}”?"
+  },
+  "PerkDialog": {
+    "editTitle": "Modifica {{title}}",
+    "description": "I membri lo vedono in Vantaggi per i membri. Indica un codice, un link o entrambi.",
+    "title": "Titolo",
+    "titlePlaceholder": "15% di sconto sui noleggi del weekend",
+    "partner": "Azienda o partner",
+    "kind": "Tipo",
+    "how": "Come funziona",
+    "code": "Codice",
+    "link": "Link",
+    "where": "Dove (facoltativo)",
+    "wherePlaceholder": "Brooklyn, NY",
+    "lastDay": "Ultimo giorno (facoltativo)",
+    "show": "Mostralo ai membri",
+    "save": "Salva vantaggio",
+    "addPerk": "Aggiungi vantaggio"
+  }
+}

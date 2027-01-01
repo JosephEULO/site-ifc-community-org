@@ -1,0 +1,174 @@
+{
+  "cancel": "Abbrechen",
+  "aiModerator": "KI-Moderator",
+  "staff": "Team",
+  "menu": {
+    "more": "Weitere Aktionen für {{name}}",
+    "hibernate": "In den Ruhezustand versetzen",
+    "wake": "Aufwecken",
+    "suspend": "Sperren…",
+    "lift": "Sperre aufheben",
+    "delete": "Mitglied löschen…"
+  },
+  "status": {
+    "hibernated": "Im Ruhezustand",
+    "suspended": "Gesperrt (Stufe {{level}})"
+  },
+  "hibernate": {
+    "title": "{{name}} in den Ruhezustand versetzen?",
+    "body": "Dieses Mitglied wird auf der ganzen Community-Website ausgeblendet und abgemeldet. Es wird nichts gelöscht. Mit einer neuen Anmeldung oder über „Aufwecken“ ist alles wieder da.",
+    "yes": "In den Ruhezustand versetzen"
+  },
+  "wake": {
+    "title": "{{name}} aufwecken?",
+    "body": "Dieses Mitglied erscheint wieder auf der Community-Website, mit allen Inhalten.",
+    "yes": "Aufwecken"
+  },
+  "lift": {
+    "title": "Die Sperre von {{name}} aufheben?",
+    "body": "Dieses Mitglied kann sich wieder anmelden und erscheint wieder auf der Community-Website, mit allen Inhalten.",
+    "yes": "Sperre aufheben"
+  },
+  "suspend": {
+    "title": "{{name}} sperren?",
+    "body": "Wähle eine Stufe und einen Grund. Jede Sanktion wird in der Akte des Mitglieds protokolliert, und das Team wird informiert.",
+    "secondAdmin": "Dieses Mitglied ist Super Admin: Ein zweiter Super Admin muss bestätigen, bevor die Sanktion gilt.",
+    "level": "Stufe",
+    "reason": "Grund",
+    "note": "Anmerkung (optional)",
+    "noteRequired": "Anmerkung (bei „Sonstiges“ erforderlich)",
+    "yes1": "Erinnerung senden",
+    "yes2": "Verwarnen",
+    "yes3": "Sperren",
+    "yes4": "Vorläufig sperren"
+  },
+  "levels": {
+    "1": {
+      "name": "Erinnerung",
+      "short": "Ein kleiner Anstoß. Wird nicht als Sanktion protokolliert.",
+      "long": "Eine freundliche Erinnerung an den Freundlichkeitskodex. Sie wird nicht als Sanktion protokolliert."
+    },
+    "2": {
+      "name": "Förmliche Verwarnung",
+      "short": "Protokolliert. Das Mitglied bleibt sichtbar.",
+      "long": "Eine förmliche Verwarnung, die in der Akte des Mitglieds protokolliert wird. Das Mitglied bleibt sichtbar und kann sich weiter anmelden."
+    },
+    "3": {
+      "name": "Befristete Sperre",
+      "short": "7 Tage, im Wiederholungsfall 30.",
+      "long": "Für {{first}} Tage in der Community ausgeblendet und keine Anmeldung möglich, im Wiederholungsfall für {{repeat}} Tage. Die Sperre endet von selbst."
+    },
+    "4": {
+      "name": "Sofortige vorläufige Sperre",
+      "short": "Bis zur Prüfung.",
+      "long": "Sofort ausgeblendet und keine Anmeldung möglich, während ein Mensch den Fall prüft. Bei Drohungen, sexuellem Fehlverhalten, Druck zu unsicherer Arbeit und Hassrede."
+    },
+    "5": {
+      "name": "Ausschluss",
+      "short": "Löschen.",
+      "long": "Das Konto und alle seine Inhalte werden gelöscht. In Credits bei Projekten anderer bleibt nur der Name. Das lässt sich nicht rückgängig machen."
+    }
+  },
+  "reasons": {
+    "kindness_code": "Verstoß gegen den Freundlichkeitskodex",
+    "under_review": "In Prüfung",
+    "threats": "Drohungen",
+    "sexual_misconduct": "Sexuelles Fehlverhalten",
+    "unsafe_work_pressure": "Druck zu unsicherer Arbeit",
+    "hate_speech": "Hassrede",
+    "other": "Sonstiges"
+  },
+  "delete": {
+    "title": "{{name}} löschen?",
+    "body": "Das ist endgültig und lässt sich nicht rückgängig machen.",
+    "goes": "Profil, Beiträge, Kommentare, gesendete Nachrichten, Reaktionen, gefolgte Inhalte, Uploads und Einreichungen bei Rough Cuts werden gelöscht, ebenso Registrierungskarte und Foto.",
+    "credits": "In Credits bei Projekten anderer bleibt nur der Name, als einfacher Text.",
+    "kept": "Aufbewahrt wird nur eine Zeile im Audit-Log mit IDs und Zahlen.",
+    "next": "Weiter",
+    "confirmTitle": "Zur Bestätigung eintippen",
+    "typeIt": "Gib {{name}} oder DELETE ein, um dieses Mitglied zu löschen.",
+    "typeLabel": "Name oder DELETE",
+    "yes": "Endgültig löschen"
+  },
+  "done": {
+    "hibernated": "{{name}} ist im Ruhezustand.",
+    "woken": "{{name}} ist wieder da.",
+    "lifted": "Die Sperre von {{name}} ist aufgehoben.",
+    "deleted": "{{name}} wurde gelöscht.",
+    "pendingConfirm": "Wartet auf die Bestätigung durch einen zweiten Super Admin.",
+    "level1": "Erinnerung an {{name}} gesendet.",
+    "level2": "{{name}} wurde verwarnt.",
+    "level3": "{{name}} ist gesperrt.",
+    "level4": "{{name}} ist bis zur Prüfung vorläufig gesperrt."
+  },
+  "guidelines": {
+    "levelN": "Stufe {{n}}"
+  },
+  "staffGuide": {
+    "title": "Leitfaden für das Moderationsteam",
+    "intro": "Wie Sanktionen beschlossen und geprüft werden. Jede Sanktion braucht einen festgehaltenen Grund und wird in der Akte des Mitglieds protokolliert. Mitglieder lesen die Fassung in einfacher Sprache auf der Seite Community-Standards.",
+    "aiDecidesTitle": "Wie der KI-Moderator entscheidet",
+    "aiDecides": "Der immer aktive KI-Moderator spricht Erinnerungen und förmliche Verwarnungen selbst aus, ebenso eine sofortige vorläufige Sperre von {{days}} Tagen bei Drohungen, sexuellem Fehlverhalten, Druck zu unsicherer Arbeit oder Hassrede. Alles Schwerwiegendere (eine befristete Sperre, eine Sperre von 30 Tagen, eine längere vorläufige Sperre oder einen Ausschluss) und jede Sanktion gegen ein Teammitglied schlägt er nur vor. Jede Aktion der KI wird mit dem Akteur „KI-Moderator“ und dem Grund protokolliert.",
+    "confirmTitle": "Wann ein Mensch bestätigen muss",
+    "confirm": "Vorschläge der KI warten unten, bis ein Super Admin sie bestätigt oder ablehnt. Die Sperre eines Super Admins wartet auf einen zweiten Super Admin. Für einen Ausschluss muss zur Bestätigung immer der Name des Mitglieds oder DELETE eingegeben werden.",
+    "appealsReviewTitle": "Wie ein Widerspruch geprüft wird",
+    "appealsReview": "Ein Mitglied kann innerhalb von {{appeal}} Tagen Widerspruch einlegen. Darüber darf nicht die Person entscheiden, die die Sanktion verhängt hat. Eine Sanktion der KI geht immer an einen Menschen. Lies den Grund, die Nachricht des Mitglieds und seine Akte und bestätige die Sanktion dann oder heb sie auf. Beim Aufheben endet die Sperre sofort.",
+    "noticesTitle": "Hinweise ans Team",
+    "notices": "Alle im Team (jede aktive Person aus Moderation und Admin sowie jeder Super Admin) erfahren in der App von jeder Sanktion, jeweils einmal, egal wer sie verhängt hat. Mitglieder bekommen erst eine E-Mail, wenn der Text freigegeben ist.",
+    "emailsTitle": "E-Mails an Mitglieder",
+    "emails": "Die E-Mails zu Ruhezustand, Sperre und Entfernung sind Entwürfe, bis sie freigegeben sind. Ein Test geht nur an dich.",
+    "publicPage": "Öffentliche Seite „Community-Standards“ öffnen"
+  },
+  "emails": {
+    "title": "E-Mails an Mitglieder",
+    "member_hibernated": "Im Ruhezustand",
+    "member_suspended": "Gesperrt oder vorläufig gesperrt",
+    "member_deleted": "Entfernt",
+    "approved": "freigegeben",
+    "draft": "Entwurf, nicht gesendet",
+    "test": "Test an mich senden"
+  },
+  "queue": {
+    "title": "Warten auf einen Menschen",
+    "none": "Nichts offen.",
+    "proposed": "{{by}} hat für {{name}} vorgeschlagen: {{level}} ({{reason}}).",
+    "pending": "{{level}} für {{name}} ({{reason}}) wartet auf einen zweiten Super Admin.",
+    "confirm": "Bestätigen",
+    "reject": "Ablehnen"
+  },
+  "appeals": {
+    "title": "Offene Widersprüche",
+    "none": "Keine offenen Widersprüche.",
+    "row": "{{name}} hat Widerspruch eingelegt: {{level}}.",
+    "uphold": "Bestätigen",
+    "overturn": "Aufheben"
+  },
+  "notice": {
+    "title": "Dein Konto ist gesperrt",
+    "reason": "Grund: {{reason}}.",
+    "until": "Die Sperre endet am {{date}}.",
+    "review": "Es ist vorläufig gesperrt, während ein Mensch aus dem Team den Fall prüft.",
+    "appeal": "Du kannst innerhalb von {{days}} Tagen Widerspruch einlegen. Jemand, der die Entscheidung nicht getroffen hat, sieht ihn sich an.",
+    "support": "Support kontaktieren"
+  },
+  "standards": {
+    "eyebrow": "Collective",
+    "title": "Community-Standards",
+    "intro": "Was passiert, wenn jemand gegen den Freundlichkeitskodex verstößt, einfach erklärt. Wir fangen klein an und gehen nur weiter, wenn es sein muss.",
+    "levelsTitle": "Die fünf Stufen",
+    "seriousTitle": "Schwere Fälle",
+    "serious": "Drohungen, sexuelles Fehlverhalten, Druck zu unsicherer Arbeit und Hassrede können direkt zu einer sofortigen vorläufigen Sperre führen, während ein Mensch prüft, was passiert ist.",
+    "aiTitle": "Der KI-Moderator",
+    "ai": "Ein KI-Moderator achtet rund um die Uhr auf die Community. Von sich aus kann er nur eine Erinnerung senden, eine förmliche Verwarnung aussprechen oder in schweren Fällen ein Konto für bis zu {{days}} Tage vorläufig sperren. Über alles Schwerwiegendere entscheidet immer ein Mensch, und das Team wird jedes Mal informiert.",
+    "appealsTitle": "Widerspruch",
+    "appeals": "Gegen jede Sanktion kannst du innerhalb von {{days}} Tagen Widerspruch einlegen. Ein Mensch aus unserem Team prüft ihn, und zwar nicht die Person, die die Entscheidung getroffen hat.",
+    "readCode": "Freundlichkeitskodex lesen"
+  },
+  "appealPage": {
+    "title": "Widerspruch gegen eine Sperre einlegen",
+    "intro": "Sag uns, warum du diese Entscheidung für einen Fehler hältst. Du kannst innerhalb von {{days}} Tagen Widerspruch einlegen. Ein Mensch, der die Entscheidung nicht getroffen hat, prüft ihn.",
+    "why": "Dein Widerspruch",
+    "send": "Widerspruch senden",
+    "sent": "Danke. Dein Widerspruch wurde gesendet, und ein Mensch aus unserem Team prüft ihn."
+  }
+}

@@ -1,0 +1,688 @@
+{
+  "Tiers": {
+    "free": "Miễn phí mãi mãi",
+    "perMonth": "{{amount}}/tháng",
+    "community": {
+      "name": "Cộng đồng",
+      "unlocks": {
+        "profile": "Hồ sơ",
+        "lounge": "Lounge",
+        "openGroups": "Các nhóm mở",
+        "events": "Sự kiện",
+        "directory": "Danh bạ thành viên"
+      }
+    },
+    "storyteller": {
+      "name": "Collective+ Emerging",
+      "unlocks": {
+        "resources": "Tài nguyên dành cho thành viên",
+        "workshopDiscounts": "Giảm giá workshop",
+        "challenges": "Thử thách hằng tháng"
+      }
+    },
+    "talent": {
+      "name": "Collective+ Talent",
+      "unlocks": {
+        "listing": "Có hồ sơ nghề trong Diễn viên & ê-kíp",
+        "castingApply": "Ứng tuyển vào các thông báo casting"
+      }
+    },
+    "filmmaker": {
+      "name": "Collective+ Creator",
+      "unlocks": {
+        "castingPost": "Đăng thông báo casting và dự án",
+        "search": "Tìm kiếm trong Diễn viên & ê-kíp",
+        "roughCuts": "Gửi phim vào Rough Cuts"
+      }
+    },
+    "studio": {
+      "name": "Studio",
+      "unlocks": {
+        "teamSeats": "Suất cho cả nhóm",
+        "featured": "Tin đăng nổi bật"
+      }
+    },
+    "talentCreatorName": "Collective+ Talent & Creator"
+  },
+  "Billing": {
+    "trial_other": "Dùng thử miễn phí {{count}} ngày",
+    "noTrial": "Không có dùng thử",
+    "percentOff": "Giảm {{n}}%",
+    "amountOff": "Giảm {{amount}}",
+    "standing": {
+      "hand": "Do Super Admin thiết lập.",
+      "handUntil": "Do Super Admin thiết lập đến {{date}}.",
+      "cancelled": "Đã hủy. Bạn vẫn giữ {{tier}} đến {{date}}, sau đó chuyển sang gói miễn phí.",
+      "trialing": "Dùng thử miễn phí đến {{date}}. Sau đó {{tier}} được tính phí hằng tháng.",
+      "pastDue": "Lần thanh toán gần nhất của bạn không thành công. Bạn vẫn giữ {{tier}} đến {{date}}; hãy cập nhật thẻ trong Quản lý thanh toán.",
+      "renews": "Gia hạn ngày {{date}}.",
+      "paidMonthly": "Thanh toán hằng tháng.",
+      "free": "Miễn phí mãi mãi. Nâng cấp bất cứ lúc nào."
+    },
+    "previewStripe": "Xem trước: không tính phí gì cả. Trên trang chính thức, nút này sẽ mở Stripe."
+  },
+  "Challenges": {
+    "title": "Đặt tên cho Thử thách, từ 3 đến 90 ký tự.",
+    "summary": "Viết tóm tắt ngắn, từ 10 đến 300 ký tự.",
+    "brief": "Đề bài tối đa 6.000 ký tự.",
+    "rules": "Thể lệ tối đa 4.000 ký tự.",
+    "prize": "Phần giải thưởng tối đa 500 ký tự.",
+    "dates": "Chọn ngày khởi động, ngày kết thúc giai đoạn sản xuất và hạn nộp.",
+    "order": "Ngày khởi động đến trước, rồi đến giai đoạn sản xuất, sau cùng là hạn nộp.",
+    "screening": "Buổi chiếu phim diễn ra sau hạn nộp.",
+    "entryTitle": "Đặt tên cho bài dự thi, từ 2 đến 120 ký tự.",
+    "logline": "Logline tối đa 300 ký tự.",
+    "credits": "Phần credit tối đa 500 ký tự.",
+    "script": "Tải kịch bản lên dưới dạng PDF.",
+    "scriptSize": "Tải kịch bản lên dưới dạng PDF, tối đa 10 MB.",
+    "filmLink": "Thêm link phim của bạn, bắt đầu bằng https://",
+    "rights": "Xác nhận bạn có quyền mang tác phẩm này đi dự thi."
+  },
+  "Fiscal": {
+    "title": "Đặt tên cho dự án, từ 3 đến 120 ký tự.",
+    "logline": "Viết logline từ 10 đến 300 ký tự.",
+    "description": "Phần mô tả tối đa 4.000 ký tự.",
+    "budget": "Nhập ngân sách bằng số đô la chẵn, tối đa $10,000,000.",
+    "timeline": "Phần tiến độ tối đa 500 ký tự.",
+    "confirm": "Vui lòng xác nhận cả ba điều.",
+    "goal": "Nhập mục tiêu bằng số đô la chẵn, tối đa $10,000,000."
+  },
+  "Account": {
+    "passwordLength": "Dùng ít nhất {{n}} ký tự.",
+    "passwordMix": "Dùng cả chữ và số.",
+    "emailInvalid": "Nhập địa chỉ email hợp lệ.",
+    "emailLong": "Địa chỉ email đó quá dài.",
+    "firstName": "Thêm tên của bạn.",
+    "firstNameLong": "Tên của bạn cần dưới 40 ký tự.",
+    "lastNameLong": "Họ của bạn cần dưới 40 ký tự.",
+    "oauthSoon": "Đăng nhập bằng {{provider}} sắp có. Tạm thời hãy dùng email của bạn.",
+    "enterPassword": "Nhập mật khẩu của bạn."
+  },
+  "DemoAccounts": {
+    "visitor": {
+      "label": "Khách",
+      "description": "Chưa đăng nhập. Chỉ xem được các bản xem trước công khai."
+    },
+    "member": {
+      "label": "Thành viên Collective",
+      "description": "{{name}}, thành viên miễn phí."
+    },
+    "applicant": {
+      "label": "Ứng viên Lab",
+      "description": "{{name}}, đã nộp đơn vào Indie Film Lab."
+    },
+    "lab": {
+      "label": "Thành viên Lab",
+      "description": "{{name}}, đã được duyệt vào Indie Film Lab."
+    },
+    "moderator": {
+      "label": "Người kiểm duyệt",
+      "description": "{{name}}, người kiểm duyệt cộng đồng."
+    },
+    "admin": {
+      "label": "Super Admin",
+      "description": "{{name}}, có toàn quyền phê duyệt."
+    },
+    "joined": {
+      "label": "Bạn (thành viên mới)",
+      "description": "Hồ sơ bạn đã tạo khi tham gia."
+    }
+  },
+  "Operations": {
+    "draftHelpText": "Giới thiệu về Indie Film Collective\nIndie Film Collective là cộng đồng dành cho những người làm phim độc lập: diễn viên, biên kịch, ê-kíp và tất cả những ai làm phim. Bạn có thể tham gia miễn phí.\n\nTư cách thành viên và các gói\nTư cách thành viên cộng đồng miễn phí mãi mãi. Bốn gói trả phí (Collective+ Emerging, Collective+ Talent, Collective+ Creator và Studio) mở thêm nhiều phần của trang, như Dự án và Diễn viên & ê-kíp. Chọn hoặc đổi gói trong Cài đặt, Gói thành viên.\n\nThanh toán\nĐể đổi gói, cập nhật thẻ, xem biên lai hoặc hủy, hãy mở Cài đặt, Gói thành viên, rồi chọn Quản lý thanh toán. Việc thanh toán do Stripe xử lý; thông tin thẻ không bao giờ đến trang cộng đồng. Nếu hủy, bạn vẫn giữ gói của mình đến hết kỳ đã trả. Nếu một lần thanh toán không thành công, bạn vẫn giữ gói trong một thời gian gia hạn ngắn để cập nhật thẻ.\n\nIndie Film Lab\nIndie Film Lab là một Phòng riêng tư dành cho những nhà làm phim nộp đơn và được nhận. Hãy ứng tuyển từ trang Lab. Mọi đơn đều do người sáng lập cộng đồng đọc và quyết định; không có việc duyệt tự động, và bộ phận hỗ trợ không thể đẩy nhanh hay báo trước quyết định cho bạn. Bạn sẽ nhận email khi có tin, và có thể xem trạng thái đơn trên trang Lab.\n\nHồ sơ và cài đặt của bạn\nChỉnh sửa hồ sơ ngay trên trang hồ sơ của bạn. Chọn ai có thể xem hồ sơ, gắn thẻ và nhắn tin cho bạn trong Cài đặt. Bạn có thể tải dữ liệu xuống hoặc xóa tài khoản trong Cài đặt, Tài khoản.\n\nPhòng\nPhòng là các nhóm dành cho một nghề, một địa phương hoặc một dự án. Tham gia các Phòng mở từ trang Phòng. Phòng riêng tư cần link mời từ người kiểm duyệt.\n\nBáo cáo vấn đề\nĐể báo cáo một bài đăng hoặc bình luận, hãy mở menu của nội dung đó và chọn Báo cáo. Để báo lỗi của trang, hãy dùng Báo lỗi trên trang Trợ giúp, hoặc kể cho trợ lý hỗ trợ biết chuyện gì đã xảy ra.",
+    "demoHelper": "Xem trước: bản demo soạn sẵn của trợ lý AI, trích dẫn nội dung trợ giúp. Trên trang chính thức, Claude viết câu trả lời.",
+    "acceptInviteDemo": "Bản xem trước này dùng tài khoản demo nên link mời không đăng nhập cho ai cả. Trên trang chính thức, link này đăng nhập cho thành viên mới và mời họ chọn mật khẩu."
+  },
+  "Moderation": {
+    "applyAnyway": "{{reason}}. Bạn vẫn có thể ứng tuyển mà không có phần này.",
+    "reasons": {
+      "spam": "Spam hoặc lừa đảo",
+      "harassment": "Quấy rối hoặc bắt nạt",
+      "hate": "Thù ghét hoặc phân biệt đối xử",
+      "sexual": "Nội dung tình dục",
+      "violence": "Bạo lực hoặc đe dọa",
+      "privacy": "Thông tin riêng tư",
+      "copyright": "Dùng tác phẩm của người khác khi chưa được phép",
+      "other": "Lý do khác"
+    },
+    "pickReason": "Chọn một lý do.",
+    "noteLong": "Ghi chú cần dưới {{max}} ký tự.",
+    "sayWhat": "Cho biết điều gì không ổn, để người kiểm duyệt biết cần xem gì.",
+    "inviteDays": "Link có thể có hiệu lực từ 1 đến {{max}} ngày.",
+    "inviteUses": "Link có thể dùng từ 1 đến {{max}} lần.",
+    "invite": {
+      "expired": "Link mời này đã hết hạn. Hãy xin người gửi một link mới.",
+      "usedUp": "Link mời này đã được dùng hết số lần cho phép. Hãy xin người gửi một link mới.",
+      "revoked": "Link mời này đã bị tắt. Hãy xin người gửi một link mới.",
+      "invalid": "Link mời này không hợp lệ. Hãy kiểm tra xem bạn đã sao chép đủ chưa."
+    }
+  },
+  "Api": {
+    "demoAuth": "Bản xem trước này dùng tài khoản demo: đổi tài khoản ở góc trên bên phải. Trang chính thức sẽ có đăng nhập thật."
+  },
+  "Labels": {
+    "eventStatus": {
+      "scheduled": "Vẫn diễn ra",
+      "postponed": "Đã hoãn",
+      "cancelled": "Đã hủy"
+    },
+    "audience": {
+      "members": "Tất cả thành viên",
+      "filmmakers": "Từ Collective+ Creator trở lên",
+      "team": "Chỉ tôi và người kiểm duyệt"
+    },
+    "sentiment": {
+      "positive": "Hiệu quả",
+      "concern": "Cần xem lại",
+      "mixed": "Lẫn lộn"
+    },
+    "insight": {
+      "story": "Câu chuyện & lối kể",
+      "structure": "Cấu trúc",
+      "dialogue": "Lời thoại",
+      "pacing": "Nhịp phim & tiết tấu",
+      "editing": "Dựng phim",
+      "performances": "Diễn xuất",
+      "direction": "Đạo diễn",
+      "cinematography": "Quay phim",
+      "sound": "Âm thanh & âm nhạc",
+      "design": "Thiết kế mỹ thuật & chất lượng sản xuất",
+      "originality": "Độc đáo & sáng tạo",
+      "engagement": "Sức hút với khán giả",
+      "technical": "Lỗi kỹ thuật"
+    },
+    "stage": {
+      "assembly": "Bản ráp nối",
+      "roughCut": "Bản dựng thô",
+      "fineCut": "Bản dựng tinh",
+      "pictureLock": "Khóa hình",
+      "soundMix": "Hòa âm",
+      "final": "Bản hoàn chỉnh"
+    },
+    "format": {
+      "short": "Phim ngắn",
+      "feature": "Phim dài",
+      "seriesEpisode": "Tập phim bộ",
+      "pilot": "Tập pilot",
+      "documentary": "Phim tài liệu",
+      "musicVideo": "MV ca nhạc",
+      "webSeries": "Web series",
+      "other": "Khác"
+    },
+    "company": {
+      "distributor": "Nhà phát hành",
+      "festival": "Liên hoan phim",
+      "sales_agent": "Đại lý bán phim",
+      "aggregator": "Aggregator",
+      "other": "Công ty"
+    },
+    "companyPlural": {
+      "distributor": "Nhà phát hành",
+      "festival": "Liên hoan phim",
+      "sales_agent": "Đại lý bán phim",
+      "aggregator": "Aggregator"
+    },
+    "paid": {
+      "yes": "Trả đúng hạn",
+      "late": "Trả trễ",
+      "never": "Không trả",
+      "notApplicable": "Không nợ khoản nào"
+    }
+  },
+  "Richtext": {
+    "cantPlay": "Chúng tôi không phát được link đó. Hãy dùng {{sites}}.",
+    "cantCheck": "Hiện chưa kiểm tra được link đó. Hãy thử lại.",
+    "embedSites": "YouTube, Vimeo, SoundCloud, Spotify, Bandcamp, hoặc link trực tiếp đến tệp MP4, WebM, MP3, WAV, M4A hay OGG"
+  },
+  "Upload": {
+    "audioRefused": "Không thể tải {{name}} lên: âm thanh được chia sẻ bằng link. Dán link SoundCloud, Spotify hoặc Bandcamp, hoặc link đến tệp âm thanh, trên một dòng riêng trong bài đăng.",
+    "videoRefused": "Không thể tải {{name}} lên: video được chia sẻ bằng link. Dán link YouTube hoặc Vimeo, hoặc link đến tệp video, trên một dòng riêng trong bài đăng.",
+    "typeWithVideo": "{{name}}: hãy dùng ảnh JPG, PNG, WebP, GIF hoặc AVIF, video MP4, MOV hoặc WebM, hoặc tệp phụ đề .vtt.",
+    "type": "{{name}}: hãy dùng ảnh JPG, PNG, WebP, GIF hoặc AVIF.",
+    "captionsAdmin": "{{name}}: tệp phụ đề đi kèm video tải lên, và chỉ Super Admin của cộng đồng mới thêm được.",
+    "imageSize": "{{name}} lớn hơn 10 MB. Hãy thử xuất ảnh nhỏ hơn.",
+    "videoSize": "{{name}} vượt giới hạn demo 500 MB. Hãy thử clip ngắn hơn hoặc xuất bản nhẹ hơn.",
+    "unsupported": "Loại tệp không được hỗ trợ.",
+    "dropped": "Mất kết nối trong lúc tải lên (mô phỏng).",
+    "cancelled": "Đã hủy tải lên.",
+    "imagesOnly": "Ở đây chỉ tải lên được hình ảnh. Hãy chia sẻ video và âm thanh bằng link.",
+    "imageType": "Hãy dùng ảnh JPG, PNG, WebP, GIF hoặc AVIF.",
+    "signIn": "Đăng nhập để tải lên.",
+    "unfinished": "Chưa tải lên xong. Hãy kiểm tra kết nối rồi thử lại.",
+    "refused": "Bạn không thể tải nội dung đó lên ở đây.",
+    "processing": "Không xử lý được ảnh. Hãy thử lại.",
+    "captionsLanguage": "Chọn ngôn ngữ của phụ đề (ví dụ en hoặc es).",
+    "captionsSize": "Tệp phụ đề tối đa 1 MB.",
+    "captionsFormat": "Phụ đề phải là tệp WebVTT (.vtt).",
+    "videoTitle": "Đặt tên cho video.",
+    "addressExpired": "Địa chỉ tải lên đó đã hết hạn. Hãy thử lại.",
+    "videoMissing": "Không tìm thấy video đó.",
+    "streamNoAnswer": "Cloudflare Stream không phản hồi. Hãy thử lại.",
+    "addressRefused": "Không thể dùng địa chỉ tải lên đó.",
+    "videoUnfinished": "Video chưa tải lên xong. Hãy thử lại."
+  },
+  "Links": {
+    "website": "Trang web",
+    "portfolio": "Portfolio",
+    "x": "X (Twitter)",
+    "link": "Link",
+    "tooMany": "Thêm tối đa {{max}} link.",
+    "chooseKind": "Chọn loại cho từng link.",
+    "tooLong": "Link {{label}} cần dưới {{max}} ký tự.",
+    "https": "Dùng địa chỉ đầy đủ, bắt đầu bằng https://, cho {{label}}.",
+    "wrongSite": "Link {{label}} phải thuộc {{host}}.",
+    "tmdbNotice": "Sản phẩm này sử dụng TMDB API nhưng không được TMDB bảo chứng hay chứng nhận."
+  },
+  "Profile": {
+    "videoLink": "Hãy dùng link YouTube hoặc Vimeo.",
+    "name": "Thêm tên của bạn (ít nhất 2 ký tự).",
+    "nameLong": "Tên của bạn cần dưới 60 ký tự.",
+    "handleShort": "Tên người dùng cần ít nhất 3 ký tự.",
+    "handleLong": "Tên người dùng cần dưới 30 ký tự.",
+    "handlePattern": "Dùng chữ thường, số và từng dấu gạch nối đơn.",
+    "location": "Thêm thành phố hoặc khu vực.",
+    "bioLong": "Tiểu sử cần dưới 2.000 ký tự.",
+    "sectionMax": "{{section}} chứa tối đa {{max}} mục.",
+    "required": "{{section}}, mục {{n}}: bắt buộc điền {{field}}.",
+    "itemProblem": "{{section}}, mục {{n}}: {{problem}}",
+    "handleReserved": "Tên người dùng đó đã được giữ riêng. Hãy thử tên khác.",
+    "titleLong": "Chức danh tối đa 40 ký tự."
+  },
+  "ProfileSections": {
+    "unreadable": "Không đọc được bố cục. Hãy thử lại.",
+    "once": "Mỗi phần phải xuất hiện đúng một lần. Hãy tải lại trang và thử lại.",
+    "roles": "Vai trò",
+    "about": "Giới thiệu",
+    "links": "Link",
+    "portfolio": "Portfolio",
+    "posts": "Bài đăng gần đây"
+  },
+  "Skills": {
+    "groups": {
+      "directing": "Đạo diễn",
+      "producing": "Sản xuất",
+      "writing": "Biên kịch",
+      "camera": "Máy quay",
+      "lighting-grip": "Ánh sáng & Grip",
+      "sound": "Âm thanh",
+      "post": "Dựng phim & hậu kỳ",
+      "art": "Mỹ thuật, phục trang & hóa trang",
+      "performance": "Biểu diễn",
+      "music": "Âm nhạc",
+      "general": "Khác"
+    },
+    "items": {
+      "directingActors": "Chỉ đạo diễn viên",
+      "shotListing": "Lập shot list",
+      "storyboarding": "Vẽ storyboard",
+      "blocking": "Dàn cảnh (blocking)",
+      "rehearsal": "Tập dượt",
+      "documentaryInterviewing": "Phỏng vấn phim tài liệu",
+      "budgeting": "Lập ngân sách",
+      "scheduling": "Lập lịch quay",
+      "locationScouting": "Khảo sát bối cảnh",
+      "permits": "Giấy phép quay",
+      "fundraising": "Gây quỹ",
+      "crowdfunding": "Gọi vốn cộng đồng",
+      "festivalStrategy": "Chiến lược liên hoan phim",
+      "distribution": "Phát hành",
+      "screenwriting": "Viết kịch bản",
+      "scriptDevelopment": "Phát triển kịch bản",
+      "scriptEditing": "Biên tập kịch bản",
+      "treatments": "Viết treatment",
+      "pitchDecks": "Làm pitch deck",
+      "storyEditing": "Biên tập câu chuyện",
+      "cinematography": "Đạo diễn hình ảnh",
+      "cameraOperating": "Vận hành máy quay",
+      "steadicam": "Steadicam",
+      "gimbal": "Gimbal",
+      "handheld": "Quay cầm tay",
+      "focusPulling": "Kéo nét",
+      "dronePilotLicensed": "Lái flycam (có giấy phép)",
+      "underwaterFilming": "Quay dưới nước",
+      "liveMulticam": "Quay nhiều máy trực tiếp",
+      "lightingDesign": "Thiết kế ánh sáng",
+      "lowBudgetLighting": "Ánh sáng kinh phí thấp",
+      "rigging": "Rigging",
+      "dollyGrip": "Dolly grip",
+      "dmxLightingControl": "Điều khiển đèn DMX",
+      "generatorOperation": "Vận hành máy phát điện",
+      "productionSound": "Thu âm hiện trường",
+      "boomOperating": "Cầm boom",
+      "wirelessMics": "Mic không dây",
+      "soundDesign": "Thiết kế âm thanh",
+      "dialogueEditing": "Dựng thoại",
+      "foley": "Foley",
+      "mixing": "Hòa âm",
+      "adr": "Thu lại thoại (ADR)",
+      "editing": "Dựng phim",
+      "colorGrading": "Chỉnh màu",
+      "visualEffects": "Hiệu ứng hình ảnh",
+      "motionGraphics": "Đồ họa chuyển động",
+      "compositing": "Compositing",
+      "subtitling": "Làm phụ đề",
+      "davinciResolve": "DaVinci Resolve",
+      "premierePro": "Premiere Pro",
+      "finalCutPro": "Final Cut Pro",
+      "avidMediaComposer": "Avid Media Composer",
+      "afterEffects": "After Effects",
+      "productionDesign": "Thiết kế mỹ thuật",
+      "setDressing": "Trang trí bối cảnh",
+      "props": "Đạo cụ",
+      "costumeDesign": "Thiết kế phục trang",
+      "sewing": "May vá",
+      "makeup": "Trang điểm",
+      "sfxMakeup": "Hóa trang hiệu ứng đặc biệt",
+      "hairStyling": "Làm tóc",
+      "improv": "Diễn ngẫu hứng",
+      "stageCombat": "Đánh võ sân khấu",
+      "stunts": "Đóng thế",
+      "dance": "Múa",
+      "singing": "Hát",
+      "accentsAndDialects": "Giọng vùng miền và phương ngữ",
+      "voiceActing": "Lồng tiếng",
+      "selfTaping": "Quay self-tape",
+      "teleprompter": "Máy nhắc chữ",
+      "filmScoring": "Viết nhạc phim",
+      "composing": "Soạn nhạc",
+      "musicSupervision": "Giám sát âm nhạc",
+      "songwriting": "Sáng tác ca khúc",
+      "musicProduction": "Sản xuất âm nhạc",
+      "photography": "Nhiếp ảnh",
+      "socialMediaVideo": "Video mạng xã hội",
+      "teachingAndWorkshops": "Giảng dạy và workshop",
+      "liveStreaming": "Phát trực tiếp",
+      "animation": "Hoạt hình",
+      "aiAssistedFilmmaking": "Làm phim có AI hỗ trợ",
+      "translation": "Dịch thuật"
+    },
+    "tooMany": "Tối đa {{max}} kỹ năng.",
+    "empty": "Không được để trống kỹ năng.",
+    "tooLong": "Mỗi kỹ năng tối đa {{max}} ký tự."
+  },
+  "Collab": {
+    "roles": {
+      "none": "Thêm ít nhất một vai trò.",
+      "tooMany": "Mỗi thông báo có tối đa {{max}} vai trò.",
+      "fresh": "Vai trò {{n}} cần làm lại từ đầu: xóa đi rồi thêm lại.",
+      "name": "Vai trò {{n}}: đặt tên từ 2 đến {{max}} ký tự.",
+      "kind": "Vai trò {{n}}: chọn loại vai trò.",
+      "age": "Vai trò {{n}}: ghi độ tuổi thật ngắn gọn.",
+      "gender": "Vai trò {{n}}: ghi giới tính thật ngắn gọn.",
+      "notes": "Vai trò {{n}}: ghi chú tối đa {{max}} ký tự."
+    },
+    "title": "Đặt tên từ 3 đến 100 ký tự.",
+    "roleName": "Đặt tên vai trò (2 đến 80 ký tự).",
+    "describe": "Mô tả bằng ít nhất 10 ký tự.",
+    "descriptionLong": "Phần mô tả quá dài.",
+    "pay": "Cho biết vai trò có thù lao được trả bao nhiêu.",
+    "location": "Phần địa điểm tối đa 100 ký tự.",
+    "union": "Chọn tình trạng công đoàn.",
+    "production": "Chọn loại hình sản xuất.",
+    "audition": "Chọn hình thức thử vai.",
+    "auditionNotes": "Ghi chú thử vai tối đa {{max}} ký tự.",
+    "jobKind": "Chọn việc có thù lao hoặc tin tìm ê-kíp.",
+    "rate": "Mọi việc làm trên Bảng việc làm đều phải ghi rõ thù lao.",
+    "unpaid": "Bảng việc làm dành cho việc có thù lao. Vai trò không thù lao thì hãy đăng thành dự án.",
+    "positions": "Mỗi bài đăng tuyển từ 1 đến 50 người.",
+    "experience": "Chọn mức kinh nghiệm.",
+    "payType": "Chọn cách trả thù lao.",
+    "applyNote": "Viết vài lời về lý do bạn phù hợp (ít nhất 10 ký tự).",
+    "applyNoteLong": "Lời nhắn tối đa 1.500 ký tự.",
+    "reel": "Thêm link YouTube hoặc Vimeo đến reel của bạn, hoặc để trống.",
+    "link": "Thêm link bắt đầu bằng https://, hoặc để trống.",
+    "filmTitle": "Đặt tên phim (2 đến 100 ký tự).",
+    "logline": "Viết logline từ 10 đến 300 ký tự.",
+    "synopsis": "Phần tóm tắt nội dung phim tối đa 4.000 ký tự.",
+    "filmLink": "Thêm link YouTube hoặc Vimeo. Phim được chiếu từ các trang đó, không bao giờ tải lên đây.",
+    "runtime": "Thời lượng từ 1 đến 300 phút.",
+    "rights": "Xác nhận bạn có quyền chia sẻ phim này.",
+    "people": "Xác nhận mọi người xuất hiện trong phim đã đồng ý cho các thành viên xem.",
+    "screeningAudience": "Phim trong Phòng chiếu được chiếu cho tất cả thành viên.",
+    "credits": "Phần credit tối đa 1.500 ký tự.",
+    "feedbackWanted": "Phần bạn muốn được góp ý tối đa 500 ký tự.",
+    "fieldMax": {
+      "genre": "Thể loại tối đa 40 ký tự.",
+      "format": "Định dạng tối đa 40 ký tự.",
+      "stage": "Giai đoạn tối đa 40 ký tự.",
+      "director": "Phần đạo diễn tối đa 100 ký tự.",
+      "statement": "Lời nhà làm phim tối đa 1.500 ký tự."
+    },
+    "versionLabel": "Đặt tên phiên bản tối đa 30 ký tự, như V1.",
+    "closeAfterOpen": "Thời điểm đóng góp ý phải sau thời điểm mở.",
+    "insight": {
+      "none": "Chọn ít nhất một hạng mục góp ý.",
+      "tooMany": "Chọn tối đa 20 hạng mục góp ý.",
+      "customName": "Hạng mục tự tạo cần có tên.",
+      "customLength": "Đặt tên mỗi hạng mục tự tạo từ 2 đến 40 ký tự.",
+      "unknown": "Hạng mục góp ý đó không có trong các lựa chọn.",
+      "once": "Mỗi hạng mục chỉ được chọn một lần.",
+      "questions": "Đặt tối đa 10 câu hỏi.",
+      "questionLength": "Mỗi câu hỏi dài từ 5 đến 300 ký tự.",
+      "questionCategory": "Câu hỏi phải thuộc một trong các hạng mục đã chọn, hoặc thuộc về cả bộ phim."
+    },
+    "jobImages": "Thêm tối đa {{max}} ảnh.",
+    "jobImagesBad": "Không thể dùng những ảnh đó."
+  },
+  "Community": {
+    "headline": "Dòng giới thiệu tối đa 120 ký tự.",
+    "availableFrom": "Chọn ngày bạn bắt đầu có thể nhận việc.",
+    "reel": "Link reel bắt đầu bằng https://.",
+    "ageOrder": "Tuổi diễn nhỏ nhất đứng trước.",
+    "ageRange": "Tuổi diễn từ 1 đến 99.",
+    "skillsGear": "Tối đa 20 kỹ năng và 20 món thiết bị.",
+    "dayRate": "Thù lao theo ngày tối đa 60 ký tự.",
+    "pollChoices": "Cuộc thăm dò cần từ 2 đến 10 lựa chọn.",
+    "pollChoiceLength": "Mỗi lựa chọn cần từ 1 đến 80 ký tự.",
+    "pollCloses": "Cuộc thăm dò có thể đóng trong khoảng từ 5 phút đến 90 ngày kể từ bây giờ.",
+    "resourceTitle": "Tên cần từ 3 đến 120 ký tự.",
+    "resourceDescription": "Phần mô tả tối đa 1.000 ký tự.",
+    "resourceCategory": "Chọn một hạng mục.",
+    "discussionTitle": "Cuộc thảo luận cần có tiêu đề (3 đến 140 ký tự).",
+    "discussionBody": "Viết gì đó để bắt đầu cuộc thảo luận.",
+    "resourceRoom": "Chọn một Phòng vẫn còn tồn tại."
+  },
+  "Spaces": {
+    "name": "Tên Phòng cần từ 3 đến 60 ký tự.",
+    "tagline": "Khẩu hiệu cần từ 5 đến 120 ký tự.",
+    "description": "Cho chúng tôi biết Phòng này để làm gì, ít nhất 10 ký tự.",
+    "visibility": "Chọn ai có thể tham gia.",
+    "topics": "Một Phòng có tối đa 5 chủ đề.",
+    "reason": "Phần lý do tối đa 1.000 ký tự."
+  },
+  "CardLayout": {
+    "page": "Không thể sắp xếp trang đó.",
+    "column": "Bố cục đó có một cột không xác định.",
+    "save": "Không thể lưu bố cục đó."
+  },
+  "Projects": {
+    "title": "Tên dự án cần từ 3 đến 100 ký tự.",
+    "summary": "Mô tả dự án bằng 10 đến 300 ký tự.",
+    "stage": "Chọn một giai đoạn.",
+    "format": "Chọn một định dạng.",
+    "genre": "Thể loại tối đa 40 ký tự.",
+    "location": "Phần địa điểm tối đa 80 ký tự.",
+    "lookingFor": "Liệt kê tối đa 8 vai trò bạn đang tìm."
+  },
+  "Outreach": {
+    "subject": "Đặt tiêu đề cho bản tin email.",
+    "subjectLong": "Tiêu đề chỉ gồm một dòng, tối đa 150 ký tự.",
+    "body": "Hãy viết nội dung bản tin email trước khi lưu.",
+    "bodyLong": "Bản tin email cần dưới 20.000 ký tự."
+  },
+  "Perks": {
+    "title": "Đặt tên cho ưu đãi, từ 3 đến 120 ký tự.",
+    "partner": "Ghi tên doanh nghiệp hoặc đối tác (2 đến 120 ký tự).",
+    "description": "Phần mô tả tối đa 2.000 ký tự.",
+    "codeOrLink": "Thêm mã, link, hoặc cả hai.",
+    "code": "Mã tối đa 60 ký tự.",
+    "link": "Nhập link dưới dạng địa chỉ đầy đủ, bắt đầu bằng https://",
+    "location": "Phần địa điểm tối đa 120 ký tự.",
+    "expires": "Chọn ngày cuối cùng có thể dùng."
+  },
+  "ReportCard": {
+    "rating": "Chấm từ 1 đến 5 sao.",
+    "review": "Viết đánh giá từ 20 đến 2.000 ký tự.",
+    "year": "Nhập năm bằng bốn chữ số.",
+    "name": "Đặt tên công ty từ 2 đến 120 ký tự.",
+    "website": "Nhập trang web dưới dạng địa chỉ đầy đủ, bắt đầu bằng https://"
+  },
+  "ApiKeys": {
+    "prices": "Giá tính bằng đô la Mỹ cho mỗi một triệu token, từ 0 đến 1.000."
+  },
+  "Guide": {
+    "name": "Đặt tên cho hướng dẫn viên, từ 2 đến 40 ký tự.",
+    "instructions": "Phần chỉ dẫn tối đa 2.000 ký tự.",
+    "personality": "Phần tính cách tối đa 500 ký tự.",
+    "bio": "Tiểu sử tối đa 300 ký tự.",
+    "customTone": "Giọng điệu tự chọn cần có phần tính cách.",
+    "alwaysAi": "Hướng dẫn viên luôn là AI. Phần chỉ dẫn, tính cách và tiểu sử không được nói rằng đây là người thật.",
+    "provider": "Chọn nhà cung cấp cho mô hình đó.",
+    "claudeModel": "Tên mô hình Claude bắt đầu bằng claude-.",
+    "openaiModel": "Tên mô hình OpenAI bắt đầu bằng gpt- (hoặc o và một chữ số).",
+    "geminiModel": "Tên mô hình Gemini bắt đầu bằng gemini-.",
+    "range": "{{what}} phải là số nguyên từ {{lo}} đến {{hi}}.",
+    "what": {
+      "nudgeAfterHours": "Số giờ trước khi nhắc",
+      "quietAfterHours": "Số giờ trước khi trả lời một bài đăng chưa ai đáp",
+      "introductionsPerWeek": "Số lời giới thiệu mỗi tuần",
+      "startersPerWeek": "Số câu gợi chuyện mỗi tuần",
+      "checkinAfterDays": "Số ngày vắng mặt trước khi hỏi thăm",
+      "dailyPostCap": "Số bài đăng mỗi ngày",
+      "dailyMessageCap": "Số tin nhắn mỗi ngày",
+      "dailyEmailCap": "Số email mỗi ngày",
+      "memberMessageWeekCap": "Số tin nhắn mỗi tuần cho mỗi thành viên",
+      "memberEmailWeekCap": "Số email mỗi tuần cho mỗi thành viên",
+      "memberEmailMonthCap": "Số email mỗi tháng cho mỗi thành viên",
+      "chatDailyLimit": "Số tin nhắn mỗi thành viên gửi cho hướng dẫn viên trong một ngày",
+      "chatRetentionDays": "Số ngày lưu các cuộc trò chuyện"
+    },
+    "spendLimit": "Giới hạn chi tiêu hằng tháng phải từ $0 đến $10,000.",
+    "logAction": {
+      "post": "Đã đăng bài",
+      "comment": "Đã bình luận",
+      "message": "Đã gửi tin nhắn",
+      "email": "Đã đưa email vào hàng chờ",
+      "support_reply": "Trả lời hỗ trợ",
+      "skipped": "Đã bỏ qua",
+      "refused": "Từ ngữ bị từ chối",
+      "failed": "Thất bại",
+      "note_requested": "Đã yêu cầu lời nhắn",
+      "chat": "Trả lời trò chuyện"
+    },
+    "trigger": {
+      "welcome": "Chào mừng",
+      "introduction": "Giới thiệu",
+      "starter": "Câu gợi chuyện",
+      "nudge": "Câu hỏi chưa có trả lời",
+      "milestone": "Cột mốc",
+      "reply": "Câu trả lời",
+      "welcome_email": "Email chào mừng",
+      "checkin_email": "Email hỏi thăm",
+      "note_email": "Lời nhắn từ bạn",
+      "support_chat": "Trò chuyện hỗ trợ",
+      "quiet": "Bài đăng chưa ai đáp",
+      "space_welcome": "Thành viên mới của Phòng",
+      "chat": "Trò chuyện"
+    },
+    "chat": {
+      "off": "Hướng dẫn viên này hiện không nhận trò chuyện.",
+      "limit": "Bạn đã đạt giới hạn tin nhắn gửi cho hướng dẫn viên hôm nay. Hãy thử lại vào ngày mai.",
+      "spend_limit": "Các hướng dẫn viên đã đạt giới hạn của tháng này nên hiện chưa thể trả lời."
+    },
+    "chatPerson": "Bạn vẫn có thể liên hệ với người thật qua Trợ giúp.",
+    "skillLength": "Đặt tên mỗi kỹ năng từ 2 đến 40 ký tự.",
+    "skillCount": "Mỗi hướng dẫn viên có tối đa {{n}} kỹ năng.",
+    "skillLinks": "Kỹ năng là một tên ngắn, không kèm link.",
+    "skillAi": "Hướng dẫn viên luôn là AI. Các kỹ năng không được nói rằng đây là người thật."
+  },
+  "Settings": {
+    "cantSave": "Không thể lưu các cài đặt đó."
+  },
+  "Live": {
+    "meetingTime": "Chọn thời điểm từ bây giờ đến một năm tới.",
+    "sessionTitle": "Đặt tên cho buổi này, từ 3 đến 120 ký tự.",
+    "meetingTitle": "Đặt tên cho cuộc họp, từ 3 đến 120 ký tự.",
+    "description": "Phần mô tả tối đa 1.000 ký tự.",
+    "callsOff": "Tính năng gọi chưa được bật."
+  },
+  "Posts": {
+    "empty": "Viết gì đó hoặc đính kèm clip hay ảnh.",
+    "tooLong": "Bài đăng tối đa {{max}} ký tự.",
+    "oneImage": "Đính kèm ít nhất một ảnh.",
+    "fourImages": "Đính kèm tối đa 4 ảnh mỗi bài đăng.",
+    "imageAlt": "Mô tả từng ảnh để ai cũng có thể thưởng thức (văn bản thay thế).",
+    "videoAlt": "Thêm mô tả ngắn cho video (văn bản thay thế).",
+    "projectTitle": "Ghi tên dự án để đăng cập nhật dự án."
+  },
+  "About": {
+    "space": "Phần mô tả cần từ 10 đến 600 ký tự.",
+    "long": "Phần mô tả cần dưới 2.000 ký tự."
+  },
+  "Hero": {
+    "picture": "Không thể dùng ảnh đó.",
+    "position": "Không thể dùng vị trí đó.",
+    "buttonLink": "Link của nút phải dẫn đến một trang ở đây (như /events) hoặc đến một địa chỉ https://.",
+    "choosePicture": "Chọn ảnh cho slide này.",
+    "linkOrFile": "Dùng link video hoặc tệp video, không dùng cả hai.",
+    "videoFile": "Không thể dùng tệp video đó.",
+    "videoLink": "Dán link YouTube hoặc Vimeo.",
+    "videoLinkSlide": "Dán link YouTube hoặc Vimeo cho slide này.",
+    "transition": "Chọn hiệu ứng mờ dần hoặc trượt.",
+    "settings": "Không thể dùng các cài đặt đó.",
+    "mode": "Không thể dùng kiểu trình chiếu đó.",
+    "sliderRevolution": "Hãy dán dòng mã nhúng Slider Revolution trước.",
+    "alt": "Mô tả ảnh cần dưới {{max}} ký tự.",
+    "headline": "Dòng tiêu đề tối đa {{max}} ký tự.",
+    "text": "Nội dung tối đa {{max}} ký tự.",
+    "buttonLabel": "Tên nút tối đa {{max}} ký tự.",
+    "shade": "Lớp phủ chuyển sắc từ 0 đến {{max}}%.",
+    "interval": "Mỗi slide hiển thị từ {{min}} đến {{max}} giây."
+  },
+  "Chapters": {
+    "name": "Tên chi hội dài từ 2 đến {{max}} ký tự.",
+    "slug": "Tên miền phụ gồm từ 1 đến 32 chữ thường, số hoặc dấu gạch nối (không đặt ở đầu hay cuối), và không trùng với tên Collective giữ riêng, như www hoặc api.",
+    "description": "Phần mô tả tối đa {{max}} ký tự.",
+    "signInToJoin": "Đăng nhập để tham gia chi hội.",
+    "notHere": "Không có chi hội đó ở đây.",
+    "signIn": "Hãy đăng nhập trước.",
+    "editorsOnly": "Chỉ Super Admin và các điều phối viên của chi hội này mới có thể thay đổi.",
+    "adminFields": "Chỉ Super Admin mới có thể đổi tên, tên miền phụ, khu vực, Không gian, thứ tự hoặc cài đặt của chi hội.",
+    "slugTaken": "Một chi hội khác đã dùng địa chỉ đó.",
+    "spaceTaken": "Không gian đó đã thuộc về một chi hội khác.",
+    "adminOrder": "Chỉ Super Admin mới có thể sắp xếp lại các chi hội.",
+    "adminRemove": "Chỉ Super Admin mới có thể gỡ chi hội.",
+    "adminCoordinators": "Chỉ Super Admin mới được chọn điều phối viên chi hội.",
+    "pickMember": "Chọn một thành viên của Collective.",
+    "noAi": "Tài khoản AI không thể làm điều phối viên chi hội.",
+    "tryAgain": "Chưa thực hiện được. Hãy thử lại.",
+    "area": "Phần khu vực tối đa {{max}} ký tự.",
+    "timeZone": "Chọn một múi giờ trong danh sách.",
+    "language": "Chọn một trong các ngôn ngữ của trang.",
+    "adminModules": "Chỉ Super Admin mới bật hoặc tắt các trang của chi hội.",
+    "areaCountry": "Chọn một quốc gia.",
+    "areaLong": "Tên bang và thành phố tối đa 80 ký tự mỗi mục.",
+    "areaRegion": "Thêm bang hoặc vùng của thành phố đó.",
+    "adminAreas": "Chỉ Super Admin mới thay đổi những nơi chi hội phụ trách.",
+    "areaThere": "Nơi đó đã có trong danh sách.",
+    "inviteWho": "Chỉ Super Admin và các điều phối viên của chi hội mới mời thành viên.",
+    "holdAdmin": "Chỉ Super Admin mới có thể không cho thành viên vào hoặc cho họ quay lại.",
+    "areaOnly": "Chi hội này dành cho các nhà làm phim trong khu vực. Điều phối viên của chi hội có thể mời bạn."
+  },
+  "FilmDetails": {
+    "genre": "Chọn một thể loại trong danh sách.",
+    "format": "Chọn một định dạng trong danh sách.",
+    "year": "Năm phải từ 1888 đến {{max}}.",
+    "people": "Thêm tối đa {{max}} credit.",
+    "role": "Chọn đạo diễn, biên kịch hoặc DoP cho mỗi credit.",
+    "name": "Ghi tên cho mỗi credit (tối đa {{max}} ký tự).",
+    "laurels": "Thêm tối đa {{max}} liên hoan phim và giải thưởng.",
+    "festival": "Ghi tên từng liên hoan phim (2 đến {{max}} ký tự).",
+    "award": "Mỗi giải thưởng hoặc lần được chọn chiếu tối đa {{max}} ký tự.",
+    "laurelYear": "Năm của liên hoan phim phải từ 1888 đến {{max}}.",
+    "trailer": "Link trailer phải là địa chỉ YouTube hoặc Vimeo.",
+    "language": "Phần ngôn ngữ tối đa {{max}} ký tự.",
+    "subtitles": "Phần phụ đề tối đa {{max}} ký tự.",
+    "advisory": "Phần lưu ý nội dung tối đa {{max}} ký tự."
+  }
+}

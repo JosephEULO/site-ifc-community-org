@@ -13,7 +13,7 @@ import { TrashConfirm } from '@/features/admin/MoveToTrash';
 import { timeAgo } from '@/core/format';
 import { MAX_COMMENT_CHARS, MAX_POST_CHARS } from '@/core/profile/postSchema';
 import type { Comment, Post, ReactionKey } from '@/core/types';
-import { AiBadge, showsAiTag, Avatar, Button, Card, Icon, MockBadge, QuietBoundary, RoleLine, memberHref } from '@/design-system';
+import { AiBadge, showsAiTag, Avatar, Button, Card, Icon, MockBadge, QuietBoundary, RoleLine, memberHref, DropdownRoot } from '@/design-system';
 import { PostMediaView } from './PostMedia';
 import { DeleteVideoDialog, ReplaceVideoDialog } from './VideoDialogs';
 import { RichTextField } from '@/features/richtext';
@@ -77,7 +77,7 @@ const menuItem = 'flex w-full cursor-pointer items-center px-3 py-2 text-sm text
 function WritingMenu({ label, items }: { label: string; items: { key: string; label: string; run: () => void; danger?: boolean }[] }) {
   if (!items.length) return null;
   return (
-    <Dropdown.Root>
+    <DropdownRoot>
       <Dropdown.Trigger aria-label={label} className="ifc-btn-sm shrink-0 px-2 py-1 text-muted transition hover:bg-surface-2 hover:text-text data-[state=open]:bg-surface-2">
         <span aria-hidden className="text-base leading-none tracking-widest">···</span>
       </Dropdown.Trigger>
@@ -88,7 +88,7 @@ function WritingMenu({ label, items }: { label: string; items: { key: string; la
           ))}
         </Dropdown.Content>
       </Dropdown.Portal>
-    </Dropdown.Root>
+    </DropdownRoot>
   );
 }
 
@@ -245,7 +245,7 @@ function PostCardInner({ item, spaceSlug, openComments = false, readOnly = false
       {trashing && <div className="mt-3"><TrashConfirm kind={trashing.kind} id={trashing.id} label={trashing.label} onDone={() => setTrashing(null)} onCancel={() => setTrashing(null)} /></div>}
       {post.pinned && <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-tungsten">{t('PostCard.pinned')}</p>}
       {post.kind === 'question' && <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-tungsten">{t('PostCard.question')}</p>}
-      {post.kind === 'discussion' && post.title && <h2 className="mt-3 font-display text-2xl leading-tight">{post.title}</h2>}
+      {post.kind === 'discussion' && post.title && <h2 dir="auto" className="mt-3 font-display text-2xl leading-tight">{post.title}</h2>}
       {post.hiddenAt && <p className="mt-3 border border-dashed border-line px-3 py-2 text-xs text-muted">{t('PostCard.hidden')}</p>}
       {modError && <p role="alert" className="mt-2 text-xs text-danger">{modError}</p>}
 

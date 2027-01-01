@@ -1,0 +1,117 @@
+{
+  "Reasons": {
+    "spam": {
+      "label": "Spam o truffa",
+      "hint": "Pubblicità, offerte false o la stessa cosa pubblicata più e più volte."
+    },
+    "harassment": {
+      "label": "Molestie o bullismo",
+      "hint": "Attacchi, insulti o accanimento di gruppo contro qualcuno."
+    },
+    "hate": {
+      "label": "Odio o discriminazione",
+      "hint": "Contro le persone per ciò che sono."
+    },
+    "sexual": {
+      "label": "Contenuti sessuali",
+      "hint": "Nudità o materiale sessuale fuori posto qui."
+    },
+    "violence": {
+      "label": "Violenza o minacce",
+      "hint": "Minacciare o incoraggiare a fare del male."
+    },
+    "privacy": {
+      "label": "Informazioni private",
+      "hint": "L’indirizzo, il numero di telefono o l’immagine di qualcuno condivisi senza il suo permesso."
+    },
+    "copyright": {
+      "label": "Lavoro altrui senza permesso",
+      "hint": "Girato, musica o testi usati senza credito o permesso."
+    },
+    "other": {
+      "label": "Altro",
+      "hint": "Di’ ai moderatori cosa non va."
+    }
+  },
+  "ModerationPage": {
+    "modsOnly": "Solo per la moderazione",
+    "modsOnlyHelp": "La coda di moderazione è per i moderatori della community, i moderatori delle Stanze e i Super Admin.",
+    "eyebrow": "Cura della community",
+    "title": "Coda di moderazione",
+    "intro": "Post e commenti segnalati, dal meno recente. Chi segnala non viene nominato. Ogni decisione va nel Registro di controllo.",
+    "introSpaces": "Post e commenti segnalati nelle Stanze che moderi, dal meno recente. Chi segnala non viene nominato. Ogni decisione va nel Registro di controllo.",
+    "open": "Segnalazioni aperte",
+    "nothing": "Nulla da esaminare",
+    "nothingHelp": "Al momento non ci sono segnalazioni aperte."
+  },
+  "QueueItem": {
+    "failed": "Qualcosa è andato storto.",
+    "reports_one": "{{count}} segnalazione",
+    "reports_many": "{{count}} segnalazioni",
+    "reports_other": "{{count}} segnalazioni",
+    "reported": {
+      "post": "Post segnalato",
+      "comment": "Commento segnalato"
+    },
+    "firstReported": "prima segnalazione {{ago}}",
+    "alreadyHidden": "Già nascosto",
+    "hasMedia": "Il post contiene anche una foto o un video.",
+    "openPost": "Apri il post",
+    "openPostOfComment": "Apri il post a cui si riferisce questo commento",
+    "reasons": "Motivi",
+    "auditNote": "Nota per il Registro di controllo (facoltativa)",
+    "keepHidden": {
+      "post": "Mantieni nascosto il post",
+      "comment": "Mantieni nascosto il commento"
+    },
+    "hide": {
+      "post": "Nascondi post",
+      "comment": "Nascondi commento"
+    },
+    "dismiss": "Archivia senza seguito"
+  },
+  "ReportDialog": {
+    "pickReason": "Scegli un motivo.",
+    "tooLong": "La nota deve avere meno di {{max}} caratteri.",
+    "sayWhat": "Scrivi cosa non va, così un moderatore sa cosa cercare.",
+    "thanks": "Grazie per avercelo detto",
+    "thanksHelp": {
+      "post": "Un moderatore esaminerà questo post. Quando l’avrà fatto, riceverai una notifica.",
+      "comment": "Un moderatore esaminerà questo commento. Quando l’avrà fatto, riceverai una notifica.",
+      "project": "Un moderatore esaminerà questo progetto. Fino ad allora possono vederlo solo chi l’ha creato e i moderatori. Quando l’avrà fatto, riceverai una notifica."
+    },
+    "title": {
+      "post": "Segnala questo post",
+      "comment": "Segnala questo commento",
+      "project": "Segnala questo progetto"
+    },
+    "description": {
+      "post": "Cosa non va nel post di {{name}}? I moderatori vedono il motivo e la nota, non il tuo nome.",
+      "comment": "Cosa non va nel commento di {{name}}? I moderatori vedono il motivo e la nota, non il tuo nome.",
+      "project": "Cosa non va nel progetto di {{name}}? I moderatori vedono il motivo e la nota, non il tuo nome."
+    },
+    "reason": "Motivo",
+    "noteRequired": "Qualcosa che i moderatori dovrebbero sapere",
+    "noteOptional": "Qualcosa che i moderatori dovrebbero sapere (facoltativo)",
+    "characters": "{{n}}/{{max}} caratteri",
+    "sending": "Invio in corso…",
+    "send": "Invia segnalazione"
+  },
+  "ProjectReports": {
+    "title": "Progetti segnalati",
+    "empty": "Al momento non ci sono progetti segnalati.",
+    "reports_one": "{{count}} segnalazione",
+    "reports_many": "{{count}} segnalazioni",
+    "reports_other": "{{count}} segnalazioni",
+    "reportedProject": "Progetto segnalato",
+    "firstReported": "prima segnalazione {{ago}}",
+    "alreadyHidden": "Già nascosto",
+    "hiddenWaiting": "Nascosto durante l’attesa",
+    "byOwner": "di <a>{{name}}</a>",
+    "reasons": "Motivi",
+    "note": "Nota per il Registro di controllo (facoltativa)",
+    "keepHidden": "Mantieni nascosto il progetto",
+    "hide": "Nascondi progetto",
+    "leaveUp": "Lascialo visibile"
+  }
+}

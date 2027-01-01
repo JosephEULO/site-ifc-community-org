@@ -62,7 +62,7 @@ export function StudioProjects() {
   const [dialog, setDialog] = useState<{ project?: DirProject } | null>(null);
   const ids = { genre: useId(), format: useId(), place: useId(), sort: useId(), pay: useId(), month: useId() };
   const me = viewer.member?.id ?? null;
-  const { t, i18n } = useT('studioProjects');
+  const { t } = useT('studioProjects');
 
   const { data: projects, isLoading } = useQuery({ queryKey: ['projects', version], queryFn: () => getProjects() });
   const { data: dir = [] } = useQuery({ queryKey: ['project-directory', account.id, version], queryFn: () => getProjectDirectory(viewer) });
@@ -153,7 +153,7 @@ export function StudioProjects() {
                   </select>
                   <label htmlFor={ids.month} className="sr-only">{t('Details.shootMonth')}</label>
                   <select id={ids.month} value={month} onChange={(e) => { setMonth(e.target.value); setShown(PAGE); }} className={select}>
-                    <option value="">{t('Details.shootMonth')}</option>{months.map((m) => <option key={m} value={m}>{monthText(m, i18n.language)}</option>)}
+                    <option value="">{t('Details.shootMonth')}</option>{months.map((m) => <option key={m} value={m}>{monthText(m)}</option>)}
                   </select>
                 </>
               )}

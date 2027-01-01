@@ -1,0 +1,29 @@
+{
+  "CardArranger": {
+    "saveFailed": "Hindi na-save ang layout mo.",
+    "card": "card",
+    "placeIn": "{{n}} sa {{total}} sa {{column}}",
+    "place": "{{n}} sa {{total}}",
+    "pickedUp": "Hawak na ang {{card}}. Gamitin ang mga arrow key para ilipat ito, Space para bitawan, Escape para kanselahin.",
+    "isNow": "Nasa puwestong {{place}} na ang {{card}}.",
+    "dropped": "Binitawan ang {{card}}, {{place}}. Na-save na.",
+    "cancelled": "Kinansela ang paglipat ng {{card}}.",
+    "arrange": "Ayusin ang mga card",
+    "help": "I-drag ang mga card sa hawakan nila, o gamitin ang Ilipat. Nase-save sa account mo ang layout mo.",
+    "reset": "I-reset ang layout",
+    "instructions": "Para ilipat ang card na ito, pindutin ang Space, saka ang mga arrow key, saka ang Space ulit para bitawan ito."
+  },
+  "Column": {
+    "cards": "Mga card sa {{column}}",
+    "dropHere": "Maglagay ng card dito"
+  },
+  "SortableCard": {
+    "handle": "Ilipat ang {{card}}, {{place}}",
+    "moveUpLabel": "Itaas ang {{card}}",
+    "moveDownLabel": "Ibaba ang {{card}}",
+    "moveToLabel": "Ilipat ang {{card}} sa {{column}}",
+    "up": "Itaas",
+    "down": "Ibaba",
+    "moveTo": "Sa {{column}}"
+  }
+}

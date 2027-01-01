@@ -7,7 +7,7 @@
  * panel in from the right, at most 300px and 82% of the screen wide, so the page stays in view behind it. The right edge
  * because Safari's back gesture is a swipe from the left edge; iPhones put no gesture on the right edge.
  * Radix Dialog keeps focus inside while open, returns it to the tab on close, and closes on Escape and a tap outside.
- * Moving to another page closes it too.
+ * Moving to another page closes it too. In a right-to-left language the tab and the panel are on the left (LANG-016).
  */
 import * as Dialog from '@radix-ui/react-dialog';
 import { useEffect, type ReactNode } from 'react';
@@ -26,15 +26,15 @@ export function SideMenu({ open, onOpenChange: setOpen, children }: { open: bool
       {!open && (
         <Dialog.Trigger
           data-side-menu-tab
-          // 32px of visible tab; the ::before adds 12px of tap area to its left, so the target is 44 x 88.
-          className="fixed right-0 top-1/2 z-40 flex h-[88px] w-8 -translate-y-1/2 items-center justify-center rounded-l-lg border border-r-0 border-line bg-surface/95 text-muted shadow-lg shadow-black/40 backdrop-blur-md before:absolute before:inset-y-0 before:-left-3 before:w-3 before:content-[''] hover:text-tungsten lg:hidden"
+          // 32px of visible tab; the ::before adds 12px of tap area on its inner side, so the target is 44 x 88.
+          className="fixed end-0 top-1/2 z-40 flex h-[88px] w-8 -translate-y-1/2 items-center justify-center rounded-s-lg border border-e-0 border-line bg-surface/95 text-muted shadow-lg shadow-black/40 backdrop-blur-md before:absolute before:inset-y-0 before:-start-3 before:w-3 before:content-[''] hover:text-tungsten lg:hidden"
         >
           <span className="text-[11px] font-medium uppercase tracking-[0.14em] [writing-mode:vertical-rl]">{t('AppShell.more')}</span>
         </Dialog.Trigger>
       )}
       <Dialog.Portal>
         <Dialog.Overlay className="ifc-side-menu-backdrop fixed inset-0 z-50 bg-black/50" />
-        <Dialog.Content className="ifc-side-menu fixed inset-y-0 right-0 z-50 flex w-[min(300px,82vw)] flex-col border-l border-line bg-surface pb-[max(1rem,env(safe-area-inset-bottom))] pr-[env(safe-area-inset-right)] pt-[max(0.75rem,env(safe-area-inset-top))] shadow-2xl shadow-black/60 lg:hidden">
+        <Dialog.Content className="ifc-side-menu fixed inset-y-0 end-0 z-50 flex w-[min(300px,82vw)] flex-col border-s border-line bg-surface pb-[max(1rem,env(safe-area-inset-bottom))] pr-[env(safe-area-inset-right)] rtl:pr-0 rtl:pl-[env(safe-area-inset-left)] pt-[max(0.75rem,env(safe-area-inset-top))] shadow-2xl shadow-black/60 lg:hidden">
           <div className="flex shrink-0 items-center justify-between gap-2 px-4 pb-2">
             <Dialog.Title className="font-display text-xl">{t('AppShell.more')}</Dialog.Title>
             <Dialog.Close aria-label={t('AppShell.sideMenuClose')} className="grid size-11 place-items-center text-muted hover:text-tungsten">

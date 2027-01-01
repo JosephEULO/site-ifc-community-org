@@ -1,0 +1,50 @@
+{
+  "LocationDialog": {
+    "titleOwn": "Wo lebst du?",
+    "titleOther": "Ort von {{name}} korrigieren",
+    "titleOtherUnnamed": "Ort dieses Mitglieds korrigieren",
+    "descriptionOwn": "Wähle deine Stadt oder „Mein Ort steht nicht auf der Liste“. In deinem Profil stehen nur Stadt und Bundesstaat oder Region, und auch das nur, wenn du deinen Ort in den Einstellungen anzeigen lässt.",
+    "descriptionOther": "Die Änderung steht mit deinem Namen im Audit-Log.",
+    "save": "Ort speichern"
+  },
+  "LocationPicker": {
+    "label": "Wo du lebst",
+    "placeholder": "Gib deine Stadt ein",
+    "cities": "Städte",
+    "looking": "Wird gesucht…",
+    "noMatch": "Noch keine passende Stadt. Tippe weiter oder wähle „Mein Ort steht nicht auf der Liste“.",
+    "hint": "Deine Stadt, irgendwo auf der Welt. Um die Suche einzugrenzen, füg ein Komma und deinen Bundesstaat oder dein Land hinzu, zum Beispiel „Newark, NJ“. In deinem Profil stehen nur Stadt und Bundesstaat oder Region, und auch das nur, wenn du es möchtest.",
+    "notListed": "Mein Ort steht nicht auf der Liste",
+    "country": "Land",
+    "region": "Bundesstaat oder Region",
+    "city": "Stadt oder Ort",
+    "backToList": "Zurück zur Städteliste",
+    "credit": "Städteliste von <geo>GeoNames</geo>, unter <license>CC BY 4.0</license>."
+  },
+  "LocationPrompt": {
+    "label": "Füg deinen Ort hinzu",
+    "body": "Wo lebst du? Füg deine Stadt hinzu, damit Mitglieder in deiner Nähe dich finden. Es dauert nur einen Moment.",
+    "add": "Meinen Ort hinzufügen",
+    "notNow": "Nicht jetzt"
+  },
+  "WhereMembersAre": {
+    "title": "Wo die Mitglieder leben",
+    "members_one": "{{count}} Mitglied",
+    "members_other": "{{count}} Mitglieder",
+    "countries_one": "{{count}} Land",
+    "countries_other": "{{count}} Ländern",
+    "summary": "{{members}} in {{countries}}. Demo- und KI-Konten werden nicht gezählt.",
+    "noRegion": "Ohne Bundesstaat oder Region",
+    "empty": "Noch hat kein Mitglied seinen Ort angegeben."
+  },
+  "Errors": {
+    "pickPlace": "Gib an, wo du lebst: Wähle deine Stadt oder „Mein Ort steht nicht auf der Liste“.",
+    "country": "Wähle ein Land.",
+    "city": "Gib deine Stadt oder deinen Ort an.",
+    "cityTooLong": "Die Stadt darf höchstens {{max}} Zeichen lang sein.",
+    "regionTooLong": "Bundesstaat oder Region dürfen höchstens {{max}} Zeichen lang sein.",
+    "signIn": "Melde dich zuerst an.",
+    "notFound": "Profil nicht gefunden.",
+    "ownOnly": "Du kannst nur deinen eigenen Ort ändern."
+  }
+}

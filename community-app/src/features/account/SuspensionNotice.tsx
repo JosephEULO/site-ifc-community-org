@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router';
-import { useT } from '@/core/i18n';
+import { fmtDate, useT } from '@/core/i18n';
 import { APPEAL_DAYS, REASONS, type Reason } from '@/core/memberActions';
 import { Card } from '@/design-system';
 
@@ -18,8 +18,8 @@ export function suspensionFromAddress(): { reason: Reason | null; until: string 
  * it lifts (or that a person is reviewing it), and how to reach support or appeal within APPEAL_DAYS.
  */
 export function SuspensionNotice({ reason, until }: { reason: Reason | null; until: string | null }) {
-  const { t, i18n } = useT('memberActions');
-  const when = until ? new Date(until).toLocaleDateString(i18n.language, { year: 'numeric', month: 'long', day: 'numeric' }) : null;
+  const { t } = useT('memberActions');
+  const when = until ? fmtDate(until, { year: 'numeric', month: 'long', day: 'numeric' }) : null;
   return (
     <div role="alert" data-testid="suspension-notice" className="mx-auto mt-10 max-w-lg">
     <Card className="p-6">

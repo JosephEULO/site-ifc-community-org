@@ -24,7 +24,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useViewer } from '@/core/auth/useViewer';
 import { agreeToConduct, CONDUCT_PATH, currentConduct } from '@/core/conduct';
-import { ErrorList } from '@/design-system';
+import { ErrorList, TextArrow } from '@/design-system';
 import { useT } from '@/core/i18n';
 
 export const DO_KEYS = ['kindness', 'respect', 'feedback', 'credit', 'writing', 'safety'] as const;
@@ -120,14 +120,14 @@ export function KindnessCard({ titleId, level = 2, children, onFullCode, updated
           ))}
         </div>
 
-        <p className="mt-5 rounded-xl border border-[var(--kc-line)] border-l-[3px] border-l-[var(--kc-gold)] bg-white/[0.02] px-5 py-3.5 text-[15px] leading-relaxed">
+        <p className="mt-5 rounded-xl border border-[var(--kc-line)] border-s-[3px] border-s-[var(--kc-gold)] bg-white/[0.02] px-5 py-3.5 text-[15px] leading-relaxed">
           <strong className="font-bold text-[var(--kc-gold)]">{t('Card.calloutLead')}</strong> {t('Card.calloutAnd')}{' '}
           <em>{t('Card.calloutLookOut')}</em> {t('Card.calloutBody')}
         </p>
 
         <p className="mt-5 text-center text-sm">
           <Link to={CONDUCT_PATH} onClick={onFullCode} className="font-bold text-[var(--kc-gold)] underline-offset-4 hover:underline focus-visible:underline">
-            {t('Card.fullCode')} <span aria-hidden>→</span>
+            {t('Card.fullCode')} <span aria-hidden><TextArrow /></span>
           </Link>
         </p>
       </section>

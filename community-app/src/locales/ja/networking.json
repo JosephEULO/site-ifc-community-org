@@ -1,0 +1,163 @@
+{
+  "Ring": {
+    "noRole": "メインの役割は未設定"
+  },
+  "groups": {
+    "directors": {
+      "label": "監督",
+      "glow": "青"
+    },
+    "producers": {
+      "label": "プロデューサー",
+      "glow": "緑"
+    },
+    "actors": {
+      "label": "俳優",
+      "glow": "黄"
+    },
+    "camera": {
+      "label": "撮影監督・撮影部",
+      "glow": "赤"
+    },
+    "writers": {
+      "label": "ライター・脚本家",
+      "glow": "紫"
+    },
+    "post": {
+      "label": "編集・ポストプロダクション",
+      "glow": "オレンジ"
+    },
+    "hmw": {
+      "label": "ヘアメイク・衣装",
+      "glow": "ピンク"
+    },
+    "sound": {
+      "label": "音響・録音",
+      "glow": "白"
+    },
+    "art": {
+      "label": "美術・美術部",
+      "glow": "ティール"
+    },
+    "lighting": {
+      "label": "照明・特機",
+      "glow": "ライムグリーン"
+    }
+  },
+  "Pass": {
+    "kicker": "バックステージパス",
+    "also": "その他：{{roles}}",
+    "noRole": "映画制作者",
+    "necklace": "{{color}}のネックレス",
+    "scanToConnect": "読み取ってつながる",
+    "qrProfile": "{{name}} さんのプロフィールのQRコード",
+    "qrEvent": "{{event}} のQRコード",
+    "backTitle": "会話を続けましょう",
+    "backBody": "QRコードを読み取って、{{event}} で出会った人を見つけ、つながり、プロジェクトを共有しましょう。",
+    "tagline": "照明。カメラ。コミュニティ。"
+  },
+  "Glow": {
+    "title": "光るネックレスのテストカード",
+    "howTo": "暗い部屋で、光るネックレスをそれぞれの色の枠の横に並べてください。腕を伸ばした距離と部屋の反対側から、色覚特性のある人を含む数人で確認し、見間違えやすい組み合わせを書き留めてください。",
+    "footer": "すべてのパスに役割名、コード、ネックレスの色も表示されるので、色だけで役割を見分けることはありません。"
+  },
+  "RoleColors": {
+    "title": "役割の色",
+    "intro": "役割のグループごとに、単色と短いコードを割り当てます。メンバーのアバターの縁取りとバックステージパスの色に使われます。色には必ず役割名とコードが付くので、暗い部屋で色を見分ける必要はありません。",
+    "off": "役割の色はオフになっているため、アバターにはまだ縁取りがありません。先にここで色を設定できます。",
+    "openModules": "モジュールを開く",
+    "liveReadOnly": "これは最初の色です。全員に反映される変更の保存は、Cloudflare への移行とともに使えるようになります。それまでは、プレビューでのみ変更できます。",
+    "closeTitle": "暗い会場で見間違えやすい色があります",
+    "closePair": "{{a}}と{{b}}は似ています（色の差 {{d}}、12 未満は要注意）。色かコードを変えると見分けやすくなります。",
+    "name": "名前",
+    "namePlaceholder": "グループ名",
+    "code": "コード",
+    "color": "色",
+    "pickColor": "{{group}}の色を選ぶ",
+    "hex": "{{group}}のカラーコード",
+    "glow": "ネックレスの色",
+    "retire": "使用をやめる",
+    "bringBack": "元に戻す",
+    "addGroup": "グループを追加",
+    "rolesTitle": "役割ごとの所属グループ",
+    "rolesIntro": "グループは、役割の部門をもとに決まります。部門がない役割は、カテゴリーをもとに決まります。ここでグループを選ぶと、役割を個別に割り当てられます。",
+    "source": {
+      "role": "{{group}}（この役割に設定）",
+      "department": "{{group}}（部門による）",
+      "category": "{{group}}（カテゴリーによる）",
+      "none": "{{group}}"
+    },
+    "noColorYet": "色は未設定",
+    "roleGroup": "{{role}}のグループ",
+    "followGroup": "部門またはカテゴリーに合わせる",
+    "save": "変更を保存",
+    "discard": "変更を破棄",
+    "reset": "最初の10グループに戻す",
+    "resetConfirm": "最初の10グループと色に戻しますか？",
+    "resetYes": "戻す",
+    "saved": "保存しました。",
+    "errColor": "{{group}}には、#2F6BFF のような形式の色が必要です。",
+    "errCode": "{{group}}には、1〜4文字の大文字の英字または数字のコードが必要です。",
+    "errName": "新しいグループには名前が必要です。",
+    "errSameCode": "2つのグループが同じコードです。それぞれ別のコードにしてください。"
+  },
+  "Printer": {
+    "off": "「イベント交流」はオフになっています。ここでパスの設定と印刷はできますが、オンにするまでメンバーには何も表示されません。",
+    "title": "バックステージパス",
+    "intro": "対面イベント用のパスを印刷します。それぞれのパスには、役割の色の帯にメインの役割、コード、ネックレスの色が入り、その他の役割とプロフィールへのQRコードも付きます。",
+    "untitledEvent": "Indie Film Collective イベント",
+    "eventName": "イベント名",
+    "eventNamePlaceholder": "ルーフトップ交流会",
+    "when": "日時",
+    "whenPlaceholder": "12月4日（木）19:00",
+    "chapter": "支部（任意）",
+    "chapterPlaceholder": "ニューヨーク",
+    "prefix": "パス番号の先頭",
+    "link": "パスの裏面に入れるイベントのリンク（任意）",
+    "linkPlaceholder": "https://",
+    "peopleTitle": "パスを渡す人",
+    "source": {
+      "members": "メンバー",
+      "sheet": "スプレッドシート"
+    },
+    "search": "メンバーを探す",
+    "selectShown": "表示中の全員を選択",
+    "clear": "クリア",
+    "picked_other": "{{count}} 人のメンバーを選択中",
+    "sheetHelp": "見出し行のある CSV ファイル：name、primary role、secondary role、third role、chapter、profile link（必須は name だけです）。役割はコミュニティのリストと照合されます。一致しない役割も、グレーで印刷されます。",
+    "chooseFile": "CSV ファイルを選ぶ",
+    "sample": "サンプルをダウンロード",
+    "loaded_other": "{{name}}：{{count}} 人",
+    "unmatched": "役割のリストにないため、グレーで印刷：{{roles}}",
+    "optionsTitle": "パスと用紙",
+    "size": "パスのサイズ",
+    "sizes": {
+      "s43": "4 × 3 インチ、横向き",
+      "s34": "3 × 4 インチ、縦向き",
+      "s46": "4 × 6 インチ、縦向き"
+    },
+    "paper": "用紙",
+    "letter": "レター",
+    "a4": "A4",
+    "order": "順番",
+    "byColor": "色順、次に名前順",
+    "byName": "名前順",
+    "sides": "印刷面",
+    "frontAndBack": "両面",
+    "frontOnly": "表面のみ",
+    "inkSaver": "インク節約（白い背景）",
+    "showMore": "その他の役割を表示",
+    "showChapter": "支部を表示",
+    "showNumber": "パス番号を表示",
+    "previewTitle": "プレビュー",
+    "glowCard": "光るネックレスのテストカードを印刷",
+    "print_other": "パスを {{count}} 枚印刷",
+    "printHelp": "1枚の用紙に {{perSheet}} 枚ずつ、切り取り線付きの実寸で印刷します（倍率は 100% に設定してください）。PDF にするには、印刷画面で「PDF に保存」を選びます。裏面も印刷する場合は両面印刷にし、{{flip}}を選んでください。",
+    "flipLong": "長辺とじ",
+    "flipShort": "短辺とじ",
+    "empty": "パスを表示するには、メンバーを選ぶか、スプレッドシートを読み込んでください。",
+    "showing": "{{count}} 枚中 {{shown}} 枚を表示しています。印刷はすべて行われます。",
+    "phaseNote": "現在、表面のQRコードを読み取るとメンバーのプロフィールが開きます。イベントページ、受付スタッフによるチェックイン、イベントの交流用ルームは、次のフェーズで追加されます。",
+    "sheetNote": "{{event}} · {{total}} 枚中 {{n}} 枚目"
+  }
+}

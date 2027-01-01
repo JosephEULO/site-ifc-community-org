@@ -1,0 +1,111 @@
+{
+  "module": {
+    "label": "Audrey，支持向导",
+    "description": "tifc 成员支持团队的第一位向导，名叫 Audrey：根据 Super Admin 批准的知识库回答有关使用网站的问题，并记录每个问题和回答，未回答的排在最前。测试期间，即使已开启，也只有 Super Admin 可以使用。默认关闭。"
+  },
+  "screen": {
+    "title": "Audrey，支持向导",
+    "intro": "tifc 成员支持团队的第一位向导。测试期间只有你能看到和使用。即使开关已打开，成员也不能使用。",
+    "parts": "Audrey 页面的各部分",
+    "failed": "没有成功。请重试。",
+    "notOpen": "支持向导 Audrey 尚未开放",
+    "notOpenBody": "我们还在测试。如果现在需要帮助，请前往帮助页面。"
+  },
+  "tabs": {
+    "try": "试一试",
+    "answers": "回答",
+    "log": "记录"
+  },
+  "try": {
+    "note": "问一个成员可能会问的问题。你在这里输入的所有内容都会保存在记录中。如果某条消息得到危机回复，你会收到真正的警报。",
+    "you": "你",
+    "name": "Audrey，支持向导",
+    "from": "来自：",
+    "draft": "这个回答是草稿，你还没有批准。",
+    "yes": "是的，解决了",
+    "no": "没有，我还需要帮助",
+    "glad": "很高兴解决了。",
+    "sorry": "很抱歉没能解决。已列入由真人处理的清单。",
+    "label": "你的问题",
+    "example": "How do I get my invite?",
+    "ask": "提问",
+    "asking": "正在提问…",
+    "examples": "或者试试这些（向导目前只懂英语）：",
+    "lines": "如果这关系到你的安全或你的感受，请不要等待这个页面。在美国或加拿大，请拨打 988 或发短信至 988。在其他地方，findahelpline.com 列有求助热线。如有紧急危险，请拨打当地的紧急电话。"
+  },
+  "wordsBy": {
+    "rule": "固定文字，不使用 AI。",
+    "answer": "已保存的回答，一字不差。不使用 AI。",
+    "ai": "由 Cloudflare 的 AI 根据已保存的回答撰写。"
+  },
+  "answers": {
+    "count": "{{total}} 个回答中有 {{drafts}} 个是等你处理的草稿。",
+    "aiOn": "Cloudflare 的 AI 已连接，由它撰写回复。",
+    "aiOff": "没有连接 AI，因此回复就是已保存的回答，一字不差。",
+    "add": "添加回答",
+    "editTitle": "修改这个回答",
+    "saved": "已保存。",
+    "approve": "批准",
+    "edit": "修改",
+    "retire": "停用",
+    "approveLabel": "批准：{{question}}",
+    "editLabel": "修改：{{question}}",
+    "retireLabel": "停用：{{question}}"
+  },
+  "status": {
+    "draft": "草稿",
+    "approved": "已批准",
+    "retired": "已停用"
+  },
+  "form": {
+    "question": "问题",
+    "answer": "回答",
+    "otherWords": "成员的其他问法，每行一个",
+    "topic": "主题",
+    "sourceLabel": "来源页面",
+    "sourceUrl": "该页面的链接",
+    "isFix": "这些步骤用来解决问题，所以以“Did that do it?”结尾",
+    "save": "保存",
+    "cancel": "取消"
+  },
+  "log": {
+    "count": "{{total}} 个中有 {{waiting}} 个在等待真人处理。",
+    "waitingOnly": "只看等待中的",
+    "none": "这里还没有内容",
+    "noneBody": "每个问题及其完整回答都会显示在这里。",
+    "helped": "有帮助",
+    "notHelped": "没有帮助",
+    "done": "标记为已完成",
+    "reopen": "重新打开",
+    "doneLabel": "标记为已完成：{{question}}",
+    "reopenLabel": "重新打开：{{question}}",
+    "alert": {
+      "notified": "已在网站上发出警报",
+      "emailed": "已在网站上和通过电子邮件发出警报",
+      "email_failed": "已在网站上发出警报，但电子邮件没有发出",
+      "repeat": "内容相同，之前已发出警报"
+    }
+  },
+  "action": {
+    "answered": "已回答",
+    "unanswered": "尚无回答",
+    "handoff": "交给真人",
+    "greeting": "问候"
+  },
+  "reason": {
+    "distress": "紧急：可能有人正处于痛苦之中",
+    "safety": "紧急：安全",
+    "complaint": "对某人的投诉",
+    "money": "金钱",
+    "legal": "法律",
+    "person": "要求与真人交谈",
+    "unsure": "可能暗示危机：请阅读"
+  },
+  "examples": {
+    "invite": "When do I get my invite?",
+    "data": "How do I get a copy of my data?",
+    "none": "What camera should I buy?",
+    "person": "Can I talk to a person?",
+    "hint": "I don’t see the point anymore"
+  }
+}

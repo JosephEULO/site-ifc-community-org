@@ -1,0 +1,133 @@
+{
+  "Kind": {
+    "distributor": "Distributor",
+    "festival": "Festival",
+    "sales_agent": "Sales agent",
+    "aggregator": "Aggregator",
+    "company": "Kompanya"
+  },
+  "KindPlural": {
+    "distributor": "Mga distributor",
+    "festival": "Mga festival",
+    "sales_agent": "Mga sales agent",
+    "aggregator": "Mga aggregator"
+  },
+  "Paid": {
+    "yes": "Nagbayad sa oras",
+    "late": "Nahuli ng bayad",
+    "never": "Hindi kailanman nagbayad",
+    "not_applicable": "Walang dapat bayaran"
+  },
+  "Gate": {
+    "signInTitle": "Mag-sign in para makita ang report card",
+    "signIn": "Mag-sign in",
+    "signInHelp": "Nire-rate ng mga miyembro ang mga distributor at festival na nakatrabaho nila.",
+    "unavailable": "Hindi available ang page na ito",
+    "library": "Library ng mga resource",
+    "unavailableHelp": "Baka inilipat na ito, o hindi ito bukas sa ngayon.",
+    "off": "Naka-off ang distributor report card. Ikaw lang ang makakakita nito; walang makikita ang mga miyembro hangga’t hindi mo ito ino-on.",
+    "adminModules": "Admin, Mga Module"
+  },
+  "Stars": {
+    "none": "Wala pang rating",
+    "label": "{{value}} sa 5 star"
+  },
+  "StarInput": {
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} star"
+  },
+  "ScoreLine": {
+    "reviews_one": "{{count}} review",
+    "reviews_other": "{{count}} review",
+    "paidOnTime": "{{pct}}% ang binayaran sa oras",
+    "workAgain": "{{pct}}% ang gustong makatrabaho ulit",
+    "transparency": "transparency {{score}}/5"
+  },
+  "Teaser": {
+    "eyebrow": "Distribution",
+    "eyebrowOff": "Distribution · Naka-off: ikaw lang ang nakakakita nito",
+    "guideFallback": "Ang gabay ng team sa pagpirma sa mga distributor at pagpili ng mga festival.",
+    "readGuide": "Basahin ang buong gabay",
+    "about": "Nire-rate ng mga miyembro ang mga distributor, festival, at sales agent na nakatrabaho nila: kung nagbayad sa oras, kung transparent, at kung babalik pa sila sa mga ito.",
+    "open": "Buksan ang report card"
+  },
+  "Guide": {
+    "title": "Gabay sa distribution",
+    "text": "Teksto ng gabay",
+    "help": "Simulan ang linya sa “## ” para sa heading at sa “- ” para sa item sa listahan. Mag-iwan ng blangkong linya sa pagitan ng mga seksyon.",
+    "save": "I-save ang gabay",
+    "empty": "Hindi pa naisusulat ng team ang gabay.",
+    "saved": "Na-save na ang gabay.",
+    "edit": "I-edit ang gabay"
+  },
+  "Page": {
+    "title": "Distributor report card",
+    "demo": "Mga halimbawang kompanya",
+    "add": "Magdagdag ng kompanya",
+    "intro": "Nire-rate ng mga miyembro ang mga distributor, festival, sales agent, at aggregator na nakatrabaho nila. Mga miyembro lang ang makakabasa nito.",
+    "listHeading": "Report card",
+    "kindGroup": "Uri ng kompanya",
+    "search": "Maghanap ng mga kompanya",
+    "noMatch": "Walang tumutugmang kompanya",
+    "none": "Wala pang kompanya",
+    "noneReviewer": "Magdagdag ng kompanyang nakatrabaho mo at isulat ang unang review.",
+    "checkBack": "Silipin ulit ito sa mga susunod na araw.",
+    "kindHidden": "{{kind}} · Nakatago",
+    "reviewed": "Na-review mo na ito"
+  },
+  "AddCompany": {
+    "description": "Magdagdag ng distributor, festival, sales agent, o aggregator na nakatrabaho mo, saka isulat ang review mo. Kung nakalista na ito, diretso kang mapupunta roon.",
+    "website": "Website (opsyonal)",
+    "submit": "Idagdag ang kompanya"
+  },
+  "Listing": {
+    "name": "Pangalan ng kompanya",
+    "kind": "Uri",
+    "website": "Website",
+    "hide": "Itago sa mga miyembro ang listing na ito at ang mga review nito",
+    "save": "I-save ang listing"
+  },
+  "Company": {
+    "notListed": "Hindi nakalista ang kompanyang ito",
+    "notListedHelp": "Baka itinago na ito o pinalitan ng pangalan.",
+    "kindHidden": "{{kind}} · Nakatago sa mga miyembro",
+    "editListing": "I-edit ang listing",
+    "reviews": "Mga review",
+    "noReviews": "Wala pang review",
+    "beFirst": "Ikaw ang maunang magkuwento kung kumusta ito."
+  },
+  "Review": {
+    "aMember": "Isang miyembro",
+    "yours": "Ang review mo",
+    "again": "Gustong makatrabaho sila ulit",
+    "notAgain": "Ayaw nang makatrabaho sila ulit",
+    "transparency": "Transparency {{score}}/5",
+    "year": "Nagkatrabaho noong {{year}}",
+    "shownAs": "Ipinapakita sa ibang miyembro bilang “Isang miyembro”.",
+    "hidden": "Itinago ng team. Hindi ito nakikita ng ibang miyembro.",
+    "hiddenWhy": "Itinago ng team: {{reason}} Hindi ito nakikita ng ibang miyembro.",
+    "showAgain": "Ipakita ulit",
+    "by": "review ni {{name}}",
+    "whyHidden": "Bakit ito nakatago (makikita ito ng sumulat)",
+    "hideReview": "Itago ang review",
+    "hide": "Itago",
+    "confirmDeleteMine": "I-delete ang review mo?",
+    "confirmDelete": "I-delete ang review na ito ni {{name}}?"
+  },
+  "Form": {
+    "editTitle": "I-edit ang review mo",
+    "writeTitle": "Magsulat ng review",
+    "needAgain": "Sabihin kung gusto mo silang makatrabaho ulit.",
+    "overall": "Sa kabuuan",
+    "transparency": "Transparency",
+    "paid": "Nabayaran ka ba sa oras?",
+    "again": "Gusto mo ba silang makatrabaho ulit?",
+    "body": "Ang review mo",
+    "bodyHelp": "Manatili sa kung ano ang nangyari sa iyo. Huwag isama ang mga pribadong detalye ng iba; itinatago ng team ang mga review na hindi sumusunod dito.",
+    "year": "Taon kung kailan kayo nagkatrabaho (opsyonal)",
+    "showName": "Ipakita ang pangalan ko sa review na ito. Kapag walang tsek, “Isang miyembro” ang makikita ng ibang miyembro; makikita pa rin ng team na ikaw ito.",
+    "saved": "Na-save na ang review.",
+    "saveChanges": "I-save ang mga pagbabago",
+    "post": "I-post ang review"
+  }
+}

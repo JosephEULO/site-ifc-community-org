@@ -1,0 +1,91 @@
+{
+  "module": {
+    "label": "Email Pilot",
+    "description": "Quản trị › Email Pilot, chỉ dành cho Super Admin: các email của chương trình thí điểm dưới dạng bản nháp để đọc, chỉnh sửa và duyệt. Gồm loạt email cho Thành viên sáng lập (2 đến 7), các email về điểm, mốc, tài khoản im ắng và cấp độ cộng đồng (A đến D), loạt email cho Thành viên Pilot (B0 đến B7) và email mở đầu giai đoạn (P2 đến P4), mỗi email có lời văn đề xuất, bản xem trước trong bố cục thật với số liệu giả định và mọi link đều tắt, lịch sử bản nháp và khôi phục. Việc duyệt lời văn không gửi gì cả. Chỉ có thể gửi email 7, từ bảng Gửi của chính email đó, và chỉ khi Gửi email Pilot cũng đang bật. Thành viên không thấy gì. Cần bật Đăng ký tham gia. Mặc định tắt."
+  },
+  "screen": {
+    "title": "Email Pilot",
+    "intro": "Mọi email của chương trình thí điểm, dưới dạng bản nháp để bạn đọc, thay đổi và duyệt. Bản xem trước dùng dữ liệu giả định (Alex, 85 điểm) và mọi link trong đó đều bị tắt.",
+    "nothingSends": "Việc lưu và duyệt lời văn không gửi gì cả. Chỉ có thể gửi email 7, từ bảng Gửi của email đó, và chỉ khi tính năng gửi đang bật."
+  },
+  "notFound": "Không tìm thấy",
+  "loading": "Đang tải…",
+  "loadFailed": "Không tải được. Hãy thử lại sau giây lát.",
+  "group": {
+    "founding": "Thành viên sáng lập",
+    "triggered": "Khi có điều gì đó diễn ra (cả hai nhóm)",
+    "pilot": "Thành viên Pilot (đăng ký từ ngày 1 tháng 1)",
+    "phase": "Mở đầu giai đoạn (mọi người trong chương trình thí điểm)"
+  },
+  "sentByWebsite": "do trang chính gửi",
+  "status": {
+    "proposed": "Lời văn đề xuất, chưa được duyệt",
+    "draft": "Bản nháp {{draft}} đang chờ, chưa được duyệt",
+    "approved": "Đã duyệt (phiên bản {{approved}})",
+    "approved_draft_waiting": "Đã duyệt (phiên bản {{approved}}), bản nháp {{draft}} đang chờ"
+  },
+  "open": "Mở",
+  "close": "Đóng",
+  "missingLinks": "Lời văn này dùng một link WhatsApp mà địa chỉ chưa được đặt trong dịch vụ dữ liệu. Điều đó chỉ quan trọng khi email này có thể được gửi.",
+  "preview": {
+    "title": "Xem trước",
+    "note": "Đang hiển thị: bản nháp đang chờ, nếu không có thì lời văn đã duyệt, nếu không nữa thì lời văn đề xuất. Chọn bản khác trong lịch sử bên dưới.",
+    "failed": "Không tạo được bản xem trước.",
+    "frame": "Bản xem trước của {{email}}",
+    "plainText": "Phiên bản văn bản thuần"
+  },
+  "subject": "Tiêu đề",
+  "approveProposed": "Duyệt lời văn này",
+  "approveDraft": "Duyệt bản nháp {{version}}",
+  "approveNote": "Việc duyệt không gửi gì cả.",
+  "approved": "Đã duyệt. Không có gì được gửi đi.",
+  "edit": {
+    "title": "Thay đổi lời văn",
+    "locked": "Chỉ có thể thay đổi lời văn. Bố cục, trang mà nút mở ra, chữ ký, chân thư và dòng hủy đăng ký luôn giữ nguyên.",
+    "save": "Lưu làm bản nháp",
+    "noChanges": "Chưa có thay đổi nào.",
+    "saveNote": "Khi lưu, bạn tạo một bản nháp mới. Không có gì được duyệt hay gửi đi.",
+    "canUse": "Có thể dùng",
+    "count": "{{used}} trên {{max}}"
+  },
+  "saved": "Đã lưu bản nháp. Không có gì được gửi đi.",
+  "restored": "Đã khôi phục thành bản nháp mới.",
+  "field": {
+    "subject": "Tiêu đề",
+    "heading": "Tiêu đề (*từ* đặt giữa hai dấu sao có màu vàng)",
+    "greeting": "Lời chào",
+    "body": "Nội dung (1. một bước, - một gạch đầu dòng, *một dòng* tiêu đề nhỏ)",
+    "button": "Chữ trên nút",
+    "small": "Chữ nhỏ cuối thư"
+  },
+  "history": {
+    "title": "Lịch sử",
+    "version": "Phiên bản {{version}}",
+    "approved": "đã duyệt",
+    "draft": "bản nháp",
+    "earlier": "cũ hơn",
+    "savedBy": "{{name}} đã lưu, {{at}}",
+    "approvedBy": "{{name}} đã duyệt, {{at}}",
+    "someone": "ai đó",
+    "show": "Hiện",
+    "restore": "Khôi phục",
+    "proposed": "Lời văn đề xuất",
+    "proposedNote": "Lời văn ban đầu của email này."
+  },
+  "send": {
+    "title": "Gửi",
+    "who": "Số Thành viên sáng lập hiện nay: {{count}}.",
+    "counts": "Đang chờ gửi: {{waiting}} · Đã gửi: {{sent}} · Không gửi được: {{notSent}}",
+    "approveFirst": "Hãy duyệt lời văn trước. Chỉ có thể gửi lời văn đã duyệt.",
+    "nobodyLeft": "Mọi Thành viên sáng lập đều đã được gửi email này hoặc đang có email chờ gửi.",
+    "button": "Gửi đến {{count}} Thành viên sáng lập",
+    "note": "Bạn sẽ được hỏi thêm một lần nữa trước khi có gì được gửi đi.",
+    "confirmLabel": "Xác nhận gửi",
+    "confirm": "Gửi phiên bản {{version}} đến {{count}} Thành viên sáng lập ngay bây giờ? Khi đã gửi thì không thể rút lại.",
+    "yes": "Có, gửi ngay",
+    "cancel": "Hủy",
+    "done": "{{count}} email đang được gửi đi. Trang gửi vài email mỗi phút và giữ lại 100 email Brevo của hôm nay cho mã đăng nhập. Quá số đó, phần còn lại được gửi qua dịch vụ gửi dự phòng nếu đã thiết lập, nếu không thì gửi vào ngày mai.",
+    "leftOut": "Không gửi đến: {{optedOut}} người đã hủy đăng ký hoặc báo cáo một email của chúng tôi là spam, và {{other}} tài khoản bị đình chỉ, đang ngủ đông, demo hoặc đã bị loại.",
+    "noUnsubscribe": "Chưa tạo được link hủy đăng ký (chưa đặt địa chỉ của dịch vụ này, PUBLIC_URL, hoặc khóa bí mật dùng để ký, AUTH_SECRET), nên chưa thể gửi email này."
+  }
+}

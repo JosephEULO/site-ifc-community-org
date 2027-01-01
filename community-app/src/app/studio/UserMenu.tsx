@@ -9,7 +9,7 @@ import { joinedAccount, useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { isRealSuperAdmin } from '@/core/permissions';
 import { adminInProfileMenu } from '@/core/modules/registry';
-import { Avatar, Icon } from '@/design-system';
+import { Avatar, Icon, DropdownRoot } from '@/design-system';
 import { StudioIcon, type StudioIconName } from './messages/icons';
 import { useT } from '@/core/i18n';
 import { stopViewAs } from '@/core/viewAs';
@@ -89,7 +89,7 @@ export function UserMenu() {
   const accounts = joinedMemberId ? [...demoAccounts, joinedAccount(joinedMemberId)] : demoAccounts;
 
   return (
-    <Dropdown.Root>
+    <DropdownRoot>
       <Dropdown.Trigger className="group flex items-center gap-2 rounded-xl border border-transparent py-1 ps-1 pe-2.5 text-sm transition hover:border-line data-[state=open]:border-tungsten">
         <Avatar member={me} size="sm" />
         <span className="hidden max-w-[10rem] truncate font-medium sm:block">{me.displayName}</span>
@@ -161,6 +161,6 @@ export function UserMenu() {
           )}
         </Dropdown.Content>
       </Dropdown.Portal>
-    </Dropdown.Root>
+    </DropdownRoot>
   );
 }

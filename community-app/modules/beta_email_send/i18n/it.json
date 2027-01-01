@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Invia email pilota",
+    "description": "Permette al Super Admin di inviare l’email Founding 7, Il pilota inizia, da Admin › Email pilota: solo con il testo approvato, solo ai Membri fondatori, una volta ciascuno, e solo quando il Super Admin preme Invia. Se lo disattivi, quelle ancora in attesa non partono. I membri vedono solo l’email. Richiede che Email pilota sia attivato. Inizialmente disattivato."
+  }
+}

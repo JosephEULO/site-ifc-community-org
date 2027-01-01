@@ -1,0 +1,380 @@
+{
+  "roles": {
+    "actor": "بازیگر",
+    "voice-actor": "صداپیشه",
+    "stunt-performer": "بدلکار",
+    "dancer": "رقصنده",
+    "movement-artist": "هنرمند حرکت",
+    "host": "مجری",
+    "background": "هنرور",
+    "screenwriter": "فیلم‌نامه‌نویس",
+    "writer": "نویسنده",
+    "composer": "آهنگساز",
+    "musician": "نوازنده",
+    "photographer": "عکاس",
+    "illustrator": "تصویرگر یا طراح استوری‌بورد",
+    "animator": "انیماتور",
+    "production-designer": "طراح صحنه",
+    "art-director": "مدیر هنری",
+    "set-decorator": "دکوراتور صحنه",
+    "props": "مسئول آکسسوار",
+    "costume-designer": "طراح لباس",
+    "wardrobe": "مسئول لباس",
+    "makeup-artist": "مو و گریم",
+    "sfx-makeup": "گریم جلوه‌های ویژه",
+    "director": "کارگردان",
+    "assistant-director": "دستیار کارگردان",
+    "casting-director": "مدیر انتخاب بازیگر",
+    "script-supervisor": "منشی صحنه",
+    "producer": "تهیه‌کننده",
+    "executive-producer": "تهیه‌کنندهٔ اجرایی",
+    "line-producer": "مدیر اجرایی تولید",
+    "location-manager": "مدیر لوکیشن",
+    "production-manager": "مدیر تولید",
+    "production-coordinator": "هماهنگ‌کنندهٔ تولید",
+    "production-assistant": "دستیار تولید",
+    "showrunner": "خالق سریال / شورانر",
+    "development": "توسعه",
+    "story-editor": "ویراستار داستان",
+    "cinematographer": "فیلم‌بردار",
+    "dop": "مدیر فیلم‌برداری",
+    "camera-operator": "اپراتور دوربین",
+    "first-ac": "دستیار اول دوربین",
+    "second-ac": "دستیار دوم دوربین",
+    "dit": "DIT",
+    "drone-operator": "اپراتور پهپاد (هلی‌شات)",
+    "steadicam-operator": "اپراتور استدی‌کم",
+    "bts-photographer": "عکاس پشت صحنه",
+    "gaffer": "سرپرست نور",
+    "best-boy": "دستیار سرپرست نور",
+    "key-grip": "سرپرست گریپ",
+    "grip": "گریپ",
+    "production-sound-mixer": "صدابردار سر صحنه",
+    "boom-operator": "بوم‌من",
+    "sound": "طراح صدا",
+    "re-recording-mixer": "صداگذار و میکس",
+    "editor": "تدوینگر",
+    "assistant-editor": "دستیار تدوین",
+    "colorist": "مسئول اصلاح رنگ",
+    "vfx-artist": "هنرمند جلوه‌های بصری",
+    "motion-graphics": "موشن گرافیک",
+    "film-fan": "طرفدار فیلم",
+    "festival-goer": "تماشاگر جشنواره",
+    "critic": "منتقد",
+    "podcaster": "پادکستر",
+    "film-club-host": "میزبان باشگاه فیلم",
+    "sponsor": "حامی مالی",
+    "brand-partner": "برند همکار",
+    "investor": "سرمایه‌گذار",
+    "donor": "اهداکننده یا حامی هنر",
+    "venue-owner": "صاحب سالن یا لوکیشن",
+    "volunteer": "داوطلب",
+    "agent-manager": "ایجنت یا مدیر برنامه",
+    "distributor": "پخش‌کننده",
+    "festival-programmer": "برنامه‌ریز جشنواره",
+    "publicist": "مسئول تبلیغات و روابط عمومی",
+    "sales-agent": "نمایندهٔ فروش",
+    "student": "دانشجو",
+    "film-teacher": "مدرس سینما",
+    "mentor": "مربی",
+    "aspiring-filmmaker": "فیلم‌ساز نوپا"
+  },
+  "showAs": {
+    "actor": {
+      "actress": "بازیگر زن"
+    }
+  },
+  "categories": {
+    "actor": {
+      "label": "بازیگر",
+      "description": "اجراگران روی پرده، صحنه و پشت میکروفون."
+    },
+    "artist": {
+      "label": "هنرمند",
+      "description": "نویسندگان، آهنگسازان، طراحان و هنرمندان تجسمی."
+    },
+    "filmmaker": {
+      "label": "فیلم‌ساز",
+      "description": "کارگردانان، تهیه‌کنندگان و عوامل تولید."
+    },
+    "film-lover": {
+      "label": "عاشق سینما",
+      "description": "طرفداران فیلم، تماشاگران جشنواره، منتقدان، پادکسترها و میزبانان باشگاه فیلم."
+    },
+    "sponsor": {
+      "label": "حامی مالی",
+      "description": "حامیان مالی، برندهای همکار و سرمایه‌گذارانی که پشت سینمای مستقل هستند."
+    },
+    "supporter": {
+      "label": "پشتیبان",
+      "description": "اهداکنندگان، حامیان هنر، صاحبان سالن و لوکیشن و داوطلبان."
+    },
+    "industry": {
+      "label": "صنعت سینما",
+      "description": "ایجنت‌ها، مدیر برنامه‌ها، انتخاب بازیگر، پخش، جشنواره‌ها، تبلیغات و فروش."
+    },
+    "learning": {
+      "label": "آموزش",
+      "description": "دانشجویان، مدرسان، مربیان و فیلم‌سازان نوپا."
+    }
+  },
+  "departments": {
+    "directing": "کارگردانی",
+    "producing": "تهیه‌کنندگی",
+    "writing": "نویسندگی",
+    "camera": "دوربین",
+    "lighting-grip": "نور و گریپ",
+    "sound": "صدا",
+    "post": "پس‌تولید",
+    "art": "گروه صحنه و دکور",
+    "hair-makeup": "مو و گریم",
+    "wardrobe": "لباس"
+  },
+  "sections": {
+    "headshots": {
+      "label": "عکس‌های پرتره",
+      "description": "عکس‌های پرترهٔ تازه با ذکر نام عکاس.",
+      "fields": {
+        "media": "تصویر",
+        "caption": "عکاس یا توضیح عکس"
+      }
+    },
+    "acting-reel": {
+      "label": "شوریل بازیگری",
+      "description": "شوریل‌های YouTube یا Vimeo، کنار هم.",
+      "fields": {
+        "video": "لینک ویدیو",
+        "title": "عنوان",
+        "length": "مدت"
+      }
+    },
+    "acting-credits": {
+      "label": "عنوان‌های بازیگری",
+      "description": "اثر، نقش، کارگردان و سال.",
+      "fields": {
+        "title": "عنوان",
+        "role": "شخصیت یا نقش",
+        "year": "سال",
+        "note": "کارگردان، جشنواره یا لینک"
+      },
+      "placeholders": {
+        "title": "عنوان پروژه"
+      }
+    },
+    "special-skills": {
+      "label": "مهارت‌های ویژه",
+      "description": "لهجه‌ها، زبان‌ها، رزم، سازها.",
+      "fields": {
+        "item": "مهارت"
+      }
+    },
+    "filmography": {
+      "label": "کارنامهٔ فیلم",
+      "description": "عنوان‌ها، سال‌ها، نقش‌ها و جشنواره‌ها.",
+      "fields": {
+        "title": "عنوان",
+        "role": "نقش در فیلم",
+        "year": "سال",
+        "note": "کارگردان، جشنواره یا لینک"
+      },
+      "placeholders": {
+        "title": "عنوان پروژه"
+      }
+    },
+    "production-credits": {
+      "label": "عنوان‌های همکاری در تولید",
+      "description": "عنوان، بخش، سِمت و سال.",
+      "fields": {
+        "title": "عنوان",
+        "role": "سِمت",
+        "year": "سال",
+        "note": "کارگردان، جشنواره یا لینک"
+      },
+      "placeholders": {
+        "title": "عنوان پروژه"
+      }
+    },
+    "demo-reel": {
+      "label": "شوریل",
+      "description": "شوریل‌های حرفه‌ای از YouTube یا Vimeo، کنار هم.",
+      "fields": {
+        "video": "لینک ویدیو",
+        "title": "عنوان",
+        "length": "مدت"
+      }
+    },
+    "writing-samples": {
+      "label": "نمونهٔ نوشته‌ها",
+      "description": "عنوان، لاگ‌لاین، قالب و تعداد صفحه.",
+      "fields": {
+        "title": "عنوان",
+        "format": "قالب",
+        "detail": "لاگ‌لاین",
+        "meta": "صفحه‌ها"
+      },
+      "placeholders": {
+        "meta": "12 صفحه"
+      }
+    },
+    "audio-samples": {
+      "label": "نمونه‌های صوتی",
+      "description": "قطعه‌ها، نمونهٔ صدا یا میکس‌ها.",
+      "fields": {
+        "title": "عنوان",
+        "format": "نوع",
+        "detail": "یادداشت‌ها",
+        "meta": "مدت"
+      }
+    },
+    "gallery": {
+      "label": "گالری",
+      "description": "تصویرها با توضیح.",
+      "fields": {
+        "media": "تصویر",
+        "caption": "توضیح عکس"
+      }
+    },
+    "equipment": {
+      "label": "تجهیزات",
+      "description": "تجهیزاتی که دارید یا سر صحنه می‌آورید.",
+      "fields": {
+        "item": "وسیله"
+      }
+    }
+  },
+  "options": {
+    "feature": "فیلم بلند",
+    "short": "فیلم کوتاه",
+    "pilot": "پایلوت",
+    "play": "تئاتر",
+    "other": "دیگر",
+    "score": "موسیقی متن",
+    "song": "ترانه",
+    "voiceSample": "نمونهٔ صدا",
+    "mix": "میکس",
+    "soundDesign": "طراحی صدا"
+  },
+  "videoKinds": {
+    "demoReel": "شوریل",
+    "actingReel": "شوریل بازیگری",
+    "editReel": "شوریل تدوین",
+    "directingReel": "شوریل کارگردانی",
+    "cinematographyReel": "شوریل فیلم‌برداری",
+    "cameraReel": "شوریل دوربین",
+    "steadicamReel": "شوریل استدی‌کم",
+    "droneReel": "شوریل پهپاد (هلی‌شات)",
+    "colorReel": "شوریل اصلاح رنگ",
+    "vfxReel": "شوریل جلوه‌های بصری",
+    "motionGraphicsReel": "شوریل موشن گرافیک",
+    "animationReel": "شوریل انیمیشن",
+    "soundReel": "شوریل صدا",
+    "musicReel": "شوریل موسیقی",
+    "commercialReel": "شوریل تیزرهای تبلیغاتی",
+    "hostingReel": "شوریل اجرا",
+    "voiceOverReel": "شوریل گویندگی",
+    "stuntReel": "شوریل بدلکاری",
+    "danceReel": "شوریل رقص",
+    "shortFilm": "فیلم کوتاه",
+    "scene": "صحنه",
+    "trailer": "تریلر",
+    "musicVideo": "موزیک‌ویدیو",
+    "commercial": "تیزر تبلیغاتی",
+    "behindTheScenes": "پشت صحنه"
+  },
+  "groups": {
+    "actors": {
+      "label": "بازیگران",
+      "tagline": "پیدا کردن استعدادها",
+      "description": "اجراگران پرده، صحنه و میکروفون؛ از نقش اصلی تا هنرور، صداپیشه و بدلکار.",
+      "parts": {
+        "actors": {
+          "label": "بازیگران"
+        },
+        "voice": {
+          "label": "صداپیشگی"
+        },
+        "stunts": {
+          "label": "بدلکاری"
+        },
+        "background": {
+          "label": "هنروران"
+        },
+        "movement": {
+          "label": "رقص و حرکت"
+        },
+        "hosts": {
+          "label": "مجریان"
+        }
+      }
+    },
+    "above-the-line": {
+      "label": "عوامل اصلی",
+      "tagline": "کارگردانی، تهیه‌کنندگی، نویسندگی",
+      "description": "نقش‌های کلیدی خلاق و رهبری که فیلم را از پرورش ایده تا پرده هدایت می‌کنند.",
+      "parts": {
+        "directors": {
+          "label": "کارگردانان"
+        },
+        "producers": {
+          "label": "تهیه‌کنندگان"
+        },
+        "writers": {
+          "label": "نویسندگان"
+        },
+        "creators": {
+          "label": "خالقان سریال",
+          "note": "شورانرها"
+        },
+        "executive-producers": {
+          "label": "تهیه‌کنندگان اجرایی"
+        },
+        "development": {
+          "label": "توسعه",
+          "note": "فیلم‌نامه، داستان، پکیجینگ"
+        }
+      }
+    },
+    "below-the-line": {
+      "label": "عوامل فنی و هنری",
+      "tagline": "عوامل و بخش‌ها",
+      "description": "عوامل و بخش‌هایی که تصویر و صدا را سر صحنه و در پس‌تولید می‌سازند.",
+      "parts": {
+        "camera": {
+          "label": "دوربین"
+        },
+        "lighting-grip": {
+          "label": "نور و گریپ"
+        },
+        "sound": {
+          "label": "صدا"
+        },
+        "art": {
+          "label": "گروه صحنه و دکور"
+        },
+        "hair-makeup": {
+          "label": "مو و گریم"
+        },
+        "wardrobe": {
+          "label": "لباس"
+        },
+        "post": {
+          "label": "پس‌تولید"
+        },
+        "production": {
+          "label": "تولید",
+          "note": "دستیاران کارگردان، هماهنگ‌کننده‌ها، دستیاران تولید"
+        }
+      }
+    }
+  },
+  "errors": {
+    "choosePrimary": "یک نقش اصلی انتخاب کنید.",
+    "atMost": "حداکثر {{max}} نقش انتخاب کنید.",
+    "inOrder": "نقش‌ها باید به‌ترتیب پر شوند: اول نقش اصلی، بعد دوم، بعد سوم.",
+    "once": "هر نقش را فقط یک بار می‌توان انتخاب کرد.",
+    "cantShowAs": "{{role}} را نمی‌توان به‌صورت «{{label}}» نمایش داد.",
+    "unknown": "نقش ناشناخته: {{id}}",
+    "retired": "{{role}} دیگر برای انتخاب تازه در دسترس نیست.",
+    "notOffered": "{{role}} فعلاً برای انتخاب تازه در دسترس نیست."
+  }
+}

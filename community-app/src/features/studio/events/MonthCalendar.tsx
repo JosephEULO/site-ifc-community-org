@@ -10,11 +10,14 @@ import { StudioCard } from '../kit';
 import { dayKey } from './eventFilters';
 import { fmtDate, fmtNumber, useT } from '@/core/i18n';
 
-/** Sunday to Saturday (Jan 4, 2026 was a Sunday), named in the language on screen. */
-const weekdays = () => Array.from({ length: 7 }, (_, i) => {
-  const d = new Date(2026, 0, 4 + i);
-  return [fmtDate(d, { weekday: 'short' }).toUpperCase(), fmtDate(d, { weekday: 'long' })] as const;
-});
+/** Sunday to Saturday (Jan 4, 2026 was a Sunday), named in the language on screen. Arabic, Persian and Thai
+ *  have no short names, only whole words that run into each other in a narrow column, so they show the one-letter ones. */
+const weekdays = () => {
+  const days = Array.from({ length: 7 }, (_, i) => new Date(2026, 0, 4 + i));
+  const short = days.map((d) => fmtDate(d, { weekday: 'short' }));
+  const width = short.some((w) => w.length > 5) ? 'narrow' : 'short';
+  return days.map((d) => [fmtDate(d, { weekday: width }).toUpperCase(), fmtDate(d, { weekday: 'long' })] as const);
+};
 
 export function MonthCalendar({ events, selected, onSelect, id }: {
   events: CommunityEvent[]; selected: string | null; onSelect: (day: string | null) => void; id?: string;
@@ -38,16 +41,16 @@ export function MonthCalendar({ events, selected, onSelect, id }: {
     <StudioCard id={id} aria-label={t('Calendar.label')} className="p-4 sm:p-5">
       <div className="flex items-center justify-between">
         <button type="button" onClick={() => step(-1)} aria-label={t('Calendar.prev')} className="grid size-8 place-items-center rounded-md hover:bg-surface-2 hover:text-tungsten">
-          <Icon name="chevron" className="size-5 rotate-90" />
+          <Icon name="chevron" className="size-5 rotate-90 rtl:-rotate-90" />
         </button>
         <h2 aria-live="polite" className="text-base font-medium">{title}</h2>
         <button type="button" onClick={() => step(1)} aria-label={t('Calendar.next')} className="grid size-8 place-items-center rounded-md hover:bg-surface-2 hover:text-tungsten">
-          <Icon name="chevron" className="size-5 -rotate-90" />
+          <Icon name="chevron" className="size-5 -rotate-90 rtl:rotate-90" />
         </button>
       </div>
       <table className="mt-3 w-full table-fixed border-collapse text-center text-sm">
         <thead>
-          <tr>{weekdays().map(([short, long]) => <th key={short} scope="col" abbr={long} className="pb-2 text-[11px] font-semibold tracking-wide text-text/85">{short}</th>)}</tr>
+          <tr>{weekdays().map(([short, long]) => <th key={long} scope="col" abbr={long} className="pb-2 text-[11px] font-semibold tracking-wide text-text/85">{short}</th>)}</tr>
         </thead>
         <tbody>
           {weeks.map((week, w) => (

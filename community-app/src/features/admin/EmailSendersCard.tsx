@@ -43,7 +43,7 @@ export function EmailSendersCard() {
       </dl>
       <details className="text-xs text-muted">
         <summary className="cursor-pointer">{t('EmailSendersCard.howCounted')}</summary>
-        <ul className="mt-2 list-disc pl-5">
+        <ul className="mt-2 list-disc ps-5">
           {data.countingSince && <li>{t('EmailSendersCard.countingSince', { day: data.countingSince })}</li>}
           {data.exactness.map((line) => <li key={line}>{line}</li>)}
         </ul>

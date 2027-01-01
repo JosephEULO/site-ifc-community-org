@@ -1,0 +1,174 @@
+{
+  "cancel": "Annulla",
+  "aiModerator": "Moderatore IA",
+  "staff": "Staff",
+  "menu": {
+    "more": "Altre azioni per {{name}}",
+    "hibernate": "Iberna",
+    "wake": "Riattiva",
+    "suspend": "Sospendi…",
+    "lift": "Revoca sospensione",
+    "delete": "Elimina membro…"
+  },
+  "status": {
+    "hibernated": "Ibernato",
+    "suspended": "Sospeso (livello {{level}})"
+  },
+  "hibernate": {
+    "title": "Ibernare {{name}}?",
+    "body": "L’account viene nascosto in tutto il sito della community e la sessione viene chiusa. Non viene eliminato nulla. Un nuovo accesso, o Riattiva, riporta tutto com’era.",
+    "yes": "Iberna"
+  },
+  "wake": {
+    "title": "Riattivare {{name}}?",
+    "body": "L’account torna visibile nel sito della community, con tutto ciò che ha creato.",
+    "yes": "Riattiva"
+  },
+  "lift": {
+    "title": "Revocare la sospensione di {{name}}?",
+    "body": "Potrà accedere di nuovo e apparire nel sito della community, con tutto ciò che ha creato.",
+    "yes": "Revoca sospensione"
+  },
+  "suspend": {
+    "title": "Sospendere {{name}}?",
+    "body": "Scegli un livello e un motivo. Ogni sanzione viene registrata nella scheda del membro, e lo staff viene avvisato.",
+    "secondAdmin": "Questo membro è un Super Admin: un secondo Super Admin deve confermare prima che la sanzione si applichi.",
+    "level": "Livello",
+    "reason": "Motivo",
+    "note": "Nota (facoltativa)",
+    "noteRequired": "Nota (obbligatoria per Altro)",
+    "yes1": "Invia promemoria",
+    "yes2": "Dai un avvertimento",
+    "yes3": "Sospendi",
+    "yes4": "Sospendi subito"
+  },
+  "levels": {
+    "1": {
+      "name": "Promemoria",
+      "short": "Una piccola spinta. Non viene registrato come sanzione.",
+      "long": "Un promemoria amichevole del Codice della Gentilezza. Non viene registrato come sanzione."
+    },
+    "2": {
+      "name": "Avvertimento formale",
+      "short": "Registrato. L’account resta visibile.",
+      "long": "Un avvertimento formale, registrato nella scheda del membro. L’account resta visibile e può ancora accedere."
+    },
+    "3": {
+      "name": "Sospensione a tempo",
+      "short": "7 giorni, 30 se si ripete.",
+      "long": "L’account è nascosto alla community e non può accedere per {{first}} giorni, {{repeat}} giorni se si ripete. La sospensione termina da sola."
+    },
+    "4": {
+      "name": "Sospensione cautelare immediata",
+      "short": "In attesa di esame.",
+      "long": "L’account viene nascosto subito e non può accedere mentre una persona esamina il caso. Per minacce, condotta sessuale inappropriata, pressioni per lavorare in condizioni non sicure e incitamento all’odio."
+    },
+    "5": {
+      "name": "Rimozione",
+      "short": "Eliminazione.",
+      "long": "L’account e tutto ciò che ha creato vengono eliminati. I crediti nei progetti di altre persone conservano solo il nome. Questa operazione non può essere annullata."
+    }
+  },
+  "reasons": {
+    "kindness_code": "Violazione del Codice della Gentilezza",
+    "under_review": "In esame",
+    "threats": "Minacce",
+    "sexual_misconduct": "Condotta sessuale inappropriata",
+    "unsafe_work_pressure": "Pressioni per lavorare in condizioni non sicure",
+    "hate_speech": "Incitamento all’odio",
+    "other": "Altro"
+  },
+  "delete": {
+    "title": "Eliminare {{name}}?",
+    "body": "È definitivo e non può essere annullato.",
+    "goes": "Vengono eliminati il profilo, i post, i commenti, i messaggi inviati, le reazioni, i profili seguiti, i file caricati e i film in Rough Cuts, insieme alla scheda di iscrizione e alla foto.",
+    "credits": "I crediti nei progetti di altre persone conservano solo il nome, come semplice testo.",
+    "kept": "Resta solo una riga nel Registro di controllo, con id e conteggi.",
+    "next": "Continua",
+    "confirmTitle": "Scrivi per confermare",
+    "typeIt": "Scrivi {{name}} o DELETE per eliminare questo membro.",
+    "typeLabel": "Nome o DELETE",
+    "yes": "Elimina per sempre"
+  },
+  "done": {
+    "hibernated": "L’account di {{name}} è ibernato.",
+    "woken": "{{name}} è di nuovo qui.",
+    "lifted": "La sospensione di {{name}} è stata revocata.",
+    "deleted": "L’account di {{name}} è stato eliminato.",
+    "pendingConfirm": "In attesa della conferma di un secondo Super Admin.",
+    "level1": "Promemoria inviato a {{name}}.",
+    "level2": "{{name}} ha ricevuto un avvertimento.",
+    "level3": "L’account di {{name}} è sospeso.",
+    "level4": "L’account di {{name}} è in sospensione cautelare, in attesa di esame."
+  },
+  "guidelines": {
+    "levelN": "Livello {{n}}"
+  },
+  "staffGuide": {
+    "title": "Guida alla moderazione per lo staff",
+    "intro": "Come si decidono e si esaminano le sanzioni. Ogni sanzione richiede un motivo registrato e viene annotata nella scheda del membro. I membri leggono la versione in parole semplici nella pagina Standard della community.",
+    "aiDecidesTitle": "Come decide il Moderatore IA",
+    "aiDecides": "Il Moderatore IA, sempre attivo, applica da solo un promemoria o un avvertimento formale, e una sospensione cautelare immediata di {{days}} giorni per minacce, condotta sessuale inappropriata, pressioni per lavorare in condizioni non sicure o incitamento all’odio. Tutto ciò che è più grave (una sospensione a tempo, una sospensione di 30 giorni, una sospensione cautelare più lunga o una rimozione), e qualsiasi sanzione a un membro dello staff, può solo proporlo. Ogni azione dell’IA viene registrata con l’autore “Moderatore IA” e il suo motivo.",
+    "confirmTitle": "Quando deve confermare una persona",
+    "confirm": "Le proposte dell’IA restano in attesa qui sotto finché un Super Admin non le conferma o le respinge. La sospensione di un Super Admin attende un secondo Super Admin. Per la rimozione bisogna sempre scrivere il nome del membro, o DELETE, per confermare.",
+    "appealsReviewTitle": "Come esaminare un ricorso",
+    "appealsReview": "Un membro può fare ricorso entro {{appeal}} giorni. Chi decide non deve essere chi ha applicato la sanzione; una sanzione dell’IA va sempre a una persona. Leggi il motivo, il messaggio del membro e la sua scheda, poi conferma o annulla la sanzione. L’annullamento revoca subito la sospensione.",
+    "noticesTitle": "Avvisi allo staff",
+    "notices": "Tutto lo staff (ogni moderatore, admin e Super Admin attivo) viene avvisato nell’app di ogni sanzione, una volta ciascuna, chiunque l’abbia applicata. I membri ricevono un’email solo quando il titolare ha approvato il testo.",
+    "emailsTitle": "Email ai membri",
+    "emails": "Le email per ibernazione, sospensione e rimozione sono bozze finché il titolare non le approva. Una prova arriva solo a te.",
+    "publicPage": "Apri la pagina pubblica Standard della community"
+  },
+  "emails": {
+    "title": "Email ai membri",
+    "member_hibernated": "Ibernazione",
+    "member_suspended": "Sospensione, anche cautelare",
+    "member_deleted": "Rimozione",
+    "approved": "approvata",
+    "draft": "bozza, non inviata",
+    "test": "Inviami una prova"
+  },
+  "queue": {
+    "title": "In attesa di una persona",
+    "none": "Nulla in attesa.",
+    "proposed": "{{by}} ha proposto {{level}} per {{name}} ({{reason}}).",
+    "pending": "{{level}} per {{name}} ({{reason}}): in attesa di un secondo Super Admin.",
+    "confirm": "Conferma",
+    "reject": "Respingi"
+  },
+  "appeals": {
+    "title": "Ricorsi aperti",
+    "none": "Nessun ricorso aperto.",
+    "row": "{{name}} ha fatto ricorso: {{level}}.",
+    "uphold": "Conferma la sanzione",
+    "overturn": "Annulla la sanzione"
+  },
+  "notice": {
+    "title": "Il tuo account è sospeso",
+    "reason": "Motivo: {{reason}}.",
+    "until": "La sospensione termina il {{date}}.",
+    "review": "Resta sospeso mentre una persona del team esamina il caso.",
+    "appeal": "Puoi fare ricorso entro {{days}} giorni. Lo esaminerà una persona che non ha preso la decisione.",
+    "support": "Contatta l’assistenza"
+  },
+  "standards": {
+    "eyebrow": "Il Collective",
+    "title": "Standard della community",
+    "intro": "Cosa succede quando qualcuno non rispetta il Codice della Gentilezza, in parole semplici. Cominciamo dal poco e andiamo oltre solo quando è necessario.",
+    "levelsTitle": "I cinque livelli",
+    "seriousTitle": "Casi gravi",
+    "serious": "Minacce, condotta sessuale inappropriata, pressioni per lavorare in condizioni non sicure e incitamento all’odio possono portare direttamente a una sospensione cautelare immediata mentre una persona esamina l’accaduto.",
+    "aiTitle": "Il Moderatore IA",
+    "ai": "Un Moderatore IA veglia sulla community giorno e notte. Da solo può soltanto inviare un promemoria, dare un avvertimento formale o, nei casi gravi, mettere un account in sospensione cautelare fino a {{days}} giorni. Tutto ciò che è più grave lo decide sempre una persona, e lo staff viene avvisato ogni volta.",
+    "appealsTitle": "Ricorsi",
+    "appeals": "Puoi fare ricorso contro qualsiasi sanzione entro {{days}} giorni. Lo esamina una persona del nostro team, diversa da chi ha preso la decisione.",
+    "readCode": "Leggi il Codice della Gentilezza"
+  },
+  "appealPage": {
+    "title": "Fai ricorso contro una sospensione",
+    "intro": "Spiegaci perché pensi che questa decisione sia un errore. Puoi fare ricorso entro {{days}} giorni, e lo esaminerà una persona che non ha preso la decisione.",
+    "why": "Il tuo ricorso",
+    "send": "Invia ricorso",
+    "sent": "Grazie. Il tuo ricorso è stato inviato, e lo esaminerà una persona del nostro team."
+  }
+}

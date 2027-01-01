@@ -1,0 +1,59 @@
+{
+  "failed": "うまくいきませんでした。もう一度お試しください。",
+  "ConnectButton": {
+    "connected": "連携済み",
+    "pendingTitle": "相手の返事を待っています。押すと申請を取り下げます。",
+    "pendingLabel": "返事待ち：{{name}} さんへの申請を取り下げる",
+    "pending": "返事待ち",
+    "acceptLabel": "{{name}} さんのつながり申請を承認",
+    "accept": "承認",
+    "connectLabel": "{{name}} さんとつながる",
+    "sending": "送信しています…",
+    "connect": "つながる"
+  },
+  "MessageConnection": {
+    "title": "つながっています",
+    "label": "つながっています。{{name}} さんにメッセージを送る",
+    "message": "メッセージ"
+  },
+  "Views": {
+    "connections": "自分のつながり",
+    "received": "届いた申請",
+    "sent": "送った申請"
+  },
+  "Empty": {
+    "connections": {
+      "title": "まだつながりはありません",
+      "body": "メンバーのカードかプロフィールで「つながる」を押してください。相手が承認すると、ここに表示されます。"
+    },
+    "received": {
+      "title": "確認待ちの申請はありません",
+      "body": "つながり申請が届くと、ここで承認するか断るかを選べます。"
+    },
+    "sent": {
+      "title": "送った申請はありません",
+      "body": "送った申請は、相手が返事をするまでここに表示されます。"
+    }
+  },
+  "ConnectionsPage": {
+    "signIn": "つながりを見るにはログインしてください",
+    "signInButton": "ログイン",
+    "signInBody": "ここで出会った映画制作者、俳優、スタッフとつながりましょう。",
+    "eyebrow": "自分のネットワーク",
+    "title": "つながり",
+    "sample": "サンプルのつながり",
+    "intro": "Collective でつながった人たちです。<a>メンバーを探して</a>、つながりを広げましょう。",
+    "browse": "メンバーを見る"
+  },
+  "Row": {
+    "connected": "つながった時期：{{ago}}",
+    "asked": "申請：{{ago}}",
+    "sent": "送信：{{ago}}",
+    "acceptLabel": "{{name}} さんの申請を承認",
+    "declineLabel": "{{name}} さんのリクエストを断る",
+    "decline": "断る",
+    "withdrawLabel": "{{name}} さんへの申請を取り下げる",
+    "withdraw": "取り下げる",
+    "removeLabel": "{{name}} さんとのつながりを解除"
+  }
+}

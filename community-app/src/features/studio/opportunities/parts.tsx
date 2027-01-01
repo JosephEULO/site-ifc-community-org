@@ -192,7 +192,7 @@ export function MyApplicationsCard({ kind, title }: { kind: 'casting' | 'job'; t
         {mine.slice(0, 6).map((a) => (
           <li key={a.id} className="flex items-center justify-between gap-3 py-2.5">
             <Link to={`${base}${a.listingId}`} className="min-w-0 hover:text-tungsten">
-              <span className="block break-words text-sm font-medium">{a.title}</span>
+              <span className="block break-words text-sm font-medium as-written">{a.title}</span>
               <span className="block break-words text-xs text-text/85">{a.roleName ? `${a.roleName} · ` : ''}{t('Parts.applied', { date: shortDate(a.createdAt) })}</span>
             </Link>
             <Pill tone={STATUS_TONE[a.status]}>{applicationText(a.status)}</Pill>
@@ -220,7 +220,7 @@ export function MyPostingsCard({ kind, title }: { kind: 'casting' | 'job'; title
           const n = data?.applicants[l.id] ?? 0;
           return (
             <li key={l.id} className="flex items-center justify-between gap-3 py-2.5">
-              <Link to={`${base}${l.id}`} className="min-w-0 break-words text-sm font-medium hover:text-tungsten">{l.title}</Link>
+              <Link to={`${base}${l.id}`} className="min-w-0 break-words text-sm font-medium hover:text-tungsten as-written">{l.title}</Link>
               <span className="flex shrink-0 items-center gap-2">
                 {l.status !== 'open' && <Pill tone="neutral">{l.status === 'filled' ? t('Parts.filled') : t('Parts.closed')}</Pill>}
                 <span className="rounded-full bg-tungsten px-2 text-xs font-semibold text-ink" title={t('Parts.applicantsTitle', { count: n })}>{fmtNumber(n)}<span className="sr-only"> {t('Parts.applicants', { count: n })}</span></span>

@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { useEffect, useRef } from 'react';
 import { useMobileLayoutV2 } from '@/core/layout/mobileV2';
+import { inlineSign, isRtl, scrolledFromStart } from './direction';
 
 /** The chosen item in a row: a pressed chip, a selected tab or the current link. */
 const CHOSEN = '[aria-pressed="true"], [aria-selected="true"], [aria-current="page"], [aria-current="true"], [data-chosen="true"]';
@@ -26,8 +27,11 @@ export function ChipRow({ className, children, label, as: As = 'div', role, ...r
     const chosen = row?.querySelector<HTMLElement>(CHOSEN);
     if (!row || !chosen || row.scrollWidth <= row.clientWidth) return;
     // Scroll the row itself, not the page: scrollIntoView would also move the window.
+    // Measured from the side the row starts on: the left, or the right in Arabic.
     const left = chosen.offsetLeft - row.offsetLeft;
-    if (left < row.scrollLeft || left + chosen.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = Math.max(0, left - 24);
+    const start = isRtl() ? row.clientWidth - left - chosen.offsetWidth : left;
+    const at = scrolledFromStart(row);
+    if (start < at || start + chosen.offsetWidth > at + row.clientWidth) row.scrollLeft = inlineSign() * Math.max(0, start - 24);
   });
   const Tag = As as 'div';
   return (

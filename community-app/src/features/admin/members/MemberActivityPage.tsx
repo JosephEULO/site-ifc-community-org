@@ -14,7 +14,7 @@ import {
   getMemberActivity, isActivityFilter, memberActivityPageOn, type ActivityEntry, type ActivityFilterOrAll, type ActivityPage,
 } from '@/core/memberActivity';
 import { canModerate, isSuperAdmin } from '@/core/permissions';
-import { Button, Card, EmptyState, PageHeader, Skeleton } from '@/design-system';
+import { Button, Card, EmptyState, PageHeader, Skeleton, TextArrow } from '@/design-system';
 import { NotFound } from '@/features/misc/NotFound';
 
 type T = ReturnType<typeof useT>['t'];
@@ -48,8 +48,8 @@ export function describe(t: T, e: ActivityEntry): string {
 function Entry({ e }: { e: ActivityEntry }) {
   const { t } = useT('memberActivity');
   return (
-    <li data-testid="activity-entry" data-category={e.category} className="relative pl-5">
-      <span aria-hidden className={clsx('absolute -left-[5px] top-1.5 size-2.5 rounded-full', e.staff ? 'bg-tungsten' : 'bg-muted')} />
+    <li data-testid="activity-entry" data-category={e.category} className="relative ps-5">
+      <span aria-hidden className={clsx('absolute -start-[5px] top-1.5 size-2.5 rounded-full', e.staff ? 'bg-tungsten' : 'bg-muted')} />
       <time dateTime={e.at} className="label-caps text-[11px] text-muted">
         {fmtDateTime(e.at, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}
       </time>
@@ -111,7 +111,7 @@ export function MemberActivityPage() {
 
   return (
     <div className="mx-auto max-w-3xl" data-testid="member-activity-page">
-      <Link to={backTo} className="label-caps text-xs text-tungsten hover:underline">← {backLabel}</Link>
+      <Link to={backTo} className="label-caps text-xs text-tungsten hover:underline"><TextArrow to="back" /> {backLabel}</Link>
       <PageHeader title={first ? t('title', { name: first.member.name }) : t('titleLoading')}>
         <p>{t('intro')}</p>
         {!superAdmin && <p className="mt-1 text-sm">{t('moderatorNote')}</p>}
@@ -132,7 +132,7 @@ export function MemberActivityPage() {
           <>
             <p className="mb-4 text-sm text-muted" aria-live="polite">{t('count', { count: first.total })}</p>
             {entries.length === 0 ? <p className="text-sm">{t('empty')}</p> : (
-              <ol className="ms-1 flex flex-col gap-5 border-l border-line" aria-label={t(`filters.${filter}`)}>
+              <ol className="ms-1 flex flex-col gap-5 border-s border-line" aria-label={t(`filters.${filter}`)}>
                 {entries.map((e) => <Entry key={e.id} e={e} />)}
               </ol>
             )}

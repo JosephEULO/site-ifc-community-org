@@ -1,0 +1,110 @@
+{
+  "Kinds": {
+    "Meetup": "모임",
+    "Workshop": "워크숍",
+    "Screening": "상영회",
+    "RoughCuts": "Rough Cuts",
+    "Panel": "패널 토크",
+    "Challenge": "챌린지"
+  },
+  "KindOptions": {
+    "Meetup": "모임",
+    "Workshop": "워크숍",
+    "Screening": "상영회",
+    "RoughCuts": "Rough Cuts(작업 중인 영화 상영회)",
+    "Panel": "패널 토크 또는 강연",
+    "Challenge": "챌린지"
+  },
+  "Statuses": {
+    "scheduled": "예정대로 진행",
+    "postponed": "연기됨",
+    "cancelled": "취소됨"
+  },
+  "EventCard": {
+    "ownerLabel": "{{title}}",
+    "labMembers": "Lab 멤버",
+    "pending": "승인 대기 중",
+    "declined": "거절됨",
+    "declinedNote": "거절됨: {{note}}",
+    "view": "이벤트 보기",
+    "locked": "Indie Film Lab 멤버를 위한 이벤트예요.",
+    "aboutLab": "Lab 소개",
+    "edit": "이벤트 수정",
+    "pictureToggle": "배너 위에 이벤트 사진 표시",
+    "pictureToggleHint": "기본으로 켜져 있어요. 끄면 배너에 이벤트 사진이 표시되지 않아요."
+  },
+  "EventsPage": {
+    "eyebrow": "모임",
+    "title": "이벤트와 워크숍",
+    "preview": "미리보기: 참석 신청은 이 브라우저에만 남아요",
+    "create": "이벤트 만들기",
+    "intro": "워크숍, 상영회, 네트워킹 모임, Rough Cuts의 밤이 온라인과 뉴욕, 뉴저지, 필라델피아 곳곳에서 열려요."
+  },
+  "EventPage": {
+    "missing": "이용할 수 없는 이벤트예요",
+    "missingBody": "삭제됐거나, 참여하지 않은 룸의 멤버를 위한 이벤트일 수 있어요.",
+    "seeAll": "모든 이벤트 보기",
+    "all": "모든 이벤트"
+  },
+  "EventFormDialog": {
+    "addPictures": "배너와 사진 추가",
+    "created": "{{title}} 이벤트를 만들었어요. 배너와 사진은 지금 추가하거나 나중에 이벤트의 관리자 섹션에서 추가하세요.",
+    "editTitle": "{{title}} 수정",
+    "submitTitle": "이벤트 제안하기",
+    "editDescription": "상세 정보, 날짜, 룸, 상태를 변경하세요. 모든 변경은 감사 로그에 남아요.",
+    "submitDescription": "운영팀이 검토한 다음 이벤트에 표시돼요. 다음 단계에서 배너와 사진을 추가해요.",
+    "createDescription": "이벤트에 표시되고, 룸을 선택하면 그 룸에도 표시돼요. 다음 단계에서 배너와 사진을 추가해요.",
+    "title": "제목",
+    "kind": "종류",
+    "starts": "시작",
+    "ends": "종료(선택, 여러 날 이어지는 이벤트용)",
+    "where": "장소",
+    "wherePlaceholder": "Brooklyn, NY 또는 온라인(Zoom)",
+    "online": "온라인으로 열려요",
+    "space": "룸(선택)",
+    "wholeCollective": "Collective 전체",
+    "status": "상태",
+    "summary": "요약",
+    "summaryPlaceholder": "이벤트 목록에 표시할 한두 줄",
+    "details": "상세 정보(선택)",
+    "save": "변경 사항 저장",
+    "submit": "검토 요청하기",
+    "createEvent": "이벤트 만들기"
+  },
+  "EventPictures": {
+    "legend": "배너와 사진",
+    "uploadBanner": "배너 업로드",
+    "uploadImage": "이미지 업로드",
+    "note": "사진은 선택하는 즉시 저장되고 감사 로그에 남아요."
+  },
+  "CinematicEvent": {
+    "about": "소개",
+    "edit": "수정",
+    "editAbout": "{{title}} 소개 수정",
+    "inDays_other": "{{count}}일 후",
+    "tomorrow": "내일",
+    "today": "오늘",
+    "tonight": "오늘 밤",
+    "now": "지금 진행 중",
+    "imGoing": "참석할게요",
+    "rsvp": "{{title}} 참석 신청",
+    "ended": "종료된 이벤트예요.",
+    "cancelled": "취소된 이벤트예요.",
+    "addToCalendar": "캘린더에 추가",
+    "ics": ".ics",
+    "google": "Google",
+    "whosGoing": "참석하는 사람",
+    "beFirst": "아직 아무도 없어요. 첫 번째로 참석한다고 알려 보세요.",
+    "more": "명 더",
+    "where": "장소",
+    "online": "온라인",
+    "directions": "길 찾기",
+    "srNewTab": " (새 탭에서 열림)",
+    "hostedBy": "호스트",
+    "profile": "프로필",
+    "details": "{{title}} 상세 정보",
+    "bannerTip": "배너: 선명하게 보이려면 최소 2400 × 1000px의 가로 사진을 업로드하세요. 휴대폰에서는 가장자리가 잘리고 아래쪽은 페이지와 자연스럽게 이어지니, 얼굴과 글자는 가운데 가까이에 두세요.",
+    "dateToggle": "배너에 날짜 상자 표시",
+    "dateToggleHint": "기본으로 켜져 있어요. 끄면 배너에 날짜 상자 없이 제목만 표시돼요."
+  }
+}

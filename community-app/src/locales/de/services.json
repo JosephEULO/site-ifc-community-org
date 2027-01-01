@@ -1,0 +1,7 @@
+{
+  "HumanCheck": {
+    "label": "„Ich bin ein Mensch“-Check",
+    "failed": "Der Check konnte nicht abgeschlossen werden. Er wird wiederholt. Wenn es weiter nicht klappt, lade die Seite neu.",
+    "notLoaded": "Der Check wurde nicht geladen."
+  }
+}

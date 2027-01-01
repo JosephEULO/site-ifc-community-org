@@ -11,7 +11,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { canEditEventPictures, canManageEvent } from '@/core/permissions';
 import type { CommunityEvent } from '@/core/types';
 import clsx from 'clsx';
-import { DateTile, Icon } from '@/design-system';
+import { DateTile, Icon, DropdownRoot } from '@/design-system';
 import { Pill, PhotoImg, photoOr, toneFor, useStudioPhoto, whenLabel } from '../kit';
 import { poolPhoto, type StudioPhotoId } from '../photos';
 import { LineIcon } from './icons';
@@ -65,7 +65,7 @@ export function EventStaffMenu({ event, onEdit }: { event: CommunityEvent; onEdi
   const { t } = useT('studioEvents');
   if (!canManage && !canPictures) return null;
   return (
-    <Dropdown.Root>
+    <DropdownRoot>
       <Dropdown.Trigger className="grid size-8 place-items-center rounded-md text-text hover:bg-surface-2 hover:text-tungsten" aria-label={t('Row.staff', { title: event.title })}>
         <Icon name="more" className="size-5" />
       </Dropdown.Trigger>
@@ -77,7 +77,7 @@ export function EventStaffMenu({ event, onEdit }: { event: CommunityEvent; onEdi
           </Dropdown.Item>
         </Dropdown.Content>
       </Dropdown.Portal>
-    </Dropdown.Root>
+    </DropdownRoot>
   );
 }
 
@@ -90,9 +90,9 @@ export function EventRow({ event: e, onEdit, past = false }: { event: CommunityE
       <EventPhotoWithTile event={e} to={`/events/${e.id}`} place="edge" className="h-28 w-full sm:h-24 sm:w-48" />
       <div className="min-w-0">
         <h3 className="text-[17px] font-semibold leading-snug">
-          <Link to={`/events/${e.id}`} className="hover:text-tungsten focus-visible:underline">{e.title}</Link>
+          <Link to={`/events/${e.id}`} className="hover:text-tungsten focus-visible:underline as-written">{e.title}</Link>
         </h3>
-        <p className="mt-1 text-sm text-text/85">{e.summary}</p>
+        <p className="mt-1 text-sm text-text/85 as-written">{e.summary}</p>
         <p className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px] text-text/85">
           <span className="inline-flex items-center gap-1.5"><LineIcon name="pin" />{e.location}</span>
           <span className="inline-flex items-center gap-1.5"><LineIcon name="clock" />{whenLabel(e.startsAt)}</span>

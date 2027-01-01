@@ -1,0 +1,100 @@
+{
+  "FiscalGate": {
+    "unavailableTitle": "Hindi available ang page na ito",
+    "backHome": "Bumalik sa Home",
+    "unavailableBody": "Baka inilipat na ito, o hindi pa ito bukas.",
+    "offNote": "Naka-off ang Fiscal Sponsorship. Ikaw lang ang makakakita nito habang sine-set up mo; walang makikita ang mga miyembro hangga’t hindi mo ito ino-on.",
+    "adminModules": "Admin, Mga Module"
+  },
+  "Status": {
+    "submitted": "Naghihintay ng pagsusuri",
+    "approved": "Naaprubahan",
+    "declined": "Tinanggihan",
+    "withdrawn": "Binawi"
+  },
+  "FiscalPage": {
+    "eyebrow": "Ang Collective",
+    "title": "Fiscal Sponsorship",
+    "apply": "Mag-apply para sa sponsorship",
+    "projects": "Mga naka-sponsor na proyekto",
+    "aMember": "Isang miyembro",
+    "goal": "Layunin {{amount}}",
+    "hidden": "Nakatago",
+    "emptyTitle": "Wala pang naka-sponsor na proyekto",
+    "emptyBody": "Dito lalabas ang mga naaprubahang proyekto, na may sariling page."
+  },
+  "FeeTerms": {
+    "heading": "Mga tuntunin sa bayarin"
+  },
+  "MyApplications": {
+    "heading": "Mga application ko",
+    "empty": "Hindi ka pa nag-a-apply.",
+    "statusLine": "{{status}} · nag-apply {{ago}}",
+    "seeProject": "Tingnan ang page ng proyekto",
+    "withdraw": "Bawiin"
+  },
+  "ReviewQueue": {
+    "heading": "Mga application na susuriin",
+    "waiting_one": "({{count}} ang naghihintay)",
+    "waiting_other": "({{count}} ang naghihintay)",
+    "nothing": "Walang naghihintay.",
+    "decided": "Napagpasyahan na ({{n}})"
+  },
+  "ReviewCard": {
+    "meta": "{{name}} · nag-apply {{ago}} · badyet {{budget}}",
+    "timeline": "Timeline:",
+    "confirmed": "Kinumpirma: hawak ang copyright, para sa kawanggawa ang paggamit ng pondo, tinatanggap ang mga tuntunin sa bayarin.",
+    "note": "Note para sa aplikante (opsyonal)",
+    "approve": "Aprubahan",
+    "decline": "Tanggihan"
+  },
+  "SettingsEditor": {
+    "heading": "Settings",
+    "superAdmin": "(Super Admin)",
+    "intro": "Introduksyon",
+    "feeTerms": "Mga tuntunin sa bayarin (tinatanggap ito ng mga aplikante)",
+    "donations": "Buksan ang mga donasyon. Kapag naaprubahan na lang ang nonprofit status at naka-set up na ang mga bayad; hangga’t hindi nakakonekta ang mga bayad, walang sisingilin ang button na Mag-donate.",
+    "saved": "Na-save na.",
+    "save": "I-save ang settings"
+  },
+  "FiscalApplyPage": {
+    "signInTitle": "Mag-sign in para mag-apply",
+    "signIn": "Mag-sign in",
+    "signInBody": "Para sa mga miyembro ng Collective ang fiscal sponsorship.",
+    "intro": "Sabihin sa team ang tungkol sa proyekto mo. Makakatanggap ka ng sagot dito, sa ilalim ng Mga application ko.",
+    "projectTitle": "Pamagat ng proyekto",
+    "logline": "Logline (isa o dalawang pangungusap)",
+    "about": "Tungkol sa proyekto",
+    "aboutPlaceholder": "Format, haba, team, kung nasaan ka na ngayon, para saan ang pera.",
+    "budget": "Kabuuang badyet (US dollars)",
+    "timeline": "Timeline",
+    "timelinePlaceholder": "hal. Mag-shoot sa tagsibol, tapusin bago mag-taglagas",
+    "confirm": "Pakikumpirma",
+    "copyright": "Ako (o ang kompanya ko) ang may hawak ng copyright sa proyektong ito, o may karapatan kaming gawin ito.",
+    "charitable": "Gagamitin lang ang perang malilikom sa pamamagitan ng Collective para gawin ang proyektong ito, para sa layunin nitong pangkawanggawa at pang-edukasyon.",
+    "feeTerms": "Nabasa ko at tinatanggap ko ang mga tuntunin sa bayarin sa itaas.",
+    "send": "Ipadala ang application"
+  },
+  "FiscalProjectPage": {
+    "unavailableTitle": "Hindi available ang proyektong ito",
+    "allProjects": "Lahat ng naka-sponsor na proyekto",
+    "unavailableBody": "Baka itinago na ito o pinalitan ng pangalan.",
+    "sponsored": "May fiscal sponsorship mula sa Collective",
+    "hidden": "Nakatago sa mga miyembro ang page na ito.",
+    "edit": "I-edit ang page"
+  },
+  "DonateBox": {
+    "heading": "Suportahan ang pelikulang ito",
+    "goal": "Layunin: {{amount}}",
+    "amount": "Halaga",
+    "donate": "Mag-donate ng {{amount}}",
+    "closed": "Magbubukas ang mga donasyon kapag naaprubahan na ang nonprofit status ng Collective.",
+    "demo": "Preview: walang sinisingil"
+  },
+  "ProjectEditor": {
+    "title": "Pamagat",
+    "logline": "Logline",
+    "goal": "Layunin (US dollars, opsyonal)",
+    "published": "Ipakita ang page na ito sa mga miyembro"
+  }
+}

@@ -35,8 +35,8 @@ function ReelWords({ values }: { values: PortfolioEntry['values'] }) {
   const kind = isModuleOn('video_types') && reelKindText(values);
   return (
     <>
-      <p className="mt-2 break-words text-sm"><ReelTitle title={values.title} length={values.length} /></p>
-      {kind && <p className="break-words text-xs text-muted">{kind}</p>}
+      <p className="as-written mt-2 break-words text-sm"><ReelTitle title={values.title} length={values.length} /></p>
+      {kind && <p className="as-written break-words text-xs text-muted">{kind}</p>}
     </>
   );
 }

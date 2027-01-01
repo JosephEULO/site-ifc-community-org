@@ -1,0 +1,135 @@
+{
+  "Kind": {
+    "distributor": "Distributore",
+    "festival": "Festival",
+    "sales_agent": "Sales agent",
+    "aggregator": "Aggregatore",
+    "company": "Società"
+  },
+  "KindPlural": {
+    "distributor": "Distributori",
+    "festival": "Festival",
+    "sales_agent": "Sales agent",
+    "aggregator": "Aggregatori"
+  },
+  "Paid": {
+    "yes": "Pagamento puntuale",
+    "late": "Pagamento in ritardo",
+    "never": "Mai pagato",
+    "not_applicable": "Nessuna somma dovuta"
+  },
+  "Gate": {
+    "signInTitle": "Accedi per vedere la pagella",
+    "signIn": "Accedi",
+    "signInHelp": "I membri valutano i distributori e i festival con cui hanno lavorato.",
+    "unavailable": "Questa pagina non è disponibile",
+    "library": "Raccolta di risorse",
+    "unavailableHelp": "Potrebbe essere stata spostata, o al momento non è aperta.",
+    "off": "La pagella dei distributori è disattivata. Solo tu puoi vederla; i membri non vedono nulla finché non la attivi.",
+    "adminModules": "Admin, Moduli"
+  },
+  "Stars": {
+    "none": "Ancora nessuna valutazione",
+    "label": "{{value}} stelle su 5"
+  },
+  "StarInput": {
+    "stars_one": "{{count}} stella",
+    "stars_many": "{{count}} stelle",
+    "stars_other": "{{count}} stelle"
+  },
+  "ScoreLine": {
+    "reviews_one": "{{count}} recensione",
+    "reviews_many": "{{count}} recensioni",
+    "reviews_other": "{{count}} recensioni",
+    "paidOnTime": "Pagamenti puntuali: {{pct}}%",
+    "workAgain": "Ci lavorerebbe di nuovo il {{pct}}%",
+    "transparency": "trasparenza {{score}}/5"
+  },
+  "Teaser": {
+    "eyebrow": "Distribuzione",
+    "eyebrowOff": "Distribuzione · Disattivata: la vedi solo tu",
+    "guideFallback": "La guida del team per firmare con i distributori e scegliere i festival.",
+    "readGuide": "Leggi tutta la guida",
+    "about": "I membri valutano i distributori, i festival e i sales agent con cui hanno lavorato: pagamenti puntuali, trasparenza e se ci tornerebbero.",
+    "open": "Apri la pagella"
+  },
+  "Guide": {
+    "title": "Guida alla distribuzione",
+    "text": "Testo della guida",
+    "help": "Inizia una riga con “## ” per un titolo e con “- ” per un elemento di un elenco. Lascia una riga vuota tra le sezioni.",
+    "save": "Salva guida",
+    "empty": "Il team non ha ancora scritto la guida.",
+    "saved": "Guida salvata.",
+    "edit": "Modifica guida"
+  },
+  "Page": {
+    "title": "Pagella dei distributori",
+    "demo": "Società di esempio",
+    "add": "Aggiungi una società",
+    "intro": "I membri valutano i distributori, i festival, i sales agent e gli aggregatori con cui hanno lavorato. Solo i membri possono leggerla.",
+    "listHeading": "Pagella",
+    "kindGroup": "Tipo di società",
+    "search": "Cerca società",
+    "noMatch": "Nessuna società corrisponde",
+    "none": "Ancora nessuna società",
+    "noneReviewer": "Aggiungi una società con cui hai lavorato e scrivi la prima recensione.",
+    "checkBack": "Torna presto a dare un’occhiata.",
+    "kindHidden": "{{kind}} · Nascosta",
+    "reviewed": "L’hai recensita"
+  },
+  "AddCompany": {
+    "description": "Aggiungi un distributore, un festival, un sales agent o un aggregatore con cui hai lavorato, poi scrivi la tua recensione. Se è già in elenco, arriverai direttamente alla sua scheda.",
+    "website": "Sito web (facoltativo)",
+    "submit": "Aggiungi società"
+  },
+  "Listing": {
+    "name": "Nome della società",
+    "kind": "Tipo",
+    "website": "Sito web",
+    "hide": "Nascondi ai membri questa scheda e le sue recensioni",
+    "save": "Salva scheda"
+  },
+  "Company": {
+    "notListed": "Questa società non è in elenco",
+    "notListedHelp": "Potrebbe essere stata nascosta o rinominata.",
+    "kindHidden": "{{kind}} · Nascosta ai membri",
+    "editListing": "Modifica scheda",
+    "reviews": "Recensioni",
+    "noReviews": "Ancora nessuna recensione",
+    "beFirst": "Racconta tu, prima di tutti, com’è andata."
+  },
+  "Review": {
+    "aMember": "Un membro",
+    "yours": "La tua recensione",
+    "again": "Ci lavorerebbe di nuovo",
+    "notAgain": "Non ci lavorerebbe di nuovo",
+    "transparency": "Trasparenza {{score}}/5",
+    "year": "Collaborazione nel {{year}}",
+    "shownAs": "Gli altri membri la vedono firmata “Un membro”.",
+    "hidden": "Nascosta dal team. Gli altri membri non possono vederla.",
+    "hiddenWhy": "Nascosta dal team: {{reason}} Gli altri membri non possono vederla.",
+    "showAgain": "Mostra di nuovo",
+    "by": "recensione di {{name}}",
+    "whyHidden": "Perché è nascosta (lo vede chi l’ha scritta)",
+    "hideReview": "Nascondi recensione",
+    "hide": "Nascondi",
+    "confirmDeleteMine": "Eliminare la tua recensione?",
+    "confirmDelete": "Eliminare questa recensione di {{name}}?"
+  },
+  "Form": {
+    "editTitle": "Modifica la tua recensione",
+    "writeTitle": "Scrivi una recensione",
+    "needAgain": "Di’ se ci lavoreresti di nuovo.",
+    "overall": "Voto generale",
+    "transparency": "Trasparenza",
+    "paid": "Il pagamento è stato puntuale?",
+    "again": "Ci lavoreresti di nuovo?",
+    "body": "La tua recensione",
+    "bodyHelp": "Racconta solo quello che è successo a te. Lascia fuori i dati privati di altre persone; il team nasconde le recensioni che non rispettano questa regola.",
+    "year": "Anno in cui avete lavorato insieme (facoltativo)",
+    "showName": "Mostra il mio nome su questa recensione. Se non spunti la casella, gli altri membri vedono “Un membro”; il team vede comunque che sei tu.",
+    "saved": "Recensione salvata.",
+    "saveChanges": "Salva modifiche",
+    "post": "Pubblica recensione"
+  }
+}

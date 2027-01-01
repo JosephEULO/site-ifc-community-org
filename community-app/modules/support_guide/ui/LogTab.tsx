@@ -37,8 +37,8 @@ export function LogTab({ api }: { api: Api }) {
                   {e.helped !== null && <span>{t(e.helped ? 'log.helped' : 'log.notHelped')}</span>}
                   {e.alert && <span className={e.alert === 'email_failed' ? 'font-semibold text-danger' : ''}>{t(`log.alert.${e.alert}`)}</span>}
                 </p>
-                <h2 className="break-words font-semibold">{e.question}</h2>
-                <p className="whitespace-pre-line break-words text-sm text-text/85">{e.answer}</p>
+                <h2 className="as-written break-words font-semibold">{e.question}</h2>
+                <p className="as-written whitespace-pre-line break-words text-sm text-text/85">{e.answer}</p>
                 {(waits(e) || e.handledAt) && <div><Button type="button" size="sm" variant={e.handledAt ? 'ghost' : 'secondary'} aria-label={t(e.handledAt ? 'log.reopenLabel' : 'log.doneLabel', { question: e.question })} onClick={() => void handled(e)}>{t(e.handledAt ? 'log.reopen' : 'log.done')}</Button></div>}
               </Card>
             </li>

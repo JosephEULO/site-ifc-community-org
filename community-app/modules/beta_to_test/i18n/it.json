@@ -1,0 +1,86 @@
+{
+  "module": {
+    "label": "Pilot HQ: Da testare",
+    "description": "Pilot HQ › Da testare: le cose da provare in ogni fase di test, con Funziona, Ho trovato un problema e Salta, su ogni tipo di dispositivo che un membro usa. Con Punti pilota (regole 2027) attivato, una voce completata dà 2 punti, altri 2 se nessuno l’aveva ancora testata su quel dispositivo, e 10 per chi completa un’intera fase su un dispositivo, aumentati dal moltiplicatore attivo e fino a 20 al giorno. Comprende un elenco iniziale per la fase 1 (Desktop); aggiungi, modifichi e ritiri le voci dalla pagina. Inizialmente disattivato."
+  },
+  "hq": {
+    "eyebrow": "Programma pilota",
+    "title": "Pilot HQ",
+    "intro": "Prova la community, dicci cosa non funziona e guadagna mesi gratuiti di Collective+. L’iscrizione è sempre gratuita.",
+    "tabs": "Sezioni di Pilot HQ",
+    "toTest": "Da testare",
+    "scorecard": "Il mio riepilogo"
+  },
+  "phase": {
+    "desktop": "Desktop",
+    "mobile": "Mobile",
+    "tablet": "Tablet",
+    "release_candidate": "Release candidate",
+    "pick": "Fase di test",
+    "dates": "{{from}} – {{to}}",
+    "now": "In corso",
+    "soon": "Inizia il {{date}}"
+  },
+  "device": {
+    "pick": "Faccio i test su",
+    "desktop": "Computer",
+    "tablet": "Tablet",
+    "mobile": "Telefono",
+    "desktopA": "un computer",
+    "tabletA": "un tablet",
+    "mobileA": "un telefono"
+  },
+  "summary": "{{done}} di {{total}} completate su {{device}}",
+  "today": "{{used}} di {{cap}} punti di Da testare oggi",
+  "notYet": "I punti iniziano a contare quando parte il pilota. Le tue risposte vengono salvate già ora.",
+  "untested": "Nessuno l’ha ancora testata su {{device}}: +2",
+  "testers_one": "{{count}} tester finora",
+  "testers_many": "{{count}} tester finora",
+  "testers_other": "{{count}} tester finora",
+  "open": "Apri",
+  "answer": {
+    "group": "La tua risposta per “{{title}}”",
+    "works": "Funziona",
+    "problem": "Ho trovato un problema",
+    "skip": "Salta"
+  },
+  "note": {
+    "label": "Cosa non ha funzionato? (facoltativo)",
+    "hint": "Dove ti trovavi, cosa hai toccato e cosa è successo. Per un problema più grande, usa anche Segnala un bug.",
+    "save": "Salva nota",
+    "report": "Segnala un bug"
+  },
+  "saved": {
+    "works": "Salvato: funziona.",
+    "problem": "Salvato: problema annotato. Grazie!",
+    "skip": "Voce saltata.",
+    "points": "+{{count}} punti pilota",
+    "phaseDone": "Hai completato tutte le voci di questa fase su {{device}}: +10"
+  },
+  "empty": {
+    "title": "Ancora nulla da testare in questa fase",
+    "body": "Il team aggiunge le cose da testare prima dell’inizio di ogni fase."
+  },
+  "failed": "Non è stato possibile salvare la tua risposta. Riprova.",
+  "loadFailed": "Non è stato possibile caricare Da testare. Riprova tra poco.",
+  "retry": "Riprova",
+  "signIn": {
+    "title": "Accedi per iniziare i test",
+    "body": "Da testare è per i membri del Collective.",
+    "action": "Accedi"
+  },
+  "admin": {
+    "heading": "Gestisci questa fase",
+    "add": "Aggiungi una voce",
+    "edit": "Modifica",
+    "retire": "Ritira",
+    "restore": "Rimetti nell’elenco",
+    "retired": "Ritirata",
+    "title": "Titolo",
+    "steps": "Cosa fare",
+    "link": "Pagina iniziale (facoltativa, per esempio /settings)",
+    "save": "Salva",
+    "cancel": "Annulla",
+    "failed": "Non è stato possibile salvare."
+  }
+}

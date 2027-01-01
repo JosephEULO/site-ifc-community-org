@@ -17,3 +17,4 @@ browser (no backend: nothing is sent, no real emails, no real people).
 
 Files: `playwright.config.ts`, and one `*.spec.ts` per screen (today `invitation-card.spec.ts`, the Invitation
 Management Card behind `admin_card_v2`, and `kindness-card.spec.ts`, the Kindness Code pop-up behind `code_of_conduct`).
+`persian-rtl.spec.ts` (LANG-016) walks ten screens in Persian, right to left, at phone, foldable and computer widths.

@@ -1,0 +1,59 @@
+{
+  "failed": "操作没有成功。请重试。",
+  "ConnectButton": {
+    "connected": "已关联",
+    "pendingTitle": "正在等待对方答复。按下即可撤回你的请求。",
+    "pendingLabel": "等待中：撤回你发给 {{name}} 的请求",
+    "pending": "等待中",
+    "acceptLabel": "接受 {{name}} 的人脉请求",
+    "accept": "接受",
+    "connectLabel": "与 {{name}} 建立联系",
+    "sending": "正在发送…",
+    "connect": "建立联系"
+  },
+  "MessageConnection": {
+    "title": "你们已建立联系",
+    "label": "已建立联系。给 {{name}} 发私信",
+    "message": "留言"
+  },
+  "Views": {
+    "connections": "我的人脉",
+    "received": "收到的请求",
+    "sent": "已发送"
+  },
+  "Empty": {
+    "connections": {
+      "title": "还没有人脉",
+      "body": "在成员的名片或个人资料上点“建立联系”。对方接受后，就会显示在这里。"
+    },
+    "received": {
+      "title": "没有待处理的请求",
+      "body": "有人想与你建立联系时，你可以在这里接受或拒绝。"
+    },
+    "sent": {
+      "title": "没有已发送的请求",
+      "body": "你发送的请求会在这里等待对方答复。"
+    }
+  },
+  "ConnectionsPage": {
+    "signIn": "登录后即可查看你的人脉",
+    "signInButton": "登录",
+    "signInBody": "与你在这里认识的电影人、演员和剧组人员建立联系。",
+    "eyebrow": "你的人脉网",
+    "title": "人脉",
+    "sample": "示例人脉",
+    "intro": "你在整个 Collective 中建立联系的人。<a>寻找成员</a>，认识更多人。",
+    "browse": "浏览成员"
+  },
+  "Row": {
+    "connected": "{{ago}}建立联系",
+    "asked": "{{ago}}收到请求",
+    "sent": "{{ago}}发送",
+    "acceptLabel": "接受 {{name}} 的请求",
+    "declineLabel": "拒绝 {{name}} 的请求",
+    "decline": "拒绝",
+    "withdrawLabel": "撤回你发给 {{name}} 的请求",
+    "withdraw": "撤回",
+    "removeLabel": "将 {{name}} 从你的人脉中移除"
+  }
+}

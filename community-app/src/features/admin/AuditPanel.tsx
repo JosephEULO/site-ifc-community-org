@@ -5,7 +5,7 @@ import { getAuditLog, type AuditRow } from '@/core/api';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
-import { Card, Skeleton } from '@/design-system';
+import { Card, Skeleton, TextArrow } from '@/design-system';
 import { t, useT } from '@/core/i18n';
 
 const areas: { id: AuditRow['area'] | 'all' }[] = [
@@ -99,7 +99,7 @@ function BeforeAfter({ before, after }: { before?: Record<string, unknown> | nul
         {keys.map((k) => (
           <div key={k} className="contents">
             <dt className="text-muted">{fieldWord(k)}</dt>
-            <dd><span className="line-through decoration-text/40">{show(before?.[k])}</span> <span aria-hidden>→</span><span className="sr-only">{t('AuditPanel.changedTo')}</span> {show(after?.[k])}</dd>
+            <dd><span className="line-through decoration-text/40">{show(before?.[k])}</span> <span aria-hidden><TextArrow /></span><span className="sr-only">{t('AuditPanel.changedTo')}</span> {show(after?.[k])}</dd>
           </div>
         ))}
       </dl>

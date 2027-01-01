@@ -89,7 +89,7 @@ export function CallGroup({ people, me, streams, local, camera, mic, video }: Pr
                 <li key={p.id} aria-label={words} className="flex w-[5.75rem] flex-col items-center gap-1.5 text-center">
                   <span className="relative">
                     <Avatar member={{ ...p }} size="lg" shape="round" liveAs={null} onlineDot={false} className={clsx('!rounded-full', ringing && 'opacity-50')} />
-                    {muted && !ringing && <span className="absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-full bg-red-600"><CallIcon name="mic" off className="size-3.5" /></span>}
+                    {muted && !ringing && <span className="absolute -bottom-1 -end-1 grid size-6 place-items-center rounded-full bg-red-600"><CallIcon name="mic" off className="size-3.5" /></span>}
                   </span>
                   <span aria-hidden className="line-clamp-2 max-w-full break-words text-xs leading-tight">{name}</span>
                   {ringing && <span aria-hidden className="text-[11px] text-white/70">{t('Calls.ringing')}</span>}
@@ -101,7 +101,7 @@ export function CallGroup({ people, me, streams, local, camera, mic, video }: Pr
                 {picture
                   ? <CallVideo stream={picture} muted label={mine ? t('Calls.yourCamera') : t('Calls.them', { name })} className={clsx('absolute inset-0 size-full', mine && '-scale-x-100')} />
                   : <Avatar member={{ ...p }} size="lg" shape="round" liveAs={null} onlineDot={false} className={clsx('!rounded-full', place.height < 120 && '!size-11 mb-4', ringing && 'opacity-50')} />}
-                <span aria-hidden className="absolute bottom-1.5 left-1.5 flex max-w-[calc(100%-0.75rem)] items-center gap-1 rounded-md bg-black/65 px-1.5 py-0.5 text-[11px] leading-snug">
+                <span aria-hidden className="absolute bottom-1.5 start-1.5 flex max-w-[calc(100%-0.75rem)] items-center gap-1 rounded-md bg-black/65 px-1.5 py-0.5 text-[11px] leading-snug">
                   {muted && !ringing && <CallIcon name="mic" off className="size-3 shrink-0 text-red-300" />}
                   <span className="truncate">{ringing ? `${name} · ${t('Calls.ringing')}` : name}</span>
                 </span>

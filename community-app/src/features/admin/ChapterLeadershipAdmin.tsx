@@ -56,8 +56,8 @@ function Queue() {
               <li key={a.id} className="flex flex-col gap-2 py-3 text-sm">
                 <p className="break-words font-medium">
                   {t('Leadership.applicant', { name, title, chapter: a.chapterName })}
-                  <span className="ml-2 text-xs text-muted">{t(`Leadership.statuses.${a.status}`)}</span>
-                  {a.eligible && a.status === 'pending' && <span className="ml-2 text-xs text-tungsten">{t('Leadership.eligibleTag')}</span>}
+                  <span className="ms-2 text-xs text-muted">{t(`Leadership.statuses.${a.status}`)}</span>
+                  {a.eligible && a.status === 'pending' && <span className="ms-2 text-xs text-tungsten">{t('Leadership.eligibleTag')}</span>}
                 </p>
                 <p className="whitespace-pre-line break-words">{a.why}</p>
                 <p className="break-words text-muted">{a.availability}</p>
@@ -106,7 +106,7 @@ function Openings() {
               <li key={o.id} className="flex flex-col gap-2 py-3 text-sm">
                 <p className="break-words font-medium">
                   {t('Leadership.openingHead', { title, chapter: o.chapterName })}
-                  <span className="ml-2 text-xs text-muted">{t(`Leadership.states.${o.state}`)}</span>
+                  <span className="ms-2 text-xs text-muted">{t(`Leadership.states.${o.state}`)}</span>
                 </p>
                 {o.votesCast !== null && <p className="text-muted">{t('Leadership.votesSoFar', { n: o.votesCast })}</p>}
                 <ul className="flex flex-col gap-1">

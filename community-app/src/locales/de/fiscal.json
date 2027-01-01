@@ -1,0 +1,100 @@
+{
+  "FiscalGate": {
+    "unavailableTitle": "Diese Seite ist nicht verfügbar",
+    "backHome": "Zurück zur Startseite",
+    "unavailableBody": "Vielleicht ist die Seite umgezogen, oder sie ist noch nicht offen.",
+    "offNote": "Fiscal Sponsorship ist ausgeschaltet. Nur du siehst es, während du es einrichtest. Mitglieder sehen nichts, bis du es einschaltest.",
+    "adminModules": "Admin, Module"
+  },
+  "Status": {
+    "submitted": "Wartet auf Prüfung",
+    "approved": "Angenommen",
+    "declined": "Abgelehnt",
+    "withdrawn": "Zurückgezogen"
+  },
+  "FiscalPage": {
+    "eyebrow": "Das Collective",
+    "title": "Fiscal Sponsorship",
+    "apply": "Für Fiscal Sponsorship bewerben",
+    "projects": "Projekte mit Fiscal Sponsorship",
+    "aMember": "Ein Mitglied",
+    "goal": "Ziel: {{amount}}",
+    "hidden": "Ausgeblendet",
+    "emptyTitle": "Noch keine Projekte mit Fiscal Sponsorship",
+    "emptyBody": "Angenommene Projekte erscheinen hier mit einer eigenen Seite."
+  },
+  "FeeTerms": {
+    "heading": "Gebühren"
+  },
+  "MyApplications": {
+    "heading": "Meine Bewerbungen",
+    "empty": "Du hast dich noch nicht beworben.",
+    "statusLine": "{{status}} · beworben {{ago}}",
+    "seeProject": "Zur Projektseite",
+    "withdraw": "Zurückziehen"
+  },
+  "ReviewQueue": {
+    "heading": "Bewerbungen zum Prüfen",
+    "waiting_one": "({{count}} offen)",
+    "waiting_other": "({{count}} offen)",
+    "nothing": "Nichts offen.",
+    "decided": "Entschieden ({{n}})"
+  },
+  "ReviewCard": {
+    "meta": "{{name}} · beworben {{ago}} · Budget {{budget}}",
+    "timeline": "Zeitplan:",
+    "confirmed": "Bestätigt: hält das Urheberrecht, nutzt die Mittel gemeinnützig, stimmt den Gebühren zu.",
+    "note": "Anmerkung zur Bewerbung (optional)",
+    "approve": "Annehmen",
+    "decline": "Ablehnen"
+  },
+  "SettingsEditor": {
+    "heading": "Einstellungen",
+    "superAdmin": "(Super Admin)",
+    "intro": "Einleitung",
+    "feeTerms": "Gebühren (wer sich bewirbt, stimmt ihnen zu)",
+    "donations": "Spenden freischalten. Erst wenn der Non-Profit-Status anerkannt ist und Zahlungen eingerichtet sind. Bis Zahlungen verbunden sind, belastet der Spenden-Button niemanden.",
+    "saved": "Gespeichert.",
+    "save": "Einstellungen speichern"
+  },
+  "FiscalApplyPage": {
+    "signInTitle": "Melde dich an, um dich zu bewerben",
+    "signIn": "Anmelden",
+    "signInBody": "Fiscal Sponsorship ist für Mitglieder des Collective.",
+    "intro": "Erzähl dem Team von deinem Projekt. Die Antwort findest du hier unter „Meine Bewerbungen“.",
+    "projectTitle": "Projekttitel",
+    "logline": "Logline (ein, zwei Sätze)",
+    "about": "Über das Projekt",
+    "aboutPlaceholder": "Format, Länge, Team, wo ihr gerade steht, wofür das Geld ist.",
+    "budget": "Gesamtbudget (US-Dollar)",
+    "timeline": "Zeitplan",
+    "timelinePlaceholder": "z. B. Dreh im Frühjahr, fertig bis Herbst",
+    "confirm": "Bitte bestätigen",
+    "copyright": "Ich (oder meine Firma) halte das Urheberrecht an diesem Projekt oder habe die Rechte, es umzusetzen.",
+    "charitable": "Über das Collective eingeworbenes Geld wird nur dafür verwendet, dieses Projekt umzusetzen, für seinen gemeinnützigen und bildenden Zweck.",
+    "feeTerms": "Ich habe die Gebühren oben gelesen und stimme ihnen zu.",
+    "send": "Bewerbung senden"
+  },
+  "FiscalProjectPage": {
+    "unavailableTitle": "Dieses Projekt ist nicht verfügbar",
+    "allProjects": "Alle Projekte mit Fiscal Sponsorship",
+    "unavailableBody": "Vielleicht wurde es ausgeblendet oder umbenannt.",
+    "sponsored": "Mit Fiscal Sponsorship durch das Collective",
+    "hidden": "Diese Seite ist für Mitglieder ausgeblendet.",
+    "edit": "Seite bearbeiten"
+  },
+  "DonateBox": {
+    "heading": "Diesen Film unterstützen",
+    "goal": "Ziel: {{amount}}",
+    "amount": "Betrag",
+    "donate": "{{amount}} spenden",
+    "closed": "Spenden sind möglich, sobald der Non-Profit-Status des Collective anerkannt ist.",
+    "demo": "Vorschau: Es wird nichts berechnet"
+  },
+  "ProjectEditor": {
+    "title": "Titel",
+    "logline": "Logline",
+    "goal": "Ziel (US-Dollar, optional)",
+    "published": "Diese Seite Mitgliedern zeigen"
+  }
+}

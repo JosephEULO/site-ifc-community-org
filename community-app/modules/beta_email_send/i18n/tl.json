@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Magpadala ng mga pilot email",
+    "description": "Pinapayagan ang Super Admin na ipadala ang Founding email 7, Simula na ng pilot, mula sa Admin › Mga pilot email: ang mga naaprubahang salita lang nito, sa mga Founding Member lang, isang beses bawat isa, at kapag pinindot lang ng Super Admin ang Ipadala. Pinipigilan ng pag-off nito ang alinmang naghihintay pa. Ang email lang ang nakikita ng mga miyembro. Kailangang naka-on ang Mga pilot email. Naka-off sa simula."
+  }
+}

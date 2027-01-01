@@ -11,7 +11,7 @@ import { isModuleOn } from '@/core/api';
 import { normalizeHero } from '@/core/hero';
 import { profileCategory, rankedRoleLabels } from '@/core/taxonomy';
 import type { Member } from '@/core/types';
-import { AiBadge, Icon, showsAiTag } from '@/design-system';
+import { AiBadge, Icon, showsAiTag, DropdownRoot } from '@/design-system';
 import { AmbassadorBadge } from '@/features/billing/AmbassadorBadge';
 import { FoundingMemberBadge } from '@/features/badges/FoundingMemberBadge';
 import { InviteFriendsButton } from '@/features/billing/InviteFriendsButton';
@@ -46,7 +46,7 @@ function MoreMenu({ items }: { items: { key: string; label: string; to?: string;
   if (!items.length) return null;
   const item = 'block w-full cursor-pointer rounded-md px-3 py-2 text-start text-sm text-text outline-none data-[highlighted]:bg-surface-2 data-[highlighted]:text-tungsten';
   return (
-    <Dropdown.Root modal={false}>
+    <DropdownRoot modal={false}>
       <Dropdown.Trigger className="grid size-11 place-items-center rounded-full border border-line bg-ink/60 text-text transition hover:border-tungsten hover:text-tungsten data-[state=open]:border-tungsten data-[state=open]:text-tungsten">
         <Icon name="more" className="size-5" /><span className="sr-only">{t('Header.more')}</span>
       </Dropdown.Trigger>
@@ -57,7 +57,7 @@ function MoreMenu({ items }: { items: { key: string; label: string; to?: string;
             : <Dropdown.Item key={i.key} className={item} onSelect={() => i.onSelect?.()}>{i.label}</Dropdown.Item>)}
         </Dropdown.Content>
       </Dropdown.Portal>
-    </Dropdown.Root>
+    </DropdownRoot>
   );
 }
 
@@ -80,7 +80,7 @@ export function ProfileHeader({ member, isOwner, canEditProfile, picturesTo, sup
   return (
     <header className="relative isolate overflow-hidden rounded-xl border border-line">
       <div className="absolute inset-0 -z-10"><Cover member={member} superAdmin={superAdmin} /></div>
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-ink/95 via-ink/55 to-transparent" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r rtl:bg-gradient-to-l from-ink/95 via-ink/55 to-transparent" />
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-ink/60 to-transparent" />
 
       {/* Words sit over the cover; clicks pass through to the cover's slide controls except on links and buttons. */}
@@ -89,8 +89,8 @@ export function ProfileHeader({ member, isOwner, canEditProfile, picturesTo, sup
           <ol className="flex flex-wrap items-center gap-2 text-sm text-text/85">
             <li>
               {isModuleOn('members')
-                ? <Link to="/members" className="inline-flex items-center gap-1 hover:text-tungsten"><MiniIcon name="chevronLeft" className="size-3.5 rtl:rotate-180" />{t('Header.members')}</Link>
-                : <span className="inline-flex items-center gap-1"><MiniIcon name="chevronLeft" className="size-3.5 rtl:rotate-180" />{t('Header.members')}</span>}
+                ? <Link to="/members" className="inline-flex items-center gap-1 hover:text-tungsten"><MiniIcon name="chevronLeft" className="size-3.5" />{t('Header.members')}</Link>
+                : <span className="inline-flex items-center gap-1"><MiniIcon name="chevronLeft" className="size-3.5" />{t('Header.members')}</span>}
             </li>
             <li aria-hidden>/</li>
             <li aria-current="page" className="font-medium text-text">{member.displayName}</li>
@@ -111,7 +111,7 @@ export function ProfileHeader({ member, isOwner, canEditProfile, picturesTo, sup
             </div>
             {ranked.length > 0 && <p className="text-lg text-text"><span className="sr-only">{t('Header.roles')}</span>{ranked.map((r) => r.label).join(' • ')}</p>}
             <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-text/85">
-              {cardOnly && <span>@{member.handle}</span>}
+              {cardOnly && <span dir="ltr">@{member.handle}</span>}
               {member.location && <span className="inline-flex items-center gap-1.5"><MiniIcon name="pin" />{member.location}</span>}
               {member.joinedYear > 0 && <span className="inline-flex items-center gap-1.5"><Icon name="users" className="size-4" />{t('Header.since', { year: member.joinedYear })}</span>}
             </div>

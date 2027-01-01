@@ -214,9 +214,9 @@ export function SpacePage() {
                       <span className="font-display text-2xl">{d.day}</span>
                     </span>)}
                     <span>
-                      <span className="block font-display text-xl">{e.title}</span>
+                      <span className="block font-display text-xl as-written">{e.title}</span>
                       <span className="block text-xs text-muted">{t(`feed:eventKinds.${e.kind}`, { defaultValue: e.kind })} · {d.full} · {e.location}</span>
-                      <span className="mt-1 block text-sm text-text/85">{e.summary}</span>
+                      <span className="mt-1 block text-sm text-text/85 as-written">{e.summary}</span>
                     </span>
                   </li>
                 );

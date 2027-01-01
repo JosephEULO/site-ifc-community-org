@@ -91,9 +91,9 @@ function useWide() {
 function ChapterLine({ chapter: c, tag }: { chapter: Chapter; tag?: string }) {
   const { t } = useT('chapters');
   return (
-    <li className="min-w-0 border-l-2 border-line pl-3">
+    <li className="min-w-0 border-s-2 border-line ps-3">
       <Link to={`/chapters/${c.slug}`} className="break-words font-medium hover:underline">{c.name}</Link>
-      {tag && <span className="ml-2 text-xs font-semibold uppercase tracking-[0.14em] text-tungsten">{tag}</span>}
+      {tag && <span className="ms-2 text-xs font-semibold uppercase tracking-[0.14em] text-tungsten">{tag}</span>}
       <span className="block break-words text-xs text-muted">
         {[c.area, c.isOpen ? t('openTag') : t('closedTag'), t('memberCount', { count: c.memberCount, n: fmtNumber(c.memberCount) })].filter(Boolean).join(' · ')}
       </span>

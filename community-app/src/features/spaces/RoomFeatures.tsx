@@ -126,8 +126,8 @@ export function RoomResources({ space }: { space: Space }) {
                 <ResourceThumb resource={r} />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <p className="label-caps text-muted">{resourceCategoryText(r.categoryId)}</p>
-                  <h3 className="font-display text-xl">{r.title}</h3>
-                  {r.description && <p className="text-sm text-text/85">{r.description}</p>}
+                  <h3 className="font-display text-xl as-written">{r.title}</h3>
+                  {r.description && <p className="text-sm text-text/85 as-written">{r.description}</p>}
                   <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
                     {r.versions[0] ? <OpenButton resource={r} version={r.versions[0]} /> : <span className="inline-flex items-center gap-1 text-xs text-muted"><Icon name="lock" className="size-3.5" />{t('RoomFeatures.resources.locked')}</span>}
                     {team && <Button type="button" variant="ghost" className="px-3 py-1.5" onClick={() => setEditing(r)}>{t('common:edit')}<span className="sr-only"> {r.title}</span></Button>}
@@ -191,8 +191,8 @@ export function RoomChallenges({ space }: { space: Space }) {
           {mine.map((c) => (
             <li key={c.id} className="relative flex flex-wrap items-center gap-4 border border-line bg-surface p-4 transition focus-within:border-tungsten/60 hover:border-tungsten/60">
               <span className="min-w-0 flex-1">
-                <Link to={`/challenges/${c.slug}`} className="block font-display text-xl after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{c.title}</Link>
-                <span className="block text-sm text-text/85">{c.summary}</span>
+                <Link to={`/challenges/${c.slug}`} className="block font-display text-xl after:absolute after:inset-0 after:content-[''] focus-visible:outline-none as-written">{c.title}</Link>
+                <span className="block text-sm text-text/85 as-written">{c.summary}</span>
                 <span className="block text-xs text-muted">{t('RoomFeatures.challenges.meta', { date: shortDate(c.deadlineAt), count: c.entryCount })}</span>
               </span>
               <PhaseBadge challenge={c} />
@@ -233,7 +233,7 @@ export function RoomJobs({ space }: { space: Space }) {
             <li key={`c-${c.id}`} className="relative flex flex-wrap items-center gap-3 border border-line bg-surface p-4 transition focus-within:border-tungsten/60 hover:border-tungsten/60">
               <Icon name="casting" className="size-5 shrink-0 text-tungsten" />
               <span className="min-w-0 flex-1">
-                <Link to={`/casting/${c.id}`} className="block font-display text-xl after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{c.title}</Link>
+                <Link to={`/casting/${c.id}`} className="block font-display text-xl after:absolute after:inset-0 after:content-[''] focus-visible:outline-none as-written">{c.title}</Link>
                 <span className="block text-xs text-muted">{[t('RoomFeatures.jobs.casting'), c.location, c.shootDates].filter(Boolean).join(' · ')}</span>
               </span>
               {c.applyBy && <span className="text-xs text-muted">{t('RoomFeatures.jobs.applyBy', { date: shortDate(c.applyBy) })}</span>}
@@ -243,7 +243,7 @@ export function RoomJobs({ space }: { space: Space }) {
             <li key={`j-${j.id}`} className="relative flex flex-wrap items-center gap-3 border border-line bg-surface p-4 transition focus-within:border-tungsten/60 hover:border-tungsten/60">
               <Icon name="jobs" className="size-5 shrink-0 text-tungsten" />
               <span className="min-w-0 flex-1">
-                <Link to={`/jobs/${j.id}`} className="block font-display text-xl after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{j.title}</Link>
+                <Link to={`/jobs/${j.id}`} className="block font-display text-xl after:absolute after:inset-0 after:content-[''] focus-visible:outline-none as-written">{j.title}</Link>
                 <span className="block text-xs text-muted">{[labels.department(j.department), j.location, j.dates].filter(Boolean).join(' · ')}</span>
               </span>
               {j.applyBy && <span className="text-xs text-muted">{t('RoomFeatures.jobs.applyBy', { date: shortDate(j.applyBy) })}</span>}
@@ -314,7 +314,7 @@ export function RoomLive({ space }: { space: Space }) {
           {replays.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center gap-3 border border-line bg-surface p-4">
               <Icon name="camera" className="size-5 shrink-0 text-tungsten" />
-              <span className="min-w-0 flex-1 font-medium">{r.title}</span>
+              <span className="min-w-0 flex-1 font-medium as-written">{r.title}</span>
               {r.versions[0] && <OpenButton resource={r} version={r.versions[0]} />}
             </li>
           ))}

@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { panelId, tabId } from '@/design-system';
+import { panelId, tabId, arrowStep } from '@/design-system';
 
 /**
  * The design system's TabList, with each tab's name given by `labelOf` (Languages module): the tab ids stay fixed for
@@ -28,7 +28,8 @@ export function LabelledTabList<T extends string>({ tabs, current, onChange, lab
           onClick={() => onChange(id)}
           onKeyDown={(e) => {
             const i = tabs.indexOf(id);
-            const next = e.key === 'ArrowRight' ? tabs[(i + 1) % tabs.length] : e.key === 'ArrowLeft' ? tabs[(i + tabs.length - 1) % tabs.length] : undefined;
+            const step = arrowStep(e.key);
+            const next = step ? tabs[(i + step + tabs.length) % tabs.length] : undefined;
             if (!next) return;
             e.preventDefault();
             onChange(next);

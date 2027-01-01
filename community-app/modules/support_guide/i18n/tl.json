@@ -1,0 +1,111 @@
+{
+  "module": {
+    "label": "Audrey, Gabay sa Suporta",
+    "description": "Ang unang gabay ng support team para sa mga miyembro ng tifc, na pinangalanang Audrey: sumasagot sa mga tanong tungkol sa paggamit ng site mula sa kaalamang inaprubahan ng Super Admin, at itinatala ang bawat tanong at sagot, una ang mga wala pang sagot. Habang sinusubukan, ang Super Admin lang ang makakagamit nito, kahit naka-on. Naka-off sa simula."
+  },
+  "screen": {
+    "title": "Audrey, Gabay sa Suporta",
+    "intro": "Ang unang gabay ng support team para sa mga miyembro ng tifc. Habang sinusubukan mo ito, ikaw lang ang makakakita at makakagamit. Hindi ito magagamit ng mga miyembro, kahit naka-on ang switch.",
+    "parts": "Mga bahagi ng page ni Audrey",
+    "failed": "Hindi iyon gumana. Subukan ulit.",
+    "notOpen": "Hindi pa bukas si Audrey, ang Gabay sa Suporta",
+    "notOpenBody": "Sinusubukan pa namin ito. Kung kailangan mo ng tulong ngayon, pumunta sa page ng Tulong."
+  },
+  "tabs": {
+    "try": "Subukan",
+    "answers": "Mga sagot",
+    "log": "Talaan"
+  },
+  "try": {
+    "note": "Itanong ang maaaring itanong ng isang miyembro. Nase-save sa talaan nito ang lahat ng tina-type mo rito. Ang mensaheng nakakakuha ng sagot para sa krisis ay magpapadala sa iyo ng totoong alerto.",
+    "you": "Ikaw",
+    "name": "Audrey, Gabay sa Suporta",
+    "from": "Mula sa:",
+    "draft": "Draft ang sagot na ito na hindi mo pa naaaprubahan.",
+    "yes": "Oo, gumana iyon",
+    "no": "Hindi, kailangan ko pa ng tulong",
+    "glad": "Buti at gumana iyon.",
+    "sorry": "Pasensya na at hindi iyon gumana. Nasa listahan na ito para tingnan ng isang tao.",
+    "label": "Ang tanong mo",
+    "example": "How do I get my invite?",
+    "ask": "Magtanong",
+    "asking": "Nagtatanong…",
+    "examples": "O subukan ang isa sa mga ito (English pa lang ang naiintindihan ng gabay):",
+    "lines": "Kung tungkol ito sa kaligtasan mo o sa nararamdaman mo, huwag nang hintayin ang page na ito. Sa US o Canada, tumawag o mag-text sa 988. Sa ibang lugar, may listahan ng mga helpline sa findahelpline.com. Kung may agarang panganib, tumawag sa lokal na numero para sa emergency."
+  },
+  "wordsBy": {
+    "rule": "Nakapirming mga salita, walang AI.",
+    "answer": "Ang naka-save na sagot, salita por salita. Walang AI.",
+    "ai": "Isinulat ng AI ng Cloudflare mula sa naka-save na sagot."
+  },
+  "answers": {
+    "count": "{{drafts}} sa {{total}} sagot ang draft na naghihintay sa iyo.",
+    "aiOn": "Nakakonekta ang AI ng Cloudflare at ito ang nagsusulat ng mga sagot.",
+    "aiOff": "Walang nakakonektang AI, kaya ang mga naka-save na sagot ang lumalabas, salita por salita.",
+    "add": "Magdagdag ng sagot",
+    "editTitle": "Baguhin ang sagot na ito",
+    "saved": "Na-save na.",
+    "approve": "Aprubahan",
+    "edit": "Baguhin",
+    "retire": "Itigil ang paggamit",
+    "approveLabel": "Aprubahan: {{question}}",
+    "editLabel": "Baguhin: {{question}}",
+    "retireLabel": "Itigil ang paggamit: {{question}}"
+  },
+  "status": {
+    "draft": "Draft",
+    "approved": "Inaprubahan",
+    "retired": "Hindi na ginagamit"
+  },
+  "form": {
+    "question": "Tanong",
+    "answer": "Sagot",
+    "otherWords": "Iba pang paraan ng pagtatanong ng mga miyembro, isa bawat linya",
+    "topic": "Paksa",
+    "sourceLabel": "Page na pinagmulan nito",
+    "sourceUrl": "Link sa page na iyon",
+    "isFix": "May inaayos ang mga hakbang na ito, kaya magtapos sa “Did that do it?”",
+    "save": "I-save",
+    "cancel": "Kanselahin"
+  },
+  "log": {
+    "count": "{{waiting}} sa {{total}} ang naghihintay ng isang tao.",
+    "waitingOnly": "Mga naghihintay lang",
+    "none": "Wala pang laman dito",
+    "noneBody": "Dito lumalabas ang bawat tanong at ang buong sagot nito.",
+    "helped": "Nakatulong",
+    "notHelped": "Hindi nakatulong",
+    "done": "Markahang tapos na",
+    "reopen": "Buksan ulit",
+    "doneLabel": "Markahang tapos na: {{question}}",
+    "reopenLabel": "Buksan ulit: {{question}}",
+    "alert": {
+      "notified": "Naalerto sa site",
+      "emailed": "Naalerto sa site at sa email",
+      "email_failed": "Naalerto sa site, pero hindi naipadala ang email",
+      "repeat": "Parehong mga salita ulit, naalerto na"
+    }
+  },
+  "action": {
+    "answered": "Nasagot",
+    "unanswered": "Wala pang sagot",
+    "handoff": "Para sa isang tao",
+    "greeting": "Pagbati"
+  },
+  "reason": {
+    "distress": "Agaran: maaaring may taong labis na nababalisa",
+    "safety": "Agaran: kaligtasan",
+    "complaint": "Reklamo tungkol sa isang tao",
+    "money": "Pera",
+    "legal": "Legal",
+    "person": "Humiling na makausap ang isang tao",
+    "unsure": "Maaaring pahiwatig ng krisis: pakibasa ito"
+  },
+  "examples": {
+    "invite": "When do I get my invite?",
+    "data": "How do I get a copy of my data?",
+    "none": "What camera should I buy?",
+    "person": "Can I talk to a person?",
+    "hint": "I don’t see the point anymore"
+  }
+}

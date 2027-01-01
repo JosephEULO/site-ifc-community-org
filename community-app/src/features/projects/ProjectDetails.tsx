@@ -18,7 +18,7 @@ import {
   type ProjectBudget, type ProjectDetails, type ProjectPayType,
 } from '@/core/projectsDir';
 import type { ProjectPreview } from '@/core/types';
-import { useT } from '@/core/i18n';
+import { currentLocale, useT } from '@/core/i18n';
 import { Icon, Still } from '@/design-system';
 import { inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { IMAGE_LIMITS, optimizeImage } from '@/features/media/imageOptimizer';
@@ -78,11 +78,11 @@ export const projectBlurb = (p: Pick<ProjectPreview, 'details' | 'summary'>) => 
 
 export const payTypeText = (t: (k: string) => string, p: ProjectPayType) => (p ? t(`Details.pay.${p}`) : '');
 export const budgetText = (t: (k: string) => string, b: ProjectBudget) => (b ? t(`Details.budget.${b}`) : '');
-/** "March 2027" in the viewer's language. */
-export function monthText(month: string, lang?: string): string {
+/** "March 2027" in the viewer's language, always the calendar the month was picked in (currentLocale, LANG-016). */
+export function monthText(month: string): string {
   if (!/^\d{4}-\d{2}$/.test(month)) return '';
   const [y, m] = month.split('-').map(Number);
-  return new Date(Date.UTC(y!, m! - 1, 15)).toLocaleDateString(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return new Date(Date.UTC(y!, m! - 1, 15)).toLocaleDateString(currentLocale(), { month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
 
 /** The project's video, played on its page. Only YouTube (privacy-enhanced) and Vimeo addresses are embedded. */
@@ -122,13 +122,13 @@ export const loglineClass = 'font-display text-xl italic leading-snug';
 
 /** Everything else on the project's page: the video, logline, synopsis and a short list of facts. */
 export function ProjectDetailsSection({ project, className, hideLogline = false }: { project: Pick<ProjectPreview, 'details' | 'title'>; className?: string; /** The page already shows it as the project's opening line. */ hideLogline?: boolean }) {
-  const { t, i18n } = useT('studioProjects');
+  const { t } = useT('studioProjects');
   const d = detailsOf(project);
   const { data: settings } = useQuery({ queryKey: ['project-settings'], queryFn: getProjectSettings, enabled: Boolean(d?.payType === 'sweat_equity') });
   const headingId = useId();
   if (!d) return null;
   const facts: { label: string; value: React.ReactNode }[] = [];
-  const when = [monthText(d.shootMonth, i18n.language), d.timeline].filter(Boolean).join(' · ');
+  const when = [monthText(d.shootMonth), d.timeline].filter(Boolean).join(' · ');
   if (when) facts.push({ label: t('Details.timeline'), value: when });
   if (d.payType) {
     facts.push({ label: t('Details.payType'), value: d.payType === 'sweat_equity' && settings?.sweatEquityUrl
@@ -145,7 +145,7 @@ export function ProjectDetailsSection({ project, className, hideLogline = false 
   return (
     <section aria-labelledby={headingId} className={clsx('flex flex-col gap-4', className)}>
       <h2 id={headingId} className="sr-only">{t('Details.heading')}</h2>
-      {logline && <p className={loglineClass}>{logline}</p>}
+      {logline && <p dir="auto" className={loglineClass}>{logline}</p>}
       <ProjectVideo url={d.videoUrl} title={project.title} />
       {d.synopsis && (
         <div>

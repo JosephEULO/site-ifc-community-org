@@ -1,0 +1,22 @@
+{
+  "RoleLine": {
+    "roles": "نقش‌ها:",
+    "everyoneInSpace": "همهٔ افراد این اتاق با نقش {{role}}",
+    "everyoneInCollective": "همهٔ افراد Collective با نقش {{role}}"
+  },
+  "AiBadge": {
+    "title": "حساب هوش مصنوعی، نه انسان",
+    "tag": "هوش مصنوعی",
+    "account": "حساب"
+  },
+  "LiveBadge": {
+    "live": "زنده",
+    "liveNowTitle": "هم‌اکنون زنده: {{title}}",
+    "note": "هم‌اکنون زنده",
+    "noteTitle": "هم‌اکنون زنده: {{title}}"
+  },
+  "DateTile": {
+    "live": "{{date}}، هم‌اکنون زنده",
+    "liveTitle": "{{date}}، هم‌اکنون زنده: {{title}}"
+  }
+}

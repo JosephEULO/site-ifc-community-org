@@ -28,7 +28,9 @@ import { moduleOn, commentReactionsOn, memberNoticeEmailsOn } from '../modules.j
 import { openPages } from '../presence.js';
 import { brandedEmail, cleanTitle, trimSlash, DEFAULT_SIGNATURE } from '../emailLayout.js';
 import { signatureAreaBlock } from '../emailSignatureArea.js';
-import { noticeWords } from './noticeEmailWords.js';
+import { ORIGINAL_LANGS } from '../words/index.js';
+import { dirAttr, forScript, htmlLang } from '../words/script.js';
+import { fullStop, noticeWords } from './noticeEmailWords.js';
 
 const MINUTE = 60e3;
 const HOUR = 60 * MINUTE;
@@ -298,7 +300,7 @@ export function renderNoticeEmail(data, { siteUrl, v2 = false, signature = null,
     subject = line(g);
     heading = w.heading[g.kind];
     preheader = w.body[g.kind];
-    blocks = [{ p: w.hi(data.firstName) }, { p: `${line(g)}.` }, ...(quote(g) ? [{ small: quote(g) }] : []), { p: w.body[g.kind] },
+    blocks = [{ p: w.hi(data.firstName) }, { p: `${line(g)}${fullStop(lang)}` }, ...(quote(g) ? [{ small: quote(g) }] : []), { p: w.body[g.kind] },
       { button: { href: `${site}${g.path}`, label: w.button[g.kind] } }];
   } else {
     const everyone = [...new Map(groups.flatMap((g) => g.people).map((p) => [p.id, p])).values()];
@@ -331,7 +333,9 @@ function plainEmail(blocks, { lang, subject, note, area, links }) {
   const html = blocks.map((b) => (b.bullets ? `<ul style="margin:0 0 16px">${b.bullets.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`
     : b.button ? `<p style="margin:0 0 16px"><a href="${esc(b.button.href)}">${esc(b.button.label)}</a></p>` : `<p style="margin:0 0 16px">${esc(b.p ?? b.small)}</p>`)).join('\n');
   const text = blocks.map((b) => (b.bullets ? b.bullets.map((t) => `• ${t}`).join('\n') : b.button ? `${b.button.label}: ${b.button.href}` : b.p ?? b.small)).join('\n\n');
-  return { subject, html: `<div style="font-family:Georgia,serif;font-size:16px;line-height:1.5;color:#1a1a1a;max-width:560px">\n${html}\n</div>\n${end.html}`, text: `${text}\n\n${end.text}` };
+  const tag = ORIGINAL_LANGS.includes(lang) ? '' : ` lang="${htmlLang(lang)}"${dirAttr(lang)}`;
+  const page = `<div${tag} style="font-family:Georgia,serif;font-size:16px;line-height:1.5;color:#1a1a1a;max-width:560px">\n${html}\n</div>\n${end.html}`;
+  return { subject, html: forScript(page, lang, [end.html]), text: `${text}\n\n${end.text}` };
 }
 
 // Stopping them -----------------------------------------------------------------------------------------------------------------

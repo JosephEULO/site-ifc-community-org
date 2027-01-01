@@ -1,0 +1,59 @@
+{
+  "failed": "Das hat nicht geklappt. Versuch es noch mal.",
+  "ConnectButton": {
+    "connected": "Verbunden",
+    "pendingTitle": "Wartet auf Antwort. Drücken, um deine Anfrage zurückzuziehen.",
+    "pendingLabel": "Ausstehend: deine Anfrage an {{name}} zurückziehen",
+    "pending": "Ausstehend",
+    "acceptLabel": "Kontaktanfrage von {{name}} annehmen",
+    "accept": "Annehmen",
+    "connectLabel": "Mit {{name}} vernetzen",
+    "sending": "Wird gesendet…",
+    "connect": "Vernetzen"
+  },
+  "MessageConnection": {
+    "title": "Ihr seid vernetzt",
+    "label": "Vernetzt. Nachricht an {{name}} schreiben",
+    "message": "Nachricht"
+  },
+  "Views": {
+    "connections": "Meine Kontakte",
+    "received": "Erhaltene Anfragen",
+    "sent": "Gesendet"
+  },
+  "Empty": {
+    "connections": {
+      "title": "Noch keine Kontakte",
+      "body": "Drück auf der Karte oder im Profil eines Mitglieds auf „Vernetzen“. Sobald deine Anfrage angenommen ist, erscheint der Kontakt hier."
+    },
+    "received": {
+      "title": "Keine offenen Anfragen",
+      "body": "Wenn sich jemand mit dir vernetzen möchte, kannst du hier annehmen oder ablehnen."
+    },
+    "sent": {
+      "title": "Nichts gesendet",
+      "body": "Anfragen, die du sendest, warten hier, bis die andere Person antwortet."
+    }
+  },
+  "ConnectionsPage": {
+    "signIn": "Melde dich an, um deine Kontakte zu sehen",
+    "signInButton": "Anmelden",
+    "signInBody": "Vernetz dich mit den Filmschaffenden, Schauspieltalenten und Crewmitgliedern, die du hier triffst.",
+    "eyebrow": "Dein Netzwerk",
+    "title": "Kontakte",
+    "sample": "Beispielkontakte",
+    "intro": "Die Leute, mit denen du im Collective vernetzt bist. <a>Finde Mitglieder</a>, um dich mit weiteren zu vernetzen.",
+    "browse": "Mitglieder durchstöbern"
+  },
+  "Row": {
+    "connected": "Vernetzt {{ago}}",
+    "asked": "Angefragt {{ago}}",
+    "sent": "Gesendet {{ago}}",
+    "acceptLabel": "Anfrage von {{name}} annehmen",
+    "declineLabel": "Anfrage von {{name}} ablehnen",
+    "decline": "Ablehnen",
+    "withdrawLabel": "Deine Anfrage an {{name}} zurückziehen",
+    "withdraw": "Zurückziehen",
+    "removeLabel": "{{name}} aus deinen Kontakten entfernen"
+  }
+}

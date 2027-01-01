@@ -33,6 +33,8 @@ import { serviceModuleReady } from './services.js';
 import { gateOpen } from '../modules.js';
 import { ACCOUNT_SENDER_NAME } from '../email.js';
 import { signatureAreaBlock, signatureAreaOptions } from '../emailSignatureArea.js';
+import { withNewLanguages, siteLang } from '../words/index.js';
+import { dirAttr, forScript, htmlLang } from '../words/script.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -464,7 +466,7 @@ function readSiteverify(status, body, hostnames) {
 }
 
 /** _shared/newsletterWords.ts: the confirm email's words in each language the site speaks (anything else: English). */
-const CONFIRM_WORDS = {
+export const CONFIRM_WORDS = withNewLanguages({
   en: {
     subject: 'Confirm your sign-up for the Indie Film Collective newsletter',
     heading: 'One step left',
@@ -497,21 +499,16 @@ const CONFIRM_WORDS = {
     small: 'O link funciona por 3 dias. Se não foi você, ignore este e-mail: nada é enviado sem confirmação.',
     textIntro: 'Alguém, esperamos que você, pediu a newsletter do Indie Film Collective neste endereço. Confirme para começar a recebê-la:',
   },
-};
-/** _shared/emailWords.ts emailLang */
-const emailLang = (lang) => {
-  const code = String(lang ?? '').trim().toLowerCase().split(/[-_]/)[0] ?? '';
-  return ['en', 'es', 'fr', 'pt'].includes(code) ? code : 'en';
-};
+}, 'confirm');
 const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 /** _shared/brevo.ts renderConfirmEmail */
-function renderConfirmEmail(confirmUrl, w, lang, areaOpts = {}) {
+export function renderConfirmEmail(confirmUrl, w, lang, areaOpts = {}) {
   const url = escapeHtml(confirmUrl);
   // The sign-up email's signature area (EM-SIG-001): its footer has the company, the nonprofit line and the address.
-  const area = signatureAreaBlock({ ...areaOpts, lang: emailLang(lang), reason: w.small });
+  const area = signatureAreaBlock({ ...areaOpts, lang: siteLang(lang), reason: w.small });
   const html = [
-    `<!doctype html><html lang="${/^[a-z]{2,3}$/.test(lang) ? lang : 'en'}"><body style="margin:0;padding:24px;background:#f6f4ef;font-family:Georgia,serif;color:#1d1b18">`,
-    '<div style="max-width:600px;margin:0 auto;background:#ffffff;padding:32px;border-radius:8px">',
+    `<!doctype html><html lang="${/^[a-z]{2,3}$/.test(lang) ? htmlLang(lang) : 'en'}"${dirAttr(lang)}><body style="margin:0;padding:24px;background:#f6f4ef;font-family:Georgia,serif;color:#1d1b18">`,
+    `<div${dirAttr(lang)} style="max-width:600px;margin:0 auto;background:#ffffff;padding:32px;border-radius:8px">`,
     `<h1 style="font-size:22px;line-height:1.3;margin:0 0 16px">${escapeHtml(w.heading)}</h1>`,
     `<p style="font-size:16px;line-height:1.6;margin:0 0 20px">${escapeHtml(w.body)}</p>`,
     `<p style="margin:0 0 24px"><a href="${url}" style="display:inline-block;background:#1d1b18;color:#ffffff;font-family:Arial,sans-serif;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:6px">${escapeHtml(w.button)}</a></p>`,
@@ -520,7 +517,7 @@ function renderConfirmEmail(confirmUrl, w, lang, areaOpts = {}) {
     area.html,
     '</body></html>',
   ].join('');
-  return { subject: w.subject, html, text: `${w.textIntro}\n${confirmUrl}\n\n${w.small}\n\n${area.text}` };
+  return { subject: w.subject, html: forScript(html, lang, [area.html]), text: `${w.textIntro}\n${confirmUrl}\n\n${w.small}\n\n${area.text}` };
 }
 /** _shared/newsletterSignup.ts confirmLink */
 const confirmLink = (appOrigin, token) => {
@@ -627,7 +624,7 @@ async function signUpForNewsletter({ env, request }) {
   const r = await signupRequest(env, body.email, ip);
   if (r.result === 'send') {
     // The language the site showed them: their confirm email and newsletters come in it. English otherwise.
-    const lang = emailLang(typeof body.lang === 'string' ? body.lang : null);
+    const lang = siteLang(typeof body.lang === 'string' ? body.lang : null);
     await env.DB.prepare('update newsletter_subscribers set lang = ?2 where email = ?1').bind(r.email, lang).run();
     const cfg = brevoConfig(env);
     if (cfg) {

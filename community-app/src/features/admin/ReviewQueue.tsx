@@ -12,7 +12,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
 import { MAX_REVIEW_NOTE } from '@/core/lab/applicationSchema';
 import type { ApplicationAction, LabApplication } from '@/core/types';
-import { Avatar, Button, Card, EmptyState, Icon, MockBadge, Pill, RoleLine, ChipRow } from '@/design-system';
+import { Avatar, Button, Card, EmptyState, Icon, MockBadge, Pill, RoleLine, ChipRow, TextArrow } from '@/design-system';
 import { AnswerList } from '../lab/ApplyPage';
 import { useMembersById } from '@/core/members/useMembersById';
 import { useAfterWrite } from '@/core/useAfterWrite';
@@ -118,7 +118,7 @@ function ApplicationEmails({ applicationId, name }: { applicationId: string; nam
   return (
     <details className="group border-t border-line pt-4">
       <summary className="label-caps cursor-pointer list-none text-muted hover:text-tungsten">
-        <span className="inline-flex items-center gap-2">{t('ApplicationEmails.title', { name, n: fmtNumber(data.length) })} <Icon name="chevron" className="size-3 transition group-open:rotate-90" /></span>
+        <span className="inline-flex items-center gap-2">{t('ApplicationEmails.title', { name, n: fmtNumber(data.length) })} <Icon name="chevron" className="size-3 transition group-open:rotate-90 rtl:group-open:-rotate-90" /></span>
       </summary>
       <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted"><MockBadge>{t('ApplicationEmails.notConnected')}</MockBadge>{delivery.label}</p>
       <ol className="mt-3 flex flex-col gap-3">
@@ -168,7 +168,7 @@ function ApplicationCard({ row }: { row: ApplicationWithMember }) {
               <span>
                 {t(`ReviewQueue.actions.${ev.action}`, { defaultValue: actionLabel[ev.action] })}
                 <span className="text-muted"> {t('ApplicationCard.by', { name: ev.actorName ?? (ev.actorId ? actors.get(ev.actorId)?.displayName : undefined) ?? t('ApplicationCard.unknown') })}</span>
-                {ev.toStatus && <span className="block text-xs text-muted">{ev.fromStatus ? statusWord(ev.fromStatus) : t('ApplicationCard.new')} → {statusWord(ev.toStatus)}</span>}
+                {ev.toStatus && <span className="block text-xs text-muted">{ev.fromStatus ? statusWord(ev.fromStatus) : t('ApplicationCard.new')} <TextArrow /> {statusWord(ev.toStatus)}</span>}
                 {ev.note && <span className="mt-0.5 block text-xs italic text-text/75">{t('ApplicationCard.noteTo', { name: member.displayName, note: richTextPlain(ev.note) })}</span>}
                 {ev.internalNote && <span className="mt-0.5 block text-xs text-tungsten">{t('ApplicationCard.internalNote', { note: richTextPlain(ev.internalNote) })}</span>}
               </span>

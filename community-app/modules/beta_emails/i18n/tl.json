@@ -1,0 +1,91 @@
+{
+  "module": {
+    "label": "Mga pilot email",
+    "description": "Admin › Mga pilot email, para sa Super Admin lang: ang mga email ng pilot program bilang mga draft na babasahin, ie-edit, at aaprubahan. Ang Founding series (2 hanggang 7), ang mga email para sa mga puntos, step, tahimik na account, at level sa komunidad (A hanggang D), ang Pilot Member series (B0 hanggang B7), at ang simula ng mga phase (P2 hanggang P4), na bawat isa ay may iminungkahing mga salita, preview sa totoong layout na may mga gawa-gawang numero at naka-off ang bawat link, history ng mga draft, at pag-restore. Walang ipinapadala ang pag-apruba ng mga salita. Email 7 lang ang puwedeng ipadala, mula sa sarili nitong panel na Ipadala, at habang naka-on lang din ang Magpadala ng mga pilot email. Walang nakikita ang mga miyembro. Kailangang naka-on ang Onboarding. Naka-off sa simula."
+  },
+  "screen": {
+    "title": "Mga pilot email",
+    "intro": "Bawat email ng pilot program, bilang draft na babasahin, babaguhin, at aaprubahan mo. Gumagamit ang preview ng mga gawa-gawang numero (Alex, 85 puntos) at naka-off ang bawat link dito.",
+    "nothingSends": "Walang ipinapadala ang pag-save at pag-apruba ng mga salita. Email 7 lang ang puwedeng ipadala, mula sa panel nitong Ipadala, at habang naka-on lang ang pagpapadala."
+  },
+  "notFound": "Hindi nahanap",
+  "loading": "Naglo-load…",
+  "loadFailed": "Hindi ito ma-load. Subukan ulit maya-maya.",
+  "group": {
+    "founding": "Mga Founding Member",
+    "triggered": "Kapag may nangyari (parehong grupo)",
+    "pilot": "Mga Pilot Member (mga nag-sign up mula Enero 1)",
+    "phase": "Simula ng mga phase (lahat ng nasa pilot)"
+  },
+  "sentByWebsite": "ipinapadala ng pangunahing site",
+  "status": {
+    "proposed": "Iminungkahing mga salita, hindi pa naaprubahan",
+    "draft": "Naghihintay ang draft {{draft}}, hindi pa naaprubahan",
+    "approved": "Naaprubahan (bersyon {{approved}})",
+    "approved_draft_waiting": "Naaprubahan (bersyon {{approved}}), naghihintay ang draft {{draft}}"
+  },
+  "open": "Buksan",
+  "close": "Isara",
+  "missingLinks": "Gumagamit ang mga salitang ito ng WhatsApp link na hindi pa naitatakda ang address sa data service. Mahalaga lang iyon kapag puwede nang ipadala ang email na ito.",
+  "preview": {
+    "title": "Preview",
+    "note": "Ipinapakita: ang naghihintay na draft, kung wala ay ang mga naaprubahang salita, at kung wala rin ay ang mga iminungkahi. Pumili ng iba sa history sa ibaba.",
+    "failed": "Hindi magawa ang preview.",
+    "frame": "Preview ng {{email}}",
+    "plainText": "Bersyong plain text"
+  },
+  "subject": "Paksa",
+  "approveProposed": "Aprubahan ang mga salitang ito",
+  "approveDraft": "Aprubahan ang draft {{version}}",
+  "approveNote": "Walang ipinapadala ang pag-apruba.",
+  "approved": "Naaprubahan. Walang ipinadala.",
+  "edit": {
+    "title": "Baguhin ang mga salita",
+    "locked": "Mga salita lang ang puwedeng baguhin. Hindi magbabago ang layout, ang page ng button, ang lagda, ang footer, at ang linya para mag-unsubscribe.",
+    "save": "I-save bilang draft",
+    "noChanges": "Wala pang pagbabago.",
+    "saveNote": "Gumagawa ng bagong draft ang pag-save. Walang inaaprubahan o ipinapadala.",
+    "canUse": "Puwedeng gamitin",
+    "count": "{{used}} sa {{max}}"
+  },
+  "saved": "Na-save ang draft. Walang ipinadala.",
+  "restored": "Na-restore bilang bagong draft.",
+  "field": {
+    "subject": "Paksa",
+    "heading": "Heading (kulay-ginto ang *salita* sa pagitan ng mga asterisk)",
+    "greeting": "Pagbati",
+    "body": "Body (1. hakbang, - bullet, *isang linya* para sa maliit na heading)",
+    "button": "Mga salita sa button",
+    "small": "Maliliit na letra"
+  },
+  "history": {
+    "title": "Kasaysayan",
+    "version": "Bersyon {{version}}",
+    "approved": "naaprubahan",
+    "draft": "draft",
+    "earlier": "mas nauna",
+    "savedBy": "Na-save ni {{name}}, {{at}}",
+    "approvedBy": "Inaprubahan ni {{name}}, {{at}}",
+    "someone": "Miyembro",
+    "show": "Ipakita",
+    "restore": "I-restore",
+    "proposed": "Iminungkahing mga salita",
+    "proposedNote": "Ang mga salitang pinagsimulan ng email na ito."
+  },
+  "send": {
+    "title": "Ipadala",
+    "who": "Mga Founding Member sa ngayon: {{count}}.",
+    "counts": "Naghihintay maipadala: {{waiting}} · Naipadala: {{sent}} · Hindi naipadala: {{notSent}}",
+    "approveFirst": "Aprubahan muna ang mga salita. Mga naaprubahang salita lang ang puwedeng ipadala.",
+    "nobodyLeft": "Naghihintay na o naipadala na ang email na ito para sa bawat Founding Member.",
+    "button": "Ipadala sa {{count}} Founding Member",
+    "note": "Tatanungin ka nang isa pang beses bago may maipadala.",
+    "confirmLabel": "Kumpirmahin ang pagpapadala",
+    "confirm": "Ipadala na ang bersyon {{version}} sa {{count}} Founding Member? Hindi na ito mababawi kapag naipadala na.",
+    "yes": "Oo, ipadala na",
+    "cancel": "Kanselahin",
+    "done": "Papunta na ang {{count}} email. Iilan kada minuto ang ipinapadala ng site at nagtatabi ito ng 100 sa mga Brevo email ngayong araw para sa mga sign-in code. Kapag lumampas doon, dadaan ang iba sa backup na sender kung may naka-set up, kung wala ay bukas.",
+    "leftOut": "Hindi kasama: {{optedOut}} na nag-unsubscribe o nag-report ng isa sa mga email namin bilang spam, at {{other}} account na suspendido, naka-hibernate, demo, o inalis na.",
+    "noUnsubscribe": "Hindi pa magawa ang unsubscribe link (hindi pa nakatakda ang address ng serbisyong ito, PUBLIC_URL, o ang signing secret nito, AUTH_SECRET), kaya hindi ito puwedeng ipadala."
+  }
+}

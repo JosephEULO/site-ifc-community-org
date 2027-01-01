@@ -64,7 +64,7 @@ function CompactScore({ score, className, onOpen }: { score: MemberScore; classN
           <span className="truncate text-xs text-muted">{t(`levels.${scoreLevel(score.score)}`)} · {t('compactPrivate')}</span>
         </span>
         <span className="sr-only">{t('meter', { name, score: score.score })}</span>
-        <Icon name="arrow" className="size-4 shrink-0 text-muted rtl:-scale-x-100" />
+        <Icon name="arrow" className="size-4 shrink-0 text-muted" />
       </button>
     </StudioCard>
   );
@@ -225,7 +225,7 @@ function ScoreCard({ score, className }: { score: MemberScore; className?: strin
             <span className="min-w-0 flex-1 break-words leading-relaxed">
               <span className="font-semibold">{t('nudgeLead', { name })}</span> {t(`tips.${next.key}`)} <span className="font-medium text-tungsten">{t('nudgeGain', { count: gain })}</span>
             </span>
-            <Icon name="arrow" className="size-5 shrink-0 text-tungsten transition group-hover:translate-x-0.5 motion-reduce:transition-none rtl:-scale-x-100" />
+            <Icon name="arrow" className="size-5 shrink-0 text-tungsten transition group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 motion-reduce:transition-none" />
           </Link>
         )}
         <p className="text-xs leading-relaxed text-muted">{t('how')}</p>

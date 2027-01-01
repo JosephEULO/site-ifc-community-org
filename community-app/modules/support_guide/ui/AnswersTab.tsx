@@ -39,8 +39,8 @@ export function AnswersTab({ api }: { api: Api }) {
           <li key={a.id}>
             <Card as="article" className="flex h-full flex-col gap-3 p-5">
               <p className="flex items-center justify-between gap-2 text-xs font-medium text-tungsten">{a.topic}<span className="rounded-full bg-surface-2 px-2 py-0.5 text-text">{t(`status.${a.status}`)}</span></p>
-              <h2 className="break-words font-display text-xl leading-tight">{a.question}</h2>
-              <p className="whitespace-pre-line break-words text-sm text-text/85">{a.answer}</p>
+              <h2 className="as-written break-words font-display text-xl leading-tight">{a.question}</h2>
+              <p className="as-written whitespace-pre-line break-words text-sm text-text/85">{a.answer}</p>
               <p className="text-sm text-text/80">{t('try.from')} <a className="font-medium text-tungsten" href={a.sourceUrl} target="_blank" rel="noopener noreferrer">{a.sourceLabel}</a></p>
               <div className="mt-auto flex flex-wrap gap-2 border-t border-line pt-3">
                 {a.status !== 'approved' && <Button type="button" size="sm" aria-label={t('answers.approveLabel', { question: a.question })} onClick={() => void setStatus(a, 'approved')}>{t('answers.approve')}</Button>}

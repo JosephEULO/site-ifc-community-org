@@ -1,11 +1,17 @@
 #!/usr/bin/env node
 /**
- * Languages module check (pnpm check:i18n, also run by src/core/i18n/checkI18n.test.ts):
+ * Languages module check (pnpm check:i18n, also run by src/test/i18n.test.ts):
  *   1. No English left hard-coded in screens: words written straight into JSX, or in user-facing props
  *      (placeholder, title, aria-label, alt, label, ...), in src/**\/*.tsx.
- *   2. Every language has every English key, with the same {{placeholders}}, and no keys English doesn't have.
+ *   2. Every language (a folder in src/locales with a _meta.json) has every English key, with the same {{placeholders}}
+ *      and <tags>, every plural form its own grammar uses, and no keys English doesn't have (LANG-015).
  *   3. The same for each kit module (KIT-001): its screens (modules/<folder>/ui/**\/*.tsx) and its own words
- *      (modules/<folder>/i18n/<lang>.json: en, es, fr and pt, each with module.label and module.description).
+ *      (modules/<folder>/i18n/<lang>.json, one per language, each with module.label and module.description).
+ *
+ * New English that isn't translated yet: `pnpm i18n:pending` (this file with --pending) lists it in
+ * src/locales/pending.json. A listed key may be missing (the site shows its English); the check says how many wait, and
+ * complains once a listed key has arrived. English, Spanish, French and Portuguese are never on that list.
+ * --warnings prints the plural forms worth a second look (a count left out where the form covers more than one number).
  *
  * Skip a line that is genuinely not wording (a code sample, a brand mark) with an `i18n-ignore` comment on that line
  * or the line before; skip a whole file with `i18n-ignore-file` (demo-only screens). Words that are the same in
@@ -15,6 +21,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from '@babel/parser';
+import { PENDING_FILE, readPending, writePending } from './i18n-pending.mjs';
+import { COMPLETE_LANGS, siteLanguages } from './modules/manifest.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'src');
@@ -89,89 +97,218 @@ function flatten(obj, prefix = '', out = {}) {
   for (const [k, v] of Object.entries(obj)) {
     const key = prefix ? `${prefix}.${k}` : k;
     if (v && typeof v === 'object') flatten(v, key, out);
-    else out[key] = String(v);
+    else out[key] = v;
   }
   return out;
 }
 
-const placeholders = (s) => [...s.matchAll(/\{\{\s*([\w.]+)[^}]*\}\}/g)].map((m) => m[1]).sort().join(',');
-// Plural forms differ per language: compare keys without their plural suffix.
-const base = (k) => k.replace(/_(zero|one|two|few|many|other)$/, '');
+const FORMS = ['zero', 'one', 'two', 'few', 'many', 'other'];
+const SUFFIX = new RegExp(`_(${FORMS.join('|')})$`);
+const PLACEHOLDER = /\{\{\s*([\w.]+)[^{}]*\}\}/g;
+/** The placeholders that carry a counted phrase's number. */
+const NUMBER = new Set(['count', 'n']);
 
-/** Every language a module must have (the site's languages with a _meta.json). */
-const siteLanguages = () => readdirSync(locales).filter((d) => statSync(join(locales, d)).isDirectory() && existsSync(join(locales, d, '_meta.json')));
+const placeholders = (s) => [...s.matchAll(PLACEHOLDER)].map((m) => m[1]).sort();
+const same = (a, b) => a.join() === b.join();
+/**
+ * The <tags> of a phrase and its English: only names one of the two closes, since "<name>" on its own is wording ("Hi
+ * <name>", translated as "<nombre>").
+ */
+function tagsIn(s, names) {
+  return [...s.matchAll(/<(\/?)([A-Za-z][A-Za-z0-9]*)\s*\/?>/g)].filter((m) => names.has(m[2])).map((m) => ({ text: `<${m[1]}${m[2]}>`, name: m[2], end: Boolean(m[1]) }));
+}
+const closedNames = (...all) => new Set(all.flatMap((s) => [...s.matchAll(/<\/([A-Za-z][A-Za-z0-9]*)\s*>/g)].map((m) => m[1])));
+/** Every tag closed, in the right order. */
+function closed(tags) {
+  const open = [];
+  for (const t of tags) {
+    if (!t.end) open.push(t.name);
+    else if (open.pop() !== t.name) return false;
+  }
+  return open.length === 0;
+}
+/** What is left of { and } once the placeholders are out: "{{name}", "{ {name}}" and "{name}" all show here. */
+const braces = (s) => s.replace(PLACEHOLDER, '').replace(/[^{}]/g, '');
+
+/**
+ * A language's plural forms (Intl.PluralRules, what i18next asks): the numbers from 0 to 1000 each covers. A form with
+ * none (Spanish `many`, first used at a million) may be left out; `other` never, since it also covers 1.5.
+ */
+const formsCache = new Map();
+export function pluralForms(intl) {
+  if (!formsCache.has(intl)) {
+    const rules = new Intl.PluralRules(intl);
+    const covers = new Map(rules.resolvedOptions().pluralCategories.map((c) => [c, []]));
+    for (let n = 0; n <= 1000; n++) covers.get(rules.select(n)).push(n);
+    formsCache.set(intl, covers);
+  }
+  return formsCache.get(intl);
+}
+
+/** What is wrong with one translated phrase, whatever its form: null when nothing is. */
+function wrongWith(value, english) {
+  if (typeof value !== 'string' || !value.trim()) return 'is empty';
+  if (braces(value) !== braces(english)) return 'has a broken placeholder ({{ and }} must pair up)';
+  const names = closedNames(value, english);
+  const [mine, theirs] = [tagsIn(value, names), tagsIn(english, names)];
+  const list = (t) => t.map((x) => x.text).sort();
+  if (!same(list(mine), list(theirs))) return `tags differ from English (${theirs.map((t) => t.text).join(' ') || 'none'})`;
+  if (closed(theirs) && !closed(mine)) return 'has a tag that isn’t closed, or is closed out of order';
+  return null;
+}
+
+/**
+ * One file's words against its English: the keys still missing, what is wrong, and the forms worth a second look.
+ * `en` and `theirs` are parsed JSON; `lang` is { code, intl }.
+ */
+export function compareWords(en, theirs, lang) {
+  const E = flatten(en);
+  const T = flatten(theirs);
+  const covers = pluralForms(lang.intl);
+  const missing = [];
+  const problems = [];
+  const warnings = [];
+  // A counted phrase has _one and _other in English; anything else that merely ends in _other is an ordinary key.
+  const counted = new Set(Object.keys(E).filter((k) => k.endsWith('_other') && `${k.slice(0, -6)}_one` in E).map((k) => k.slice(0, -6)));
+  const countedBase = (k) => (SUFFIX.test(k) && counted.has(k.replace(SUFFIX, '')) ? k.replace(SUFFIX, '') : null);
+
+  for (const [k, english] of Object.entries(E)) {
+    if (countedBase(k)) continue;
+    if (!(k in T)) { missing.push(k); continue; }
+    const wrong = wrongWith(T[k], english) ?? (same(placeholders(T[k]), placeholders(english)) ? null : 'placeholders differ from English');
+    if (wrong) problems.push(`"${k}" ${wrong}`);
+  }
+
+  for (const base of counted) {
+    const one = E[`${base}_one`];
+    const other = E[`${base}_other`];
+    const rest = (s) => placeholders(s).filter((p) => !NUMBER.has(p));
+    const number = (s) => placeholders(s).filter((p) => NUMBER.has(p));
+    for (const [form, numbers] of covers) {
+      const k = `${base}_${form}`;
+      if (!(k in T)) { if (numbers.length || form === 'other') missing.push(k); continue; }
+      const english = form === 'one' ? one : other;
+      const wrong = wrongWith(T[k], english);
+      if (wrong) { problems.push(`"${k}" ${wrong}`); continue; }
+      const want = number(other);
+      const got = number(T[k]);
+      if (!same(rest(T[k]), rest(english))) problems.push(`"${k}" placeholders differ from English`);
+      else if (!same(got, want)) {
+        // Arabic's zero, one and two are said by the noun itself; elsewhere only a form for exactly 1 may drop the
+        // number, and only where English's own does ("Once"). A form for 1 and 21, or 0 and 1, needs a person's eye.
+        const saidByNoun = lang.code === 'ar' && ['zero', 'one', 'two'].includes(form);
+        const englishDrops = form === 'one' && !number(one).length;
+        if (got.length || !(saidByNoun || englishDrops)) problems.push(`"${k}" ${got.length ? 'placeholders differ from English' : `leaves out {{${want[0]}}}`}`);
+        else if (!saidByNoun && numbers.some((n) => n !== 1)) warnings.push(`"${k}" leaves out {{${want[0]}}}, but the form is also used for ${numbers.filter((n) => n !== 1).slice(0, 3).join(', ')}: "${T[k]}"`);
+      }
+    }
+  }
+
+  for (const k of Object.keys(T)) {
+    const base = countedBase(k);
+    if (base && !covers.has(SUFFIX.exec(k)[1])) problems.push(`"${k}" is a plural form this language never uses`);
+    else if (!base && !(k in E)) problems.push(`"${k}" isn't in English`);
+  }
+  return { missing, problems, warnings };
+}
 
 /** Kit modules' folders (modules/<folder>/ with a module.json; _template too, so the starting point stays clean). */
-const moduleFolders = () => (existsSync(modulesDir) ? readdirSync(modulesDir).filter((f) => existsSync(join(modulesDir, f, 'module.json'))).sort() : []);
+const moduleFolders = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => existsSync(join(dir, f, 'module.json'))).sort() : []);
 
-/** Each kit module's own words: every language, the same keys and placeholders as its English, and its switch's words. */
-export function checkModuleLocales() {
+const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
+const oneLine = (e) => e.message.split('\n')[0];
+
+/**
+ * Every language's words against the English, the site's and the kit modules'.
+ *   problems   what fails the check       warnings   what a person should read once
+ *   missing    code -> the keys not there yet, named as pending.json names them: "feed:Post.like",
+ *              "modules/<folder>:screen.title", and "feed:*" for a whole file
+ *   waiting    code -> how many of them are allowed to wait (listed in pending.json)
+ */
+export function checkWords({ localesDir = locales, modules = modulesDir, pending = readPending(join(localesDir, 'pending.json')) } = {}) {
   const problems = [];
-  for (const folder of moduleFolders()) {
-    const dir = join(modulesDir, folder, 'i18n');
-    const where = `modules/${folder}/i18n`;
-    let en;
-    try { en = JSON.parse(readFileSync(join(dir, 'en.json'), 'utf8')); } catch (e) { problems.push(`${where}/en.json: missing or not valid JSON (${e.message.split('\n')[0]})`); continue; }
-    if (!en.module?.label || !en.module?.description) problems.push(`${where}/en.json: needs module.label and module.description`);
-    const enFlat = flatten(en);
-    const enBases = new Map(Object.entries(enFlat).map(([k, v]) => [base(k), v]));
-    for (const lang of siteLanguages()) {
-      if (lang === 'en') continue;
-      let theirs;
-      try { theirs = flatten(JSON.parse(readFileSync(join(dir, `${lang}.json`), 'utf8'))); } catch (e) { problems.push(`${where}/${lang}.json: missing or not valid JSON (${e.message.split('\n')[0]})`); continue; }
-      const theirBases = new Map(Object.entries(theirs).map(([k, v]) => [base(k), v]));
-      for (const [k, v] of enBases) {
-        if (!theirBases.has(k)) problems.push(`${where}/${lang}.json: missing "${k}"`);
-        else if (placeholders(v) !== placeholders(theirBases.get(k))) problems.push(`${where}/${lang}.json: "${k}" placeholders differ from English`);
-      }
-      for (const k of theirBases.keys()) if (!enBases.has(k)) problems.push(`${where}/${lang}.json: "${k}" isn't in English`);
+  const warnings = [];
+  const missing = {};
+  const waiting = {};
+  const langs = siteLanguages(localesDir);
+  const metas = Object.fromEntries(langs.map((code) => [code, { code, ...readJson(join(localesDir, code, '_meta.json')) }]));
+
+  // One English file and where each language keeps its own.
+  const sources = readdirSync(join(localesDir, 'en')).filter((f) => f.endsWith('.json') && f !== '_meta.json')
+    .map((f) => ({ id: f.replace(/\.json$/, ''), path: (lang) => join(localesDir, lang, f), name: (lang) => `${lang}/${f}` }));
+  for (const lang of langs) {
+    for (const f of readdirSync(join(localesDir, lang))) {
+      if (f.endsWith('.json') && f !== '_meta.json' && !sources.some((s) => `${s.id}.json` === f)) problems.push(`${lang}/${f}: no English file`);
     }
-    for (const f of readdirSync(dir)) if (f.endsWith('.json') && !siteLanguages().includes(f.replace(/\.json$/, ''))) problems.push(`${where}/${f}: not one of the site's languages`);
   }
-  return problems;
+  for (const folder of moduleFolders(modules)) {
+    const dir = join(modules, folder, 'i18n');
+    const where = `modules/${folder}/i18n`;
+    sources.push({ id: `modules/${folder}`, path: (lang) => join(dir, `${lang}.json`), name: (lang) => `${where}/${lang}.json`, module: true });
+    for (const f of existsSync(dir) ? readdirSync(dir) : []) if (f.endsWith('.json') && !langs.includes(f.replace(/\.json$/, ''))) problems.push(`${where}/${f}: not one of the site's languages`);
+  }
+
+  for (const s of sources) {
+    let en;
+    try { en = readJson(s.path('en')); } catch (e) { problems.push(`${s.name('en')}: missing or not valid JSON (${oneLine(e)})`); continue; }
+    if (s.module && (!en.module?.label || !en.module?.description)) problems.push(`${s.name('en')}: needs module.label and module.description`);
+    for (const lang of langs) {
+      if (lang === 'en') continue;
+      const listed = new Set(pending[lang] ?? []);
+      const lack = (key, phrases, words) => {
+        (missing[lang] ??= []).push(key);
+        if (listed.has(key) && !COMPLETE_LANGS.includes(lang)) waiting[lang] = (waiting[lang] ?? 0) + phrases;
+        else problems.push(`${s.name(lang)}: missing${words}`);
+      };
+      if (!existsSync(s.path(lang))) { lack(`${s.id}:*`, Object.keys(flatten(en)).length, ' (no file)'); continue; }
+      let theirs;
+      try { theirs = readJson(s.path(lang)); } catch (e) { problems.push(`${s.name(lang)}: not valid JSON (${oneLine(e)})`); continue; }
+      const r = compareWords(en, theirs, metas[lang]);
+      for (const k of r.missing) lack(`${s.id}:${k}`, 1, ` "${k}"`);
+      problems.push(...r.problems.map((p) => `${s.name(lang)}: ${p}`));
+      warnings.push(...r.warnings.map((w) => `${s.name(lang)}: ${w}`));
+    }
+  }
+
+  for (const [lang, keys] of Object.entries(pending)) {
+    if (!langs.includes(lang)) { problems.push(`pending.json: "${lang}" is not one of the site's languages`); continue; }
+    if (COMPLETE_LANGS.includes(lang)) { if (keys.length) problems.push(`pending.json: ${lang} may not wait for words (${COMPLETE_LANGS.join(', ')} are always complete)`); continue; }
+    const gone = new Set(missing[lang] ?? []);
+    for (const k of keys) if (!gone.has(k)) problems.push(`pending.json: ${lang} "${k}" isn't missing any more: run pnpm i18n:pending`);
+  }
+  return { problems, warnings, missing, waiting };
 }
+
+/** The list pnpm i18n:pending writes: everything missing now, except from the four languages that must be complete. */
+export const pendingFrom = (missing) => Object.fromEntries(Object.entries(missing).filter(([lang]) => !COMPLETE_LANGS.includes(lang)));
 
 /** Kit modules' screens. */
-const moduleScreens = () => moduleFolders().flatMap((f) => (existsSync(join(modulesDir, f, 'ui')) ? walk(join(modulesDir, f, 'ui')) : []))
+const moduleScreens = () => moduleFolders(modulesDir).flatMap((f) => (existsSync(join(modulesDir, f, 'ui')) ? walk(join(modulesDir, f, 'ui')) : []))
   .filter((p) => p.endsWith('.tsx') && !/\.test\.tsx$/.test(p));
-
-export function checkLocales() {
-  const problems = [];
-  // A language is a folder with a _meta.json (review/ holds notes, not a language).
-  const langs = readdirSync(locales).filter((d) => statSync(join(locales, d)).isDirectory() && existsSync(join(locales, d, '_meta.json')));
-  const nsFiles = readdirSync(join(locales, 'en')).filter((f) => f.endsWith('.json') && f !== '_meta.json');
-  for (const lang of langs) {
-    if (lang === 'en') continue;
-    for (const f of nsFiles) {
-      let theirs = {};
-      try { theirs = flatten(JSON.parse(readFileSync(join(locales, lang, f), 'utf8'))); } catch (e) {
-        problems.push(`${lang}/${f}: missing or not valid JSON (${e.message.split('\n')[0]})`);
-        continue;
-      }
-      const en = flatten(JSON.parse(readFileSync(join(locales, 'en', f), 'utf8')));
-      const enBases = new Map(Object.entries(en).map(([k, v]) => [base(k), v]));
-      const theirBases = new Map(Object.entries(theirs).map(([k, v]) => [base(k), v]));
-      for (const [k, v] of enBases) {
-        if (!theirBases.has(k)) problems.push(`${lang}/${f}: missing "${k}"`);
-        else if (placeholders(v) !== placeholders(theirBases.get(k))) problems.push(`${lang}/${f}: "${k}" placeholders differ from English`);
-      }
-      for (const k of theirBases.keys()) if (!enBases.has(k)) problems.push(`${lang}/${f}: "${k}" isn't in English`);
-    }
-    for (const f of readdirSync(join(locales, lang))) if (f.endsWith('.json') && f !== '_meta.json' && !nsFiles.includes(f)) problems.push(`${lang}/${f}: no English file`);
-  }
-  return problems;
-}
 
 export function run() {
   const hard = [...walk(src).filter(isScreenFile), ...moduleScreens()].flatMap((p) => findHardCoded(readFileSync(p, 'utf8'), relative(root, p)));
-  const locale = [...checkLocales(), ...checkModuleLocales()];
-  return { hard, locale };
+  return { hard, words: checkWords() };
 }
 
+const tally = (counts) => Object.entries(counts).sort().map(([lang, n]) => `${lang} ${n}`).join(', ');
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { hard, locale } = run();
+  if (process.argv.includes('--pending')) {
+    const { missing } = checkWords();
+    const list = pendingFrom(missing);
+    writePending(list);
+    console.log(`${relative(root, PENDING_FILE)}: ${tally(Object.fromEntries(Object.entries(list).map(([l, k]) => [l, k.length]))) || 'nothing is waiting'}`);
+    const owed = Object.keys(missing).filter((l) => COMPLETE_LANGS.includes(l));
+    if (owed.length) console.log(`Not listed, because they can't wait: ${tally(Object.fromEntries(owed.map((l) => [l, missing[l].length])))}. Translate these now (pnpm check:i18n names them).`);
+    process.exit(0);
+  }
+  const { hard, words } = run();
   for (const h of hard) console.log(`${h.file}:${h.line}  ${h.why}: "${h.text}"`);
-  for (const p of locale) console.log(p);
-  console.log(`\n${hard.length} hard-coded string(s), ${locale.length} translation file problem(s).`);
-  process.exit(hard.length || locale.length ? 1 : 0);
+  for (const p of words.problems) console.log(p);
+  if (process.argv.includes('--warnings')) for (const w of words.warnings) console.log(`warning: ${w}`);
+  else if (words.warnings.length) console.log(`\n${words.warnings.length} plural form(s) worth a second look (--warnings lists them).`);
+  if (Object.keys(words.waiting).length) console.log(`\nWaiting for translation (shown in English until then): ${tally(words.waiting)}.`);
+  console.log(`\n${hard.length} hard-coded string(s), ${words.problems.length} translation file problem(s).`);
+  process.exit(hard.length || words.problems.length ? 1 : 0);
 }

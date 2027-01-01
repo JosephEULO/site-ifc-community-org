@@ -1,0 +1,141 @@
+{
+  "names": {
+    "conduct": "Freundlichkeitskodex des Collective",
+    "cardTitleTop": "Collective",
+    "cardTitleBottom": "Freundlichkeitskodex"
+  },
+  "Gate": {
+    "checking": "Deine Willkommensschritte werden geprüft"
+  },
+  "Agree": {
+    "heading": "Willkommen in der Community. Bevor es losgeht.",
+    "intro": "So gehen wir miteinander um, am Set und online. Bitte lies den Kodex, setz dann das Häkchen und stimme zu.",
+    "updatedHeading": "Wir haben den Freundlichkeitskodex aktualisiert.",
+    "updatedIntro": "Das ist Version {{version}}. Sie erklärt jetzt den KI-Moderator, die fünf Stufen, Widersprüche, den Ruhezustand und was Löschen bedeutet. Bitte lies sie, setz dann das Häkchen und stimme zu, um die Community weiter zu nutzen.",
+    "note": "Für die Mitgliedschaft ist die Zustimmung zum Freundlichkeitskodex erforderlich. Wenn er nichts für dich ist, ist das in Ordnung, und wir wünschen dir viel Erfolg mit deiner Arbeit.",
+    "checkbox": "Ich habe den Freundlichkeitskodex des Collective gelesen und halte mich daran.",
+    "tickFirst": "Setz das Häkchen, um dem Freundlichkeitskodex zuzustimmen.",
+    "agree": "Zustimmen",
+    "saving": "Wird gespeichert…",
+    "versionNote": "Der Freundlichkeitskodex, Version {{version}}. Wenn er sich ändert, bitten wir dich, der neuen Version zuzustimmen."
+  },
+  "Card": {
+    "eyebrow": "Wie wir miteinander umgehen",
+    "subtitle": "Der Verhaltenskodex des Indie Film Collective",
+    "where": "Überall, wo wir als Community zusammenkommen: online, in Nachrichten, bei Events und am Set.",
+    "valuesTitle": "Wofür wir stehen",
+    "values": {
+      "kindness": {
+        "name": "Freundlichkeit",
+        "text": "Hier ist jede und jeder zuerst ein Mensch und erst dann ein Name im Abspann."
+      },
+      "collaboration": {
+        "name": "Zusammenarbeit",
+        "text": "Wir bringen die Arbeit der anderen voran, denn dein Erfolg ist unser Erfolg."
+      },
+      "fairness": {
+        "name": "Fairness",
+        "text": "Klare Absprachen, ehrliche Credits, und alle bekommen, was ihnen versprochen wurde."
+      },
+      "honesty": {
+        "name": "Emotionale Ehrlichkeit",
+        "text": "Kreative Arbeit ist persönlich. Darum geben wir Feedback mit Sorgfalt und nehmen es mit Gelassenheit an."
+      }
+    },
+    "doTitle": "Das tun wir",
+    "dontTitle": "Das lassen wir",
+    "do": {
+      "kindness": "Jede Begegnung freundlich beginnen und beenden.",
+      "respect": "Jedes Mitglied respektieren, unabhängig von Erfahrung oder Hintergrund.",
+      "feedback": "Ehrliches, freundliches Feedback zur Arbeit geben, nicht zur Person.",
+      "credit": "Alle nennen, die mitgewirkt haben, jedes Mal.",
+      "writing": "Bezahlung, Credits und Nutzung des Materials vor dem Dreh schriftlich festhalten.",
+      "safety": "Sets sicher halten und da sein, wenn wir es zugesagt haben."
+    },
+    "dont": {
+      "rudeness": "Jemanden unhöflich oder verächtlich behandeln.",
+      "harass": "Belästigen, mobben, bedrohen oder diskriminieren.",
+      "share": "Arbeiten oder private Daten anderer ohne Erlaubnis teilen.",
+      "promise": "Bezahlung oder Credits versprechen, die wir nicht geben.",
+      "scams": "Betrug, Fake-Konten oder Aufrufe posten, bei denen Mitglieder zahlen sollen.",
+      "pressure": "Jemanden zu intimer oder unsicherer Arbeit drängen."
+    },
+    "calloutLead": "Jedes Mitglied stimmt diesem Kodex zu",
+    "calloutAnd": "&",
+    "calloutLookOut": "wir achten aufeinander.",
+    "calloutBody": "Wenn du siehst, dass jemand schlecht behandelt wird, sag etwas oder melde es, auf Wunsch vertraulich. Jede Meldung wird von einem echten Menschen gelesen, und niemand wird je dafür bestraft, etwas in gutem Glauben zu melden.",
+    "fullCode": "Den ganzen Kodex lesen"
+  },
+  "Steps": {
+    "progress": "Schritt {{step}} von {{total}}",
+    "back": "Zurück",
+    "continue": "Weiter",
+    "eyebrow": "Indie Film Collective",
+    "body1": "Unser Verhaltenskodex bestimmt, wie wir überall miteinander umgehen: am Set, bei Events, online und in privaten Nachrichten.",
+    "body2": "Der unabhängige Film lebt von Vertrauen, kreativer Sicherheit und Großzügigkeit. Menschen geben ihre Zeit, ihr Talent und oft auch ihr eigenes Geld, um gemeinsam etwas zu schaffen. Freundlichkeit heißt nicht nur, höflich zu sein. Sie macht mutige Ideen möglich, lässt aus Zusammenarbeit Crews fürs Leben werden und hält großartige Filmschaffende in ihrem Handwerk.",
+    "count": "{{step}} von {{total}}",
+    "readTime": "1 Min. Lesezeit",
+    "valuesTitleTop": "Wofür wir",
+    "valuesTitleBottom": "stehen",
+    "dosTitleTop": "Dos und",
+    "dosTitleBottom": "Don’ts",
+    "doTitle": "Tun",
+    "dontTitle": "Lassen",
+    "do": {
+      "respect": "Alle respektieren, egal in welcher Rolle.",
+      "feedback": "Freundliches, konkretes Feedback zur Arbeit geben.",
+      "credit": "Alle nennen, die mitgewirkt haben.",
+      "writing": "Bezahlung, Credits und Rechte am Material schriftlich festhalten und vorab sagen, ob die Arbeit bezahlt, zurückgestellt oder ehrenamtlich ist.",
+      "safety": "Sets sicher halten und erscheinen oder früh Bescheid geben."
+    },
+    "dont": {
+      "harass": "Belästigen, bedrohen, herabsetzen oder diskriminieren.",
+      "pressure": "Jemanden zu unsicherer oder intimer Arbeit drängen.",
+      "share": "Arbeiten oder persönliche Daten ohne Zustimmung teilen.",
+      "promise": "Falsche Versprechen zu Bezahlung oder Credits machen.",
+      "scams": "Spam, Betrug, Fake-Konten oder Castings posten, für die man bezahlen muss."
+    },
+    "fullCode": "Den ganzen Kodex lesen",
+    "lookTitleTop": "Wir achten",
+    "lookTitleBottom": "aufeinander.",
+    "lookBody": "Wenn du siehst, dass jemand schlecht behandelt wird, sag etwas oder melde es vertraulich. Jede Meldung wird von einem echten Menschen gelesen, und niemand wird je dafür bestraft, etwas in gutem Glauben zu melden.",
+    "agreeNote": "Jedes Mitglied muss dem Freundlichkeitskodex zustimmen. Wenn er nichts für dich ist, ist das in Ordnung. Wir wünschen dir viel Erfolg mit deiner Arbeit.",
+    "versionNote": "Version {{version}} · Wenn sich der Kodex ändert, bitten wir dich, der neuen Version zuzustimmen.",
+    "agreeJoin": "Zustimmen und beitreten"
+  },
+  "Listen": {
+    "listen": "Anhören",
+    "pause": "Pause"
+  },
+  "Page": {
+    "eyebrow": "Community",
+    "subtitle": "Der Verhaltenskodex des Indie Film Collective",
+    "notYetTitle": "Der Freundlichkeitskodex des Collective ist noch nicht veröffentlicht",
+    "notYetBody": "Er ist bald hier.",
+    "backHome": "Zurück zur Startseite",
+    "offNote": "Noch nicht veröffentlicht: Nur du siehst diese Seite, solange der Schalter für den Freundlichkeitskodex aus ist.",
+    "questions": "Fragen zum Freundlichkeitskodex?",
+    "help": "Hilfe holen",
+    "version": "Version {{version}}"
+  },
+  "Funnel": {
+    "title": "Willkommensablauf",
+    "intro": "Wie weit Mitglieder in den Willkommensschritten gekommen sind. Nur Zahlen, nie Namen. KI-Konten und gelöschte Konten werden nicht gezählt.",
+    "stepsLabel": "Willkommensschritte",
+    "steps": {
+      "signedUp": "Registriert",
+      "agreedCurrent": "Freundlichkeitskodex zugestimmt",
+      "completedProfile": "Profil vervollständigt",
+      "finishedTour": "Tour abgeschlossen"
+    },
+    "everyone": "Alle mit einem Konto",
+    "percent": "{{percent}} % aller Registrierten",
+    "notCounted": "Noch nicht gezählt",
+    "byVersionTitle": "Zustimmungen nach Version (aktuell: {{version}})",
+    "version": "Version",
+    "members": "Mitglieder",
+    "current": "(aktuell)",
+    "noneYet": "Bisher hat niemand zugestimmt.",
+    "unavailable": "Die Zahlen zum Willkommensablauf sind gerade nicht verfügbar."
+  }
+}

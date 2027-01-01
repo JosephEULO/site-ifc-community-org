@@ -34,8 +34,8 @@ export const InvitationRow = memo(function InvitationRow({ card: c, open, panel,
           <input type="checkbox" checked={picked} disabled={!pickable} onChange={(e) => onPick(c.id, e.currentTarget.checked)} aria-label={t('InvitationCard.pick', { name })} className="size-4 accent-[var(--color-tungsten)]" />
         </label>
         <button ref={rowRef} type="button" data-row={c.id} aria-expanded={open} aria-controls={open ? panel : undefined} onClick={() => onOpen(c.id)}
-          className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-tungsten">
-          <Icon name="chevron" className={clsx('hidden size-4 shrink-0 text-muted transition sm:block motion-reduce:transition-none', open ? 'rotate-0' : '-rotate-90')} />
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-lg text-start outline-none focus-visible:ring-2 focus-visible:ring-tungsten">
+          <Icon name="chevron" className={clsx('hidden size-4 shrink-0 text-muted transition sm:block motion-reduce:transition-none', open ? 'rotate-0' : '-rotate-90 rtl:rotate-90')} />
           <CardAvatar card={c} name={name} size="sm" />
           <span className="min-w-0 flex-1">
             <span className="flex min-w-0 items-baseline gap-2">

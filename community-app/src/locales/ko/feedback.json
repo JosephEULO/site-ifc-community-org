@@ -1,0 +1,182 @@
+{
+  "Attach": {
+    "label": "스크린샷과 파일",
+    "hint": "선택 사항이에요. 최대 {{max}}개: 스크린샷(PNG, JPEG, WebP, GIF), PDF, 텍스트 또는 로그 파일, 짧은 동영상(MP4, MOV, WebM), 각 10 MB 이하. 본인과 운영팀만 열 수 있어요.",
+    "chosen": "선택한 파일",
+    "remove": "{{name}} 삭제",
+    "add": "스크린샷 또는 파일 추가",
+    "list": "첨부 파일",
+    "uploading": "업로드하는 중…",
+    "failed": "{{name}} 파일을 업로드하지 못했어요: {{error}}",
+    "signIn": "파일을 첨부하려면 다시 로그인하세요.",
+    "problem": {
+      "type": "{{name}} 파일은 첨부할 수 없어요. 이미지, PDF, 텍스트나 로그 파일, 짧은 동영상을 사용하세요.",
+      "size": "{{name}} 파일이 10 MB를 넘어요.",
+      "count": "파일은 최대 {{max}}개까지 첨부할 수 있어요. {{name}} 파일은 제외됐어요."
+    }
+  },
+  "Bug": {
+    "thanks": "고마워요. 신고가 운영팀에 전달됐어요.",
+    "follow": "진행 상황은 <a>도움말 및 지원</a>에서 확인할 수 있고, 수정되면 알림을 보내 드려요.",
+    "back": "보던 페이지로 돌아가기",
+    "another": "다른 문제 신고",
+    "formLabel": "버그 신고",
+    "category": "어떤 종류의 문제인가요?",
+    "choose": "선택하세요",
+    "categories": {
+      "broken": "작동하지 않아요",
+      "looks_wrong": "화면이 이상해요",
+      "too_slow": "너무 느려요",
+      "account": "로그인·계정 문제",
+      "messages": "메시지·알림",
+      "other": "기타"
+    },
+    "severity": "얼마나 불편한가요?",
+    "severities": {
+      "minor": "조금 불편해요",
+      "annoying": "꽤 불편해요",
+      "blocks_me": "진행할 수 없어요"
+    },
+    "what": "무슨 일이 있었나요?",
+    "expected": "원래 어떻게 되어야 했나요? (선택)",
+    "addedHeading": "자동으로 추가된 정보",
+    "page": "페이지",
+    "pageUnknown": "알 수 없음(이 페이지를 직접 열었어요)",
+    "device": "기기",
+    "privacy": "신고와 첨부 파일은 지원팀만 볼 수 있어요.",
+    "send": "신고 보내기"
+  },
+  "Ideas": {
+    "signInTitle": "기능을 제안하려면 로그인하세요",
+    "signIn": "로그인",
+    "signInBody": "멤버는 아이디어를 올리고 다른 멤버의 아이디어를 추천할 수 있어요.",
+    "offNote": "기능 제안이 꺼져 있어요. 켤 때까지 이 페이지는 나에게만 보여요.",
+    "eyebrow": "함께 만드는 커뮤니티",
+    "title": "기능 제안",
+    "intro": "커뮤니티가 더 좋아지려면 무엇이 필요한지 알려 주세요. 쓰고 싶은 아이디어는 추천해 주세요. 운영팀이 모두 읽고, 각 아이디어의 진행 상황을 보여 드려요.",
+    "formLabel": "기능 제안",
+    "formHeading": "내 아이디어",
+    "thanks": "고마워요. 아이디어가 게시판에 올라갔어요.",
+    "area": "커뮤니티의 어느 부분에 관한 아이디어인가요?",
+    "choose": "선택하세요",
+    "areas": {
+      "feed": "피드와 게시물",
+      "members": "멤버와 프로필",
+      "messages": "메시지",
+      "events": "이벤트",
+      "projects": "프로젝트와 일거리",
+      "rooms": "스페이스와 룸",
+      "learning": "배움과 자료",
+      "account": "계정과 설정",
+      "other": "기타"
+    },
+    "titleLabel": "짧은 제목",
+    "body": "무엇이 있으면 좋을까요? 이유는요?",
+    "send": "아이디어 올리기",
+    "boardHeading": "멤버들의 아이디어",
+    "filter": "표시",
+    "all": "모든 아이디어",
+    "statuses": {
+      "new": "신규",
+      "under_review": "검토 중",
+      "planned": "계획됨",
+      "building": "만드는 중",
+      "done": "완료",
+      "not_planned": "계획 없음"
+    },
+    "none": "아직 아이디어가 없어요.",
+    "ownIdea": "내 아이디어는 추천할 수 없어요",
+    "vote": "{{title}} 추천",
+    "unvote": "{{title}} 추천 취소",
+    "votes_other": "추천 {{count}}개",
+    "duplicate": "중복",
+    "yours": "내 아이디어"
+  },
+  "Triage": {
+    "notStaffTitle": "지원팀 전용",
+    "notStaffBody": "버그 신고와 아이디어를 담당하는 사람들을 위한 페이지예요.",
+    "eyebrow": "운영진",
+    "title": "피드백",
+    "intro": "멤버들이 보낸 버그 신고와 아이디어예요. 여기에서 바꾼 내용은 모두 감사 로그에 기록돼요. 모더레이션 신고는 모더레이션 페이지에 그대로 있어요.",
+    "bothOff": "새 버그 신고 양식과 기능 제안이 모두 꺼져 있어요.",
+    "bugsHeading": "버그 신고",
+    "noBugs": "아직 버그 신고가 없어요.",
+    "someone": "멤버",
+    "status": "상태",
+    "bugStatus": {
+      "new": "신규",
+      "looking": "확인 중",
+      "fixed": "수정됨",
+      "closed": "종료됨"
+    },
+    "duplicateOf": "중복 대상",
+    "pickOriginal": "원본 선택",
+    "markAs": "표시",
+    "bugTriage": {
+      "confirmed": "확인됨",
+      "duplicate": "중복",
+      "not_a_bug": "버그 아님",
+      "spam": "스팸"
+    },
+    "ideasHeading": "아이디어",
+    "noIdeas": "아직 아이디어가 없어요.",
+    "ideaTriage": {
+      "duplicate": "중복",
+      "spam": "스팸"
+    },
+    "clear": "표시 지우기",
+    "helpful": "도움이 되는 재현 방법 또는 스크린샷(파일럿 빌더 포인트 +3)"
+  },
+  "Card": {
+    "title": "피드백 보내기",
+    "subtitle": "버그, 아이디어, 질문 모두 좋아요. 운영팀에 바로 전달돼요.",
+    "closeLabel": "닫기",
+    "typeLabel": "피드백 종류",
+    "types": {
+      "bug": "버그",
+      "idea": "아이디어",
+      "question": "질문"
+    },
+    "messageLabel": "무슨 일이 있었나요? 또는 무엇이 있으면 도움이 될까요?",
+    "placeholder": {
+      "bug": "무슨 일이 있었나요? 원래는 어떻게 되어야 했나요?",
+      "idea": "무엇이 있으면 좋을까요? 어떤 일에 도움이 될까요?",
+      "question": "무엇이 궁금한가요?"
+    },
+    "count": "{{count}} / {{max}}",
+    "attach": "스크린샷 첨부",
+    "attachHint": "끌어다 놓거나 붙여넣어도 돼요. PNG, JPEG 또는 WebP, 최대 3 MB.",
+    "thumbAlt": "내 스크린샷",
+    "remove": "제거",
+    "removeLabel": "{{name}} 삭제",
+    "shotProblem": {
+      "type": "PNG, JPEG 또는 WebP 이미지를 첨부하세요.",
+      "size": "스크린샷은 최대 3 MB까지 첨부할 수 있어요."
+    },
+    "uploadFailed": "스크린샷을 업로드하지 못했어요: {{error}}",
+    "privacy": "답을 드릴 수 있도록 지금 보고 있는 페이지, 로그인 이메일, 최근 브라우저 오류가 함께 전송돼요.",
+    "cancel": "취소",
+    "send": "보내기",
+    "sending": "보내는 중…",
+    "thanksTitle": "고마워요. 운영팀에 전달됐어요",
+    "thanksBody": {
+      "bug": "살펴보고 수정되면 알려 드릴게요.",
+      "idea": "아이디어 게시판에 올라갔어요. 다른 멤버들이 추천할 수 있어요.",
+      "question": "운영팀에서 지원팀 채팅으로 답해 드릴게요."
+    },
+    "close": "닫기",
+    "open": "피드백 보내기",
+    "reportBug": "버그 신고",
+    "shareIdea": "아이디어 공유",
+    "askQuestion": "질문하기",
+    "bugIntro": "무엇이 잘못됐는지 운영팀에 알려 주세요. 스크린샷을 첨부할 수 있어요.",
+    "ideaIntro": "커뮤니티를 위한 아이디어가 있나요? 운영팀에 들려주세요.",
+    "sentWith": "함께 전송되는 정보",
+    "sentPage": "페이지",
+    "sentEmail": "로그인 이메일",
+    "sentEmailSuperAdmin": "이메일은 최고 관리자에게 보여요",
+    "sentErrors": "최근 브라우저 오류",
+    "sentNoErrors": "없음",
+    "sentShot": "스크린샷"
+  }
+}

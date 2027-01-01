@@ -1,0 +1,78 @@
+{
+  "Page": {
+    "more": {
+      "about": "Über mich",
+      "members": "Mitglieder",
+      "events": "Events",
+      "invites": "Einladungen",
+      "admin": "Admin",
+      "label": "Mehr"
+    },
+    "intro": "Das Herz des Indie Film Collective. Teile Ideen, hol dir Feedback, finde Leute für die Zusammenarbeit und bleib im Gespräch.",
+    "title": "Die Lounge",
+    "chat": "Lounge-Chat",
+    "members_one": "{{n}} Mitglied",
+    "members_other": "{{n}} Mitglieder",
+    "photoLabel": "Kopfbild der Lounge-Seite",
+    "nothing": "Hier ist noch nichts",
+    "nothingBody": "Starte im Tab „Diskussionen“ eine Diskussion in dieser Kategorie.",
+    "unavailable": "Dieser Raum ist nicht verfügbar",
+    "browse": "Räume durchstöbern",
+    "unavailableBody": "Er ist vielleicht privat, oder es gibt ihn nicht. Private Räume sind nur für ihre Mitglieder sichtbar.",
+    "tabs": {
+      "activity": "Aktivität",
+      "discussions": "Diskussionen",
+      "questions": "Fragen"
+    },
+    "membersOnly": "Nur für Mitglieder",
+    "joinSpace": "Tritt diesem Raum bei, um Beiträge zu lesen und zu teilen.",
+    "joinCollective": "Tritt dem Collective kostenlos bei, um zu sehen, was Mitglieder hier teilen.",
+    "sections": "Bereiche der Lounge",
+    "moreSections": "Weitere Bereiche der Lounge",
+    "paused": "Aktivität ist pausiert",
+    "pausedBody": "Das Posten in diesem Raum ist vorerst ausgeschaltet. Es wurde nichts gelöscht.",
+    "quiet": "Hier ist es noch ruhig",
+    "quietBody": "Beginn als Erstes eine Unterhaltung.",
+    "noQuestions": "Noch keine Fragen",
+    "noQuestionsBody": "Stell eine: Wähle beim Posten „Frage“."
+  },
+  "Composer": {
+    "prompt": "Beginn eine Unterhaltung mit dem Collective…",
+    "media": "Foto oder Video hinzufügen",
+    "post": "Posten"
+  },
+  "Side": {
+    "online": "Gerade online ({{n}})",
+    "onlineList": "Mitglieder, die gerade online sind",
+    "isOnline": "{{name}}, online",
+    "andMore": "und {{count}} weitere",
+    "highlights": "Highlights aus der Community",
+    "project": "Projekt: {{title}}",
+    "seeking": "Gesucht: {{roles}}",
+    "lab": "Indie Film Lab: {{title}}",
+    "upcoming": "Was demnächst ansteht",
+    "upcomingList": "Kommende Events",
+    "labTitle": "INDIE FILM LAB",
+    "labTag": "Lernen. Gestalten. Zusammenarbeiten.",
+    "enterLab": "Zum Lab",
+    "labPhoto": "Karte „Indie Film Lab“ in der Lounge",
+    "aside": "Rund ums Collective"
+  },
+  "More": {
+    "aboutTitle": "Über die Lounge",
+    "whoCanJoin": "Wer beitreten kann",
+    "moderators": "Moderationsteam",
+    "rules": "Hausregeln",
+    "rule1": "Gib ehrliches, konkretes und freundliches Feedback.",
+    "rule2": "Teile Material, Bildnisse und Kontaktdaten nur, wenn du die Erlaubnis dafür hast.",
+    "rule3": "Nenne alle, die mitgearbeitet haben, in den Credits.",
+    "private": "Die Mitgliederliste ist privat",
+    "privateBody": "Nur Mitglieder dieses Raums können sehen, wer sonst noch hier ist.",
+    "showingRole": "Alle hier mit der Rolle <strong>{{role}}</strong> ({{count}})",
+    "showEveryone": "Alle anzeigen",
+    "noMembers": "Noch keine Mitglieder zu zeigen.",
+    "noEvents": "Keine Events geplant",
+    "noEventsBody": "Events für die Lounge erscheinen hier.",
+    "owner": "{{name}}"
+  }
+}

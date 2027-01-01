@@ -1,0 +1,77 @@
+{
+  "Page": {
+    "more": {
+      "about": "Giới thiệu",
+      "members": "Thành viên",
+      "events": "Sự kiện",
+      "invites": "Lời mời",
+      "admin": "Quản trị",
+      "label": "Thêm"
+    },
+    "intro": "Trái tim của Indie Film Collective. Chia sẻ ý tưởng, nhận góp ý, tìm cộng sự và giữ cho câu chuyện tiếp diễn.",
+    "title": "Lounge",
+    "chat": "Trò chuyện trong Lounge",
+    "members_other": "{{n}} thành viên",
+    "photoLabel": "Ảnh đầu trang Lounge",
+    "nothing": "Ở đây chưa có gì",
+    "nothingBody": "Bắt đầu thảo luận trong hạng mục này từ tab Thảo luận.",
+    "unavailable": "Phòng này không khả dụng",
+    "browse": "Xem các Phòng",
+    "unavailableBody": "Phòng này có thể là Phòng riêng tư, hoặc không tồn tại. Chỉ thành viên mới thấy Phòng riêng tư của mình.",
+    "tabs": {
+      "activity": "Hoạt động",
+      "discussions": "Thảo luận",
+      "questions": "Câu hỏi"
+    },
+    "membersOnly": "Chỉ dành cho thành viên",
+    "joinSpace": "Tham gia Phòng này để đọc và chia sẻ bài đăng.",
+    "joinCollective": "Tham gia Collective miễn phí để xem các thành viên đang chia sẻ gì ở đây.",
+    "sections": "Các mục trong Lounge",
+    "moreSections": "Các mục khác trong Lounge",
+    "paused": "Hoạt động đang tạm dừng",
+    "pausedBody": "Phòng này tạm thời tắt việc đăng bài. Không có gì bị xóa.",
+    "quiet": "Ở đây còn đang yên ắng",
+    "quietBody": "Hãy là người mở đầu cuộc trò chuyện.",
+    "noQuestions": "Chưa có câu hỏi nào",
+    "noQuestionsBody": "Hãy đặt câu hỏi: chọn “Câu hỏi” trong khung soạn bài."
+  },
+  "Composer": {
+    "prompt": "Bắt đầu cuộc trò chuyện với Collective...",
+    "media": "Thêm ảnh hoặc video",
+    "post": "Đăng"
+  },
+  "Side": {
+    "online": "Đang trực tuyến ({{n}})",
+    "onlineList": "Thành viên đang trực tuyến",
+    "isOnline": "{{name}}, đang trực tuyến",
+    "andMore": "và {{count}} người nữa",
+    "highlights": "Điểm nhấn cộng đồng",
+    "project": "Dự án: {{title}}",
+    "seeking": "Đang tìm {{roles}}",
+    "lab": "Indie Film Lab: {{title}}",
+    "upcoming": "Hoạt động sắp tới",
+    "upcomingList": "Sự kiện sắp tới",
+    "labTitle": "INDIE FILM LAB",
+    "labTag": "Học. Sáng tạo. Hợp tác.",
+    "enterLab": "Vào Lab",
+    "labPhoto": "Thẻ Indie Film Lab trong Lounge",
+    "aside": "Quanh Collective"
+  },
+  "More": {
+    "aboutTitle": "Giới thiệu về Lounge",
+    "whoCanJoin": "Ai có thể tham gia",
+    "moderators": "Người kiểm duyệt",
+    "rules": "Nội quy",
+    "rule1": "Góp ý chân thành, cụ thể và tử tế.",
+    "rule2": "Chỉ chia sẻ cảnh quay, hình ảnh cá nhân và thông tin liên hệ khi bạn được phép.",
+    "rule3": "Ghi credit cho cộng sự của bạn.",
+    "private": "Danh sách thành viên được giữ riêng tư",
+    "privateBody": "Chỉ thành viên của Phòng này mới thấy còn ai ở đây.",
+    "showingRole": "Đang hiển thị mọi người ở đây có vai trò <strong>{{role}}</strong> ({{count}})",
+    "showEveryone": "Hiển thị tất cả",
+    "noMembers": "Chưa có thành viên nào để hiển thị.",
+    "noEvents": "Chưa có sự kiện nào",
+    "noEventsBody": "Sự kiện của Lounge sẽ hiển thị ở đây.",
+    "owner": "của {{name}}"
+  }
+}

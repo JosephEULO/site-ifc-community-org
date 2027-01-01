@@ -1,0 +1,48 @@
+{
+  "LocationDialog": {
+    "titleOwn": "Bạn đang sống ở đâu?",
+    "titleOther": "Sửa địa điểm của {{name}}",
+    "titleOtherUnnamed": "Sửa địa điểm của thành viên này",
+    "descriptionOwn": "Chọn thành phố của bạn, hoặc chọn “Không có nơi tôi sống”. Hồ sơ của bạn chỉ hiển thị thành phố và bang hoặc vùng, và chỉ khi bạn cho hiển thị địa điểm trong Cài đặt.",
+    "descriptionOther": "Thay đổi được ghi vào Nhật ký kiểm tra kèm tên của bạn.",
+    "save": "Lưu địa điểm"
+  },
+  "LocationPicker": {
+    "label": "Nơi bạn sống",
+    "placeholder": "Bắt đầu gõ tên thành phố",
+    "cities": "Thành phố",
+    "looking": "Đang tìm…",
+    "noMatch": "Chưa có thành phố nào khớp. Hãy gõ tiếp, hoặc chọn “Không có nơi tôi sống”.",
+    "hint": "Thành phố của bạn, ở bất cứ đâu trên thế giới. Để thu hẹp kết quả, thêm dấu phẩy và bang hoặc quốc gia, như “Newark, NJ”. Hồ sơ của bạn chỉ hiển thị thành phố và bang hoặc vùng, và chỉ khi bạn chọn hiển thị.",
+    "notListed": "Không có nơi tôi sống",
+    "country": "Quốc gia",
+    "region": "Bang hoặc vùng",
+    "city": "Thành phố hoặc thị trấn",
+    "backToList": "Quay lại danh sách thành phố",
+    "credit": "Danh sách thành phố từ <geo>GeoNames</geo>, theo giấy phép <license>CC BY 4.0</license>."
+  },
+  "LocationPrompt": {
+    "label": "Thêm địa điểm của bạn",
+    "body": "Bạn đang sống ở đâu? Thêm thành phố để các thành viên gần bạn có thể tìm thấy bạn. Chỉ mất một lát thôi.",
+    "add": "Thêm địa điểm của tôi",
+    "notNow": "Để sau"
+  },
+  "WhereMembersAre": {
+    "title": "Thành viên ở những đâu",
+    "members_other": "{{count}} thành viên",
+    "countries_other": "{{count}} quốc gia",
+    "summary": "{{members}} ở {{countries}}. Không tính tài khoản demo và tài khoản AI.",
+    "noRegion": "Không có bang hoặc vùng",
+    "empty": "Chưa có thành viên nào thêm địa điểm."
+  },
+  "Errors": {
+    "pickPlace": "Thêm nơi bạn sống: chọn thành phố, hoặc chọn “Không có nơi tôi sống”.",
+    "country": "Chọn một quốc gia.",
+    "city": "Thêm thành phố hoặc thị trấn của bạn.",
+    "cityTooLong": "Tên thành phố tối đa {{max}} ký tự.",
+    "regionTooLong": "Tên bang hoặc vùng tối đa {{max}} ký tự.",
+    "signIn": "Hãy đăng nhập trước.",
+    "notFound": "Không tìm thấy hồ sơ.",
+    "ownOnly": "Bạn chỉ có thể đổi địa điểm của chính mình."
+  }
+}

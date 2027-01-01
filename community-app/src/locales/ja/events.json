@@ -1,0 +1,110 @@
+{
+  "Kinds": {
+    "Meetup": "交流会",
+    "Workshop": "ワークショップ",
+    "Screening": "上映会",
+    "RoughCuts": "Rough Cuts",
+    "Panel": "パネルトーク",
+    "Challenge": "チャレンジ"
+  },
+  "KindOptions": {
+    "Meetup": "交流会",
+    "Workshop": "ワークショップ",
+    "Screening": "上映会",
+    "RoughCuts": "Rough Cuts（制作中の作品の上映）",
+    "Panel": "パネルトーク・講演",
+    "Challenge": "チャレンジ"
+  },
+  "Statuses": {
+    "scheduled": "予定どおり開催",
+    "postponed": "延期",
+    "cancelled": "中止"
+  },
+  "EventCard": {
+    "ownerLabel": "{{title}}",
+    "labMembers": "Lab メンバー",
+    "pending": "承認待ち",
+    "declined": "見送り",
+    "declinedNote": "見送り：{{note}}",
+    "view": "イベントを見る",
+    "locked": "このイベントは Indie Film Lab のメンバー向けです。",
+    "aboutLab": "Lab について",
+    "edit": "イベントを編集",
+    "pictureToggle": "バナー画像の上にイベントの画像を表示する",
+    "pictureToggleHint": "初期設定はオンです。オフにすると、イベントの画像なしでバナー画像が表示されます。"
+  },
+  "EventsPage": {
+    "eyebrow": "集まる",
+    "title": "イベントとワークショップ",
+    "preview": "プレビュー：参加表明はこのブラウザにのみ保存されます",
+    "create": "イベントを作成",
+    "intro": "ワークショップ、上映会、懇親会、Rough Cuts の夜。オンラインのほか、ニューヨーク、ニュージャージー、フィラデルフィアで開催しています。"
+  },
+  "EventPage": {
+    "missing": "このイベントは表示できません",
+    "missingBody": "削除されたか、参加していないルームのメンバー向けのイベントの可能性があります。",
+    "seeAll": "すべてのイベントを見る",
+    "all": "すべてのイベント"
+  },
+  "EventFormDialog": {
+    "addPictures": "バナー画像とイベントの画像を追加",
+    "created": "{{title}} を作成しました。バナー画像とイベントの画像は、今すぐ追加することも、後からイベントの「管理」セクションで追加することもできます。",
+    "editTitle": "{{title}} を編集",
+    "submitTitle": "イベントを提案",
+    "editDescription": "詳細、日時、ルーム、ステータスを変更します。変更はすべて監査ログに記録されます。",
+    "submitDescription": "運営チームが確認した後に「イベント」に表示されます。次に、バナー画像とイベントの画像を追加します。",
+    "createDescription": "「イベント」と、ルームを選んだ場合はそのルームに表示されます。次に、バナー画像とイベントの画像を追加します。",
+    "title": "タイトル",
+    "kind": "種類",
+    "starts": "開始",
+    "ends": "終了（任意、数日にわたるイベントの場合）",
+    "where": "場所",
+    "wherePlaceholder": "Brooklyn, NY またはオンライン（Zoom）",
+    "online": "オンラインで開催",
+    "space": "ルーム（任意）",
+    "wholeCollective": "Collective 全体",
+    "status": "ステータス",
+    "summary": "概要",
+    "summaryPlaceholder": "イベント一覧に表示する1〜2行の説明",
+    "details": "詳細（任意）",
+    "save": "変更を保存",
+    "submit": "確認のために提出",
+    "createEvent": "イベントを作成"
+  },
+  "EventPictures": {
+    "legend": "バナー画像とイベントの画像",
+    "uploadBanner": "バナー画像をアップロード",
+    "uploadImage": "画像をアップロード",
+    "note": "画像は選ぶとすぐに保存され、監査ログに記録されます。"
+  },
+  "CinematicEvent": {
+    "about": "紹介",
+    "edit": "編集",
+    "editAbout": "{{title}} の紹介文を編集",
+    "inDays_other": "{{count}} 日後",
+    "tomorrow": "明日",
+    "today": "今日",
+    "tonight": "今夜",
+    "now": "開催中",
+    "imGoing": "参加します",
+    "rsvp": "{{title}} に参加表明する",
+    "ended": "このイベントは終了しました。",
+    "cancelled": "このイベントは中止になりました。",
+    "addToCalendar": "カレンダーに追加",
+    "ics": ".ics",
+    "google": "Google",
+    "whosGoing": "参加予定の人",
+    "beFirst": "まだ誰もいません。最初に参加表明してみましょう。",
+    "more": "人",
+    "where": "場所",
+    "online": "オンライン",
+    "directions": "道順を見る",
+    "srNewTab": " （新しいタブで開きます）",
+    "hostedBy": "主催",
+    "profile": "プロフィール",
+    "details": "{{title}} の詳細",
+    "bannerTip": "バナー画像：きれいに表示するには、2400 × 1000 ピクセル以上の横長の写真をアップロードしてください。顔や文字は中央寄りに置いてください。スマートフォンでは端が切れ、下のほうはページに溶け込むように薄くなります。",
+    "dateToggle": "バナー画像に日付の枠を表示する",
+    "dateToggleHint": "初期設定はオンです。オフにすると、日付の枠なしでタイトルが表示されます。"
+  }
+}

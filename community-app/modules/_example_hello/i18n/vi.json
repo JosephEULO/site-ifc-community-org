@@ -1,0 +1,12 @@
+{
+  "module": {
+    "label": "Lời chào mẫu",
+    "description": "Mẫu chỉ để thử, tạo bằng bộ công cụ mô-đun. Thành viên không bao giờ thấy."
+  },
+  "screen": {
+    "title": "Xin chào từ bộ công cụ mô-đun",
+    "intro": "Một trang mẫu: lời chào bên dưới lấy từ bảng dữ liệu riêng của mô-đun này.",
+    "loading": "Đang tải lời chào…",
+    "failed": "Không tải được lời chào."
+  }
+}

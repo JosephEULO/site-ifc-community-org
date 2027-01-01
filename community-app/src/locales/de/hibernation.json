@@ -1,0 +1,25 @@
+{
+  "Admin": {
+    "notYours": "Nur der Super Admin kann das sehen.",
+    "intro": "Mitglieder ohne Aktivität seit {{days}} Tagen werden im Verzeichnis, in der Suche, auf Profilseiten und bei den Top Builders ausgeblendet. Sie werden {{warn}} Tage vorher gewarnt, und eine Anmeldung weckt sie wieder auf. Moderationsteam und Super Admin kommen nie in den Ruhezustand. Jede Änderung steht im Audit-Log.",
+    "countsLabel": "Zahlen zum Ruhezustand",
+    "counts": {
+      "hibernated": "Im Ruhezustand",
+      "warned": "Gewarnt",
+      "exempt": "Ausgenommen"
+    },
+    "headings": {
+      "hibernated": "Im Ruhezustand",
+      "warned": "Gewarnt, noch nicht im Ruhezustand",
+      "exempt": "Ausgenommen"
+    },
+    "none": "Niemand hier.",
+    "reason": "Grund (zum Ausnehmen erforderlich)",
+    "exempt": "Ausnehmen",
+    "unexempt": "Nicht mehr ausnehmen",
+    "wake": "Aufwecken",
+    "exemptFor": "{{name}} vom Ruhezustand ausnehmen",
+    "unexemptFor": "{{name}} nicht mehr ausnehmen",
+    "wakeFor": "{{name}} aufwecken"
+  }
+}

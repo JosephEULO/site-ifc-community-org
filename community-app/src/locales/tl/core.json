@@ -1,0 +1,689 @@
+{
+  "Tiers": {
+    "free": "Libre habambuhay",
+    "perMonth": "{{amount}}/buwan",
+    "community": {
+      "name": "Komunidad",
+      "unlocks": {
+        "profile": "Profile",
+        "lounge": "Lounge",
+        "openGroups": "Mga bukas na grupo",
+        "events": "Mga event",
+        "directory": "Directory ng mga miyembro"
+      }
+    },
+    "storyteller": {
+      "name": "Collective+ Emerging",
+      "unlocks": {
+        "resources": "Mga resource para sa miyembro",
+        "workshopDiscounts": "Mga diskuwento sa workshop",
+        "challenges": "Mga buwanang Challenge"
+      }
+    },
+    "talent": {
+      "name": "Collective+ Talent",
+      "unlocks": {
+        "listing": "Listing sa Mga Aktor at Crew",
+        "castingApply": "Pag-apply sa mga casting call"
+      }
+    },
+    "filmmaker": {
+      "name": "Collective+ Creator",
+      "unlocks": {
+        "castingPost": "Pag-post ng mga casting call at proyekto",
+        "search": "Paghahanap sa Mga Aktor at Crew",
+        "roughCuts": "Pagsusumite sa Rough Cuts"
+      }
+    },
+    "studio": {
+      "name": "Studio",
+      "unlocks": {
+        "teamSeats": "Mga seat para sa team",
+        "featured": "Mga itinatampok na listing"
+      }
+    },
+    "talentCreatorName": "Collective+ Talent & Creator"
+  },
+  "Billing": {
+    "trial_one": "{{count}} araw na free trial",
+    "trial_other": "{{count}} araw na free trial",
+    "noTrial": "Walang trial",
+    "percentOff": "{{n}}% diskuwento",
+    "amountOff": "{{amount}} diskuwento",
+    "standing": {
+      "hand": "Itinakda ng Super Admin.",
+      "handUntil": "Itinakda ng Super Admin hanggang {{date}}.",
+      "cancelled": "Kinansela. Sa iyo pa rin ang {{tier}} hanggang {{date}}, saka ka lilipat sa libreng tier.",
+      "trialing": "Free trial hanggang {{date}}. Pagkatapos, buwan-buwan nang sisingilin ang {{tier}}.",
+      "pastDue": "Hindi pumasok ang huling bayad mo. Sa iyo pa rin ang {{tier}} hanggang {{date}}; i-update ang card mo sa Pamahalaan ang billing.",
+      "renews": "Magre-renew sa {{date}}.",
+      "paidMonthly": "Binabayaran buwan-buwan.",
+      "free": "Libre habambuhay. Mag-upgrade anumang oras."
+    },
+    "previewStripe": "Preview: walang sinisingil. Sa live na site, Stripe ang bubukas dito."
+  },
+  "Challenges": {
+    "title": "Bigyan ang Challenge ng pamagat na may 3 hanggang 90 character.",
+    "summary": "Sumulat ng maikling buod na may 10 hanggang 300 character.",
+    "brief": "Hanggang 6,000 character lang ang brief.",
+    "rules": "Hanggang 4,000 character lang ang mga patakaran.",
+    "prize": "Hanggang 500 character lang ang premyo.",
+    "dates": "Itakda ang kickoff, ang katapusan ng panahon ng produksyon, at ang deadline.",
+    "order": "Mauuna ang kickoff, saka ang panahon ng produksyon, saka ang deadline.",
+    "screening": "Pagkatapos ng deadline ang screening.",
+    "entryTitle": "Bigyan ang entry mo ng pamagat na may 2 hanggang 120 character.",
+    "logline": "Hanggang 300 character lang ang logline.",
+    "credits": "Hanggang 500 character lang ang mga credit.",
+    "script": "I-upload ang iskrip mo bilang PDF.",
+    "scriptSize": "I-upload ang iskrip mo bilang PDF na hanggang 10 MB.",
+    "filmLink": "Magdagdag ng link sa pelikula mo na nagsisimula sa https://",
+    "rights": "Kumpirmahing sa iyo ang gawa at puwede mo itong isali."
+  },
+  "Fiscal": {
+    "title": "Bigyan ang proyekto ng pamagat na may 3 hanggang 120 character.",
+    "logline": "Sumulat ng logline na may 10 hanggang 300 character.",
+    "description": "Hanggang 4,000 character lang ang paglalarawan.",
+    "budget": "Ilagay ang badyet sa buong dolyar, hanggang $10,000,000.",
+    "timeline": "Hanggang 500 character lang ang timeline.",
+    "confirm": "Pakikumpirma ang lahat ng tatlong pahayag.",
+    "goal": "Ilagay ang goal sa buong dolyar, hanggang $10,000,000."
+  },
+  "Account": {
+    "passwordLength": "Gumamit ng hindi bababa sa {{n}} character.",
+    "passwordMix": "Gumamit ng parehong letra at numero.",
+    "emailInvalid": "Maglagay ng valid na email address.",
+    "emailLong": "Masyadong mahaba ang email address na iyan.",
+    "firstName": "Idagdag ang pangalan mo.",
+    "firstNameLong": "Dapat wala pang 40 character ang pangalan mo.",
+    "lastNameLong": "Dapat wala pang 40 character ang apelyido mo.",
+    "oauthSoon": "Malapit na ang pag-sign in gamit ang {{provider}}. Email mo muna ang gamitin sa ngayon.",
+    "enterPassword": "Ilagay ang password mo."
+  },
+  "DemoAccounts": {
+    "visitor": {
+      "label": "Bisita",
+      "description": "Hindi naka-sign in. Mga pampublikong preview lang."
+    },
+    "member": {
+      "label": "Miyembro ng Collective",
+      "description": "{{name}}, libreng miyembro."
+    },
+    "applicant": {
+      "label": "Nag-apply sa Lab",
+      "description": "{{name}}, nag-apply sa Indie Film Lab."
+    },
+    "lab": {
+      "label": "Miyembro ng Lab",
+      "description": "{{name}}, aprubado sa Indie Film Lab."
+    },
+    "moderator": {
+      "label": "Moderator",
+      "description": "{{name}}, moderator ng komunidad."
+    },
+    "admin": {
+      "label": "Super Admin",
+      "description": "{{name}}, may buong awtoridad na mag-apruba."
+    },
+    "joined": {
+      "label": "Ikaw (bagong miyembro)",
+      "description": "Ang profile na ginawa mo noong sumali ka."
+    }
+  },
+  "Operations": {
+    "draftHelpText": "Tungkol sa Indie Film Collective\nAng Indie Film Collective ay komunidad para sa mga independent na filmmaker: mga aktor, manunulat, crew, at lahat ng gumagawa ng pelikula. Libre ang simula ng membership.\n\nMembership at mga tier\nLibre habambuhay ang membership sa komunidad. Mas maraming bahagi ng site ang nabubuksan sa apat na bayad na level (Collective+ Emerging, Collective+ Talent, Collective+ Creator, at Studio), tulad ng Mga proyekto at Mga Aktor at Crew. Piliin o palitan ang tier mo sa Settings, Membership.\n\nBilling\nPara magpalit ng tier, i-update ang card mo, makita ang mga resibo, o magkansela, buksan ang Settings, Membership, saka Pamahalaan ang billing. Stripe ang humahawak ng mga bayad; hindi kailanman nakakarating sa site ng komunidad ang mga detalye ng card. Kung magkansela ka, sa iyo pa rin ang tier mo hanggang sa katapusan ng panahong binayaran mo. Kung pumalya ang isang bayad, mananatili muna ang tier mo sa maikling palugit habang ina-update mo ang card mo.\n\nIndie Film Lab\nAng Indie Film Lab ay pribadong Room para sa mga filmmaker na nag-apply at natanggap. Mag-apply sa page ng Lab. Binabasa at pinagpapasyahan ng founder ng komunidad ang bawat application; walang awtomatikong pag-apruba, at hindi ito mapapabilis ng Support o masasabi nang maaga ang desisyon. Makakatanggap ka ng email kapag may balita, at makikita mo ang status ng application mo sa page ng Lab.\n\nAng profile at settings mo\nI-edit ang profile mo mula sa profile page mo. Piliin sa Settings kung sino ang puwedeng makakita ng profile mo, mag-tag sa iyo, at mag-message sa iyo. Puwede mong i-download ang data mo o i-delete ang account mo sa Settings, Account.\n\nMga Room\nMga grupo ang mga Room para sa isang craft, lugar, o proyekto. Sumali sa mga bukas na Room mula sa page na Mga Room. Kailangan ng invite link mula sa isang moderator para sa mga pribadong Room.\n\nPag-report ng problema\nPara mag-report ng post o comment, gamitin ang menu nito at piliin ang I-report. Para mag-report ng bug sa site, gamitin ang Mag-report ng bug sa page na Tulong, o sabihin sa support helper kung ano ang nangyari.",
+    "demoHelper": "Preview: naka-script na demo ng AI helper na sumisipi sa help text. Sa live na site, si Claude ang sumusulat ng mga sagot.",
+    "acceptInviteDemo": "Mga demo account ang gamit sa preview na ito, kaya walang nasa-sign in sa mga invite link. Sa live na site, sina-sign in ng link na ito ang bagong miyembro at hinihiling na pumili siya ng password."
+  },
+  "Moderation": {
+    "applyAnyway": "{{reason}}. Puwede ka pa ring mag-apply nang wala ito.",
+    "reasons": {
+      "spam": "Spam o scam",
+      "harassment": "Harassment o pambu-bully",
+      "hate": "Pagkapoot o diskriminasyon",
+      "sexual": "Sekswal na content",
+      "violence": "Karahasan o mga pagbabanta",
+      "privacy": "Pribadong impormasyon",
+      "copyright": "Gawa ng iba na walang pahintulot",
+      "other": "Iba pa"
+    },
+    "pickReason": "Pumili ng dahilan.",
+    "noteLong": "Dapat wala pang {{max}} character ang note.",
+    "sayWhat": "Sabihin kung ano ang mali, para alam ng moderator kung ano ang titingnan.",
+    "inviteDays": "Puwedeng tumagal ang mga link nang 1 hanggang {{max}} araw.",
+    "inviteUses": "Puwedeng gamitin ang mga link nang 1 hanggang {{max}} beses.",
+    "invite": {
+      "expired": "Nag-expire na ang invite link na ito. Humingi ng bago sa nagpadala nito.",
+      "usedUp": "Naabot na ng invite link na ito ang bilang ng beses na puwede itong gamitin. Humingi ng bago sa nagpadala nito.",
+      "revoked": "In-off na ang invite link na ito. Humingi ng bago sa nagpadala nito.",
+      "invalid": "Hindi valid ang invite link na ito. Tingnan kung nakopya mo ito nang buo."
+    }
+  },
+  "Api": {
+    "demoAuth": "Mga demo account ang gamit sa preview na ito: magpalit ng account sa kanang itaas. Kasama ng live na site ang totoong pag-sign in."
+  },
+  "Labels": {
+    "eventStatus": {
+      "scheduled": "Tuloy",
+      "postponed": "Ipinagpaliban",
+      "cancelled": "Kinansela"
+    },
+    "audience": {
+      "members": "Lahat ng miyembro",
+      "filmmakers": "Collective+ Creator pataas",
+      "team": "Ako at ang mga moderator lang"
+    },
+    "sentiment": {
+      "positive": "Epektibo",
+      "concern": "Concern",
+      "mixed": "Magkahalo"
+    },
+    "insight": {
+      "story": "Kuwento at Salaysay",
+      "structure": "Istruktura",
+      "dialogue": "Diyalogo",
+      "pacing": "Pacing at Ritmo",
+      "editing": "Editing",
+      "performances": "Pagganap",
+      "direction": "Direksyon",
+      "cinematography": "Sinematograpiya",
+      "sound": "Tunog at Musika",
+      "design": "Production Design at Value",
+      "originality": "Orihinalidad at Pagkamalikhain",
+      "engagement": "Engagement ng Manonood",
+      "technical": "Mga Teknikal na Isyu"
+    },
+    "stage": {
+      "assembly": "Assembly",
+      "roughCut": "Rough cut",
+      "fineCut": "Fine cut",
+      "pictureLock": "Picture lock",
+      "soundMix": "Sound mix",
+      "final": "Pinal"
+    },
+    "format": {
+      "short": "Short",
+      "feature": "Full-length",
+      "seriesEpisode": "Episode ng serye",
+      "pilot": "Pilot",
+      "documentary": "Dokumentaryo",
+      "musicVideo": "Music video",
+      "webSeries": "Web series",
+      "other": "Iba pa"
+    },
+    "company": {
+      "distributor": "Distributor",
+      "festival": "Festival",
+      "sales_agent": "Sales agent",
+      "aggregator": "Aggregator",
+      "other": "Kompanya"
+    },
+    "companyPlural": {
+      "distributor": "Mga distributor",
+      "festival": "Mga festival",
+      "sales_agent": "Mga sales agent",
+      "aggregator": "Mga aggregator"
+    },
+    "paid": {
+      "yes": "Nagbayad sa oras",
+      "late": "Nahuli ng bayad",
+      "never": "Hindi kailanman nagbayad",
+      "notApplicable": "Walang dapat bayaran"
+    }
+  },
+  "Richtext": {
+    "cantPlay": "Hindi namin mapapatugtog ang link na iyan. Gumamit ng {{sites}}.",
+    "cantCheck": "Hindi ma-check ang link na iyan sa ngayon. Subukan ulit.",
+    "embedSites": "YouTube, Vimeo, SoundCloud, Spotify, Bandcamp, o direktang link sa MP4, WebM, MP3, WAV, M4A, o OGG file"
+  },
+  "Upload": {
+    "audioRefused": "Hindi puwedeng i-upload ang {{name}}: ibinabahagi ang audio bilang link. Mag-paste ng link ng SoundCloud, Spotify, o Bandcamp, o link sa audio file, sa sarili nitong linya sa post mo.",
+    "videoRefused": "Hindi puwedeng i-upload ang {{name}}: ibinabahagi ang video bilang link. Mag-paste ng link ng YouTube o Vimeo, o link sa video file, sa sarili nitong linya sa post mo.",
+    "typeWithVideo": "{{name}}: gumamit ng larawang JPG, PNG, WebP, GIF, o AVIF, video na MP4, MOV, o WebM, o .vtt na captions file.",
+    "type": "{{name}}: gumamit ng larawang JPG, PNG, WebP, GIF, o AVIF.",
+    "captionsAdmin": "{{name}}: kasama ng mga in-upload na video ang mga captions file, at ang Super Admin lang ng komunidad ang makakapagdagdag ng mga iyon.",
+    "imageSize": "Mas malaki sa 10 MB ang {{name}}. Subukang mag-export ng mas maliit na larawan.",
+    "videoSize": "Mas malaki ang {{name}} sa 500 MB na limitasyon ng demo. Sumubok ng mas maikling clip o mas magaan na export.",
+    "unsupported": "Hindi suportado ang uri ng file.",
+    "dropped": "Naputol ang koneksyon habang nag-a-upload (simulation lang).",
+    "cancelled": "Kinansela ang pag-upload.",
+    "imagesOnly": "Mga larawan lang ang puwedeng i-upload dito. Ibahagi ang video at audio bilang link.",
+    "imageType": "Gumamit ng larawang JPG, PNG, WebP, GIF, o AVIF.",
+    "signIn": "Mag-sign in para mag-upload.",
+    "unfinished": "Hindi natapos ang pag-upload. Tingnan ang koneksyon mo at subukan ulit.",
+    "refused": "Hindi mo puwedeng i-upload iyan dito.",
+    "processing": "Hindi maproseso ang larawan. Subukan ulit.",
+    "captionsLanguage": "Piliin ang wika ng captions (halimbawa, en o es).",
+    "captionsSize": "Hanggang 1 MB lang ang mga caption file.",
+    "captionsFormat": "Dapat WebVTT (.vtt) file ang captions.",
+    "videoTitle": "Bigyan ng pamagat ang video.",
+    "addressExpired": "Nag-expire na ang upload address na iyan. Subukan ulit.",
+    "videoMissing": "Hindi mahanap ang video na iyan.",
+    "streamNoAnswer": "Hindi sumagot ang Cloudflare Stream. Subukan ulit.",
+    "addressRefused": "Hindi magagamit ang upload address na iyan.",
+    "videoUnfinished": "Hindi natapos ang pag-upload ng video. Subukan ulit."
+  },
+  "Links": {
+    "website": "Website",
+    "portfolio": "Portfolio",
+    "x": "X (Twitter)",
+    "link": "Link",
+    "tooMany": "Magdagdag ng hanggang {{max}} link.",
+    "chooseKind": "Piliin kung ano ang bawat link.",
+    "tooLong": "Dapat wala pang {{max}} character ang link ng {{label}}.",
+    "https": "Gumamit ng buong address na nagsisimula sa https:// para sa {{label}}.",
+    "wrongSite": "Dapat nasa {{host}} ang link ng {{label}}.",
+    "tmdbNotice": "Gumagamit ang produktong ito ng TMDB API pero hindi ito ineendorso o sertipikado ng TMDB."
+  },
+  "Profile": {
+    "videoLink": "Gumamit ng link ng YouTube o Vimeo.",
+    "name": "Idagdag ang pangalan mo (hindi bababa sa 2 character).",
+    "nameLong": "Dapat wala pang 60 character ang pangalan mo.",
+    "handleShort": "Kailangan ng handle ng hindi bababa sa 3 character.",
+    "handleLong": "Dapat wala pang 30 character ang handle mo.",
+    "handlePattern": "Gumamit ng maliliit na letra, numero, at tig-iisang gitling.",
+    "location": "Magdagdag ng lungsod o rehiyon.",
+    "bioLong": "Dapat wala pang 2,000 character ang bio mo.",
+    "sectionMax": "Hanggang {{max}} item lang ang kasya sa {{section}}.",
+    "required": "{{section}}, item {{n}}: kailangan ang {{field}}.",
+    "itemProblem": "{{section}}, item {{n}}: {{problem}}",
+    "handleReserved": "Nakareserba na ang handle na iyan. Sumubok ng iba.",
+    "titleLong": "Hanggang 40 character lang ang titulo mo."
+  },
+  "ProfileSections": {
+    "unreadable": "Hindi mabasa ang layout. Subukan ulit.",
+    "once": "Kailangang lumabas nang isang beses ang bawat seksyon. I-reload at subukan ulit.",
+    "roles": "Mga role",
+    "about": "Tungkol sa akin",
+    "links": "Mga link",
+    "portfolio": "Portfolio",
+    "posts": "Mga kamakailang post"
+  },
+  "Skills": {
+    "groups": {
+      "directing": "Pagdidirek",
+      "producing": "Produksyon",
+      "writing": "Pagsusulat",
+      "camera": "Kamera",
+      "lighting-grip": "Ilaw at Grip",
+      "sound": "Tunog",
+      "post": "Editing at Post",
+      "art": "Sining, costume, at makeup",
+      "performance": "Pagtatanghal",
+      "music": "Musika",
+      "general": "Iba pa"
+    },
+    "items": {
+      "directingActors": "Pagdidirek ng mga aktor",
+      "shotListing": "Shot listing",
+      "storyboarding": "Storyboarding",
+      "blocking": "Blocking",
+      "rehearsal": "Rehearsal",
+      "documentaryInterviewing": "Pag-iinterbyu para sa dokumentaryo",
+      "budgeting": "Pagbabadyet",
+      "scheduling": "Scheduling",
+      "locationScouting": "Location scouting",
+      "permits": "Mga permit",
+      "fundraising": "Fundraising",
+      "crowdfunding": "Crowdfunding",
+      "festivalStrategy": "Diskarte sa festival",
+      "distribution": "Distribution",
+      "screenwriting": "Pagsulat ng iskrip",
+      "scriptDevelopment": "Script development",
+      "scriptEditing": "Script editing",
+      "treatments": "Mga treatment",
+      "pitchDecks": "Mga pitch deck",
+      "storyEditing": "Story editing",
+      "cinematography": "Sinematograpiya",
+      "cameraOperating": "Pag-operate ng kamera",
+      "steadicam": "Steadicam",
+      "gimbal": "Gimbal",
+      "handheld": "Handheld",
+      "focusPulling": "Focus pulling",
+      "dronePilotLicensed": "Drone pilot (lisensyado)",
+      "underwaterFilming": "Pagkuha sa ilalim ng tubig",
+      "liveMulticam": "Live multicam",
+      "lightingDesign": "Lighting design",
+      "lowBudgetLighting": "Low-budget na pag-iilaw",
+      "rigging": "Rigging",
+      "dollyGrip": "Dolly grip",
+      "dmxLightingControl": "DMX lighting control",
+      "generatorOperation": "Pag-operate ng generator",
+      "productionSound": "Production sound",
+      "boomOperating": "Pag-operate ng boom",
+      "wirelessMics": "Mga wireless mic",
+      "soundDesign": "Sound design",
+      "dialogueEditing": "Dialogue editing",
+      "foley": "Foley",
+      "mixing": "Mixing",
+      "adr": "ADR",
+      "editing": "Editing",
+      "colorGrading": "Color grading",
+      "visualEffects": "Visual effects",
+      "motionGraphics": "Motion graphics",
+      "compositing": "Compositing",
+      "subtitling": "Paglalagay ng subtitle",
+      "davinciResolve": "DaVinci Resolve",
+      "premierePro": "Premiere Pro",
+      "finalCutPro": "Final Cut Pro",
+      "avidMediaComposer": "Avid Media Composer",
+      "afterEffects": "After Effects",
+      "productionDesign": "Production design",
+      "setDressing": "Set dressing",
+      "props": "Props",
+      "costumeDesign": "Costume design",
+      "sewing": "Pananahi",
+      "makeup": "Makeup",
+      "sfxMakeup": "SFX makeup",
+      "hairStyling": "Hair styling",
+      "improv": "Improv",
+      "stageCombat": "Stage combat",
+      "stunts": "Mga stunt",
+      "dance": "Sayaw",
+      "singing": "Pagkanta",
+      "accentsAndDialects": "Mga accent at diyalekto",
+      "voiceActing": "Voice acting",
+      "selfTaping": "Pag-self-tape",
+      "teleprompter": "Teleprompter",
+      "filmScoring": "Film scoring",
+      "composing": "Pagkokomposo",
+      "musicSupervision": "Music supervision",
+      "songwriting": "Pagsulat ng kanta",
+      "musicProduction": "Music production",
+      "photography": "Potograpiya",
+      "socialMediaVideo": "Video para sa social media",
+      "teachingAndWorkshops": "Pagtuturo at mga workshop",
+      "liveStreaming": "Live streaming",
+      "animation": "Animation",
+      "aiAssistedFilmmaking": "Paggawa ng pelikula sa tulong ng AI",
+      "translation": "Pagsasalin"
+    },
+    "tooMany": "Hanggang {{max}} kasanayan.",
+    "empty": "Hindi puwedeng walang laman ang kasanayan.",
+    "tooLong": "Hanggang {{max}} character lang ang bawat kasanayan."
+  },
+  "Collab": {
+    "roles": {
+      "none": "Magdagdag ng kahit isang role.",
+      "tooMany": "Maglista ng hanggang {{max}} role sa isang call.",
+      "fresh": "Kailangang ulitin ang role {{n}}: alisin ito at idagdag ulit.",
+      "name": "Role {{n}}: bigyan ito ng pangalang may 2 hanggang {{max}} character.",
+      "kind": "Role {{n}}: piliin ang uri ng role.",
+      "age": "Role {{n}}: iklian ang age range.",
+      "gender": "Role {{n}}: iklian ang linya para sa kasarian.",
+      "notes": "Role {{n}}: hanggang {{max}} character lang ang mga note sa role."
+    },
+    "title": "Bigyan ito ng pamagat na may 3 hanggang 100 character.",
+    "roleName": "Pangalanan ang role (2 hanggang 80 character).",
+    "describe": "Ilarawan ito gamit ang 10 character o higit pa.",
+    "descriptionLong": "Masyadong mahaba ang paglalarawan.",
+    "pay": "Sabihin kung magkano ang bayad sa bayad na role.",
+    "location": "Hanggang 100 character lang ang lokasyon.",
+    "union": "Piliin ang union status.",
+    "production": "Piliin ang uri ng produksyon.",
+    "audition": "Piliin kung paano ang mga audition.",
+    "auditionNotes": "Hanggang {{max}} character lang ang mga note sa audition.",
+    "jobKind": "Piliin kung bayad na gig o crew call.",
+    "rate": "Sinasabi ng bawat trabaho sa Job board kung magkano ang bayad.",
+    "unpaid": "Para sa bayad na trabaho ang Job board. I-post na lang bilang proyekto ang mga role na walang bayad.",
+    "positions": "Kumuha ng 1 hanggang 50 tao sa isang post.",
+    "experience": "Piliin ang antas ng karanasan.",
+    "payType": "Piliin kung paano ito nagbabayad.",
+    "applyNote": "Sumulat ng ilang salita kung bakit bagay ito sa iyo (10 character o higit pa).",
+    "applyNoteLong": "Hanggang 1,500 character lang ang note mo.",
+    "reel": "Magdagdag ng link ng YouTube o Vimeo sa reel mo, o iwan itong walang laman.",
+    "link": "Magdagdag ng link na nagsisimula sa https://, o iwan itong walang laman.",
+    "filmTitle": "Bigyan ng pamagat ang pelikula (2 hanggang 100 character).",
+    "logline": "Sumulat ng logline na may 10 hanggang 300 character.",
+    "synopsis": "Hanggang 4,000 character lang ang synopsis.",
+    "filmLink": "Magdagdag ng link ng YouTube o Vimeo. Mula sa mga site na iyon ipinapalabas ang mga pelikula, hindi kailanman ina-upload dito.",
+    "runtime": "1 hanggang 300 minuto ang haba ng pelikula.",
+    "rights": "Kumpirmahing may karapatan kang ibahagi ang pelikulang ito.",
+    "people": "Kumpirmahing pumayag ang lahat ng nasa screen na maipakita sa mga miyembro.",
+    "screeningAudience": "Ipinapakita sa lahat ng miyembro ang mga pelikula sa Screening Room.",
+    "credits": "Hanggang 1,500 character lang ang mga credit.",
+    "feedbackWanted": "Hanggang 500 character lang ang gusto mong bigyan ng feedback.",
+    "fieldMax": {
+      "genre": "Hanggang 40 character lang ang genre.",
+      "format": "Hanggang 40 character lang ang format.",
+      "stage": "Hanggang 40 character lang ang yugto.",
+      "director": "Hanggang 100 character lang ang direktor.",
+      "statement": "Hanggang 1,500 character lang ang pahayag ng filmmaker."
+    },
+    "versionLabel": "Pangalanan ang bersyon gamit ang hanggang 30 character, tulad ng V1.",
+    "closeAfterOpen": "Dapat magsara ang feedback pagkatapos nitong magbukas.",
+    "insight": {
+      "none": "Pumili ng kahit isang kategorya ng feedback.",
+      "tooMany": "Pumili ng hanggang 20 kategorya ng feedback.",
+      "customName": "Kailangan ng pangalan ang custom na kategorya.",
+      "customLength": "Pangalanan ang bawat custom na kategorya gamit ang 2 hanggang 40 character.",
+      "unknown": "Wala sa mga pagpipilian ang kategorya ng feedback na iyan.",
+      "once": "Isang beses lang mapipili ang bawat kategorya.",
+      "questions": "Magtanong ng hanggang 10 tanong.",
+      "questionLength": "5 hanggang 300 character ang bawat tanong.",
+      "questionCategory": "Dapat nasa isa sa mga napiling kategorya ang tanong, o para sa buong pelikula."
+    },
+    "jobImages": "Magdagdag ng hanggang {{max}} larawan.",
+    "jobImagesBad": "Hindi magagamit ang mga larawang iyan."
+  },
+  "Community": {
+    "headline": "Hanggang 120 character lang ang headline.",
+    "availableFrom": "Piliin ang petsa kung kailan ka magiging available.",
+    "reel": "Nagsisimula sa https:// ang mga link ng reel.",
+    "ageOrder": "Mauuna ang pinakabatang playing age.",
+    "ageRange": "Mula 1 hanggang 99 ang playing age.",
+    "skillsGear": "Hanggang 20 kasanayan at 20 gear.",
+    "dayRate": "Hanggang 60 character lang ang day rate.",
+    "pollChoices": "Kailangan ng poll ng 2 hanggang 10 pagpipilian.",
+    "pollChoiceLength": "Kailangan ng bawat pagpipilian ng 1 hanggang 80 character.",
+    "pollCloses": "Puwedeng magsara ang poll sa pagitan ng 5 minuto at 90 araw mula ngayon.",
+    "resourceTitle": "Kailangan ng mga pamagat ng 3 hanggang 120 character.",
+    "resourceDescription": "Hanggang 1,000 character lang ang mga paglalarawan.",
+    "resourceCategory": "Pumili ng kategorya.",
+    "discussionTitle": "Kailangan ng pamagat ang isang talakayan (3 hanggang 140 character).",
+    "discussionBody": "Sumulat ng kahit ano para simulan ang talakayan.",
+    "resourceRoom": "Pumili ng Room na mayroon pa."
+  },
+  "Spaces": {
+    "name": "Kailangan ng mga pangalan ng Room ng 3 hanggang 60 character.",
+    "tagline": "Kailangan ng mga tagline ng 5 hanggang 120 character.",
+    "description": "Sabihin sa amin kung para saan ang Room gamit ang 10 character o higit pa.",
+    "visibility": "Piliin kung sino ang puwedeng sumali.",
+    "topics": "Hanggang 5 paksa lang ang puwede sa isang Room.",
+    "reason": "Hanggang 1,000 character lang ang dahilan."
+  },
+  "CardLayout": {
+    "page": "Hindi puwedeng ayusin ang page na iyan.",
+    "column": "May hindi kilalang column ang layout na iyan.",
+    "save": "Hindi puwedeng i-save ang layout na iyan."
+  },
+  "Projects": {
+    "title": "Kailangan ng mga pamagat ng proyekto ng 3 hanggang 100 character.",
+    "summary": "Ilarawan ang proyekto gamit ang 10 hanggang 300 character.",
+    "stage": "Pumili ng yugto.",
+    "format": "Pumili ng format.",
+    "genre": "Hanggang 40 character lang ang genre.",
+    "location": "Hanggang 80 character lang ang lugar.",
+    "lookingFor": "Maglista ng hanggang 8 role na hinahanap mo."
+  },
+  "Outreach": {
+    "subject": "Bigyan ng subject ang newsletter.",
+    "subjectLong": "Isang linyang hanggang 150 character lang ang subject.",
+    "body": "Isulat ang newsletter bago ito i-save.",
+    "bodyLong": "Dapat wala pang 20,000 character ang newsletter."
+  },
+  "Perks": {
+    "title": "Bigyan ang perk ng pamagat na may 3 hanggang 120 character.",
+    "partner": "Pangalanan ang negosyo o partner (2 hanggang 120 character).",
+    "description": "Hanggang 2,000 character lang ang paglalarawan.",
+    "codeOrLink": "Magdagdag ng code, link, o pareho.",
+    "code": "Hanggang 60 character lang ang code.",
+    "link": "Ilagay ang link bilang buong address na nagsisimula sa https://",
+    "location": "Hanggang 120 character lang ang lokasyon.",
+    "expires": "Piliin ang huling araw na magagamit ito."
+  },
+  "ReportCard": {
+    "rating": "Magbigay ng rating na 1 hanggang 5 star.",
+    "review": "Sumulat ng review na may 20 hanggang 2,000 character.",
+    "year": "Ilagay ang taon gamit ang apat na digit.",
+    "name": "Bigyan ang kompanya ng pangalang may 2 hanggang 120 character.",
+    "website": "Ilagay ang website bilang buong address na nagsisimula sa https://"
+  },
+  "ApiKeys": {
+    "prices": "Nasa US dollar kada isang milyong token ang mga presyo, mula 0 hanggang 1,000."
+  },
+  "Guide": {
+    "name": "Bigyan ang guide ng pangalang may 2 hanggang 40 character.",
+    "instructions": "Hanggang 2,000 character lang ang mga tagubilin.",
+    "personality": "Hanggang 500 character lang ang personalidad.",
+    "bio": "Hanggang 300 character lang ang bio.",
+    "customTone": "Kailangan ng personalidad ang custom na tono.",
+    "alwaysAi": "Laging AI ang guide. Hindi puwedeng sabihin ng mga tagubilin, personalidad, at bio nito na tao ito.",
+    "provider": "Pumili ng provider para sa modelong iyan.",
+    "claudeModel": "Nagsisimula sa claude- ang pangalan ng modelo ng Claude.",
+    "openaiModel": "Nagsisimula sa gpt- (o sa o at isang digit) ang pangalan ng modelo ng OpenAI.",
+    "geminiModel": "Nagsisimula sa gemini- ang pangalan ng modelo ng Gemini.",
+    "range": "Dapat buong numero mula {{lo}} hanggang {{hi}} ang {{what}}.",
+    "what": {
+      "nudgeAfterHours": "Mga oras bago magpaalala",
+      "quietAfterHours": "Mga oras bago mag-reply sa tahimik na post",
+      "introductionsPerWeek": "Mga pagpapakilala kada linggo",
+      "startersPerWeek": "Mga pambungad ng usapan kada linggo",
+      "checkinAfterDays": "Mga araw na wala bago mangumusta",
+      "dailyPostCap": "Mga post kada araw",
+      "dailyMessageCap": "Mga mensahe kada araw",
+      "dailyEmailCap": "Mga email kada araw",
+      "memberMessageWeekCap": "Mga mensahe kada linggo sa bawat miyembro",
+      "memberEmailWeekCap": "Mga email kada linggo sa bawat miyembro",
+      "memberEmailMonthCap": "Mga email kada buwan sa bawat miyembro",
+      "chatDailyLimit": "Mga mensahe sa mga guide kada araw ng bawat miyembro",
+      "chatRetentionDays": "Ilang araw itatago ang mga chat"
+    },
+    "spendLimit": "Dapat mula $0 hanggang $10,000 ang buwanang limitasyon sa gastos.",
+    "logAction": {
+      "post": "Nag-post",
+      "comment": "Nag-comment",
+      "message": "Nagpadala ng mensahe",
+      "email": "Inilagay sa pila ang email",
+      "support_reply": "Reply sa Support",
+      "skipped": "Nilaktawan",
+      "refused": "Tinanggihan ang mga salita",
+      "failed": "Pumalya",
+      "note_requested": "Humiling ng note",
+      "chat": "Reply sa chat"
+    },
+    "trigger": {
+      "welcome": "Pagbati",
+      "introduction": "Pagpapakilala",
+      "starter": "Pambungad ng usapan",
+      "nudge": "Hindi nasagot na tanong",
+      "milestone": "Milestone",
+      "reply": "Reply",
+      "welcome_email": "Welcome email",
+      "checkin_email": "Email na nangungumusta",
+      "note_email": "Note mula sa iyo",
+      "support_chat": "Support chat",
+      "quiet": "Tahimik na post",
+      "space_welcome": "Bagong miyembro ng Room",
+      "chat": "Chat"
+    },
+    "chat": {
+      "off": "Hindi tumatanggap ng chat ang guide na ito sa ngayon.",
+      "limit": "Naabot mo na ang limitasyon ngayong araw para sa mga mensahe sa mga guide. Subukan ulit bukas.",
+      "spend_limit": "Naabot na ng mga guide ang limitasyon ngayong buwan, kaya hindi sila makakasagot sa ngayon."
+    },
+    "chatPerson": "Puwede ka pa ring makipag-ugnayan sa isang tao sa Tulong.",
+    "skillLength": "Bigyan ang bawat kasanayan ng 2 hanggang 40 character.",
+    "skillCount": "Hanggang {{n}} kasanayan lang ang puwede sa isang guide.",
+    "skillLinks": "Maikling pangalan ang kasanayan, walang link.",
+    "skillAi": "Laging AI ang guide. Hindi puwedeng sabihin ng mga kasanayan nito na tao ito."
+  },
+  "Settings": {
+    "cantSave": "Hindi puwedeng i-save ang mga setting na iyan."
+  },
+  "Live": {
+    "meetingTime": "Pumili ng oras mula ngayon hanggang isang taon mula ngayon.",
+    "sessionTitle": "Bigyan ang session ng pamagat na may 3 hanggang 120 character.",
+    "meetingTitle": "Bigyan ang meeting ng pamagat na may 3 hanggang 120 character.",
+    "description": "Hanggang 1,000 character lang ang paglalarawan.",
+    "callsOff": "Hindi pa naka-on ang mga call."
+  },
+  "Posts": {
+    "empty": "Sumulat ng kahit ano, o mag-attach ng clip o larawan.",
+    "tooLong": "Hanggang {{max}} character lang ang mga post.",
+    "oneImage": "Mag-attach ng kahit isang larawan.",
+    "fourImages": "Mag-attach ng hanggang 4 na larawan sa bawat post.",
+    "imageAlt": "Ilarawan ang bawat larawan para ma-enjoy ito ng lahat (alt text).",
+    "videoAlt": "Magdagdag ng maikling paglalarawan ng video (alt text).",
+    "projectTitle": "Pangalanan ang proyekto para sa update sa proyekto."
+  },
+  "About": {
+    "space": "Kailangan ng mga paglalarawan ng 10 hanggang 600 character.",
+    "long": "Dapat wala pang 2,000 character ang paglalarawan."
+  },
+  "Hero": {
+    "picture": "Hindi magagamit ang larawang iyan.",
+    "position": "Hindi magagamit ang posisyong iyan.",
+    "buttonLink": "Papunta ang mga link ng button sa isang page dito (tulad ng /events) o sa isang https:// address.",
+    "choosePicture": "Pumili ng larawan para sa slide na ito.",
+    "linkOrFile": "Gumamit ng link ng video o video file, hindi pareho.",
+    "videoFile": "Hindi magagamit ang video file na iyan.",
+    "videoLink": "Mag-paste ng link ng YouTube o Vimeo.",
+    "videoLinkSlide": "Mag-paste ng link ng YouTube o Vimeo para sa slide na ito.",
+    "transition": "Pumili ng fade o slide.",
+    "settings": "Hindi magagamit ang mga setting na iyan.",
+    "mode": "Hindi magagamit ang uri ng slider na iyan.",
+    "sliderRevolution": "I-paste muna ang embed line ng Slider Revolution.",
+    "alt": "Dapat wala pang {{max}} character ang paglalarawan ng larawan.",
+    "headline": "Hanggang {{max}} character lang ang headline.",
+    "text": "Hanggang {{max}} character lang ang text.",
+    "buttonLabel": "Hanggang {{max}} character lang ang label ng button.",
+    "shade": "Mula 0 hanggang {{max}}% ang gradient.",
+    "interval": "{{min}} hanggang {{max}} segundo ipinapakita ang bawat slide."
+  },
+  "Chapters": {
+    "name": "2 hanggang {{max}} character ang pangalan ng chapter.",
+    "slug": "1 hanggang 32 maliliit na letra, numero, o gitling ang subdomain (hindi sa simula o dulo ang gitling), at hindi puwede ang mga nakalaan sa Collective, tulad ng www o api.",
+    "description": "Hanggang {{max}} character lang ang paglalarawan.",
+    "signInToJoin": "Mag-sign in para sumali sa isang chapter.",
+    "notHere": "Wala rito ang chapter na iyan.",
+    "signIn": "Mag-sign in muna.",
+    "editorsOnly": "Ang Super Admin at ang mga coordinator lang ng chapter na ito ang makakapagbago nito.",
+    "adminFields": "Ang Super Admin lang ang makakapagbago ng pangalan, subdomain, lugar, Space, pagkakasunod-sunod, o settings ng chapter.",
+    "slugTaken": "May ibang chapter nang gumagamit ng address na iyan.",
+    "spaceTaken": "Pag-aari na ng ibang chapter ang Space na iyan.",
+    "adminOrder": "Ang Super Admin lang ang makakapag-ayos ng pagkakasunod-sunod ng mga chapter.",
+    "adminRemove": "Ang Super Admin lang ang makakapag-alis ng chapter.",
+    "adminCoordinators": "Ang Super Admin lang ang pumipili ng mga coordinator ng chapter.",
+    "pickMember": "Pumili ng miyembro ng Collective.",
+    "noAi": "Hindi puwedeng maging coordinator ng chapter ang mga AI account.",
+    "tryAgain": "Hindi iyan gumana. Subukan ulit.",
+    "area": "Hanggang {{max}} character lang ang lugar.",
+    "timeZone": "Pumili ng time zone mula sa listahan.",
+    "language": "Pumili ng isa sa mga wika ng site.",
+    "adminModules": "Ang Super Admin lang ang nag-o-on at nag-o-off ng mga page ng chapter.",
+    "areaCountry": "Pumili ng bansa.",
+    "areaLong": "Hanggang 80 character lang ang estado at ang lungsod, bawat isa.",
+    "areaRegion": "Idagdag ang estado o rehiyong kinaroroonan ng lungsod.",
+    "adminAreas": "Ang Super Admin lang ang nagbabago ng mga lugar na sakop ng chapter.",
+    "areaThere": "Nasa listahan na ang lugar na iyan.",
+    "inviteWho": "Ang Super Admin at ang mga coordinator lang ng chapter ang nag-iimbita ng mga miyembro.",
+    "holdAdmin": "Ang Super Admin lang ang puwedeng pumigil sa mga miyembro na makapasok o magpabalik sa kanila.",
+    "areaOnly": "Para sa mga filmmaker sa lugar nito ang chapter na ito. Puwede kang imbitahan ng mga coordinator nito."
+  },
+  "FilmDetails": {
+    "genre": "Pumili ng genre mula sa listahan.",
+    "format": "Pumili ng format mula sa listahan.",
+    "year": "1888 hanggang {{max}} ang taon.",
+    "people": "Magdagdag ng hanggang {{max}} credit.",
+    "role": "Piliin ang direktor, manunulat, o DoP para sa bawat credit.",
+    "name": "Bigyan ng pangalan ang bawat credit (hanggang {{max}} character).",
+    "laurels": "Magdagdag ng hanggang {{max}} festival at award.",
+    "festival": "Pangalanan ang bawat festival (2 hanggang {{max}} character).",
+    "award": "Hanggang {{max}} character lang ang bawat award o selection.",
+    "laurelYear": "1888 hanggang {{max}} ang taon ng festival.",
+    "trailer": "Address sa YouTube o Vimeo ang link ng trailer.",
+    "language": "Hanggang {{max}} character lang ang wika.",
+    "subtitles": "Hanggang {{max}} character lang ang subtitles.",
+    "advisory": "Hanggang {{max}} character lang ang content advisory."
+  }
+}

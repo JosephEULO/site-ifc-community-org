@@ -17,7 +17,7 @@ import {
 } from '@/core/feedback/card';
 import { installRecentErrors } from '@/core/feedback/recentErrors';
 import { fmtNumber, useT } from '@/core/i18n';
-import { Button, Icon, inputClass, fieldLabelClass, platformButtonClass, platformButtonSelectedClass } from '@/design-system';
+import { Button, Icon, inputClass, fieldLabelClass, platformButtonClass, platformButtonSelectedClass, arrowStep } from '@/design-system';
 
 const ICONS: Record<FeedbackType, 'bug' | 'bulb' | 'help'> = { bug: 'bug', idea: 'bulb', question: 'help' };
 /** How long the thank-you stays before the card closes by itself. */
@@ -100,7 +100,7 @@ export function FeedbackCard({ initialType, onClose }: { initialType: FeedbackTy
   };
   /** Arrow keys move the choice, as in any radio group; only the chosen button is in the tab order. */
   const onTypeKey = (e: React.KeyboardEvent) => {
-    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : arrowStep(e.key);
     if (!step) return;
     e.preventDefault();
     const next = FEEDBACK_TYPES[(FEEDBACK_TYPES.indexOf(type) + step + FEEDBACK_TYPES.length) % FEEDBACK_TYPES.length] ?? type;

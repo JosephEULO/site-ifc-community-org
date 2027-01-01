@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Pilot-E-Mails senden",
+    "description": "Damit kann der Super Admin die Founding-E-Mail 7, „Das Pilotprogramm beginnt“, unter Admin › Pilot-E-Mails senden: nur mit dem genehmigten Text, nur an Gründungsmitglieder, an jedes einmal, und nur, wenn der Super Admin auf „Senden“ drückt. Beim Ausschalten werden alle gestoppt, die noch warten. Mitglieder sehen nur die E-Mail selbst. „Pilot-E-Mails“ muss an sein. Anfangs ausgeschaltet."
+  }
+}

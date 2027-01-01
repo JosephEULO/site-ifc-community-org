@@ -9,7 +9,7 @@ import { getStripeStatus } from '@/core/billing';
 import { longDate } from './adminFormat';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { Button, Card, MockBadge, Notice, Skeleton } from '@/design-system';
+import { Button, Card, MockBadge, Notice, Skeleton, TextArrow } from '@/design-system';
 import { Errors, inputClass, labelClass } from './AdminDialog';
 import { EmailSendersCard } from './EmailSendersCard';
 import { useAdminMutation } from './useAdminMutation';
@@ -120,7 +120,7 @@ function KeyHelp({ name }: { name: string }) {
     <div className="rounded-[var(--radius-card)] border border-line bg-surface px-3 py-2.5 text-xs" aria-label={t('KeyHelp.label', { name })} role="group">
       {help.link && (
         <a href={help.link.url} target="_blank" rel="noopener noreferrer" className="font-medium text-tungsten underline-offset-4 hover:underline">
-          {t('KeyHelp.getIt', { label: t(`apiKeys.keys.${name}.link`, { defaultValue: help.link.label }) })} ↗<span className="sr-only"> {t('newTab')}</span>
+          {t('KeyHelp.getIt', { label: t(`apiKeys.keys.${name}.link`, { defaultValue: help.link.label }) })} <TextArrow to="out" /><span className="sr-only"> {t('newTab')}</span>
         </a>
       )}
       <ol className="mt-1.5 list-decimal space-y-0.5 ps-5 text-muted">
@@ -206,7 +206,7 @@ export function KeyLinks({ links, keyPrefix }: { links: KeyLink[]; /** Where eac
       {links.map((l, i) => (
         <li key={l.url}>
           <a href={l.url} target="_blank" rel="noopener noreferrer" className="font-medium text-tungsten underline-offset-4 hover:underline">
-            {keyPrefix ? t(`${keyPrefix}.${i}`, { defaultValue: l.label }) : l.label} ↗<span className="sr-only"> {t('newTab')}</span>
+            {keyPrefix ? t(`${keyPrefix}.${i}`, { defaultValue: l.label }) : l.label} <TextArrow to="out" /><span className="sr-only"> {t('newTab')}</span>
           </a>
         </li>
       ))}

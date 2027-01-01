@@ -1,0 +1,29 @@
+{
+  "CardArranger": {
+    "saveFailed": "Dein Layout konnte nicht gespeichert werden.",
+    "card": "Karte",
+    "placeIn": "{{n}} von {{total}} in {{column}}",
+    "place": "{{n}} von {{total}}",
+    "pickedUp": "{{card}} aufgenommen. Mit den Pfeiltasten verschieben, mit der Leertaste ablegen, mit Escape abbrechen.",
+    "isNow": "Neue Position von {{card}}: {{place}}.",
+    "dropped": "{{card}} abgelegt, {{place}}. Gespeichert.",
+    "cancelled": "Verschieben von {{card}} abgebrochen.",
+    "arrange": "Karten anordnen",
+    "help": "Zieh Karten an ihrem Griff oder nutze „Verschieben“. Dein Layout wird in deinem Konto gespeichert.",
+    "reset": "Layout zurücksetzen",
+    "instructions": "Um diese Karte zu verschieben, drück die Leertaste, dann die Pfeiltasten und zum Ablegen wieder die Leertaste."
+  },
+  "Column": {
+    "cards": "Karten: {{column}}",
+    "dropHere": "Karte hier ablegen"
+  },
+  "SortableCard": {
+    "handle": "{{card}} verschieben, {{place}}",
+    "moveUpLabel": "{{card}} nach oben verschieben",
+    "moveDownLabel": "{{card}} nach unten verschieben",
+    "moveToLabel": "{{card}} verschieben nach: {{column}}",
+    "up": "Nach oben",
+    "down": "Nach unten",
+    "moveTo": "Nach: {{column}}"
+  }
+}

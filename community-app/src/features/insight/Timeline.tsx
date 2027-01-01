@@ -46,8 +46,9 @@ export function Timeline({ notes, runtime, categories, selected, onSelect, now }
   const { t } = useT('insight');
   const clusters = clusterNotes(notes, runtime);
   const pct = (t: number) => `${Math.min(100, Math.max(0, (t / runtime) * 100))}%`;
+  // A film's timeline runs left to right in every language, like the player's own bar.
   return (
-    <div className="px-1 pt-3">
+    <div dir="ltr" className="px-1 pt-3">
       <div className="relative h-8" role="group" aria-label={t('Timeline.label', { length: formatTimecode(runtime) })}>
         <div aria-hidden className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 bg-line" />
         {now !== null && <div aria-hidden className="absolute top-1 h-6 w-0.5 bg-text/70" style={{ left: pct(now) }} />}

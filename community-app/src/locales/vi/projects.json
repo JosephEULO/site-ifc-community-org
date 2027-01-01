@@ -1,0 +1,57 @@
+{
+  "Kinds": {
+    "Project": "Dự án",
+    "Challenge": "Thử thách"
+  },
+  "Stages": {
+    "development": "Phát triển",
+    "preproduction": "Tiền kỳ",
+    "production": "Sản xuất",
+    "postproduction": "Hậu kỳ",
+    "roughcut": "Bản dựng thô",
+    "picturelock": "Khóa hình",
+    "distribution": "Phát hành",
+    "released": "Đã phát hành"
+  },
+  "ProjectCard": {
+    "closed": "Đã đóng",
+    "lookingFor": "Đang tìm",
+    "deadline": "Hạn nộp {{date}}",
+    "ledBy": "Do <a>{{name}}</a> dẫn dắt",
+    "labMembers": "Thành viên Lab",
+    "ownerLabel": "của {{title}}"
+  },
+  "ProjectsPage": {
+    "eyebrow": "Làm phim",
+    "challenges": "Thử thách",
+    "projects": "Dự án",
+    "createChallenge": "Tạo Thử thách",
+    "createProject": "Tạo dự án",
+    "introChallenges": "Đề bài và hạn nộp để khơi nguồn những bộ phim mới. Dự thi bằng một phim từ Phòng chiếu.",
+    "introProjects": "Những bộ phim đang được làm trong khắp cộng đồng. Xin tham gia một đội ngũ, hoặc ứng tuyển vào một thông báo casting.",
+    "noChallenges": "Chưa có Thử thách nào.",
+    "noProjects": "Chưa có dự án nào."
+  },
+  "ProjectFormDialog": {
+    "editTitle": "Chỉnh sửa {{title}}",
+    "createTitle": "Tạo dự án hoặc Thử thách",
+    "editDescription": "Thay đổi thông tin, hạn nộp hoặc trạng thái. Mọi thay đổi đều được ghi vào Nhật ký kiểm tra.",
+    "createDescription": "Nội dung này hiển thị trong Dự án & Thử thách. Bạn có thể đổi ảnh sau.",
+    "type": "Loại",
+    "status": "Trạng thái",
+    "open": "Đang mở: đang tìm người",
+    "title": "Tên phim",
+    "stage": "Giai đoạn",
+    "stagePlaceholderChallenge": "Mở vào thứ Sáu",
+    "stagePlaceholderProject": "Tiền kỳ",
+    "deadline": "Hạn nộp (không bắt buộc)",
+    "summary": "Tóm tắt",
+    "lookingFor": "Đang tìm (cách nhau bằng dấu phẩy)",
+    "lookingForPlaceholder": "Đạo diễn, Diễn viên, Trưởng ánh sáng",
+    "space": "Phòng (không bắt buộc)",
+    "wholeCollective": "Toàn thể Collective",
+    "save": "Lưu thay đổi",
+    "createChallenge": "Tạo Thử thách",
+    "createProject": "Tạo dự án"
+  }
+}

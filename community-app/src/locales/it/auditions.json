@@ -1,0 +1,88 @@
+{
+  "Details": {
+    "opensOn": "Questo casting aperto inizia il {{date}}. Da quel giorno puoi inviare un self-tape.",
+    "fairPlay": "Scheda del fair play",
+    "abor": "Chi ha pubblicato l’annuncio ha accettato l’Actor’s Bill of Rights per chiunque venga scelto con questo casting.",
+    "noAbor": "Questo casting non ha aderito all’Actor’s Bill of Rights.",
+    "pay": "Compenso",
+    "workCopy": "Copia del tuo lavoro",
+    "credit": "Credito",
+    "rules": "Regole del casting",
+    "tapeLength": "Self-tape fino a {{seconds}} secondi",
+    "sides": "Scene da preparare per {{role}}",
+    "edit": "Dettagli del provino"
+  },
+  "Comp": {
+    "day_rate": "Compenso giornaliero",
+    "deferred": "Compenso differito",
+    "profit": "Quota degli utili",
+    "equity": "Quota di proprietà",
+    "exchange": "Scambio di lavoro",
+    "investment": "Ritorno sull’investimento",
+    "credit": "Credito"
+  },
+  "Editor": {
+    "title": "Dettagli del provino",
+    "description": "Cosa vedono gli attori su questo casting prima di inviare un self-tape. Qui appaiono solo le parti attivate in Admin.",
+    "opensOn": "Inizio del casting aperto",
+    "rules": "Regole del casting",
+    "rulesHint": "Gli attori le accettano prima di inviare un self-tape.",
+    "fairPlay": "Scheda del fair play",
+    "comp": "Come viene pagato il ruolo",
+    "rate": "Compenso giornaliero o condizioni",
+    "workCopy": "Quando l’attore riceve una copia del proprio lavoro",
+    "credit": "Credito",
+    "abor": "Accetto l’Actor’s Bill of Rights per chiunque io scelga con questo casting",
+    "role": "Ruolo: {{role}}",
+    "tapeSeconds": "Durata del self-tape",
+    "seconds": "{{n}} secondi",
+    "sides": "Scene da preparare",
+    "save": "Salva dettagli"
+  },
+  "Apply": {
+    "tapeLink": "Link al tuo self-tape (YouTube non in elenco, Vimeo, Google Drive o Dropbox)",
+    "tapeLength": "Il tuo self-tape deve durare al massimo {{seconds}} secondi.",
+    "slated": "Ho detto il mio nome e il ruolo all’inizio del self-tape",
+    "adult": "Ho almeno 18 anni",
+    "agree": "Accetto le regole di questo casting"
+  },
+  "Review": {
+    "watchTape": "Guarda il self-tape",
+    "stars": "Il tuo voto",
+    "star": "{{n}} stelle",
+    "note": "Nota privata",
+    "saveNote": "Salva nota",
+    "callback": "Callback",
+    "setCallback": "Fissa callback",
+    "clearCallback": "Annulla callback",
+    "callbackSet": "Callback {{when}}",
+    "confirmed": "Nome e ruolo detti nel self-tape, 18 anni compiuti confermati",
+    "agreed": "Regole del casting accettate"
+  },
+  "Mine": {
+    "callback": "Hai un callback {{when}}."
+  },
+  "Tracker": {
+    "title": "I miei provini",
+    "intro": "Ogni ruolo per cui hai inviato una candidatura, il self-tape inviato e a che punto è. I voti e le note di chi ha pubblicato l’annuncio restano privati.",
+    "link": "I miei provini",
+    "empty": "Non hai ancora inviato candidature a nessun casting.",
+    "browse": "Sfoglia i casting",
+    "role": "Ruolo: {{role}}",
+    "tape": "Guarda il mio self-tape",
+    "newTab": "si apre in una nuova scheda",
+    "noTape": "Nessun link al self-tape inviato",
+    "sent": "Inviata il {{date}}",
+    "updated": "Aggiornata il {{date}}",
+    "closes": "Chiude il {{date}}",
+    "callback": "Callback {{when}}",
+    "stage": {
+      "sent": "Inviata",
+      "shortlisted": "In shortlist",
+      "callback": "Callback",
+      "booked": "Ingaggio confermato",
+      "passed": "Non questa volta",
+      "withdrawn": "Ritirata"
+    }
+  }
+}

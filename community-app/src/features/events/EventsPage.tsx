@@ -19,7 +19,7 @@ import { useRefreshAfterPicture } from '../media/usePictureSaver';
 import { LAB_SPACE_ID } from '@/core/api/seed';
 import { eventDate } from '@/core/format';
 import { COMMUNITY_IS_DEMO } from '@/core/community';
-import { Button, Card, DateTile, MockBadge, PageHeader, Pill, Reveal, Skeleton } from '@/design-system';
+import { Button, Card, DateTile, MockBadge, PageHeader, Pill, Reveal, Skeleton, TextArrow } from '@/design-system';
 import { useT } from '@/core/i18n';
 import { useEventLabels } from './labels';
 import { TranslatedText } from '@/features/languages/Translated';
@@ -74,8 +74,8 @@ export function EventCard({ event: e, onEdit, standalone = false, locked = false
             {e.approval === 'declined' && <Pill className="border-danger/60 text-danger">{e.approvalNote ? t('EventCard.declinedNote', { note: e.approvalNote }) : t('EventCard.declined')}</Pill>}
           </div>
           {standalone
-            ? <h1 className="mt-2 font-display text-3xl sm:text-4xl">{e.title}</h1>
-            : <h2 className="mt-2 font-display text-2xl"><Link to={`/events/${e.id}`} className="hover:text-tungsten focus-visible:underline">{e.title}</Link></h2>}
+            ? <h1 className="mt-2 font-display text-3xl sm:text-4xl as-written">{e.title}</h1>
+            : <h2 className="mt-2 font-display text-2xl"><Link to={`/events/${e.id}`} className="hover:text-tungsten focus-visible:underline as-written">{e.title}</Link></h2>}
           <p className="mt-1 text-sm text-muted">{d.full} · {e.location}</p>
           <TranslatedText kind="event" id={e.id} field="summary" text={e.summary} className="mt-2 text-sm text-text/85" />
           {!standalone && <Link to={`/events/${e.id}`} className="mt-2 inline-block text-sm text-tungsten hover:underline">{t('EventCard.view')}<span className="sr-only">: {e.title}</span></Link>}
@@ -165,7 +165,7 @@ export function EventPage() {
   }
   return (
     <div className="flex flex-col gap-4">
-      <Link to="/events" className="text-sm text-muted hover:text-tungsten">← {t('EventPage.all')}</Link>
+      <Link to="/events" className="text-sm text-muted hover:text-tungsten"><TextArrow to="back" /> {t('EventPage.all')}</Link>
       {/* The cinematic page (Joey, 2026-11-28, "Build it"): switch cinematic_event_page, off at first. */}
       {isModuleOn('cinematic_event_page')
         ? <CinematicEventCard event={event} onEdit={() => setEditing(true)} locked={entry?.locked ?? false} />

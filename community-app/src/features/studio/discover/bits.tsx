@@ -19,10 +19,13 @@ const MINI = {
 } as const;
 export type MiniIconName = keyof typeof MINI;
 
+/** Icons that point the reading way, so they turn round in a right-to-left language (LANG-015). */
+const TURNS: ReadonlySet<MiniIconName> = new Set<MiniIconName>(['external', 'chevronLeft', 'chevronRight']);
+
 /** A small line icon, always decorative (the words next to it carry the meaning). */
 export function MiniIcon({ name, className = 'size-4' }: { name: MiniIconName; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className={clsx('shrink-0', className)} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className={clsx('shrink-0', className, TURNS.has(name) && 'rtl:-scale-x-100')} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
       <path d={MINI[name]} />
     </svg>
   );

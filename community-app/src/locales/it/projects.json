@@ -1,0 +1,57 @@
+{
+  "Kinds": {
+    "Project": "Progetto",
+    "Challenge": "Sfida"
+  },
+  "Stages": {
+    "development": "Sviluppo",
+    "preproduction": "Pre-produzione",
+    "production": "Produzione",
+    "postproduction": "Post-produzione",
+    "roughcut": "Premontaggio",
+    "picturelock": "Picture lock",
+    "distribution": "Distribuzione",
+    "released": "Uscito"
+  },
+  "ProjectCard": {
+    "closed": "Chiuso",
+    "lookingFor": "Cerca",
+    "deadline": "Scadenza {{date}}",
+    "ledBy": "Guidato da <a>{{name}}</a>",
+    "labMembers": "Membri del Lab",
+    "ownerLabel": "di {{title}}"
+  },
+  "ProjectsPage": {
+    "eyebrow": "Creare",
+    "challenges": "Sfide",
+    "projects": "Progetti",
+    "createChallenge": "Crea una Sfida",
+    "createProject": "Crea un progetto",
+    "introChallenges": "Spunti e scadenze che fanno nascere nuovi film. Partecipa con un film della Sala proiezioni.",
+    "introProjects": "I film in movimento in tutta la community. Chiedi di entrare in un team, oppure rispondi a un casting.",
+    "noChallenges": "Ancora nessuna Sfida.",
+    "noProjects": "Ancora nessun progetto."
+  },
+  "ProjectFormDialog": {
+    "editTitle": "Modifica {{title}}",
+    "createTitle": "Crea un progetto o una Sfida",
+    "editDescription": "Cambia i dettagli, la scadenza o lo stato. Ogni modifica finisce nel Registro di controllo.",
+    "createDescription": "Appare in Progetti e Sfide. Puoi cambiare l’immagine in seguito.",
+    "type": "Tipo",
+    "status": "Stato",
+    "open": "Aperto: cerca persone",
+    "title": "Titolo",
+    "stage": "Fase",
+    "stagePlaceholderChallenge": "Apre venerdì",
+    "stagePlaceholderProject": "Pre-produzione",
+    "deadline": "Scadenza (facoltativa)",
+    "summary": "Riassunto",
+    "lookingFor": "Cerca (separati da virgole)",
+    "lookingForPlaceholder": "Registi, attori, gaffer",
+    "space": "Stanza (facoltativa)",
+    "wholeCollective": "Tutto il Collective",
+    "save": "Salva modifiche",
+    "createChallenge": "Crea Sfida",
+    "createProject": "Crea progetto"
+  }
+}

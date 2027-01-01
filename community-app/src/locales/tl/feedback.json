@@ -1,0 +1,183 @@
+{
+  "Attach": {
+    "label": "Mga screenshot at file",
+    "hint": "Opsyonal. Hanggang {{max}}: mga screenshot (PNG, JPEG, WebP, GIF), PDF, text o log file, o maiikling video clip (MP4, MOV, WebM), 10 MB bawat isa. Ikaw at ang team lang ang makakapagbukas ng mga ito.",
+    "chosen": "Mga napiling file",
+    "remove": "Alisin ang {{name}}",
+    "add": "Magdagdag ng screenshot o file",
+    "list": "Mga attachment",
+    "uploading": "Ina-upload…",
+    "failed": "Hindi ma-upload ang {{name}}: {{error}}",
+    "signIn": "Mag-sign in ulit para mag-attach ng mga file.",
+    "problem": {
+      "type": "Hindi puwedeng i-attach ang {{name}}. Gumamit ng larawan, PDF, text o log file, o maikling video clip.",
+      "size": "Lampas sa 10 MB ang {{name}}.",
+      "count": "Hanggang {{max}} file ang puwede mong i-attach; hindi naisama ang {{name}}."
+    }
+  },
+  "Bug": {
+    "thanks": "Salamat. Nasa team na ang report mo.",
+    "follow": "Puwede mo itong subaybayan sa <a>Tulong at Support</a>, at makakatanggap ka ng notification kapag naayos na ito.",
+    "back": "Bumalik sa pinanggalingan ko",
+    "another": "Mag-report ng iba pa",
+    "formLabel": "Mag-report ng bug",
+    "category": "Anong uri ng problema ito?",
+    "choose": "Pumili ng isa",
+    "categories": {
+      "broken": "May sira",
+      "looks_wrong": "Mali ang itsura",
+      "too_slow": "Masyadong mabagal",
+      "account": "Hindi makapag-sign in / account",
+      "messages": "Mga mensahe at notification",
+      "other": "Iba pa"
+    },
+    "severity": "Gaano ito nakakaabala sa iyo?",
+    "severities": {
+      "minor": "Maliit lang",
+      "annoying": "Nakakainis",
+      "blocks_me": "Hindi ako makatuloy"
+    },
+    "what": "Ano ang nangyari?",
+    "expected": "Ano ang inaasahan mong mangyari? (opsyonal)",
+    "addedHeading": "Idinagdag para sa iyo",
+    "page": "Page",
+    "pageUnknown": "Hindi alam (direkta mong binuksan ang page na ito)",
+    "device": "Device",
+    "privacy": "Ang support team lang ang makakakita ng report mo at ng mga file nito.",
+    "send": "Ipadala ang report"
+  },
+  "Ideas": {
+    "signInTitle": "Mag-sign in para magmungkahi ng feature",
+    "signIn": "Mag-sign in",
+    "signInBody": "Puwedeng mag-post ng mga ideya ang mga miyembro at mag-upvote ng mga ideya ng iba.",
+    "offNote": "Naka-off ang Magmungkahi ng Feature. Ikaw lang ang makakakita ng page na ito hangga’t hindi ito naka-on.",
+    "eyebrow": "Tumulong sa paghubog ng komunidad",
+    "title": "Magmungkahi ng feature",
+    "intro": "Sabihin sa amin kung ano ang magpapaganda sa komunidad. I-upvote ang mga ideyang gagamitin mo; binabasa ng team ang bawat isa at ipinapakita kung nasaan na ang bawat ideya.",
+    "formLabel": "Magmungkahi ng feature",
+    "formHeading": "Ang ideya mo",
+    "thanks": "Salamat. Nasa board na ang ideya mo.",
+    "area": "Tungkol ito sa aling bahagi ng komunidad?",
+    "choose": "Pumili ng isa",
+    "areas": {
+      "feed": "Feed at mga post",
+      "members": "Mga miyembro at profile",
+      "messages": "Mga mensahe",
+      "events": "Mga event",
+      "projects": "Mga proyekto at gig",
+      "rooms": "Mga Space at Room",
+      "learning": "Pag-aaral at mga resource",
+      "account": "Account at settings",
+      "other": "Iba pa"
+    },
+    "titleLabel": "Maikling pamagat",
+    "body": "Ano ang gusto mo, at bakit?",
+    "send": "I-post ang ideya",
+    "boardHeading": "Mga ideya mula sa mga miyembro",
+    "filter": "Ipakita",
+    "all": "Lahat ng ideya",
+    "statuses": {
+      "new": "Bago",
+      "under_review": "Sinusuri",
+      "planned": "Nasa plano",
+      "building": "Ginagawa na",
+      "done": "Tapos na",
+      "not_planned": "Wala sa plano"
+    },
+    "none": "Wala pang ideya rito.",
+    "ownIdea": "Hindi mo puwedeng i-upvote ang sarili mong ideya",
+    "vote": "I-upvote ang {{title}}",
+    "unvote": "Alisin ang upvote mo sa {{title}}",
+    "votes_one": "{{count}} upvote",
+    "votes_other": "{{count}} upvote",
+    "duplicate": "Duplicate",
+    "yours": "Ang ideya mo"
+  },
+  "Triage": {
+    "notStaffTitle": "Para sa support team",
+    "notStaffBody": "Para sa mga nag-aasikaso ng mga bug report at ideya ang page na ito.",
+    "eyebrow": "Staff",
+    "title": "Feedback",
+    "intro": "Mga bug report at ideya mula sa mga miyembro. Isinusulat sa Audit log ang bawat pagbabago rito. Nananatili sa page ng Moderation ang mga report para sa moderation.",
+    "bothOff": "Parehong naka-off ang bagong bug report form at ang Magmungkahi ng Feature.",
+    "bugsHeading": "Mga bug report",
+    "noBugs": "Wala pang bug report.",
+    "someone": "Isang miyembro",
+    "status": "Status",
+    "bugStatus": {
+      "new": "Bago",
+      "looking": "Tinitingnan na",
+      "fixed": "Naayos na",
+      "closed": "Sarado na"
+    },
+    "duplicateOf": "Kapareho ng",
+    "pickOriginal": "Piliin ang orihinal",
+    "markAs": "Markahan bilang",
+    "bugTriage": {
+      "confirmed": "Kumpirmado",
+      "duplicate": "Duplicate",
+      "not_a_bug": "Hindi bug",
+      "spam": "Spam"
+    },
+    "ideasHeading": "Mga ideya",
+    "noIdeas": "Wala pang ideya.",
+    "ideaTriage": {
+      "duplicate": "Duplicate",
+      "spam": "Spam"
+    },
+    "clear": "Alisin ang marka",
+    "helpful": "Nakakatulong na mga hakbang o screenshot (+3 puntos na Pilot Builder)"
+  },
+  "Card": {
+    "title": "Magpadala ng Feedback",
+    "subtitle": "Bug, ideya, o tanong. Diretso ito sa team.",
+    "closeLabel": "Isara",
+    "typeLabel": "Anong uri ng feedback",
+    "types": {
+      "bug": "Bug",
+      "idea": "Ideya",
+      "question": "Tanong"
+    },
+    "messageLabel": "Ano ang nangyari, o ano ang makakatulong?",
+    "placeholder": {
+      "bug": "Ano ang nangyari, at ano ang inaasahan mo sa halip nito?",
+      "idea": "Ano ang gusto mo, at ano ang matutulungan nitong gawin mo?",
+      "question": "Ano ang gusto mong malaman?"
+    },
+    "count": "{{count}} / {{max}}",
+    "attach": "Mag-attach ng Screenshot",
+    "attachHint": "O mag-drop o mag-paste ng isa. PNG, JPEG, o WebP, hanggang 3 MB.",
+    "thumbAlt": "Ang screenshot mo",
+    "remove": "Alisin",
+    "removeLabel": "Alisin ang {{name}}",
+    "shotProblem": {
+      "type": "Mag-attach ng larawang PNG, JPEG, o WebP.",
+      "size": "Hanggang 3 MB ang mga screenshot."
+    },
+    "uploadFailed": "Hindi ma-upload ang screenshot: {{error}}",
+    "privacy": "Kasamang ipapadala: ang page na kinaroroonan mo, ang email mo sa pag-sign in, at anumang kamakailang error sa browser mo, para masagot ka namin.",
+    "cancel": "Kanselahin",
+    "send": "Ipadala",
+    "sending": "Ipinapadala…",
+    "thanksTitle": "Salamat — nasa team na ito",
+    "thanksBody": {
+      "bug": "Titingnan namin ito at ipapaalam sa iyo kapag naayos na.",
+      "idea": "Nasa board na ito ng mga ideya, kung saan puwede itong i-upvote ng iba.",
+      "question": "May sasagot mula sa team sa mga Support chat mo."
+    },
+    "close": "Isara",
+    "open": "Magpadala ng Feedback",
+    "reportBug": "Mag-report ng bug",
+    "shareIdea": "Magbahagi ng ideya",
+    "askQuestion": "Magtanong",
+    "bugIntro": "Sabihin sa team kung ano ang naging problema. Puwede kang mag-attach ng screenshot.",
+    "ideaIntro": "May ideya para sa komunidad? Ibahagi ito sa team.",
+    "sentWith": "Kasamang ipapadala",
+    "sentPage": "Page",
+    "sentEmail": "Email sa pag-sign in",
+    "sentEmailSuperAdmin": "Email na nakikita ng Super Admin",
+    "sentErrors": "Mga kamakailang error sa browser",
+    "sentNoErrors": "Wala",
+    "sentShot": "Screenshot"
+  }
+}

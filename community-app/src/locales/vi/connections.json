@@ -1,0 +1,59 @@
+{
+  "failed": "Chưa thực hiện được. Hãy thử lại.",
+  "ConnectButton": {
+    "connected": "Đã kết nối",
+    "pendingTitle": "Đang chờ người kia trả lời. Nhấn để rút lại lời mời.",
+    "pendingLabel": "Đang chờ: rút lại lời mời gửi {{name}}",
+    "pending": "Đang chờ",
+    "acceptLabel": "Chấp nhận lời mời kết nối của {{name}}",
+    "accept": "Chấp nhận",
+    "connectLabel": "Kết nối với {{name}}",
+    "sending": "Đang gửi…",
+    "connect": "Kết nối"
+  },
+  "MessageConnection": {
+    "title": "Hai bạn đã kết nối",
+    "label": "Đã kết nối. Nhắn tin cho {{name}}",
+    "message": "Tin nhắn"
+  },
+  "Views": {
+    "connections": "Kết nối của tôi",
+    "received": "Lời mời đã nhận",
+    "sent": "Đã gửi"
+  },
+  "Empty": {
+    "connections": {
+      "title": "Chưa có kết nối nào",
+      "body": "Nhấn Kết nối trên thẻ hoặc hồ sơ của một thành viên. Khi họ chấp nhận, họ sẽ hiển thị ở đây."
+    },
+    "received": {
+      "title": "Không có lời mời nào đang chờ",
+      "body": "Khi có người muốn kết nối với bạn, bạn có thể chấp nhận hoặc từ chối ở đây."
+    },
+    "sent": {
+      "title": "Chưa gửi lời mời nào",
+      "body": "Lời mời bạn gửi sẽ chờ ở đây cho đến khi người kia trả lời."
+    }
+  },
+  "ConnectionsPage": {
+    "signIn": "Đăng nhập để xem các kết nối của bạn",
+    "signInButton": "Đăng nhập",
+    "signInBody": "Kết nối với các nhà làm phim, diễn viên và ê-kíp bạn gặp ở đây.",
+    "eyebrow": "Mạng lưới của bạn",
+    "title": "Kết nối",
+    "sample": "Kết nối mẫu",
+    "intro": "Những người bạn đã kết nối trong khắp Collective. <a>Tìm thành viên</a> để kết nối thêm.",
+    "browse": "Xem các thành viên"
+  },
+  "Row": {
+    "connected": "Đã kết nối {{ago}}",
+    "asked": "Đã gửi lời mời {{ago}}",
+    "sent": "Đã gửi {{ago}}",
+    "acceptLabel": "Chấp nhận lời mời của {{name}}",
+    "declineLabel": "Từ chối yêu cầu của {{name}}",
+    "decline": "Từ chối",
+    "withdrawLabel": "Rút lại lời mời gửi {{name}}",
+    "withdraw": "Rút lại",
+    "removeLabel": "Gỡ {{name}} khỏi danh sách kết nối của bạn"
+  }
+}

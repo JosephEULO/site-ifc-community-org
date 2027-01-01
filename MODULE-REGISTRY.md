@@ -97,6 +97,7 @@ Populate from code inspection; proposed entries must be labeled Proposed. Status
 - [2026-12-23T05:08:15+00:00 | Claude Code (cloud) | claude-code | model not recorded | HOME-001 | Proposed] badges, chapters, engagement_tracker (existing): new look and place. No new module or switch.
 
 - [2026-12-23T05:20:49+00:00 | Claude Code (cloud) | claude-code | model not recorded | HOME-001 | Proposed] near_me "Near Me": new, everyday group, no parent, starts off, in both Super Admin areas, seeded off by 0084_near_me.sql.
+- [2026-12-23T18:41:25+00:00 | Claude Code (cloud) | claude-code | model not recorded | LANG-015 | Proposed] No new module or switch. languages (existing): 15 languages available, the original four offered by default. chapters (existing): a chapter's language may be any of the 15 once migration 0082 has run.
 
 - [2026-12-26T03:17:34+00:00 | Claude Code (cloud) | claude-code | model not recorded | SIGNIN-002 | Proposed] turnstile (existing): on Cloudflare the app now follows the data service's answer. No new module or switch.
 - [2026-12-26T17:20:49+00:00 | Claude Code (cloud) | claude-code | model not recorded | INVITE-010 | Proposed] email_send_controls' wording editor gains two link placeholders for the invitation's body, {{whatsapp_link}} and {{kindness_code_link}} (no new switch, no migration; same gate). New optional Worker setting on the data service: INVITE_WHATSAPP_URL (https; private to the people invited, so set in Cloudflare as a secret, never committed).

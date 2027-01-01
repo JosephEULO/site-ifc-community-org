@@ -59,14 +59,14 @@ function SessionCard({ session: s }: { session: LiveSession }) {
       <div className="relative aspect-video overflow-hidden" style={host ? { background: `linear-gradient(140deg, ${host.avatar.from}, ${host.avatar.to})` } : undefined}>
         <span aria-hidden className="absolute inset-0 grid place-items-center font-display text-3xl font-semibold text-white drop-shadow">{initials}</span>
         {host?.avatar.src && <UploadedPicture still={host.avatar} />}
-        <span className="absolute left-2 top-2">
+        <span className="absolute start-2 top-2">
           {isLive
             ? <span aria-hidden className="live-badge" style={{ position: 'static', transform: 'none', fontSize: '12px' }}><span className="live-badge-dot" />{t('ui:LiveBadge.live')}</span>
             : <span className="rounded-md bg-ink/80 px-2 py-0.5 text-xs font-semibold text-text">{t('SpaceLive.replayTag')}</span>}
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3">
-        <Link to={`/live/${s.id}`} className="line-clamp-2 text-sm font-medium leading-snug after:absolute after:inset-0 hover:text-tungsten">{s.title}</Link>
+        <Link to={`/live/${s.id}`} className="line-clamp-2 text-sm font-medium leading-snug after:absolute after:inset-0 hover:text-tungsten as-written">{s.title}</Link>
         <span className="text-xs text-muted">{isLive ? <span className="inline-flex items-center gap-1.5"><LiveDot />{sessionWhen(s)}</span> : sessionWhen(s)}</span>
         {/* The host's name opens their profile (Joey: member photos and names lead to the profile), above the card's stream link. */}
         {host && (memberHref(host)

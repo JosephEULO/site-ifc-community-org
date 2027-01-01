@@ -14,7 +14,7 @@ import { timeAgo } from '@/core/format';
 import { DemoAiLine, GuideChatNotice } from './GuideChatNotice';
 import { GuideMemoryNotes } from './GuideMemoryNotes';
 import { NewMessageButton } from './MessageButton';
-import { AiBadge, showsAiTag, Avatar, Button, ButtonLink, Card, EmptyState, MockBadge, PageHeader, Skeleton } from '@/design-system';
+import { AiBadge, showsAiTag, Avatar, Button, ButtonLink, Card, EmptyState, MockBadge, PageHeader, Skeleton, TextArrow } from '@/design-system';
 import { Errors, inputClass } from '../admin/AdminDialog';
 import { useAdminMutation } from '../admin/useAdminMutation';
 import { RichText } from '../richtext/RichText';
@@ -48,7 +48,7 @@ export function ConversationList({ current, onOpen, archived = false, compact = 
                 <span className={clsx('truncate', c.unread ? 'font-semibold' : 'font-medium')}>{c.member.displayName}{showsAiTag(c.member) && <AiBadge />}</span>
                 <span className="shrink-0 text-[11px] text-muted">{timeAgo(c.lastMessageAt)}</span>
               </span>
-              <span className={clsx('block truncate text-xs', c.unread ? 'text-text' : 'text-muted')}>{c.lastFromMe ? t('ConversationList.you') : ''}{c.lastBody === '' ? t('ConversationList.photo') : c.lastBody ?? ''}</span>
+              <span className={clsx('block truncate text-xs', c.unread ? 'text-text' : 'text-muted')}>{c.lastFromMe ? t('ConversationList.you') : ''}{c.lastBody === '' ? t('ConversationList.photo') : <bdi>{c.lastBody ?? ''}</bdi>}</span>
             </span>
             {c.unread > 0 && <span className="shrink-0 rounded-full bg-tungsten px-1.5 text-[11px] font-semibold text-ink">{c.unread}{' '}<span className="sr-only">{t('ConversationList.unread')}</span></span>}
           </button>
@@ -101,7 +101,7 @@ export function ConversationView({ id, compact = false, onBack }: { id: string; 
     <div className="flex h-full min-h-0 flex-col">
       {/* With the call buttons, the text actions take their own line so the name and both icons always fit. */}
       <div className={clsx('flex items-center border-b border-line px-4', heads && !isGuide ? 'flex-wrap gap-x-3 gap-y-1 py-2' : 'gap-3 py-3')}>
-        {onBack && <button type="button" onClick={onBack} className="text-sm text-muted hover:text-tungsten" aria-label={t('ConversationView.back')}>←</button>}
+        {onBack && <button type="button" onClick={onBack} className="text-sm text-muted hover:text-tungsten" aria-label={t('ConversationView.back')}><TextArrow to="back" /></button>}
         <Link to={`/${isGuide && !c.member.isDemo ? 'guides' : 'members'}/${c.member.handle}`} className="flex min-w-0 flex-1 items-center gap-2 hover:text-tungsten"><Avatar member={c.member} size="sm" /><span className="truncate font-medium">{c.member.displayName}</span>{showsAiTag(c.member) && <AiBadge />}</Link>
         {heads && !isGuide && <div className="flex shrink-0 items-center"><ChatHeadCallButtons member={c.member} canCall={c.canReply} onNote={setCallNote} /></div>}
         {(!compact || canDelete) && (
@@ -172,7 +172,7 @@ export function MessagesPage() {
         {t('MessagesPage.intro')}
       </PageHeader>
       <Card className="grid h-[min(40rem,calc(100dvh-14rem))] overflow-hidden md:grid-cols-[18rem_1fr]">
-        <div className={clsx('min-h-0 overflow-y-auto border-line md:border-r', id && 'hidden md:block')}>
+        <div className={clsx('min-h-0 overflow-y-auto border-line md:border-e', id && 'hidden md:block')}>
           <div className="flex gap-1 border-b border-line p-2 text-xs">
             <button type="button" aria-pressed={!archived} onClick={() => setArchived(false)} className={clsx('px-2 py-1', !archived ? 'text-tungsten' : 'text-muted hover:text-text')}>{t('MessagesPage.inbox')}</button>
             <button type="button" aria-pressed={archived} onClick={() => setArchived(true)} className={clsx('px-2 py-1', archived ? 'text-tungsten' : 'text-muted hover:text-text')}>{t('MessagesPage.archived')}</button>

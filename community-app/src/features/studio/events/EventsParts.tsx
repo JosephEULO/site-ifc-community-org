@@ -13,7 +13,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { EVENT_TAB_LIST, FEATURED_EVENT_LIMIT, KIND_PILL, reviewEvent, saveFeaturedEvents, type EventDirEntry, type EventTabId, type HostMode } from '@/core/eventsDir';
 import { canModerate } from '@/core/permissions';
 import type { CommunityEvent, EventKind } from '@/core/types';
-import { DateTile, Icon } from '@/design-system';
+import { DateTile, Icon, DropdownRoot } from '@/design-system';
 import { goldButton, Pill, PhotoImg, smallOutline, StudioCard, type PillTone } from '../kit';
 import { EventPhotoWithTile, EventStaffMenu, useEventPhoto } from './EventRow';
 import { RegisterButton } from './RegisterButton';
@@ -100,9 +100,9 @@ export function EventCard({ entry, featuredIds, onEdit }: { entry: EventDirEntry
         </span>
         <ReviewBadge event={e} />
         <h3 className="text-lg font-medium leading-tight">
-          <Link to={to} className="after:absolute after:inset-0 hover:text-tungsten">{e.title}</Link>
+          <Link to={to} className="after:absolute after:inset-0 hover:text-tungsten as-written">{e.title}</Link>
         </h3>
-        <p className="line-clamp-2 text-sm text-text/85">{e.summary}</p>
+        <p className="line-clamp-2 text-sm text-text/85 as-written">{e.summary}</p>
         <div className="mt-auto flex items-end justify-between gap-2 pt-1">
           <div className="min-w-0 text-[13px] text-text/85">
             <p className="flex items-center gap-1.5 break-words"><LineIcon name="calendar" className="text-tungsten" />{eventDateLabel(e)}</p>
@@ -131,8 +131,8 @@ export function FeaturedEventBanner({ entry }: { entry: EventDirEntry }) {
       <div className="relative min-h-44"><PhotoImg photo={photo} /></div>
       <div className="flex flex-col justify-center gap-2 p-5 sm:border-s sm:border-tungsten/40 sm:p-6">
         <p className="studio-eyebrow">{t('Featured.eyebrow')}</p>
-        <h2 id="featured-event-title" className="font-display text-3xl leading-tight sm:text-4xl">{e.title}</h2>
-        <p className="text-[15px] text-text/85">{e.summary}</p>
+        <h2 id="featured-event-title" className="font-display text-3xl leading-tight sm:text-4xl as-written">{e.title}</h2>
+        <p className="text-[15px] text-text/85 as-written">{e.summary}</p>
         <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-text/85">
             <span className="inline-flex items-center gap-1.5"><LineIcon name="calendar" className="text-tungsten" />{eventDateLabel(e)}</span>
@@ -187,13 +187,13 @@ function MyEventRow({ entry, onCancel }: { entry: EventDirEntry; onCancel: () =>
       {isModuleOn('event_cards') && <DateTile iso={e.startsAt} size="sm" eventId={e.id} />}
       <Link to={`/events/${e.id}`} tabIndex={-1} aria-hidden className="block h-11 w-16 shrink-0 overflow-hidden rounded-md border border-line"><PhotoImg photo={photo} /></Link>
       <div className="min-w-0 flex-1">
-        <Link to={`/events/${e.id}`} className="block break-words text-sm font-medium leading-tight hover:text-tungsten">{e.title}</Link>
+        <Link to={`/events/${e.id}`} className="block break-words text-sm font-medium leading-tight hover:text-tungsten as-written">{e.title}</Link>
         <p className="text-xs text-text/85">{short}{word ? ` · ${word}` : ''}{!word && e.approval === 'pending' ? ` · ${t('Card.waiting')}` : ''}{!word && e.approval === 'declined' ? ` · ${t('Card.declined')}` : ''}</p>
       </div>
       {entry.myRsvp === 'interested'
         ? <Icon name="spark" className="size-5 shrink-0 text-tungsten" />
         : entry.myRsvp ? <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full bg-success text-[11px] font-bold text-ink">✓</span> : null}
-      <Dropdown.Root>
+      <DropdownRoot>
         <Dropdown.Trigger className="grid size-7 shrink-0 place-items-center rounded-md text-text hover:bg-surface-2 hover:text-tungsten" aria-label={t('Mine.more', { title: e.title })}>
           <Icon name="more" className="size-4" />
         </Dropdown.Trigger>
@@ -203,7 +203,7 @@ function MyEventRow({ entry, onCancel }: { entry: EventDirEntry; onCancel: () =>
             {entry.myRsvp && <Dropdown.Item onSelect={onCancel} className="cursor-pointer rounded-md px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface data-[highlighted]:text-tungsten">{entry.myRsvp === 'interested' ? t('Mine.notInterested') : t('Mine.cancel')}</Dropdown.Item>}
           </Dropdown.Content>
         </Dropdown.Portal>
-      </Dropdown.Root>
+      </DropdownRoot>
     </li>
   );
 }

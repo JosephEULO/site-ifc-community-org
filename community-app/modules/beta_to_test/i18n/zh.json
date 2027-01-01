@@ -1,0 +1,84 @@
+{
+  "module": {
+    "label": "Pilot HQ：待测试",
+    "description": "“Pilot HQ › 待测试”：每个测试阶段要试用的项目，成员可在自己使用的每类设备上选择“正常”、“发现问题”或“跳过”。开启“试点积分（2027 年规则）”时，完成一个项目得 2 分；如果之前没有人在该类设备上测试过，再加 2 分；在一种设备上完成整个阶段得 10 分。积分会按当前生效的倍数提高，每天最多 20 分。附带第一阶段（桌面端）的初始清单；你可以在页面上添加、更改和停用项目。默认关闭。"
+  },
+  "hq": {
+    "eyebrow": "试点计划",
+    "title": "Pilot HQ",
+    "intro": "体验社区，告诉我们哪里出了问题，并获得免费的 Collective+ 月份。成员资格永久免费。",
+    "tabs": "Pilot HQ 栏目",
+    "toTest": "待测试",
+    "scorecard": "我的积分卡"
+  },
+  "phase": {
+    "desktop": "桌面端",
+    "mobile": "手机端",
+    "tablet": "平板端",
+    "release_candidate": "候选发布版",
+    "pick": "测试阶段",
+    "dates": "{{from}} 至 {{to}}",
+    "now": "进行中",
+    "soon": "{{date}} 开始"
+  },
+  "device": {
+    "pick": "我正在使用的设备",
+    "desktop": "电脑",
+    "tablet": "平板端",
+    "mobile": "手机",
+    "desktopA": "电脑",
+    "tabletA": "平板",
+    "mobileA": "手机"
+  },
+  "summary": "用{{device}}已完成 {{done}} / {{total}}",
+  "today": "今天的待测试积分：{{used}} / {{cap}}",
+  "notYet": "积分将从试点开始时起计算。你的回答现在就会保存。",
+  "untested": "还没有人用{{device}}测试过这一项：+2",
+  "testers_other": "目前有 {{count}} 位测试员",
+  "open": "打开",
+  "answer": {
+    "group": "你对“{{title}}”的回答",
+    "works": "正常",
+    "problem": "发现问题",
+    "skip": "跳过"
+  },
+  "note": {
+    "label": "出了什么问题？（可选）",
+    "hint": "你当时在哪个页面、点按了什么、发生了什么。如果问题较大，也请使用“报告 Bug”。",
+    "save": "保存备注",
+    "report": "报告 Bug"
+  },
+  "saved": {
+    "works": "已保存：正常。",
+    "problem": "已保存：问题已记录。谢谢你！",
+    "skip": "已跳过。",
+    "points": "+{{count}} 试点积分",
+    "phaseDone": "你用{{device}}完成了本阶段的所有项目：+10"
+  },
+  "empty": {
+    "title": "本阶段还没有要测试的项目",
+    "body": "每个阶段开始前，团队会添加要测试的内容。"
+  },
+  "failed": "你的回答没有保存成功。请重试。",
+  "loadFailed": "无法加载“待测试”。请稍后再试。",
+  "retry": "重试",
+  "signIn": {
+    "title": "登录后开始测试",
+    "body": "“待测试”面向 Collective 的成员。",
+    "action": "登录"
+  },
+  "admin": {
+    "heading": "管理本阶段",
+    "add": "添加项目",
+    "edit": "编辑",
+    "retire": "停用",
+    "restore": "重新启用",
+    "retired": "已停用",
+    "title": "标题",
+    "steps": "操作步骤",
+    "link": "起始页面（可选，例如 /settings）",
+    "save": "保存",
+    "cancel": "取消",
+    "failed": "没有保存成功。"
+  }
+}

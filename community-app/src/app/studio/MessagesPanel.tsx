@@ -6,7 +6,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { listConversations, messageAccess, unreadMessageCount } from '@/core/collab';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { Icon, Skeleton } from '@/design-system';
+import { Icon, Skeleton, isRtl } from '@/design-system';
 import { NewMessageButton } from '@/features/collab/MessageButton';
 import { goldButton, StudioTabs } from '@/features/studio/kit';
 import { ChatPane } from './messages/ChatPane';
@@ -61,22 +61,23 @@ export function MessagesPanel() {
       open={open}
       onOpenChange={(o) => {
         setOpen(o);
-        // Put the little pointer under the icon (the panel's right edge sits 16px from the window's).
+        // Put the little pointer under the icon (the panel's end edge sits 16px from the window's: the right, or the left in Arabic).
         const r = trigger.current?.getBoundingClientRect();
-        if (o && r && r.width) setPointer(Math.max(16, window.innerWidth - 16 - (r.left + r.width / 2) - 8));
+        const middle = r ? r.left + r.width / 2 : 0;
+        if (o && r && r.width) setPointer(Math.max(16, (isRtl() ? middle : window.innerWidth - middle) - 16 - 8));
       }}
     >
       <Dialog.Trigger ref={trigger} className={iconButton} aria-label={unread ? t('Messages.unreadLabel', { count: unread }) : t('Messages.title')}>
         <Icon name="messages" className="size-5" />
-        {unread > 0 && <span aria-hidden className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-tungsten px-1 text-[10px] font-bold text-ink ring-2 ring-ink">{unread > 9 ? '9+' : unread}</span>}
+        {unread > 0 && <span aria-hidden className="absolute -end-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-tungsten px-1 text-[10px] font-bold text-ink ring-2 ring-ink">{unread > 9 ? '9+' : unread}</span>}
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40 md:bg-black/20" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed inset-0 z-50 flex flex-col bg-surface text-text md:inset-auto md:right-4 md:top-[4.5rem] md:h-[min(560px,calc(100dvh-6rem))] md:w-[min(850px,calc(100vw-2rem))] md:rounded-2xl md:border md:border-tungsten/70 md:shadow-2xl md:shadow-black/70"
+          className="fixed inset-0 z-50 flex flex-col bg-surface text-text md:inset-auto md:end-4 md:top-[4.5rem] md:h-[min(560px,calc(100dvh-6rem))] md:w-[min(850px,calc(100vw-2rem))] md:rounded-2xl md:border md:border-tungsten/70 md:shadow-2xl md:shadow-black/70"
         >
-          {pointer !== null && <span aria-hidden style={{ right: pointer }} className="absolute -top-2 hidden size-4 rotate-45 border-l border-t border-tungsten/70 bg-surface md:block" />}
+          {pointer !== null && <span aria-hidden style={{ insetInlineEnd: pointer }} className="absolute -top-2 hidden size-4 rotate-45 border-l border-t border-tungsten/70 bg-surface md:block" />}
           <PanelBody />
         </Dialog.Content>
       </Dialog.Portal>

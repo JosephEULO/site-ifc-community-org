@@ -55,7 +55,7 @@ export function HomeHero({ onShare }: { onShare: () => void }) {
     <header className="ifc-hero ifc-hero-split relative isolate overflow-hidden rounded-xl border border-line bg-ink">
       <div className="absolute inset-0 -z-10"><PhotoImg photo={{ ...photo, focusX: photo.focusX ?? 70 }} /></div>
       {/* A dark wash from the left keeps the words readable over any photo. */}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/80 to-ink/5" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r rtl:bg-gradient-to-l from-ink via-ink/80 to-ink/5" />
       <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-ink/90 to-transparent" />
       <StudioPhotoEdit id="home-hero" label={t('Hero.heroPhoto')} className="absolute end-3 top-3 z-10" />
 

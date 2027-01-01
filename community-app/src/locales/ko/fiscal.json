@@ -1,0 +1,99 @@
+{
+  "FiscalGate": {
+    "unavailableTitle": "이용할 수 없는 페이지예요",
+    "backHome": "홈으로 돌아가기",
+    "unavailableBody": "위치가 바뀌었거나 아직 공개되지 않았을 수 있어요.",
+    "offNote": "재정 후원이 꺼져 있어요. 준비하는 동안에는 나에게만 보이고, 켤 때까지 멤버에게는 아무것도 보이지 않아요.",
+    "adminModules": "관리자 › 모듈"
+  },
+  "Status": {
+    "submitted": "검토 대기 중",
+    "approved": "승인됨",
+    "declined": "거절됨",
+    "withdrawn": "취소함"
+  },
+  "FiscalPage": {
+    "eyebrow": "Collective",
+    "title": "재정 후원",
+    "apply": "재정 후원 신청하기",
+    "projects": "후원받는 프로젝트",
+    "aMember": "멤버",
+    "goal": "목표 {{amount}}",
+    "hidden": "숨겨짐",
+    "emptyTitle": "아직 후원받는 프로젝트가 없어요",
+    "emptyBody": "승인된 프로젝트가 각자의 페이지와 함께 여기에 표시돼요."
+  },
+  "FeeTerms": {
+    "heading": "수수료 조건"
+  },
+  "MyApplications": {
+    "heading": "내 신청서",
+    "empty": "아직 신청하지 않았어요.",
+    "statusLine": "{{status}} · {{ago}} 신청",
+    "seeProject": "프로젝트 페이지 보기",
+    "withdraw": "요청 취소"
+  },
+  "ReviewQueue": {
+    "heading": "검토할 신청서",
+    "waiting_other": "({{count}}건 대기 중)",
+    "nothing": "대기 중인 신청서가 없어요.",
+    "decided": "결정 완료({{n}})"
+  },
+  "ReviewCard": {
+    "meta": "{{name}} 님 · {{ago}} 신청 · 예산 {{budget}}",
+    "timeline": "일정:",
+    "confirmed": "확인됨: 저작권 보유, 자금의 공익 목적 사용, 수수료 조건 동의.",
+    "note": "신청자에게 남기는 메모(선택)",
+    "approve": "승인",
+    "decline": "거절"
+  },
+  "SettingsEditor": {
+    "heading": "설정",
+    "superAdmin": "(최고 관리자)",
+    "intro": "소개 글",
+    "feeTerms": "수수료 조건(신청자가 동의하는 내용)",
+    "donations": "기부 받기. 비영리 자격이 승인되고 결제가 설정된 뒤에만 켜세요. 결제가 연결되기 전에는 기부 버튼을 눌러도 아무에게도 청구되지 않아요.",
+    "saved": "저장됐어요.",
+    "save": "설정 저장"
+  },
+  "FiscalApplyPage": {
+    "signInTitle": "신청하려면 로그인하세요",
+    "signIn": "로그인",
+    "signInBody": "재정 후원은 Collective 멤버를 위한 제도예요.",
+    "intro": "운영팀에 프로젝트를 소개해 주세요. 결과는 이 페이지의 ‘내 신청서’에서 알려 드려요.",
+    "projectTitle": "작품 제목",
+    "logline": "로그라인(한두 문장)",
+    "about": "프로젝트 소개",
+    "aboutPlaceholder": "형식, 길이, 팀, 현재 진행 상황, 자금의 용도.",
+    "budget": "총예산(미국 달러)",
+    "timeline": "일정",
+    "timelinePlaceholder": "예: 봄에 촬영, 가을까지 완성",
+    "confirm": "확인해 주세요",
+    "copyright": "본인(또는 내 회사)이 이 프로젝트의 저작권을 보유하고 있거나 제작할 권리를 가지고 있어요.",
+    "charitable": "Collective를 통해 모은 자금은 이 프로젝트를 만드는 데만, 공익적이고 교육적인 목적으로 사용할게요.",
+    "feeTerms": "위의 수수료 조건을 읽었으며 동의해요.",
+    "send": "신청서 보내기"
+  },
+  "FiscalProjectPage": {
+    "unavailableTitle": "이용할 수 없는 프로젝트예요",
+    "allProjects": "후원받는 프로젝트 모두 보기",
+    "unavailableBody": "숨겨졌거나 이름이 바뀌었을 수 있어요.",
+    "sponsored": "Collective의 재정 후원을 받는 프로젝트",
+    "hidden": "멤버에게 숨겨진 페이지예요.",
+    "edit": "페이지 수정"
+  },
+  "DonateBox": {
+    "heading": "이 영화 후원하기",
+    "goal": "목표: {{amount}}",
+    "amount": "금액",
+    "donate": "{{amount}} 기부하기",
+    "closed": "Collective의 비영리 자격이 승인되면 기부를 받을 수 있어요.",
+    "demo": "미리보기: 실제로 결제되지 않아요"
+  },
+  "ProjectEditor": {
+    "title": "제목",
+    "logline": "로그라인",
+    "goal": "목표 금액(미국 달러, 선택)",
+    "published": "이 페이지를 멤버에게 표시"
+  }
+}

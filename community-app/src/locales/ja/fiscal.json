@@ -1,0 +1,99 @@
+{
+  "FiscalGate": {
+    "unavailableTitle": "このページは利用できません",
+    "backHome": "ホームに戻る",
+    "unavailableBody": "移動したか、まだ公開されていない可能性があります。",
+    "offNote": "フィスカルスポンサーシップはオフになっています。準備中は自分だけに表示され、オンにするまでメンバーには何も表示されません。",
+    "adminModules": "管理 › モジュール"
+  },
+  "Status": {
+    "submitted": "確認待ち",
+    "approved": "承認済み",
+    "declined": "見送り",
+    "withdrawn": "取り下げ"
+  },
+  "FiscalPage": {
+    "eyebrow": "Collective",
+    "title": "フィスカルスポンサーシップ",
+    "apply": "スポンサーシップを申請",
+    "projects": "スポンサーシップ対象のプロジェクト",
+    "aMember": "メンバー",
+    "goal": "目標 {{amount}}",
+    "hidden": "非表示",
+    "emptyTitle": "スポンサーシップ対象のプロジェクトはまだありません",
+    "emptyBody": "承認されたプロジェクトは、専用のページとともにここに表示されます。"
+  },
+  "FeeTerms": {
+    "heading": "手数料の条件"
+  },
+  "MyApplications": {
+    "heading": "自分の申請",
+    "empty": "まだ申請していません。",
+    "statusLine": "{{status}} · 申請：{{ago}}",
+    "seeProject": "プロジェクトのページを見る",
+    "withdraw": "取り下げる"
+  },
+  "ReviewQueue": {
+    "heading": "審査する申請",
+    "waiting_other": "（{{count}} 件が審査待ち）",
+    "nothing": "審査待ちはありません。",
+    "decided": "審査済み（{{n}}）"
+  },
+  "ReviewCard": {
+    "meta": "{{name}} さん · 申請：{{ago}} · 予算：{{budget}}",
+    "timeline": "スケジュール：",
+    "confirmed": "確認済み：著作権の保有、資金の公益目的での使用、手数料の条件への同意。",
+    "note": "申請者へのメモ（任意）",
+    "approve": "承認",
+    "decline": "断る"
+  },
+  "SettingsEditor": {
+    "heading": "設定",
+    "superAdmin": "（スーパー管理者）",
+    "intro": "はじめに",
+    "feeTerms": "手数料の条件（申請者が同意する内容）",
+    "donations": "寄付の受け付けを始める。非営利団体としての認定が済み、決済の準備ができてから有効にしてください。決済を接続するまでは、寄付ボタンを押しても請求は発生しません。",
+    "saved": "保存しました。",
+    "save": "設定を保存"
+  },
+  "FiscalApplyPage": {
+    "signInTitle": "ログインして申請",
+    "signIn": "ログイン",
+    "signInBody": "フィスカルスポンサーシップは、Collective のメンバーのための制度です。",
+    "intro": "プロジェクトについて運営チームに教えてください。結果は、このページの「自分の申請」でお知らせします。",
+    "projectTitle": "作品のタイトル",
+    "logline": "ログライン（1〜2文）",
+    "about": "プロジェクトについて",
+    "aboutPlaceholder": "形式、長さ、チーム、現在の状況、資金の使い道など。",
+    "budget": "総予算（米ドル）",
+    "timeline": "スケジュール",
+    "timelinePlaceholder": "例：春に撮影、秋までに完成",
+    "confirm": "ご確認ください",
+    "copyright": "私（または私の会社）は、このプロジェクトの著作権を保有しているか、制作する権利を持っています。",
+    "charitable": "Collective を通じて集めた資金は、このプロジェクトの公益目的および教育目的のために、その制作だけに使います。",
+    "feeTerms": "上記の手数料の条件を読み、同意します。",
+    "send": "申請を送信"
+  },
+  "FiscalProjectPage": {
+    "unavailableTitle": "このプロジェクトは表示できません",
+    "allProjects": "スポンサーシップ対象のプロジェクト一覧",
+    "unavailableBody": "非表示になったか、名前が変わった可能性があります。",
+    "sponsored": "Collective によるフィスカルスポンサーシップの対象",
+    "hidden": "このページはメンバーに表示されていません。",
+    "edit": "ページを編集"
+  },
+  "DonateBox": {
+    "heading": "この作品を応援する",
+    "goal": "目標：{{amount}}",
+    "amount": "金額",
+    "donate": "{{amount}} を寄付",
+    "closed": "寄付の受け付けは、Collective の非営利団体としての認定後に始まります。",
+    "demo": "プレビュー：請求は発生しません"
+  },
+  "ProjectEditor": {
+    "title": "タイトル",
+    "logline": "ログライン",
+    "goal": "目標額（米ドル、任意）",
+    "published": "このページをメンバーに表示する"
+  }
+}

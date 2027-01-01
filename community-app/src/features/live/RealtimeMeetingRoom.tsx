@@ -15,7 +15,7 @@ function Tile({ stream, label, mine }: { stream: MediaStream; label: string; min
   return (
     <figure className="relative overflow-hidden bg-black">
       <video ref={ref} autoPlay playsInline muted={mine} className="aspect-video w-full object-cover" />
-      <figcaption className="absolute bottom-1 left-1 bg-black/60 px-1.5 py-0.5 text-xs text-white">{label}</figcaption>
+      <figcaption className="absolute bottom-1 start-1 bg-black/60 px-1.5 py-0.5 text-xs text-white">{label}</figcaption>
     </figure>
   );
 }

@@ -1,0 +1,57 @@
+{
+  "Kinds": {
+    "Project": "Проект",
+    "Challenge": "Челлендж"
+  },
+  "Stages": {
+    "development": "Разработка",
+    "preproduction": "Препродакшн",
+    "production": "Съёмки",
+    "postproduction": "Постпродакшн",
+    "roughcut": "Черновой монтаж",
+    "picturelock": "Монтаж утверждён",
+    "distribution": "Дистрибуция",
+    "released": "Выпущен"
+  },
+  "ProjectCard": {
+    "closed": "Закрыто",
+    "lookingFor": "Кого ищут",
+    "deadline": "Дедлайн: {{date}}",
+    "ledBy": "Руководитель: <a>{{name}}</a>",
+    "labMembers": "Участники Lab",
+    "ownerLabel": "{{title}}"
+  },
+  "ProjectsPage": {
+    "eyebrow": "Творчество",
+    "challenges": "Челленджи",
+    "projects": "Проекты",
+    "createChallenge": "Создать челлендж",
+    "createProject": "Создать проект",
+    "introChallenges": "Задания и дедлайны, с которых начинаются новые фильмы. Участвуйте с фильмом из Кинозала.",
+    "introProjects": "Фильмы в работе со всего сообщества. Попроситесь в команду или откликнитесь на кастинг.",
+    "noChallenges": "Челленджей пока нет.",
+    "noProjects": "Проектов пока нет."
+  },
+  "ProjectFormDialog": {
+    "editTitle": "Изменить: {{title}}",
+    "createTitle": "Создать проект или челлендж",
+    "editDescription": "Измените сведения, дедлайн или статус. Каждое изменение записывается в журнал аудита.",
+    "createDescription": "Он появится в разделе «Проекты и челленджи». Изображение можно сменить потом.",
+    "type": "Тип",
+    "status": "Статус",
+    "open": "Открыт: ищем людей",
+    "title": "Название",
+    "stage": "Этап",
+    "stagePlaceholderChallenge": "Открывается в пятницу",
+    "stagePlaceholderProject": "Препродакшн",
+    "deadline": "Дедлайн (необязательно)",
+    "summary": "Краткое описание",
+    "lookingFor": "Кого ищете (через запятую)",
+    "lookingForPlaceholder": "Режиссёры, актёры, гаферы",
+    "space": "Комната (необязательно)",
+    "wholeCollective": "Всё сообщество Collective",
+    "save": "Сохранить изменения",
+    "createChallenge": "Создать челлендж",
+    "createProject": "Создать проект"
+  }
+}

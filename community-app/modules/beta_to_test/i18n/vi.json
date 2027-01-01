@@ -1,0 +1,84 @@
+{
+  "module": {
+    "label": "Pilot HQ: Danh sách thử nghiệm",
+    "description": "Pilot HQ › Danh sách thử nghiệm: những thứ cần thử trong từng giai đoạn, với các nút Hoạt động tốt, Có vấn đề và Bỏ qua, trên mỗi loại thiết bị mà thành viên dùng. Khi bật Điểm Pilot (quy định 2027), một mục hoàn thành được 2 điểm, thêm 2 điểm nếu chưa ai thử mục đó trên thiết bị đó, và 10 điểm khi hoàn thành cả một giai đoạn trên một thiết bị, được tăng theo hệ số nhân đang áp dụng và tối đa 20 điểm mỗi ngày. Có sẵn danh sách ban đầu cho giai đoạn 1 (Máy tính); bạn thêm, thay đổi và ngừng dùng các mục ngay trên trang. Mặc định tắt."
+  },
+  "hq": {
+    "eyebrow": "Chương trình thí điểm",
+    "title": "Pilot HQ",
+    "intro": "Hãy dùng thử cộng đồng, cho chúng tôi biết chỗ nào bị lỗi, và nhận những tháng Collective+ miễn phí. Tư cách thành viên luôn miễn phí.",
+    "tabs": "Các mục của Pilot HQ",
+    "toTest": "Danh sách thử nghiệm",
+    "scorecard": "Bảng điểm của tôi"
+  },
+  "phase": {
+    "desktop": "Máy tính",
+    "mobile": "Điện thoại",
+    "tablet": "Máy tính bảng",
+    "release_candidate": "Bản ứng viên phát hành",
+    "pick": "Giai đoạn thử nghiệm",
+    "dates": "{{from}} đến {{to}}",
+    "now": "Hiện tại",
+    "soon": "Bắt đầu {{date}}"
+  },
+  "device": {
+    "pick": "Tôi đang thử nghiệm trên",
+    "desktop": "Máy tính",
+    "tablet": "Máy tính bảng",
+    "mobile": "Điện thoại",
+    "desktopA": "máy tính",
+    "tabletA": "máy tính bảng",
+    "mobileA": "điện thoại"
+  },
+  "summary": "Đã xong {{done}}/{{total}} trên {{device}}",
+  "today": "Hôm nay: {{used}} trên {{cap}} điểm từ Danh sách thử nghiệm",
+  "notYet": "Điểm bắt đầu được tính khi chương trình thí điểm khởi động. Câu trả lời của bạn được lưu ngay từ bây giờ.",
+  "untested": "Chưa ai thử mục này trên {{device}}: +2",
+  "testers_other": "Đến nay có {{count}} người thử nghiệm",
+  "open": "Mở",
+  "answer": {
+    "group": "Câu trả lời của bạn cho “{{title}}”",
+    "works": "Hoạt động tốt",
+    "problem": "Có vấn đề",
+    "skip": "Bỏ qua"
+  },
+  "note": {
+    "label": "Đã xảy ra lỗi gì? (không bắt buộc)",
+    "hint": "Bạn đang ở đâu, đã chạm vào gì và chuyện gì xảy ra. Nếu vấn đề lớn hơn, hãy dùng cả Báo lỗi.",
+    "save": "Lưu ghi chú",
+    "report": "Báo lỗi"
+  },
+  "saved": {
+    "works": "Đã lưu: hoạt động tốt.",
+    "problem": "Đã lưu: vấn đề đã được ghi lại. Cảm ơn bạn!",
+    "skip": "Đã bỏ qua.",
+    "points": "+{{count}} điểm Pilot",
+    "phaseDone": "Bạn đã hoàn thành mọi mục của giai đoạn này trên {{device}}: +10"
+  },
+  "empty": {
+    "title": "Chưa có gì để thử nghiệm trong giai đoạn này",
+    "body": "Ban quản trị thêm những thứ cần thử trước khi mỗi giai đoạn bắt đầu."
+  },
+  "failed": "Câu trả lời của bạn chưa được lưu. Hãy thử lại.",
+  "loadFailed": "Không tải được Danh sách thử nghiệm. Hãy thử lại sau giây lát.",
+  "retry": "Thử lại",
+  "signIn": {
+    "title": "Đăng nhập để bắt đầu thử nghiệm",
+    "body": "Danh sách thử nghiệm dành cho thành viên của Collective.",
+    "action": "Đăng nhập"
+  },
+  "admin": {
+    "heading": "Quản lý giai đoạn này",
+    "add": "Thêm mục",
+    "edit": "Chỉnh sửa",
+    "retire": "Ngừng dùng",
+    "restore": "Đưa trở lại",
+    "retired": "Ngừng dùng",
+    "title": "Tên phim",
+    "steps": "Việc cần làm",
+    "link": "Trang bắt đầu (không bắt buộc, ví dụ /settings)",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "failed": "Chưa lưu được."
+  }
+}

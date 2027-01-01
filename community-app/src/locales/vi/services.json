@@ -1,0 +1,7 @@
+{
+  "HumanCheck": {
+    "label": "Xác minh người thật",
+    "failed": "Chưa xác minh xong được. Hệ thống sẽ thử lại; nếu vẫn lỗi, hãy tải lại trang.",
+    "notLoaded": "Phần xác minh chưa tải được."
+  }
+}

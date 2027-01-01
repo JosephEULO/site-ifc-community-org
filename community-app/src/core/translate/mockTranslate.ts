@@ -5,7 +5,7 @@
  * allowance runs out.
  */
 import { DEMO_TRANSLATIONS } from '../demo/foreignPosts';
-import { detectLanguage } from '../../../supabase/functions/_shared/translate';
+import { detectLanguage } from './detect';
 import type { TranslateAnswer, TranslateItem } from './types';
 
 /** Texts the preview "knows" by item id, set by the screens as they show them (the preview has no database to read). */

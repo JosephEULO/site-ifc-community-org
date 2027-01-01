@@ -1,0 +1,88 @@
+{
+  "Details": {
+    "opensOn": "这则公开招募将于 {{date}} 开放。届时即可发送试镜视频。",
+    "fairPlay": "公平承诺卡",
+    "abor": "发布者承诺，通过这则招募选中的任何人都受 Actor’s Bill of Rights 保障。",
+    "noAbor": "这则招募尚未签署 Actor’s Bill of Rights。",
+    "pay": "报酬",
+    "workCopy": "作品拷贝",
+    "credit": "署名",
+    "rules": "招募规则",
+    "tapeLength": "自录试镜不超过 {{seconds}} 秒",
+    "sides": "{{role}}的试镜片段",
+    "edit": "试镜详情"
+  },
+  "Comp": {
+    "day_rate": "日薪",
+    "deferred": "延期付款",
+    "profit": "利润分成",
+    "equity": "所有权股份",
+    "exchange": "劳务互换",
+    "investment": "投资回报",
+    "credit": "署名"
+  },
+  "Editor": {
+    "title": "试镜详情",
+    "description": "演员在发送试镜视频之前，会在这则招募中看到的内容。只有在“管理后台”中开启的部分才会显示在这里。",
+    "opensOn": "公开招募开放时间",
+    "rules": "招募规则",
+    "rulesHint": "演员须先同意这些规则，才能发送试镜视频。",
+    "fairPlay": "公平承诺卡",
+    "comp": "角色的报酬方式",
+    "rate": "日薪或条件",
+    "workCopy": "演员何时拿到自己作品的拷贝",
+    "credit": "署名",
+    "abor": "我同意，通过这则招募选中的任何人都受 Actor’s Bill of Rights 保障",
+    "role": "角色：{{role}}",
+    "tapeSeconds": "试镜视频时长",
+    "seconds": "{{n}} 秒",
+    "sides": "试镜片段",
+    "save": "保存详情"
+  },
+  "Apply": {
+    "tapeLink": "自录试镜链接（YouTube 不公开列出、Vimeo、Google Drive 或 Dropbox）",
+    "tapeLength": "试镜视频请控制在 {{seconds}} 秒以内。",
+    "slated": "我已在试镜视频开头报出自己的名字和角色",
+    "adult": "我已年满 18 岁",
+    "agree": "我同意这则招募的规则"
+  },
+  "Review": {
+    "watchTape": "观看自录试镜",
+    "stars": "你的评分",
+    "star": "{{n}} 星",
+    "note": "私人备注",
+    "saveNote": "保存备注",
+    "callback": "复试",
+    "setCallback": "设置复试",
+    "clearCallback": "取消复试",
+    "callbackSet": "复试时间：{{when}}",
+    "confirmed": "已报名字和角色，并确认年满 18 岁",
+    "agreed": "已同意招募规则"
+  },
+  "Mine": {
+    "callback": "你有一场复试，时间：{{when}}。"
+  },
+  "Tracker": {
+    "title": "我的试镜",
+    "intro": "你申请过的每个角色、发送的试镜视频，以及目前的进展。发布者的评分和备注只有其本人能看到。",
+    "link": "我的试镜",
+    "empty": "你还没有申请过演员招募。",
+    "browse": "浏览演员招募",
+    "role": "角色：{{role}}",
+    "tape": "观看我的试镜视频",
+    "newTab": "在新标签页中打开",
+    "noTape": "没有发送试镜视频链接",
+    "sent": "发送于 {{date}}",
+    "updated": "更新于 {{date}}",
+    "closes": "{{date}} 截止",
+    "callback": "复试时间：{{when}}",
+    "stage": {
+      "sent": "已发送",
+      "shortlisted": "已入围",
+      "callback": "复试",
+      "booked": "已敲定",
+      "passed": "这次未选中",
+      "withdrawn": "已撤回"
+    }
+  }
+}

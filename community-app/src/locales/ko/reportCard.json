@@ -1,0 +1,131 @@
+{
+  "Kind": {
+    "distributor": "배급사",
+    "festival": "영화제",
+    "sales_agent": "세일즈 에이전트",
+    "aggregator": "애그리게이터",
+    "company": "업체"
+  },
+  "KindPlural": {
+    "distributor": "배급사",
+    "festival": "영화제",
+    "sales_agent": "세일즈 에이전트",
+    "aggregator": "애그리게이터"
+  },
+  "Paid": {
+    "yes": "제때 지급",
+    "late": "늦게 지급",
+    "never": "지급하지 않음",
+    "not_applicable": "받을 돈 없음"
+  },
+  "Gate": {
+    "signInTitle": "평가표를 보려면 로그인하세요",
+    "signIn": "로그인",
+    "signInHelp": "멤버들이 함께 일해 본 배급사와 영화제를 평가해요.",
+    "unavailable": "이용할 수 없는 페이지예요",
+    "library": "자료실",
+    "unavailableHelp": "위치가 바뀌었거나 지금은 열려 있지 않을 수 있어요.",
+    "off": "배급사 평가표가 꺼져 있어요. 나에게만 보이고, 켤 때까지 멤버에게는 아무것도 보이지 않아요.",
+    "adminModules": "관리자 › 모듈"
+  },
+  "Stars": {
+    "none": "아직 평점이 없어요",
+    "label": "별점 5점 만점에 {{value}}점"
+  },
+  "StarInput": {
+    "stars_other": "별 {{count}}개"
+  },
+  "ScoreLine": {
+    "reviews_other": "리뷰 {{count}}개",
+    "paidOnTime": "제때 지급 {{pct}}%",
+    "workAgain": "다시 함께 일할 의향 {{pct}}%",
+    "transparency": "투명성 {{score}}/5"
+  },
+  "Teaser": {
+    "eyebrow": "배급",
+    "eyebrowOff": "배급 · 꺼짐: 나에게만 보여요",
+    "guideFallback": "배급사와 계약하고 영화제를 고를 때 참고할 운영팀의 가이드.",
+    "readGuide": "가이드 전체 읽기",
+    "about": "멤버들이 함께 일해 본 배급사, 영화제, 세일즈 에이전트를 평가해요. 제때 지급했는지, 투명했는지, 다시 함께할 의향이 있는지 알 수 있어요.",
+    "open": "평가표 열기"
+  },
+  "Guide": {
+    "title": "배급 가이드",
+    "text": "가이드 내용",
+    "help": "줄을 “## ”로 시작하면 제목, “- ”로 시작하면 목록 항목이 돼요. 섹션 사이에는 빈 줄을 넣으세요.",
+    "save": "가이드 저장",
+    "empty": "운영팀이 아직 가이드를 작성하지 않았어요.",
+    "saved": "가이드를 저장했어요.",
+    "edit": "가이드 수정"
+  },
+  "Page": {
+    "title": "배급사 평가표",
+    "demo": "예시 업체",
+    "add": "업체 추가",
+    "intro": "멤버들이 함께 일해 본 배급사, 영화제, 세일즈 에이전트, 애그리게이터를 평가해요. 멤버만 읽을 수 있어요.",
+    "listHeading": "평가표",
+    "kindGroup": "업체 종류",
+    "search": "업체 검색",
+    "noMatch": "일치하는 업체가 없어요",
+    "none": "아직 업체가 없어요",
+    "noneReviewer": "함께 일해 본 업체를 추가하고 첫 리뷰를 써 보세요.",
+    "checkBack": "곧 다시 확인해 주세요.",
+    "kindHidden": "{{kind}} · 숨김",
+    "reviewed": "리뷰 작성함"
+  },
+  "AddCompany": {
+    "description": "함께 일해 본 배급사, 영화제, 세일즈 에이전트 또는 애그리게이터를 추가한 다음 리뷰를 쓰세요. 이미 등록된 업체라면 해당 페이지로 바로 이동해요.",
+    "website": "웹사이트(선택)",
+    "submit": "업체 추가"
+  },
+  "Listing": {
+    "name": "업체 이름",
+    "kind": "종류",
+    "website": "웹사이트",
+    "hide": "이 업체와 리뷰를 멤버에게 숨기기",
+    "save": "업체 정보 저장"
+  },
+  "Company": {
+    "notListed": "등록되지 않은 업체예요",
+    "notListedHelp": "숨겨졌거나 이름이 바뀌었을 수 있어요.",
+    "kindHidden": "{{kind}} · 멤버에게 숨김",
+    "editListing": "업체 정보 수정",
+    "reviews": "리뷰",
+    "noReviews": "아직 리뷰가 없어요",
+    "beFirst": "함께 일한 경험을 처음으로 들려주세요."
+  },
+  "Review": {
+    "aMember": "멤버",
+    "yours": "내 리뷰",
+    "again": "다시 함께 일할 의향 있음",
+    "notAgain": "다시 함께 일할 의향 없음",
+    "transparency": "투명성 {{score}}/5",
+    "year": "{{year}}년에 함께 일함",
+    "shownAs": "다른 멤버에게는 “멤버”로 표시돼요.",
+    "hidden": "운영팀이 숨겼어요. 다른 멤버는 볼 수 없어요.",
+    "hiddenWhy": "운영팀이 숨겼어요: {{reason}} 다른 멤버는 볼 수 없어요.",
+    "showAgain": "다시 표시",
+    "by": "{{name}} 님의 리뷰",
+    "whyHidden": "숨긴 이유(작성자에게 보여요)",
+    "hideReview": "리뷰 숨기기",
+    "hide": "숨기기",
+    "confirmDeleteMine": "내 리뷰를 삭제할까요?",
+    "confirmDelete": "{{name}} 님의 이 리뷰를 삭제할까요?"
+  },
+  "Form": {
+    "editTitle": "내 리뷰 수정",
+    "writeTitle": "리뷰 쓰기",
+    "needAgain": "다시 함께 일할 의향이 있는지 선택하세요.",
+    "overall": "종합",
+    "transparency": "투명성",
+    "paid": "제때 지급받았나요?",
+    "again": "다시 함께 일하고 싶은가요?",
+    "body": "내 리뷰",
+    "bodyHelp": "직접 겪은 일만 써 주세요. 다른 사람의 개인 정보는 빼 주세요. 이를 지키지 않은 리뷰는 운영팀이 숨겨요.",
+    "year": "함께 일한 연도(선택)",
+    "showName": "이 리뷰에 내 이름 표시. 선택하지 않으면 다른 멤버에게는 “멤버”로 보이지만 운영팀은 누가 썼는지 볼 수 있어요.",
+    "saved": "리뷰를 저장했어요.",
+    "saveChanges": "변경 사항 저장",
+    "post": "리뷰 게시"
+  }
+}

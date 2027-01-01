@@ -4,7 +4,7 @@
  */
 import { adminStore } from '../api/adminStore';
 import { buildViewer } from '../api/mockApi';
-import { LANGUAGE_CODES } from '../i18n/languages';
+import { LANGUAGE_CODES, STARTING_LANGUAGES } from '../i18n/languages';
 import type { Viewer } from '../types';
 import type { LangResult, LanguageConfig, MyLanguage, TranslationUsage } from './types';
 
@@ -14,7 +14,7 @@ interface Stored {
   autoTranslate: boolean;
   byMember: Record<string, MyLanguage>;
 }
-const DEFAULTS: Stored = { enabled: [...LANGUAGE_CODES], autoTranslate: true, byMember: {} };
+const DEFAULTS: Stored = { enabled: [...STARTING_LANGUAGES], autoTranslate: true, byMember: {} };
 let memory: Stored | null = null;
 const read = (): Stored => {
   if (memory) return memory;

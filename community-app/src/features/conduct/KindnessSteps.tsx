@@ -63,7 +63,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { CONDUCT_PATH, currentConduct } from '@/core/conduct';
 import { useT } from '@/core/i18n';
-import { ErrorList, QuietBoundary } from '@/design-system';
+import { ErrorList, QuietBoundary, useDir } from '@/design-system';
 import { LanguagePicker } from '@/features/languages/LanguagePicker';
 import { HEADING, KC_COLOURS, TITLE_FONT, useConductAgreement, VALUE_KEYS, ValueIcon, type Level } from './KindnessCard';
 
@@ -97,7 +97,7 @@ export const CARD_AUDIO = [1, 2, 3, 4].map((n) => ({
 function LineIcon({ d, className = 'size-4', strokeWidth = 1.8 }: { d: React.ReactNode; className?: string; strokeWidth?: number }) {
   return (
     <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}
-      strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`}>{d}</svg>
+      strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className} ${d === ICON.right || d === ICON.left ? 'rtl:-scale-x-100' : ''}`}>{d}</svg>
   );
 }
 const ICON = {
@@ -112,7 +112,7 @@ const ICON = {
 /** The card titles: a serif, the second part in gold italic. */
 const CARD_TITLE: React.CSSProperties = { fontFamily: TITLE_FONT.fontFamily, fontWeight: 450, lineHeight: 1.08, letterSpacing: '-0.01em' };
 /** Over the photo: dark enough everywhere for the words (contrast), a little lighter at the top where the faces are. */
-const SHADE = 'linear-gradient(180deg, rgba(16,15,18,0.42) 0%, rgba(16,15,18,0.66) 30%, rgba(16,15,18,0.80) 62%, rgba(16,15,18,0.90) 100%), linear-gradient(90deg, rgba(16,15,18,0.45) 0%, rgba(16,15,18,0.10) 70%)';
+const shade = (rtl: boolean) => `linear-gradient(180deg, rgba(16,15,18,0.42) 0%, rgba(16,15,18,0.66) 30%, rgba(16,15,18,0.80) 62%, rgba(16,15,18,0.90) 100%), linear-gradient(${rtl ? 270 : 90}deg, rgba(16,15,18,0.45) 0%, rgba(16,15,18,0.10) 70%)`;
 
 export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode, onAgreed }: {
   titleId: string;
@@ -125,6 +125,7 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
   onAgreed: () => void;
 }) {
   const { t } = useT('conduct');
+  const rtl = useDir() === 'rtl';
   const [step, setStep] = useState(0);
   const moved = useRef(false);
   const root = useRef<HTMLDivElement>(null);
@@ -185,17 +186,19 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
   const go = (n: number) => { stop(); moved.current = true; setStep(n); };
 
   // The footer's progress: four dashes (done and current ones gold) and "n of 4 · 1 min read" ("4 of 4" on the last card);
-  // decorative, as the live "Step n of 4" says it. On a phone the words sit above the dashes.
+  // decorative, as the live "Step n of 4" says it. On a phone the words sit above the dashes,
+  // and break before the dot where a language needs the room, so Continue stays inside the card. Under 380 px
+  // (small phones, a closed Samsung Fold) the row is tighter and the reading time may break too.
   const progress = (
     <div className="flex flex-col-reverse items-center gap-1.5 sm:flex-row sm:gap-4">
-      <ol aria-hidden="true" className="flex gap-1.5 sm:gap-2">
+      <ol aria-hidden="true" className="flex gap-1.5 max-[23.7rem]:gap-1 sm:gap-2">
         {Array.from({ length: TOTAL }, (_, i) => (
-          <li key={i} className={`h-[3px] w-4 rounded-full sm:h-1 sm:w-6 ${i === step || (step === TOTAL - 1) ? 'bg-[var(--kc-gold)]' : 'bg-white/20'}`} />
+          <li key={i} className={`h-[3px] w-4 rounded-full max-[23.7rem]:w-3 sm:h-1 sm:w-6 ${i === step || (step === TOTAL - 1) ? 'bg-[var(--kc-gold)]' : 'bg-white/20'}`} />
         ))}
       </ol>
-      <span aria-hidden="true" className="whitespace-nowrap text-xs text-[var(--kc-muted)] sm:text-sm">
-        <span>{t('Steps.count', { step: step + 1, total: TOTAL })}</span>
-        {step < TOTAL - 1 && <span> · {t('Steps.readTime')}</span>}
+      <span aria-hidden="true" className="text-center text-xs text-[var(--kc-muted)] sm:whitespace-nowrap sm:text-sm">
+        <span className="whitespace-nowrap">{t('Steps.count', { step: step + 1, total: TOTAL })}</span>
+        {step < TOTAL - 1 && <>{' '}<span className="whitespace-nowrap max-[23.7rem]:inline-block max-[23.7rem]:whitespace-normal">· {t('Steps.readTime')}</span></>}
       </span>
     </div>
   );
@@ -230,13 +233,14 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
       {/* The card's photo (decorative) and the shade that keeps the words readable over it. */}
       <img src={PHOTOS[step]} alt="" aria-hidden="true" decoding="async" data-testid="kc-photo"
         className="pointer-events-none absolute inset-0 -z-20 size-full object-cover object-top" style={{ filter: 'sepia(0.85) saturate(0.95) brightness(0.7)' }} />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: SHADE }} />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: shade(rtl) }} />
       {/* "Step n of 4", read aloud on every move; the dashes and "n of 4" in the footer are what shows. */}
       <p aria-live="polite" aria-atomic="true" className="sr-only">{t('Steps.progress', { step: step + 1, total: TOTAL })}</p>
 
-      {/* The language picker at the top right (only while Languages is on). No close button: agreeing is the only way on. */}
+      {/* The language picker at the top right (only while Languages is on). What is still in English is said on the last card,
+          where members agree: on the others the words must fit one phone screen. No close button: agreeing is the only way on. */}
       <div className="flex min-h-[3.25rem] justify-end px-5 pt-4 sm:min-h-[4.5rem] sm:px-11 sm:pt-6">
-        <QuietBoundary name="KindnessLanguage"><LanguagePicker variant="card" /></QuietBoundary>
+        <QuietBoundary name="KindnessLanguage"><LanguagePicker variant="card" englishNote={isLast} /></QuietBoundary>
       </div>
 
       {/* The one audio element for every card's recording: nothing loads before Listen, nothing plays by itself. */}
@@ -346,12 +350,13 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
         )}
       </section>
 
-      {/* The footer: Back on the left, the dashes and "n of 4" in the middle, Continue (or the agree button) on the right. */}
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 border-t border-white/15 bg-black/25 px-5 py-4 sm:gap-3 sm:px-11 sm:py-6">
+      {/* The footer: Back on the left, the dashes and "n of 4" in the middle, Continue (or the agree button) on the right.
+          The agree words are long in some languages: on a phone they take two lines rather than run off the card. */}
+      <div className={`grid ${isLast ? 'grid-cols-[auto_1fr_auto] sm:grid-cols-[1fr_auto_1fr]' : 'grid-cols-[1fr_auto_1fr]'} items-center gap-2 border-t border-white/15 bg-black/25 px-5 py-4 max-[23.7rem]:px-4 sm:gap-3 sm:px-11 sm:py-6`}>
         <div className="flex">
           {step > 0 && (
             <button type="button" onClick={() => go(step - 1)}
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg py-2 pe-2 text-[15px] font-bold transition-colors hover:text-[var(--kc-gold)] sm:gap-2.5 sm:text-lg">
+              className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg py-2 pe-2 max-[23.7rem]:pe-0 text-[15px] font-bold transition-colors hover:text-[var(--kc-gold)] sm:gap-2.5 sm:text-lg">
               <LineIcon d={ICON.left} className="size-[18px]" />{t('Steps.back')}
             </button>
           )}
@@ -360,12 +365,12 @@ export function KindnessSteps({ titleId, level = 2, updated = false, onFullCode,
         <div className="flex justify-end">
           {isLast ? (
             <button type="submit" form={agreeFormId} disabled={!agreement.ticked || agreement.busy}
-              className="inline-flex items-center gap-2.5 whitespace-nowrap rounded-xl bg-[var(--kc-gold)] px-4 py-3 text-[15px] font-bold text-[#141006] transition hover:brightness-110 active:brightness-95 disabled:cursor-not-allowed disabled:opacity-55 sm:px-7 sm:py-3.5 sm:text-lg">
+              className="inline-flex items-center gap-2.5 rounded-xl text-start sm:whitespace-nowrap bg-[var(--kc-gold)] px-4 py-3 text-[15px] max-[23.7rem]:gap-2 max-[23.7rem]:px-3 font-bold text-[#141006] transition hover:brightness-110 active:brightness-95 disabled:cursor-not-allowed disabled:opacity-55 sm:px-7 sm:py-3.5 sm:text-lg">
               {agreement.busy ? t('Agree.saving') : <>{t(updated ? 'Agree.agree' : 'Steps.agreeJoin')}<LineIcon d={ICON.right} className="size-[18px]" /></>}
             </button>
           ) : (
             <button type="button" onClick={() => go(step + 1)}
-              className="inline-flex items-center gap-2.5 whitespace-nowrap rounded-xl bg-[var(--kc-gold)] px-4 py-3 text-[15px] font-bold text-[#141006] transition hover:brightness-110 active:brightness-95 sm:px-7 sm:py-3.5 sm:text-lg">
+              className="inline-flex items-center gap-2.5 whitespace-nowrap rounded-xl bg-[var(--kc-gold)] px-4 py-3 text-[15px] max-[23.7rem]:gap-2 max-[23.7rem]:px-3 font-bold text-[#141006] transition hover:brightness-110 active:brightness-95 sm:px-7 sm:py-3.5 sm:text-lg">
               {t('Steps.continue')}<LineIcon d={ICON.right} className="size-[18px]" />
             </button>
           )}

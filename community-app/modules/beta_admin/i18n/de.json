@@ -1,0 +1,109 @@
+{
+  "module": {
+    "label": "Pilotverwaltung",
+    "description": "Die Pilotverwaltung für den Super Admin: eine Seite, um Fehlerberichte zu bestätigen und ihren Schweregrad festzulegen, für jede Testphase eine Person als „Tester:in der Phase“ zu ernennen (das bringt einen kostenlosen Monat Collective+, der wie jeder andere Monat genehmigt wird), Bug-Bash-Wochenenden anzukündigen und die Monate, die Mitglieder verdient haben, zu genehmigen oder abzulehnen. Mitglieder sehen davon nichts. „Pilotpunkte (Regeln für 2027)“ muss an sein. Anfangs ausgeschaltet."
+  },
+  "eyebrow": "Pilotprogramm",
+  "title": "Pilotverwaltung",
+  "intro": "Bestätige Fehlerberichte, ernenne für jede Phase eine Person als „Tester:in der Phase“, kündige Bug Bashes an und genehmige die Monate, die Mitglieder verdient haben. Die Monate sind kostenlose Zeit mit Collective+: Niemandem wird etwas berechnet.",
+  "onlyAdmin": {
+    "title": "Für den Super Admin",
+    "body": "In der Pilotverwaltung leitet das Team das Pilotprogramm."
+  },
+  "failed": "Das wurde nicht gespeichert. Versuch es noch einmal.",
+  "loadFailed": "Dieser Teil konnte nicht geladen werden. Versuch es gleich noch einmal.",
+  "phase": {
+    "desktop": "Desktop",
+    "mobile": "Mobil",
+    "tablet": "Tablet",
+    "release_candidate": "Release Candidate"
+  },
+  "level": {
+    "minor": "Gering (5 Punkte)",
+    "major": "Schwer (10 Punkte)",
+    "critical": "Kritisch oder Sicherheit (20 Punkte)"
+  },
+  "reports": {
+    "title": "Fehlerberichte zum Bestätigen",
+    "intro": "Punkte zählen erst, wenn du einen Bericht bestätigst. Leg fest, wie schwer der Fehler ist, und setz das Häkchen, wenn du ihn mit den Schritten, einem Screenshot oder einem Video nachstellen kannst (+3).",
+    "none": "Es warten keine Berichte.",
+    "meta": "Von {{who}} · {{when}} · {{device}}",
+    "someone": "einem Gast",
+    "noDevice": "kein Gerät angegeben",
+    "level": "Schweregrad",
+    "helpful": "Klare Schritte, Screenshot oder Video (+3)",
+    "confirm": "Bestätigen",
+    "notABug": "Kein Fehler",
+    "spam": "Spam",
+    "done": {
+      "confirmed": "Bestätigt.",
+      "not_a_bug": "Als „kein Fehler“ markiert.",
+      "spam": "Als Spam markiert.",
+      "duplicate": "Als doppelt markiert."
+    }
+  },
+  "testers": {
+    "title": "Tester:in der Phase",
+    "intro": "Ein Name pro Phase. Wer ernannt wird, bekommt einen kostenlosen Monat Collective+ (einmal, egal in wie vielen Phasen), der wie jeder andere Monat unten auf die Genehmigung wartet.",
+    "rewardsOff": "Die Belohnungen mit Collective+ sind aus. Deshalb wird ein Name vorerst ohne Monat gespeichert. Vergib den Monat, sobald die Belohnungen an sind.",
+    "phase": "{{name}}: {{from}} bis {{to}}",
+    "named": "{{who}}",
+    "pick": "Aus den aktivsten Testenden dieser Phase wählen",
+    "candidate": "{{who}} ({{points}} Punkte)",
+    "note": "Warum (optional)",
+    "name": "Als „Tester:in der Phase“ ernennen",
+    "namedDone": "„Tester:in der Phase“ für {{name}} ist ernannt.",
+    "noCandidates": "In dieser Phase hat noch niemand Pilotpunkte.",
+    "clear": "Ernennung zurücknehmen",
+    "cleared": "Ernennung für {{name}} zurückgenommen.",
+    "giveMonth": "Monat vergeben",
+    "monthGiven": "Monat vergeben an {{who}}. Er wartet unten auf die Genehmigung."
+  },
+  "month": {
+    "none": "Noch kein Monat vergeben.",
+    "pending": "Der Monat wartet unten auf die Genehmigung.",
+    "approved": "Der Monat wurde genehmigt.",
+    "declined": "Der Monat wurde abgelehnt.",
+    "reversed": "Der Monat wurde zurückgenommen.",
+    "granted": "Der Monat wurde vergeben."
+  },
+  "bashes": {
+    "title": "Bug-Bash-Wochenenden",
+    "intro": "Während eines Bug Bash zählen Testpunkte doppelt (es gilt der höchste Multiplikator, nie mehr als einer). Höchstens vier Tage lang.",
+    "none": "Es ist kein Bug Bash angekündigt.",
+    "row": "{{label}}: {{from}} bis {{to}}",
+    "untitled": "Bug Bash",
+    "cancel": "Absagen",
+    "cancelled": "Bug Bash abgesagt.",
+    "starts": "Beginn",
+    "ends": "Ende",
+    "label": "Name (optional)",
+    "add": "Bug Bash ankündigen",
+    "added": "Bug Bash angekündigt."
+  },
+  "months": {
+    "title": "Monate, die auf Genehmigung warten",
+    "intro": "Jeder Monat beginnt, sobald du ihn genehmigst. Lehnst du ihn ab, wird er im Limit des Mitglieds wieder frei.",
+    "off": "Die Belohnungen mit Collective+ sind aus, deshalb werden noch keine Monate vergeben.",
+    "none": "Es warten keine Monate.",
+    "row": "{{who}}: {{what}}, {{months}} Monat",
+    "noPath": "noch keine Option von Collective+ gewählt",
+    "approve": "Genehmigen",
+    "decline": "Ablehnen",
+    "approved": "Genehmigt für {{who}}.",
+    "declined": "Abgelehnt für {{who}}."
+  },
+  "path": {
+    "emerging": "Collective+ Emerging",
+    "talent": "Collective+ Talent",
+    "creator": "Collective+ Creator",
+    "talent_creator": "Collective+ Talent & Creator"
+  },
+  "reward": {
+    "step": "Etappe {{n}}",
+    "bonus": "Bonus-Etappe {{n}}",
+    "every_phase": "Jede Phase",
+    "tester_of_phase": "Tester:in der Phase",
+    "other": "Frühere Belohnung"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "CardArranger": {
+    "saveFailed": "レイアウトを保存できませんでした。",
+    "card": "カード",
+    "placeIn": "{{column}}の {{n}} / {{total}}",
+    "place": "{{n}} / {{total}}",
+    "pickedUp": "「{{card}}」を持ち上げました。矢印キーで移動、スペースキーで配置、Esc キーでキャンセルします。",
+    "isNow": "「{{card}}」は現在 {{place}} です。",
+    "dropped": "「{{card}}」を {{place}} に置きました。保存しました。",
+    "cancelled": "「{{card}}」の移動をキャンセルしました。",
+    "arrange": "カードを並べ替える",
+    "help": "カードのつまみをドラッグするか、「移動」を使ってください。レイアウトはアカウントに保存されます。",
+    "reset": "レイアウトをリセット",
+    "instructions": "このカードを動かすには、スペースキーを押し、矢印キーで移動して、もう一度スペースキーを押すと配置できます。"
+  },
+  "Column": {
+    "cards": "{{column}}のカード",
+    "dropHere": "ここにカードを置く"
+  },
+  "SortableCard": {
+    "handle": "「{{card}}」を移動、{{place}}",
+    "moveUpLabel": "「{{card}}」を上へ移動",
+    "moveDownLabel": "「{{card}}」を下へ移動",
+    "moveToLabel": "「{{card}}」を{{column}}へ移動",
+    "up": "上へ",
+    "down": "下へ",
+    "moveTo": "{{column}}へ"
+  }
+}

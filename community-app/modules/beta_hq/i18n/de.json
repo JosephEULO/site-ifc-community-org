@@ -1,0 +1,71 @@
+{
+  "module": {
+    "label": "Pilot HQ",
+    "description": "Pilot HQ, der Treffpunkt der Mitglieder für das Pilotprogramm: „Meine Punkteübersicht“ zeigt die Pilotpunkte eines Mitglieds, seine Etappe auf dem Weg zu kostenlosen Monaten Collective+, den gerade geltenden Multiplikator und den Fortschritt bei „Zu testen“. Der Tab „Zu testen“ hat einen eigenen Schalter. „Pilot-Builder-Punkte“ muss an sein. Anfangs ausgeschaltet."
+  },
+  "hq": {
+    "eyebrow": "Pilotprogramm",
+    "title": "Pilot HQ",
+    "intro": "Probier die Community aus, sag uns, was nicht funktioniert, und verdien dir kostenlose Monate Collective+. Die Mitgliedschaft ist immer kostenlos.",
+    "tabs": "Bereiche von Pilot HQ",
+    "toTest": "Zu testen",
+    "scorecard": "Meine Punkteübersicht"
+  },
+  "stage": {
+    "founding": "Gründungsmitglied: bis zu {{cap}} kostenlose Monate",
+    "pilot": "Pilotmitglied: bis zu {{cap}} kostenlose Monate"
+  },
+  "points": {
+    "label": "Deine Pilotpunkte",
+    "notYet": "Pilotpunkte zählen, sobald das Pilotprogramm am {{date}} beginnt.",
+    "notYetSoon": "Pilotpunkte zählen, sobald das Pilotprogramm beginnt."
+  },
+  "steps": {
+    "heading": "Deine Etappen",
+    "onStep": "Etappe {{step}} von {{total}}",
+    "none": "Noch keine Etappe erreicht",
+    "toNext": "Noch {{count}} Punkte bis Etappe {{step}}",
+    "toNextBonus": "Noch {{count}} Punkte bis Bonus-Etappe {{step}}",
+    "all": "Du hast alle Etappen erreicht. Danke!",
+    "step": "Etappe {{step}}: {{points}} Punkte",
+    "bonus": "Bonus-Etappe {{step}}: {{points}} Punkte",
+    "reached": "erreicht",
+    "months_one": "Deine Etappen sind {{count}} kostenlosen Monat Collective+ wert.",
+    "months_other": "Deine Etappen sind {{count}} kostenlose Monate Collective+ wert.",
+    "monthsNone": "Jede Etappe ist einen kostenlosen Monat Collective+ wert.",
+    "approve": "Das Team genehmigt jeden Monat, bevor er beginnt. Testen in jeder Phase und „Tester:in der Phase“ können jeweils einen weiteren bringen."
+  },
+  "boost": {
+    "heading": "Multiplikator im Moment",
+    "phase_desktop": "×2 fürs Testen am Computer in der Phase „Desktop“",
+    "phase_mobile": "×2 fürs Testen auf dem Handy in der Phase „Mobil“",
+    "phase_tablet": "×2 fürs Testen auf dem Tablet in der Phase „Tablet“",
+    "release_candidate": "×2 im Release Candidate",
+    "bug_bash": "×2 an diesem Bug-Bash-Wochenende",
+    "streak": "×1,5 fürs Testen in jeder Woche dieser Phase",
+    "none": "Im Moment kein Multiplikator.",
+    "highest": "Nur der größte zählt. Multiplikatoren erhöhen Punkte, nie Monate."
+  },
+  "phase": {
+    "heading": "Diese Phase",
+    "desktop": "Desktop",
+    "mobile": "Mobil",
+    "tablet": "Tablet",
+    "release_candidate": "Release Candidate",
+    "dates": "{{name}}: {{from}} bis {{to}}",
+    "next": "Als Nächstes: {{name}}, ab {{date}}",
+    "done": "{{done}} von {{total}} Testaufgaben auf {{device}} erledigt",
+    "desktopA": "einem Computer",
+    "tabletA": "einem Tablet",
+    "mobileA": "einem Handy",
+    "open": "„Zu testen“ öffnen"
+  },
+  "how": "So funktionieren Pilotpunkte",
+  "loadFailed": "Deine Punkteübersicht konnte nicht geladen werden. Versuch es gleich noch einmal.",
+  "retry": "Erneut versuchen",
+  "signIn": {
+    "title": "Melde dich an, um deine Punkteübersicht zu sehen",
+    "body": "Pilot HQ ist für Mitglieder des Collective.",
+    "action": "Anmelden"
+  }
+}

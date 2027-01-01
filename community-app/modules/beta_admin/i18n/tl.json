@@ -1,0 +1,109 @@
+{
+  "module": {
+    "label": "Pilot desk",
+    "description": "Ang Pilot desk, para sa Super Admin: isang page para kumpirmahin ang mga bug report at itakda kung gaano kaseryoso ang mga ito, pangalanan ang Tester of the Phase para sa bawat phase ng pag-test (katumbas ng isang libreng buwan ng Collective+, na inaaprubahan tulad ng lahat ng ibang buwan), ianunsyo ang mga bug bash weekend, at aprubahan o tanggihan ang mga buwang nakuha ng mga miyembro. Walang nakikita rito ang mga miyembro. Kailangang naka-on ang Mga Pilot point (mga patakaran sa 2027). Naka-off sa simula."
+  },
+  "eyebrow": "Pilot program",
+  "title": "Pilot desk",
+  "intro": "Kumpirmahin ang mga bug report, pangalanan ang Tester of the Phase ng bawat phase, ianunsyo ang mga bug bash, at aprubahan ang mga buwang nakuha ng mga miyembro. Libreng panahon sa Collective+ ang mga buwan: walang sinisingil.",
+  "onlyAdmin": {
+    "title": "Para sa Super Admin",
+    "body": "Sa Pilot desk pinapatakbo ng team ang pilot program."
+  },
+  "failed": "Hindi iyon na-save. Subukan ulit.",
+  "loadFailed": "Hindi ma-load ang bahaging ito. Subukan ulit maya-maya.",
+  "phase": {
+    "desktop": "Desktop",
+    "mobile": "Mobile",
+    "tablet": "Tablet",
+    "release_candidate": "Release candidate"
+  },
+  "level": {
+    "minor": "Minor (5 puntos)",
+    "major": "Major (10 puntos)",
+    "critical": "Critical o security (20 puntos)"
+  },
+  "reports": {
+    "title": "Mga bug report na kukumpirmahin",
+    "intro": "Binibilang lang ang mga puntos kapag nakumpirma mo na ang report. Itakda kung gaano ito kaseryoso, at lagyan ng tsek ang kahon kapag nagawa mong ulitin ang bug gamit ang mga hakbang, screenshot, o video (+3).",
+    "none": "Walang naghihintay na report.",
+    "meta": "Mula kay {{who}} · {{when}} · {{device}}",
+    "someone": "Bisita",
+    "noDevice": "walang ibinigay na device",
+    "level": "Gaano kaseryoso",
+    "helpful": "Malinaw na mga hakbang, screenshot, o video (+3)",
+    "confirm": "Kumpirmahin",
+    "notABug": "Hindi bug",
+    "spam": "Spam",
+    "done": {
+      "confirmed": "Nakumpirma.",
+      "not_a_bug": "Minarkahang hindi bug.",
+      "spam": "Minarkahan bilang spam.",
+      "duplicate": "Minarkahan bilang duplicate."
+    }
+  },
+  "testers": {
+    "title": "Tester of the Phase",
+    "intro": "Isang pangalan bawat phase. Makakakuha ang mapapangalanan ng isang libreng buwan ng Collective+ (isang beses lang, ilang phase man ang magpangalan sa kanya), na naghihintay ng pag-apruba sa ibaba tulad ng lahat ng ibang buwan.",
+    "rewardsOff": "Naka-off ang mga reward na Collective+, kaya sine-save muna ang pangalan nang walang buwan. Ibigay ang buwan kapag naka-on na ang mga reward.",
+    "phase": "{{name}}: {{from}} hanggang {{to}}",
+    "named": "{{who}}",
+    "pick": "Pumili mula sa mga nangungunang tester sa phase na ito",
+    "candidate": "{{who}} ({{points}} puntos)",
+    "note": "Bakit (opsyonal)",
+    "name": "Pangalanan ang Tester of the Phase",
+    "namedDone": "Napangalanan na ang Tester of the Phase para sa {{name}}.",
+    "noCandidates": "Wala pang may Pilot point sa phase na ito.",
+    "clear": "Bawiin ang pangalan",
+    "cleared": "Binawi ang pangalan para sa {{name}}.",
+    "giveMonth": "Ibigay ang buwan",
+    "monthGiven": "Ibinigay ang buwan kay {{who}}. Naghihintay ito ng pag-apruba sa ibaba."
+  },
+  "month": {
+    "none": "Wala pang ibinigay na buwan.",
+    "pending": "Naghihintay ng pag-apruba sa ibaba ang buwan niya.",
+    "approved": "Naaprubahan ang buwan niya.",
+    "declined": "Tinanggihan ang buwan niya.",
+    "reversed": "Binawi ang buwan niya.",
+    "granted": "Ibinigay na ang buwan niya."
+  },
+  "bashes": {
+    "title": "Mga bug bash weekend",
+    "intro": "Doble ang bilang ng mga puntos sa pag-test habang may bug bash (ang pinakamataas na multiplier ang ginagamit, hindi kailanman higit sa isa). Hanggang apat na araw ang haba.",
+    "none": "Walang inanunsyong bug bash.",
+    "row": "{{label}}: {{from}} hanggang {{to}}",
+    "untitled": "Bug bash",
+    "cancel": "Kanselahin ito",
+    "cancelled": "Kinansela ang bug bash.",
+    "starts": "Magsisimula",
+    "ends": "Matatapos",
+    "label": "Pangalan (opsyonal)",
+    "add": "Ianunsyo ang bug bash",
+    "added": "Naianunsyo na ang bug bash."
+  },
+  "months": {
+    "title": "Mga buwang naghihintay ng pag-apruba",
+    "intro": "Nagsisimula ang bawat buwan sa sandaling aprubahan mo ito. Kapag tinanggihan, nababakante ang buwan sa ilalim ng cap ng miyembro.",
+    "off": "Naka-off ang mga reward na Collective+, kaya wala pang ibinibigay na buwan.",
+    "none": "Walang naghihintay na buwan.",
+    "row": "{{who}}: {{what}}, {{months}} buwan",
+    "noPath": "wala pang napiling opsyon ng Collective+",
+    "approve": "Aprubahan",
+    "decline": "Tanggihan",
+    "approved": "Naaprubahan para kay {{who}}.",
+    "declined": "Tinanggihan para kay {{who}}."
+  },
+  "path": {
+    "emerging": "Collective+ Emerging",
+    "talent": "Collective+ Talent",
+    "creator": "Collective+ Creator",
+    "talent_creator": "Collective+ Talent & Creator"
+  },
+  "reward": {
+    "step": "Step {{n}}",
+    "bonus": "Bonus step {{n}}",
+    "every_phase": "Bawat phase",
+    "tester_of_phase": "Tester of the Phase",
+    "other": "Naunang reward"
+  }
+}

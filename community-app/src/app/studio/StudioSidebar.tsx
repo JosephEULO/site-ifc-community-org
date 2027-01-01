@@ -53,7 +53,7 @@ function StudioItem({ module, active, badge, badgeLabel, dot, onNavigate }: { mo
     >
       <span className="relative shrink-0">
         {module.id === 'notifications' ? <BellIcon className="size-6" /> : <Icon name={navIcon(module)} className="size-6 [stroke-width:1.45]" />}
-        {dot && <span aria-hidden className="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-[#e5484d]" />}
+        {dot && <span aria-hidden className="absolute -end-0.5 -top-0.5 size-2 rounded-full bg-[#e5484d]" />}
       </span>
       <span className="min-w-0 break-words leading-tight">{label}</span>
       {badge ? (

@@ -1,0 +1,110 @@
+{
+  "Kinds": {
+    "Meetup": "聚会",
+    "Workshop": "工作坊",
+    "Screening": "放映",
+    "RoughCuts": "Rough Cuts",
+    "Panel": "座谈",
+    "Challenge": "挑战"
+  },
+  "KindOptions": {
+    "Meetup": "聚会",
+    "Workshop": "工作坊",
+    "Screening": "放映",
+    "RoughCuts": "Rough Cuts（制作中作品放映）",
+    "Panel": "座谈或讲座",
+    "Challenge": "挑战"
+  },
+  "Statuses": {
+    "scheduled": "照常举行",
+    "postponed": "已延期",
+    "cancelled": "已取消"
+  },
+  "EventCard": {
+    "ownerLabel": "{{title}} 的",
+    "labMembers": "Lab 成员",
+    "pending": "等待批准",
+    "declined": "已拒绝",
+    "declinedNote": "已拒绝：{{note}}",
+    "view": "查看活动",
+    "locked": "这个活动面向 Indie Film Lab 成员。",
+    "aboutLab": "关于 Lab",
+    "edit": "编辑活动",
+    "pictureToggle": "在横幅上方显示活动图片",
+    "pictureToggleHint": "默认开启。关闭后，横幅上不显示活动图片。"
+  },
+  "EventsPage": {
+    "eyebrow": "相聚",
+    "title": "活动与工作坊",
+    "preview": "预览版：报名信息只保留在此浏览器中",
+    "create": "创建活动",
+    "intro": "工作坊、放映、联谊和 Rough Cuts 之夜，有线上活动，也有纽约、新泽西和费城各地的活动。"
+  },
+  "EventPage": {
+    "missing": "无法查看这个活动",
+    "missingBody": "它可能已被移除，或者仅面向你未加入的房间的成员。",
+    "seeAll": "查看所有活动",
+    "all": "所有活动"
+  },
+  "EventFormDialog": {
+    "addPictures": "添加横幅和图片",
+    "created": "已创建 {{title}}。现在就添加横幅和图片，或稍后在活动的“管理后台”部分添加。",
+    "editTitle": "编辑 {{title}}",
+    "submitTitle": "提交活动",
+    "editDescription": "更改其详情、日期、房间或状态。每次更改都会记入审计日志。",
+    "submitDescription": "团队审核后才会显示在“活动”中。下一步添加横幅和图片。",
+    "createDescription": "它会显示在“活动”中；如果你选择了房间，也会显示在该房间中。下一步添加横幅和图片。",
+    "title": "标题",
+    "kind": "类型",
+    "starts": "开始",
+    "ends": "结束（可选，用于持续多天的活动）",
+    "where": "地点",
+    "wherePlaceholder": "纽约布鲁克林，或线上 (Zoom)",
+    "online": "在线上举行",
+    "space": "房间（可选）",
+    "wholeCollective": "整个 Collective",
+    "status": "状态",
+    "summary": "摘要",
+    "summaryPlaceholder": "用一两句话写给活动列表",
+    "details": "详情（可选）",
+    "save": "保存更改",
+    "submit": "提交审核",
+    "createEvent": "创建活动"
+  },
+  "EventPictures": {
+    "legend": "横幅和图片",
+    "uploadBanner": "上传横幅",
+    "uploadImage": "上传图片",
+    "note": "每张图片选好后会立即保存，并记入审计日志。"
+  },
+  "CinematicEvent": {
+    "about": "关于",
+    "edit": "编辑",
+    "editAbout": "编辑 {{title}} 的介绍",
+    "inDays_other": "{{count}} 天后",
+    "tomorrow": "明天",
+    "today": "今天",
+    "tonight": "今晚",
+    "now": "正在进行",
+    "imGoing": "我会参加",
+    "rsvp": "报名 {{title}}",
+    "ended": "这个活动已结束。",
+    "cancelled": "这个活动已取消。",
+    "addToCalendar": "添加到日历",
+    "ics": ".ics",
+    "google": "Google",
+    "whosGoing": "谁会参加",
+    "beFirst": "还没有人。来第一个表示参加吧。",
+    "more": "人",
+    "where": "地点",
+    "online": "线上",
+    "directions": "查看路线",
+    "srNewTab": "（在新标签页中打开）",
+    "hostedBy": "主办人",
+    "profile": "个人资料",
+    "details": "{{title}} 的详情",
+    "bannerTip": "横幅：为保证清晰，请上传至少 2400 × 1000 像素的横幅照片。人脸和文字请放在靠近中间的位置：手机上边缘会被裁掉，底部会渐隐到页面中。",
+    "dateToggle": "在横幅上显示日期框",
+    "dateToggleHint": "默认开启。关闭后，横幅只显示标题，不显示日期框。"
+  }
+}

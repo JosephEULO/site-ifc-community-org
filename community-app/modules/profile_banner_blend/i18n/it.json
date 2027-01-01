@@ -1,0 +1,35 @@
+{
+  "module": {
+    "label": "Banner del profilo: fila di badge e collegamenti",
+    "description": "Cambia la disposizione del banner dei membri (Nuovo banner del profilo, che deve essere attivo): una fila per i badge, Membro fondatore e gli allori dei festival, una riga con il numero di collegamenti di un membro e i loro volti, e un solo pulsante dorato. I membri che hanno effettuato l’accesso vedono così con chi è collegato un membro, cosa che finora vedevano solo le due persone; ogni membro può nascondere i propri in Impostazioni, Privacy. I visitatori non vedono mai i collegamenti. Richiede prima il suo aggiornamento del database. All’inizio è disattivato."
+  },
+  "banner": {
+    "connections_one": "collegamento",
+    "connections_many": "collegamenti",
+    "connections_other": "collegamenti",
+    "faces": "Alcuni collegamenti di {{name}}",
+    "hiddenToOthers": "Lo vedi solo tu",
+    "awards": "Badge e allori",
+    "featured": "In evidenza",
+    "earned": "Ottenuto: {{date}}",
+    "joinedBefore": "Membro da prima del 2027",
+    "seeAll": "Vedi tutto ({{count}})",
+    "seeAllLabel": "Vedi tutti i badge e gli allori ({{count}})",
+    "details": "Dettagli",
+    "firstBadge": "Il tuo primo badge: {{badge}}",
+    "pinTitle": "Mostra qui un badge",
+    "pinHint": "Fissa uno dei tuoi badge nella Home e apparirà sul tuo banner.",
+    "share": "Condividi",
+    "shareLabel": "Condividi il profilo di {{name}}"
+  },
+  "sheet": {
+    "laurels": "Allori dei festival",
+    "summary": "Ciò che {{name}} ha ottenuto e mostra sul proprio profilo."
+  },
+  "settings": {
+    "title": "Mostra i miei collegamenti",
+    "on": "I membri che hanno effettuato l’accesso vedono con chi hai un collegamento, sul tuo banner del profilo e sul loro. I visitatori mai.",
+    "off": "Nessun altro vede con chi hai un collegamento e non compari sui banner degli altri membri.",
+    "failed": "Non è stato possibile salvare. Riprova."
+  }
+}

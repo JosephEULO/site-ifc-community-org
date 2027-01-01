@@ -1,0 +1,74 @@
+{
+  "Kinds": {
+    "local_business": {
+      "label": "지역 업체",
+      "plural": "지역 업체"
+    },
+    "gear": {
+      "label": "장비",
+      "plural": "장비"
+    },
+    "screening": {
+      "label": "상영회",
+      "plural": "상영회"
+    },
+    "software": {
+      "label": "소프트웨어",
+      "plural": "소프트웨어"
+    },
+    "other": {
+      "label": "기타",
+      "plural": "기타"
+    }
+  },
+  "PerksGate": {
+    "signIn": "로그인하고 멤버 혜택을 확인하세요",
+    "signInButton": "로그인",
+    "signInBody": "멤버는 지역 업체와 장비 대여점에서 할인을 받고, 멤버 전용 상영회에 참석할 수 있어요.",
+    "unavailable": "이용할 수 없는 페이지예요",
+    "home": "홈으로 돌아가기",
+    "unavailableBody": "페이지가 옮겨졌거나 지금은 열려 있지 않을 수 있어요.",
+    "off": "멤버 혜택이 꺼져 있어요. 설정하는 동안에는 나만 볼 수 있고, 모듈을 켤 때까지 멤버에게는 아무것도 보이지 않아요.",
+    "adminModules": "관리자 › 모듈"
+  },
+  "PerksPage": {
+    "eyebrow": "멤버 전용",
+    "title": "멤버 혜택",
+    "sample": "샘플 혜택",
+    "add": "혜택 추가",
+    "intro": "지역 업체와 장비 대여점의 할인, 멤버 전용 상영회 좌석이 있어요. 코드는 멤버 전용이니 Collective 밖에서 공유하지 말아 주세요.",
+    "kindFilter": "혜택 종류",
+    "empty": "아직 혜택이 없어요",
+    "emptyStaff": "멤버를 위한 첫 혜택을 추가하세요.",
+    "emptyMember": "운영팀이 여기에 혜택을 추가해요. 곧 다시 확인해 주세요."
+  },
+  "PerkCard": {
+    "copyFailed": "복사하지 못했어요. 코드를 선택해서 직접 복사하세요.",
+    "expired": "{{date}} 만료됨",
+    "until": "{{date}}까지",
+    "hidden": "멤버에게 숨겨짐",
+    "noLongerSeen": "멤버에게 더 이상 보이지 않음",
+    "code": "코드 {{code}}",
+    "copy": "코드 복사",
+    "for": "({{title}})",
+    "get": "혜택 받기",
+    "confirmRemove": "“{{title}}” 혜택을 삭제할까요?"
+  },
+  "PerkDialog": {
+    "editTitle": "{{title}} 수정",
+    "description": "멤버 혜택 페이지에서 멤버에게 보여요. 코드나 링크 또는 둘 다 입력하세요.",
+    "title": "제목",
+    "titlePlaceholder": "주말 대여 15% 할인",
+    "partner": "업체 또는 파트너",
+    "kind": "종류",
+    "how": "이용 방법",
+    "code": "코드",
+    "link": "링크",
+    "where": "장소(선택)",
+    "wherePlaceholder": "서울",
+    "lastDay": "마지막 날(선택)",
+    "show": "멤버에게 표시",
+    "save": "혜택 저장",
+    "addPerk": "혜택 추가"
+  }
+}

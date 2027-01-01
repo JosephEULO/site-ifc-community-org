@@ -1,0 +1,29 @@
+{
+  "CardArranger": {
+    "saveFailed": "บันทึกเลย์เอาต์ของคุณไม่สำเร็จ",
+    "card": "การ์ด",
+    "placeIn": "{{n}} จาก {{total}} ใน{{column}}",
+    "place": "{{n}} จาก {{total}}",
+    "pickedUp": "หยิบ {{card}} แล้ว ใช้ปุ่มลูกศรเพื่อย้าย กด Space เพื่อวาง กด Escape เพื่อยกเลิก",
+    "isNow": "ตอนนี้ {{card}} อยู่ที่ {{place}}",
+    "dropped": "วาง {{card}} แล้ว {{place}} บันทึกแล้ว",
+    "cancelled": "ยกเลิกการย้าย {{card}} แล้ว",
+    "arrange": "จัดเรียงการ์ด",
+    "help": "ลากการ์ดที่ที่จับ หรือใช้ปุ่มย้าย เลย์เอาต์จะบันทึกลงบัญชีของคุณ",
+    "reset": "รีเซ็ตเลย์เอาต์",
+    "instructions": "ถ้าต้องการย้ายการ์ดนี้ กด Space แล้วกดปุ่มลูกศร จากนั้นกด Space อีกครั้งเพื่อวาง"
+  },
+  "Column": {
+    "cards": "การ์ดใน{{column}}",
+    "dropHere": "วางการ์ดที่นี่"
+  },
+  "SortableCard": {
+    "handle": "ย้าย {{card}} {{place}}",
+    "moveUpLabel": "เลื่อน {{card}} ขึ้น",
+    "moveDownLabel": "เลื่อน {{card}} ลง",
+    "moveToLabel": "ย้าย {{card}} ไปที่{{column}}",
+    "up": "ขึ้น",
+    "down": "ลง",
+    "moveTo": "ไปที่{{column}}"
+  }
+}

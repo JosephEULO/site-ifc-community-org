@@ -4,13 +4,13 @@ import { Link } from 'react-router';
 import { isModuleOn } from '@/core/api';
 import { RESENDABLE_EMAILS, type OnboardingSignup } from '@/core/onboardingSignups';
 import { useT } from '@/core/i18n';
-import { Icon } from '@/design-system';
+import { Icon, DropdownRoot } from '@/design-system';
 import { Errors } from '../AdminDialog';
 import { ConfirmDialog } from './ConfirmDialog';
 import { SignupCardEditDialog } from '../cardEdit/SignupCardEditDialog';
 import type { InvitationActions } from './useInvitationActions';
 
-const item = 'flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm outline-none data-[highlighted]:bg-surface data-[highlighted]:text-tungsten';
+const item = 'flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-start text-sm outline-none data-[highlighted]:bg-surface data-[highlighted]:text-tungsten';
 
 /**
  * The ⋯ menu of a card or row (a real menu: arrow keys, Escape, focus back on ⋯): Invite or Invite again, Copy invite link,
@@ -26,7 +26,7 @@ export function InvitationCardActions({ card: c, name, actions: a, onView }: { c
   const canResend = c.status === 'invited' && !c.archivedAt && RESENDABLE_EMAILS.has('1');
   return (
     <>
-      <Dropdown.Root modal={false}>
+      <DropdownRoot modal={false}>
         <Dropdown.Trigger data-testid="card-menu" className="grid size-11 shrink-0 place-items-center rounded-full text-text outline-none hover:text-tungsten focus-visible:ring-2 focus-visible:ring-tungsten" aria-label={t('InvitationCard.more', { name })}>
           <Icon name="more" />
         </Dropdown.Trigger>
@@ -48,7 +48,7 @@ export function InvitationCardActions({ card: c, name, actions: a, onView }: { c
             <Dropdown.Item className={`${item} text-danger data-[highlighted]:text-danger`} onSelect={() => setAsk('remove')}>{t('InvitationCard.removeRequest')}</Dropdown.Item>
           </Dropdown.Content>
         </Dropdown.Portal>
-      </Dropdown.Root>
+      </DropdownRoot>
       {ask === 'remove' && (
         <ConfirmDialog title={t('Onboarding.removeAsk', { name })} description={t('InvitationCard.removeWhy')} confirm={t('Onboarding.removeYes')} cancel={t('Onboarding.removeKeep')} danger busy={a.busy}
           onClose={() => setAsk(null)} onConfirm={() => void a.remove().then((ok) => { if (ok) setAsk(null); })}><div className="mt-3"><Errors errors={a.errors} /></div></ConfirmDialog>

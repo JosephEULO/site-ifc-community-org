@@ -1,0 +1,57 @@
+{
+  "Kinds": {
+    "Project": "Projekt",
+    "Challenge": "Challenge"
+  },
+  "Stages": {
+    "development": "Entwicklung",
+    "preproduction": "Vorproduktion",
+    "production": "Dreh",
+    "postproduction": "Postproduktion",
+    "roughcut": "Rohschnitt",
+    "picturelock": "Picture Lock",
+    "distribution": "Verleih & Vertrieb",
+    "released": "Veröffentlicht"
+  },
+  "ProjectCard": {
+    "closed": "Beendet",
+    "lookingFor": "Gesucht",
+    "deadline": "Einsendeschluss {{date}}",
+    "ledBy": "Geleitet von <a>{{name}}</a>",
+    "labMembers": "Lab-Mitglieder",
+    "ownerLabel": "{{title}}"
+  },
+  "ProjectsPage": {
+    "eyebrow": "Machen",
+    "challenges": "Challenges",
+    "projects": "Projekte",
+    "createChallenge": "Challenge erstellen",
+    "createProject": "Projekt erstellen",
+    "introChallenges": "Themen und Einsendeschlüsse, die neue Filme in Gang bringen. Reich einen Film aus dem Vorführraum ein.",
+    "introProjects": "Filme aus der ganzen Community, die gerade entstehen. Frag an, ob du in einem Team mitmachen kannst, oder bewirb dich auf einen Casting-Aufruf.",
+    "noChallenges": "Noch keine Challenges.",
+    "noProjects": "Noch keine Projekte."
+  },
+  "ProjectFormDialog": {
+    "editTitle": "{{title}} bearbeiten",
+    "createTitle": "Projekt oder Challenge erstellen",
+    "editDescription": "Ändere Angaben, Einsendeschluss oder Status. Jede Änderung steht im Audit-Log.",
+    "createDescription": "Es erscheint unter „Projekte & Challenges“. Das Bild kannst du danach ändern.",
+    "type": "Art",
+    "status": "Status",
+    "open": "Offen: sucht noch Leute",
+    "title": "Titel",
+    "stage": "Phase",
+    "stagePlaceholderChallenge": "Startet am Freitag",
+    "stagePlaceholderProject": "Vorproduktion",
+    "deadline": "Einsendeschluss (optional)",
+    "summary": "Zusammenfassung",
+    "lookingFor": "Gesucht (durch Kommas getrennt)",
+    "lookingForPlaceholder": "Regie, Schauspiel, Oberbeleuchtung",
+    "space": "Raum (optional)",
+    "wholeCollective": "Das ganze Collective",
+    "save": "Änderungen speichern",
+    "createChallenge": "Challenge erstellen",
+    "createProject": "Projekt erstellen"
+  }
+}

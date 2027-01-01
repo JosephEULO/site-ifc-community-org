@@ -1,0 +1,50 @@
+{
+  "LocationDialog": {
+    "titleOwn": "Saan ka nakabase?",
+    "titleOther": "Itama ang lokasyon ni {{name}}",
+    "titleOtherUnnamed": "Itama ang lokasyon ng miyembrong ito",
+    "descriptionOwn": "Piliin ang lungsod mo, o piliin ang “Wala sa listahan ang bayan ko”. Lungsod at estado o rehiyon lang ang ipinapakita ng profile mo, at kung ipinapakita mo lang ang lokasyon mo sa Settings.",
+    "descriptionOther": "Itinatala sa Audit log ang pagbabago kasama ang pangalan mo.",
+    "save": "I-save ang lokasyon"
+  },
+  "LocationPicker": {
+    "label": "Kung saan ka nakabase",
+    "placeholder": "Simulang i-type ang lungsod mo",
+    "cities": "Mga lungsod",
+    "looking": "Naghahanap…",
+    "noMatch": "Wala pang tumutugmang lungsod. Ituloy ang pag-type, o piliin ang “Wala sa listahan ang bayan ko”.",
+    "hint": "Ang lungsod mo, saanman sa mundo. Para paliitin ang paghahanap, magdagdag ng kuwit at ang estado o bansa mo, tulad ng “Newark, NJ”. Lungsod at estado o rehiyon lang ang ipinapakita ng profile mo, at kung pinili mo lang na ipakita ito.",
+    "notListed": "Wala sa listahan ang bayan ko",
+    "country": "Bansa",
+    "region": "Estado o rehiyon",
+    "city": "Lungsod o bayan",
+    "backToList": "Bumalik sa listahan ng mga lungsod",
+    "credit": "Listahan ng mga lungsod mula sa <geo>GeoNames</geo>, sa ilalim ng <license>CC BY 4.0</license>."
+  },
+  "LocationPrompt": {
+    "label": "Idagdag ang lokasyon mo",
+    "body": "Saan ka nakabase? Idagdag ang lungsod mo para mahanap ka ng mga miyembrong malapit sa iyo. Sandali lang ito.",
+    "add": "Idagdag ang lokasyon ko",
+    "notNow": "Huwag muna ngayon"
+  },
+  "WhereMembersAre": {
+    "title": "Kung nasaan ang mga miyembro",
+    "members_one": "{{count}} miyembro",
+    "members_other": "{{count}} miyembro",
+    "countries_one": "{{count}} bansa",
+    "countries_other": "{{count}} bansa",
+    "summary": "{{members}} sa {{countries}}. Hindi binibilang ang mga demo at AI account.",
+    "noRegion": "Walang estado o rehiyon",
+    "empty": "Wala pang miyembrong nagdaragdag ng lokasyon nila."
+  },
+  "Errors": {
+    "pickPlace": "Idagdag kung saan ka nakabase: piliin ang lungsod mo, o piliin ang “Wala sa listahan ang bayan ko”.",
+    "country": "Pumili ng bansa.",
+    "city": "Idagdag ang lungsod o bayan mo.",
+    "cityTooLong": "Hanggang {{max}} character lang ang lungsod.",
+    "regionTooLong": "Hanggang {{max}} character lang ang estado o rehiyon.",
+    "signIn": "Mag-sign in muna.",
+    "notFound": "Hindi nahanap ang profile.",
+    "ownOnly": "Ang sarili mong lokasyon lang ang puwede mong palitan."
+  }
+}

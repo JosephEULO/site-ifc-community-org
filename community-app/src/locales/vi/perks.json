@@ -1,0 +1,74 @@
+{
+  "Kinds": {
+    "local_business": {
+      "label": "Cơ sở kinh doanh địa phương",
+      "plural": "Cơ sở kinh doanh địa phương"
+    },
+    "gear": {
+      "label": "Thiết bị",
+      "plural": "Thiết bị"
+    },
+    "screening": {
+      "label": "Buổi chiếu phim",
+      "plural": "Buổi chiếu phim"
+    },
+    "software": {
+      "label": "Phần mềm",
+      "plural": "Phần mềm"
+    },
+    "other": {
+      "label": "Khác",
+      "plural": "Khác"
+    }
+  },
+  "PerksGate": {
+    "signIn": "Đăng nhập để xem ưu đãi thành viên",
+    "signInButton": "Đăng nhập",
+    "signInBody": "Thành viên được giảm giá tại các cơ sở kinh doanh địa phương và nơi cho thuê thiết bị, cùng chỗ ngồi tại những buổi chiếu phim chỉ dành cho thành viên.",
+    "unavailable": "Trang này không khả dụng",
+    "home": "Quay lại Trang chủ",
+    "unavailableBody": "Có thể trang đã được chuyển đi, hoặc hiện chưa mở.",
+    "off": "Ưu đãi thành viên đang tắt. Chỉ bạn thấy trong lúc thiết lập; thành viên không thấy gì cho đến khi bạn bật mô-đun.",
+    "adminModules": "Quản trị, Mô-đun"
+  },
+  "PerksPage": {
+    "eyebrow": "Dành cho thành viên",
+    "title": "Ưu đãi thành viên",
+    "sample": "Ưu đãi mẫu",
+    "add": "Thêm một ưu đãi",
+    "intro": "Giảm giá tại các cơ sở kinh doanh địa phương và nơi cho thuê thiết bị, cùng chỗ ngồi tại những buổi chiếu phim chỉ dành cho thành viên. Mã chỉ dành cho thành viên, nên vui lòng đừng chia sẻ ra ngoài Collective.",
+    "kindFilter": "Loại ưu đãi",
+    "empty": "Chưa có ưu đãi nào",
+    "emptyStaff": "Thêm ưu đãi đầu tiên cho thành viên.",
+    "emptyMember": "Ban quản trị thêm ưu đãi ở đây. Hãy sớm quay lại."
+  },
+  "PerkCard": {
+    "copyFailed": "Không sao chép được. Hãy chọn mã rồi tự sao chép.",
+    "expired": "Đã hết hạn ngày {{date}}",
+    "until": "Đến {{date}}",
+    "hidden": "Đã ẩn khỏi thành viên",
+    "noLongerSeen": "Thành viên không còn thấy ưu đãi này",
+    "code": "Mã {{code}}",
+    "copy": "Sao chép mã",
+    "for": "cho {{title}}",
+    "get": "Nhận ưu đãi",
+    "confirmRemove": "Gỡ “{{title}}”?"
+  },
+  "PerkDialog": {
+    "editTitle": "Chỉnh sửa {{title}}",
+    "description": "Thành viên thấy ưu đãi này trong Ưu đãi thành viên. Hãy cung cấp mã, link, hoặc cả hai.",
+    "title": "Tên phim",
+    "titlePlaceholder": "Giảm 15% khi thuê cuối tuần",
+    "partner": "Doanh nghiệp hoặc đối tác",
+    "kind": "Loại",
+    "how": "Cách thức hoạt động",
+    "code": "Mã",
+    "link": "Link",
+    "where": "Ở đâu (không bắt buộc)",
+    "wherePlaceholder": "TP. Hồ Chí Minh",
+    "lastDay": "Ngày cuối cùng (không bắt buộc)",
+    "show": "Hiển thị cho thành viên",
+    "save": "Lưu ưu đãi",
+    "addPerk": "Thêm ưu đãi"
+  }
+}

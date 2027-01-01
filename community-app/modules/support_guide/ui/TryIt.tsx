@@ -48,16 +48,16 @@ export function TryIt({ api }: { api: Api }) {
       {turns.length === 0 && (
         <div className="flex flex-col gap-2">
           <p className="text-sm font-medium">{t('try.examples')}</p>
-          <div className="flex flex-wrap gap-2">{EXAMPLES.map((k) => <Button key={k} type="button" size="sm" variant="secondary" disabled={asking} onClick={() => void ask(t(`examples.${k}`))}>{t(`examples.${k}`)}</Button>)}</div>
+          <div className="flex flex-wrap gap-2">{EXAMPLES.map((k) => <Button key={k} type="button" size="sm" variant="secondary" className="as-written" disabled={asking} onClick={() => void ask(t(`examples.${k}`))}>{t(`examples.${k}`)}</Button>)}</div>
         </div>
       )}
       <ol className="flex flex-col gap-4" aria-live="polite">
         {turns.map((x, i) => (
           <li key={i} className="flex flex-col gap-2">
-            <p className="max-w-xl self-end whitespace-pre-line break-words rounded-xl bg-surface-2 px-4 py-2.5 text-text"><span className="sr-only">{t('try.you')}: </span>{x.question}</p>
+            <p className="as-written max-w-xl self-end whitespace-pre-line break-words rounded-xl bg-surface-2 px-4 py-2.5 text-text"><span className="sr-only">{t('try.you')}: </span>{x.question}</p>
             <Card className="flex max-w-2xl flex-col gap-3 p-5">
               <p className="text-sm font-semibold text-tungsten">{t('try.name')}</p>
-              <p className="whitespace-pre-line break-words text-text">{x.reply.text}</p>
+              <p className="as-written whitespace-pre-line break-words text-text">{x.reply.text}</p>
               {x.reply.source && <p className="text-sm text-text/80">{t('try.from')} <a className="font-medium text-tungsten" href={x.reply.source.url} target="_blank" rel="noopener noreferrer">{x.reply.source.label}</a></p>}
               <p className="text-xs text-text/75">{t(`wordsBy.${x.reply.wordsBy}`)}{x.reply.draft ? ` ${t('try.draft')}` : ''}</p>
               {x.reply.action === 'answered' && x.reply.source && (x.helped === undefined
@@ -71,8 +71,9 @@ export function TryIt({ api }: { api: Api }) {
       {error && <div role="alert" className="flex max-w-2xl flex-col gap-2 text-sm"><p className="text-danger">{error}</p>{!error.includes('988') && <p>{t('try.lines')}</p>}</div>}
       <form className="flex max-w-2xl flex-col gap-2" onSubmit={(e) => { e.preventDefault(); void ask(); }}>
         <label className="text-sm font-medium" htmlFor={id}>{t('try.label')}</label>
-        <textarea id={id} ref={box} rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder={t('try.example')}
-          className="rounded-lg border border-line bg-surface px-3 py-2 text-text" />
+        {/* The example is English on every page: the two marks keep its own reading order, so its question mark stays at its end. */}
+        <textarea id={id} ref={box} rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder={`\u2068${t('try.example')}\u2069`}
+          className="as-written rounded-lg border border-line bg-surface px-3 py-2 text-text" />
         <div><Button type="submit" disabled={asking}>{t(asking ? 'try.asking' : 'try.ask')}</Button></div>
       </form>
     </div>

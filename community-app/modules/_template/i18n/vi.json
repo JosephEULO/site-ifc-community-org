@@ -1,0 +1,10 @@
+{
+  "module": {
+    "label": "Mô-đun mẫu",
+    "description": "Mô-đun này làm gì, dành cho Super Admin."
+  },
+  "screen": {
+    "title": "Mô-đun mẫu",
+    "intro": "Hãy thay trang này bằng trang riêng của mô-đun."
+  }
+}

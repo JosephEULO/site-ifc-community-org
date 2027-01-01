@@ -357,7 +357,7 @@ function Ambassadors() {
           <ul className="flex flex-col divide-y divide-line border-t border-line">
             {rows.map((r) => (
               <li key={r.memberId} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                <span>{r.name} <span className="text-muted">@{r.handle}</span>{r.spaceId ? <span className="text-muted"> · {t('Ambassadors.hostsSpace', { space: groups.find((s) => s.id === r.spaceId)?.name ?? t('aSpace') })}</span> : null}</span>
+                <span>{r.name} <span dir="ltr" className="text-muted">@{r.handle}</span>{r.spaceId ? <span className="text-muted"> · {t('Ambassadors.hostsSpace', { space: groups.find((s) => s.id === r.spaceId)?.name ?? t('aSpace') })}</span> : null}</span>
                 <Button type="button" variant="ghost" onClick={() => removeOne.run(r.memberId)} aria-label={t('Ambassadors.removeLabel', { name: r.name })}>{t('common:remove')}</Button>
               </li>
             ))}
@@ -384,17 +384,17 @@ export function InviteCounts() {
       <Card className="p-5">
         {rows.length === 0 ? <p className="text-sm text-muted">{t('InviteCounts.none')}</p> : (
           <table className="w-full text-sm">
-            <thead><tr className="text-left text-xs uppercase tracking-wider text-muted">
+            <thead><tr className="text-start text-xs uppercase tracking-wider text-muted">
               <th className="py-2 font-normal">{t('InviteCounts.member')}</th>
-              <th className="py-2 text-right font-normal">{t('InviteCounts.invited')}</th>
-              <th className="py-2 text-right font-normal">{t('InviteCounts.becameMembers')}</th>
+              <th className="py-2 text-end font-normal">{t('InviteCounts.invited')}</th>
+              <th className="py-2 text-end font-normal">{t('InviteCounts.becameMembers')}</th>
             </tr></thead>
             <tbody className="divide-y divide-line border-t border-line">
               {rows.map((r) => (
                 <tr key={r.memberId}>
-                  <td className="py-2">{r.name} <span className="text-muted">@{r.handle}</span></td>
-                  <td className="py-2 text-right tabular-nums">{fmtNumber(r.invited)}</td>
-                  <td className="py-2 text-right tabular-nums">{fmtNumber(r.becameMembers)}</td>
+                  <td className="py-2">{r.name} <span dir="ltr" className="text-muted">@{r.handle}</span></td>
+                  <td className="py-2 text-end tabular-nums">{fmtNumber(r.invited)}</td>
+                  <td className="py-2 text-end tabular-nums">{fmtNumber(r.becameMembers)}</td>
                 </tr>
               ))}
             </tbody>

@@ -10,7 +10,7 @@ import { isModuleOn } from '@/core/api';
 import { chatWithGuide, GUIDE_CHAT_NOTES, guideChatPerson } from '@/core/guide';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { AiBadge, Avatar, Icon, showsAiTag, Skeleton } from '@/design-system';
+import { AiBadge, Avatar, Icon, showsAiTag, Skeleton, DropdownRoot } from '@/design-system';
 import { Errors } from '@/features/admin/AdminDialog';
 import { useAdminMutation } from '@/features/admin/useAdminMutation';
 import { useOnline } from '@/features/community/OnlinePresence';
@@ -99,7 +99,7 @@ export function ChatPane({ id, onBack, onClosed, onCall }: { id: string; onBack?
           </span>
         </Link>
         <CallButtons conversation={c} onStarted={onCall} />
-        <Dropdown.Root modal={false}>
+        <DropdownRoot modal={false}>
           <Dropdown.Trigger className="grid size-10 place-items-center rounded-full text-text hover:text-tungsten" aria-label={t('Chat.more', { name: them.displayName })}>
             <Icon name="more" className="size-5" />
           </Dropdown.Trigger>
@@ -120,7 +120,7 @@ export function ChatPane({ id, onBack, onClosed, onCall }: { id: string; onBack?
               )}
             </Dropdown.Content>
           </Dropdown.Portal>
-        </Dropdown.Root>
+        </DropdownRoot>
       </div>
 
       {/* Every chat with an AI account always shows "Replies are written by AI." (Joey's rule, code check H3). */}
@@ -146,7 +146,7 @@ export function ChatPane({ id, onBack, onClosed, onCall }: { id: string; onBack?
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } }}
             placeholder={t('Chat.placeholder')}
-            className="min-h-10 flex-1 resize-none rounded-full border border-line bg-[var(--color-input)] px-4 py-2.5 text-sm text-text placeholder:text-muted focus:border-tungsten/70 focus:outline-none"
+            className="min-h-10 flex-1 resize-none [unicode-bidi:plaintext] rounded-full border border-line bg-[var(--color-input)] px-4 py-2.5 text-sm text-text placeholder:text-muted focus:border-tungsten/70 focus:outline-none"
           />
           <button type="submit" disabled={busy || !text.trim()} aria-label={t('Chat.send')} className="grid h-10 w-12 shrink-0 place-items-center rounded-lg bg-tungsten text-ink transition hover:brightness-110 disabled:opacity-50">
             <StudioIcon name="send" className="size-5" />
@@ -170,7 +170,7 @@ function Bubble({ message: m, mine, them, profile, onReport, onDelete }: { messa
     <li className={clsx('flex items-end gap-2.5', mine && 'flex-row-reverse')}>
       {mine ? viewer.member && <Avatar member={viewer.member} size="sm" /> : <Avatar member={them} to={profile} size="sm" />}
       <div className={clsx('flex max-w-[78%] flex-col gap-1', mine ? 'items-end' : 'items-start')}>
-        <div className={clsx('rounded-2xl px-4 py-2.5 text-sm', mine ? 'rounded-br-md bg-tungsten text-ink [&_.mention]:text-ink [&_strong]:text-ink [&_a]:text-ink [&_a]:underline' : 'rounded-bl-md border border-line bg-surface-2 text-text')}>
+        <div className={clsx('rounded-2xl px-4 py-2.5 text-sm', mine ? 'rounded-ee-md bg-tungsten text-ink [&_.mention]:text-ink [&_strong]:text-ink [&_a]:text-ink [&_a]:underline' : 'rounded-es-md border border-line bg-surface-2 text-text')}>
           <span className="sr-only">{mine ? t('Chat.you') : them.displayName}: </span>
           {mine ? <RichText text={m.body} size="sm" embeds={false} /> : <TranslatedRichText kind="message" id={m.id} text={m.body} size="sm" embeds={false} />}
           {meeting && <Link to={`/meetings/${meeting}`} className={clsx('mt-2 inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold', mine ? 'bg-ink text-tungsten' : 'bg-tungsten text-ink')}><StudioIcon name="video" className="size-4" />{t('Chat.joinCall')}</Link>}

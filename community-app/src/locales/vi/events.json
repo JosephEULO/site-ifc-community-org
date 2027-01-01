@@ -1,0 +1,110 @@
+{
+  "Kinds": {
+    "Meetup": "Buổi gặp mặt",
+    "Workshop": "Workshop",
+    "Screening": "Buổi chiếu phim",
+    "RoughCuts": "Rough Cuts",
+    "Panel": "Tọa đàm",
+    "Challenge": "Thử thách"
+  },
+  "KindOptions": {
+    "Meetup": "Buổi gặp mặt",
+    "Workshop": "Workshop",
+    "Screening": "Buổi chiếu phim",
+    "RoughCuts": "Rough Cuts (buổi chiếu phim đang làm dở)",
+    "Panel": "Tọa đàm hoặc nói chuyện",
+    "Challenge": "Thử thách"
+  },
+  "Statuses": {
+    "scheduled": "Vẫn diễn ra",
+    "postponed": "Đã hoãn",
+    "cancelled": "Đã hủy"
+  },
+  "EventCard": {
+    "ownerLabel": "của {{title}}",
+    "labMembers": "Thành viên Lab",
+    "pending": "Đang chờ duyệt",
+    "declined": "Đã từ chối",
+    "declinedNote": "Đã từ chối: {{note}}",
+    "view": "Xem sự kiện",
+    "locked": "Sự kiện này dành cho thành viên Indie Film Lab.",
+    "aboutLab": "Giới thiệu về Lab",
+    "edit": "Chỉnh sửa sự kiện",
+    "pictureToggle": "Hiển thị ảnh sự kiện trên ảnh bìa",
+    "pictureToggleHint": "Mặc định là bật. Khi tắt: ảnh bìa hiển thị mà không có ảnh sự kiện."
+  },
+  "EventsPage": {
+    "eyebrow": "Gặp gỡ",
+    "title": "Sự kiện & workshop",
+    "preview": "Xem trước: xác nhận tham gia chỉ lưu trong trình duyệt này",
+    "create": "Tạo sự kiện",
+    "intro": "Workshop, buổi chiếu phim, buổi giao lưu và các đêm Rough Cuts, trên mạng và khắp NY, NJ và Philadelphia."
+  },
+  "EventPage": {
+    "missing": "Sự kiện này không khả dụng",
+    "missingBody": "Có thể sự kiện đã bị gỡ, hoặc dành cho thành viên của một Phòng bạn chưa tham gia.",
+    "seeAll": "Xem tất cả sự kiện",
+    "all": "Tất cả sự kiện"
+  },
+  "EventFormDialog": {
+    "addPictures": "Thêm ảnh bìa và ảnh sự kiện",
+    "created": "Đã tạo {{title}}. Thêm ảnh bìa và ảnh sự kiện ngay bây giờ, hoặc sau này trong phần Quản trị của sự kiện.",
+    "editTitle": "Chỉnh sửa {{title}}",
+    "submitTitle": "Gửi đề xuất sự kiện",
+    "editDescription": "Thay đổi thông tin, ngày, Phòng hoặc trạng thái. Mọi thay đổi đều được ghi vào Nhật ký kiểm tra.",
+    "submitDescription": "Ban quản trị xem xét trước khi sự kiện hiển thị trong mục Sự kiện. Bước tiếp theo, bạn thêm ảnh bìa và ảnh sự kiện.",
+    "createDescription": "Sự kiện hiển thị trong mục Sự kiện, và trong Phòng nếu bạn chọn một Phòng. Bước tiếp theo, bạn thêm ảnh bìa và ảnh sự kiện.",
+    "title": "Tên phim",
+    "kind": "Loại",
+    "starts": "Bắt đầu",
+    "ends": "Kết thúc (không bắt buộc, cho sự kiện kéo dài nhiều ngày)",
+    "where": "Ở đâu",
+    "wherePlaceholder": "Brooklyn, NY, hoặc Trực tuyến (Zoom)",
+    "online": "Tổ chức trực tuyến",
+    "space": "Phòng (không bắt buộc)",
+    "wholeCollective": "Toàn thể Collective",
+    "status": "Trạng thái",
+    "summary": "Tóm tắt",
+    "summaryPlaceholder": "Một hai dòng cho danh sách sự kiện",
+    "details": "Chi tiết (không bắt buộc)",
+    "save": "Lưu thay đổi",
+    "submit": "Gửi để xem xét",
+    "createEvent": "Tạo sự kiện"
+  },
+  "EventPictures": {
+    "legend": "Ảnh bìa và ảnh sự kiện",
+    "uploadBanner": "Tải ảnh bìa lên",
+    "uploadImage": "Tải ảnh lên",
+    "note": "Mỗi ảnh được lưu ngay khi bạn chọn, và được ghi vào Nhật ký kiểm tra."
+  },
+  "CinematicEvent": {
+    "about": "Giới thiệu",
+    "edit": "Chỉnh sửa",
+    "editAbout": "Chỉnh sửa phần Giới thiệu của {{title}}",
+    "inDays_other": "sau {{count}} ngày nữa",
+    "tomorrow": "Ngày mai",
+    "today": "Hôm nay",
+    "tonight": "Tối nay",
+    "now": "Đang diễn ra",
+    "imGoing": "Tôi sẽ tham gia",
+    "rsvp": "Xác nhận tham gia {{title}}",
+    "ended": "Sự kiện này đã kết thúc.",
+    "cancelled": "Sự kiện này đã bị hủy.",
+    "addToCalendar": "Thêm vào lịch",
+    "ics": ".ics",
+    "google": "Google",
+    "whosGoing": "Ai sẽ tham gia",
+    "beFirst": "Chưa có ai. Hãy là người đầu tiên báo sẽ tham gia.",
+    "more": "người nữa",
+    "where": "Ở đâu",
+    "online": "Trực tuyến",
+    "directions": "Chỉ đường",
+    "srNewTab": " (mở trong tab mới)",
+    "hostedBy": "Tổ chức bởi",
+    "profile": "Hồ sơ",
+    "details": "Chi tiết về {{title}}",
+    "bannerTip": "Ảnh bìa: để ảnh sắc nét, hãy tải lên ảnh ngang tối thiểu 2400 × 1000 px. Đặt khuôn mặt và chữ ở gần giữa: phần rìa bị cắt trên điện thoại và phần dưới mờ dần vào trang.",
+    "dateToggle": "Hiển thị ô ngày trên ảnh bìa",
+    "dateToggleHint": "Mặc định là bật. Khi tắt: ảnh bìa hiển thị tiêu đề mà không có ô ngày."
+  }
+}

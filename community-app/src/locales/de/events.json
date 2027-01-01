@@ -1,0 +1,111 @@
+{
+  "Kinds": {
+    "Meetup": "Treffen",
+    "Workshop": "Workshop",
+    "Screening": "Screening",
+    "RoughCuts": "Rough Cuts",
+    "Panel": "Panel",
+    "Challenge": "Challenge"
+  },
+  "KindOptions": {
+    "Meetup": "Treffen",
+    "Workshop": "Workshop",
+    "Screening": "Screening",
+    "RoughCuts": "Rough Cuts (Screening von Filmen in Arbeit)",
+    "Panel": "Panel oder Vortrag",
+    "Challenge": "Challenge"
+  },
+  "Statuses": {
+    "scheduled": "Findet statt",
+    "postponed": "Verschoben",
+    "cancelled": "Abgesagt"
+  },
+  "EventCard": {
+    "ownerLabel": "{{title}}",
+    "labMembers": "Lab-Mitglieder",
+    "pending": "Wartet auf Genehmigung",
+    "declined": "Abgelehnt",
+    "declinedNote": "Abgelehnt: {{note}}",
+    "view": "Event ansehen",
+    "locked": "Dieses Event ist für Mitglieder des Indie Film Lab.",
+    "aboutLab": "Über das Lab",
+    "edit": "Event bearbeiten",
+    "pictureToggle": "Eventbild über dem Banner anzeigen",
+    "pictureToggleHint": "Standardmäßig an. Aus: Das Banner erscheint ohne das Eventbild."
+  },
+  "EventsPage": {
+    "eyebrow": "Zusammenkommen",
+    "title": "Events & Workshops",
+    "preview": "Vorschau: Zusagen bleiben in diesem Browser",
+    "create": "Event erstellen",
+    "intro": "Workshops, Screenings, Kennenlerntreffen und Rough Cuts-Abende, online und in NY, NJ und Philadelphia."
+  },
+  "EventPage": {
+    "missing": "Dieses Event ist nicht verfügbar",
+    "missingBody": "Es wurde vielleicht entfernt oder ist für Mitglieder eines Raums, in dem du nicht bist.",
+    "seeAll": "Alle Events ansehen",
+    "all": "Alle Events"
+  },
+  "EventFormDialog": {
+    "addPictures": "Banner und Bild hinzufügen",
+    "created": "{{title}} ist erstellt. Füg Banner und Bild jetzt hinzu oder später im Admin-Bereich des Events.",
+    "editTitle": "{{title}} bearbeiten",
+    "submitTitle": "Event einreichen",
+    "editDescription": "Ändere Angaben, Datum, Raum oder Status. Jede Änderung steht im Audit-Log.",
+    "submitDescription": "Das Team prüft es, bevor es unter „Events“ erscheint. Als Nächstes fügst du Banner und Bild hinzu.",
+    "createDescription": "Es erscheint unter „Events“ und in seinem Raum, wenn du einen wählst. Als Nächstes fügst du Banner und Bild hinzu.",
+    "title": "Titel",
+    "kind": "Art",
+    "starts": "Beginn",
+    "ends": "Ende (optional, für Events über mehrere Tage)",
+    "where": "Wo",
+    "wherePlaceholder": "Brooklyn, NY, oder online (Zoom)",
+    "online": "Es findet online statt",
+    "space": "Raum (optional)",
+    "wholeCollective": "Das ganze Collective",
+    "status": "Status",
+    "summary": "Zusammenfassung",
+    "summaryPlaceholder": "Ein, zwei Zeilen für die Eventliste",
+    "details": "Details (optional)",
+    "save": "Änderungen speichern",
+    "submit": "Zur Prüfung einreichen",
+    "createEvent": "Event erstellen"
+  },
+  "EventPictures": {
+    "legend": "Banner und Bild",
+    "uploadBanner": "Banner hochladen",
+    "uploadImage": "Bild hochladen",
+    "note": "Jedes Bild wird gespeichert, sobald du es auswählst, und steht im Audit-Log."
+  },
+  "CinematicEvent": {
+    "about": "Über mich",
+    "edit": "Bearbeiten",
+    "editAbout": "Beschreibung von {{title}} bearbeiten",
+    "inDays_one": "in {{count}} Tag",
+    "inDays_other": "in {{count}} Tagen",
+    "tomorrow": "Morgen",
+    "today": "Heute",
+    "tonight": "Heute Abend",
+    "now": "Läuft gerade",
+    "imGoing": "Ich bin dabei",
+    "rsvp": "Zusage für {{title}}",
+    "ended": "Dieses Event ist vorbei.",
+    "cancelled": "Dieses Event ist abgesagt.",
+    "addToCalendar": "Zum Kalender hinzufügen",
+    "ics": ".ics",
+    "google": "Google",
+    "whosGoing": "Wer dabei ist",
+    "beFirst": "Noch niemand. Sag als Erstes zu.",
+    "more": "weitere",
+    "where": "Wo",
+    "online": "Online",
+    "directions": "Route anzeigen",
+    "srNewTab": " (öffnet sich in einem neuen Tab)",
+    "hostedBy": "Veranstaltet von",
+    "profile": "Profil",
+    "details": "Details zu {{title}}",
+    "bannerTip": "Banner: Für ein scharfes Bild lade ein Foto im Querformat mit mindestens 2400 × 1000 px hoch. Halte Gesichter und Text nah an der Mitte: Auf Handys werden die Ränder abgeschnitten, und unten geht das Bild in die Seite über.",
+    "dateToggle": "Datumsfeld auf dem Banner anzeigen",
+    "dateToggleHint": "Standardmäßig an. Aus: Das Banner zeigt den Titel ohne das Datumsfeld."
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "Details": {
+    "opensOn": "この公開募集は {{date}} に受付を開始します。それ以降、テープを送れます。",
+    "fairPlay": "フェアプレーカード",
+    "abor": "投稿者は、この募集で選ばれた人に対して「俳優の権利章典」を守ることに同意しています。",
+    "noAbor": "この募集は「俳優の権利章典」に同意していません。",
+    "pay": "報酬",
+    "workCopy": "作品のコピー",
+    "credit": "クレジット",
+    "rules": "募集のルール",
+    "tapeLength": "セルフテープは {{seconds}} 秒まで",
+    "sides": "{{role}}の抜粋台本",
+    "edit": "オーディションの詳細"
+  },
+  "Comp": {
+    "day_rate": "日当",
+    "deferred": "後払い",
+    "profit": "利益の分配",
+    "equity": "所有権の持分",
+    "exchange": "仕事の交換",
+    "investment": "投資の見返り",
+    "credit": "クレジット"
+  },
+  "Editor": {
+    "title": "オーディションの詳細",
+    "description": "俳優がテープを送る前に、この募集で目にする内容です。「管理」でオンになっている項目だけが表示されます。",
+    "opensOn": "公開募集の受付開始",
+    "rules": "募集のルール",
+    "rulesHint": "俳優は、テープを送る前にこれらに同意します。",
+    "fairPlay": "フェアプレーカード",
+    "comp": "この役の報酬の形",
+    "rate": "日当または条件",
+    "workCopy": "俳優が作品のコピーを受け取る時期",
+    "credit": "クレジット",
+    "abor": "この募集で選んだ人に対して「俳優の権利章典」を守ることに同意します",
+    "role": "役：{{role}}",
+    "tapeSeconds": "テープの長さ",
+    "seconds": "{{n}} 秒",
+    "sides": "抜粋台本",
+    "save": "詳細を保存"
+  },
+  "Apply": {
+    "tapeLink": "セルフテープへのリンク（YouTube の限定公開、Vimeo、Google Drive、Dropbox）",
+    "tapeLength": "テープは {{seconds}} 秒以内にしてください。",
+    "slated": "テープの冒頭で、自分の名前と役名を言いました",
+    "adult": "18歳以上です",
+    "agree": "この募集のルールに同意します"
+  },
+  "Review": {
+    "watchTape": "セルフテープを見る",
+    "stars": "自分の評価",
+    "star": "星 {{n}} 個",
+    "note": "自分用のメモ",
+    "saveNote": "メモを保存",
+    "callback": "二次審査",
+    "setCallback": "二次審査を設定",
+    "clearCallback": "二次審査を取り消す",
+    "callbackSet": "二次審査：{{when}}",
+    "confirmed": "スレートと18歳以上の確認済み",
+    "agreed": "募集のルールに同意済み"
+  },
+  "Mine": {
+    "callback": "二次審査があります：{{when}}"
+  },
+  "Tracker": {
+    "title": "自分のオーディション",
+    "intro": "応募したすべての役と、送ったテープ、現在の状況です。投稿者の評価とメモは、投稿者本人にだけ表示されます。",
+    "link": "自分のオーディション",
+    "empty": "まだキャスト募集に応募していません。",
+    "browse": "キャスト募集を見る",
+    "role": "役：{{role}}",
+    "tape": "自分のテープを見る",
+    "newTab": "新しいタブで開きます",
+    "noTape": "テープのリンクは送っていません",
+    "sent": "{{date}} に送信",
+    "updated": "{{date}} に更新",
+    "closes": "締め切り：{{date}}",
+    "callback": "二次審査：{{when}}",
+    "stage": {
+      "sent": "送信済み",
+      "shortlisted": "候補",
+      "callback": "二次審査",
+      "booked": "決定",
+      "passed": "今回は見送り",
+      "withdrawn": "取り下げ"
+    }
+  }
+}

@@ -181,7 +181,7 @@ function SortableCard({ id, label, place, onUp, onDown, otherColumns, children }
           className="cursor-grab touch-none rounded-md p-1.5 text-tungsten hover:bg-surface active:cursor-grabbing">
           <GripIcon className="size-4" />
         </button>
-        <span className="mr-auto text-sm font-medium">{label}</span>
+        <span className="mr-auto text-sm rtl:ml-auto rtl:mr-0 font-medium">{label}</span>
         <button type="button" className={small} disabled={!onUp} onClick={onUp} aria-label={t('SortableCard.moveUpLabel', { card: label })}>{t('SortableCard.up')}</button>
         <button type="button" className={small} disabled={!onDown} onClick={onDown} aria-label={t('SortableCard.moveDownLabel', { card: label })}>{t('SortableCard.down')}</button>
         {otherColumns.map((c) => <button key={c.label} type="button" className={small} onClick={c.go} aria-label={t('SortableCard.moveToLabel', { card: label, column: c.label })}>{t('SortableCard.moveTo', { column: c.label.toLowerCase() })}</button>)}

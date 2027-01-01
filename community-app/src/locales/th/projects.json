@@ -1,0 +1,57 @@
+{
+  "Kinds": {
+    "Project": "โปรเจกต์",
+    "Challenge": "ชาเลนจ์"
+  },
+  "Stages": {
+    "development": "พัฒนา",
+    "preproduction": "พรีโปรดักชัน",
+    "production": "โปรดักชัน",
+    "postproduction": "โพสต์โปรดักชัน",
+    "roughcut": "รัฟคัต",
+    "picturelock": "พิกเจอร์ล็อก",
+    "distribution": "จัดจำหน่าย",
+    "released": "ออกฉายแล้ว"
+  },
+  "ProjectCard": {
+    "closed": "ปิดแล้ว",
+    "lookingFor": "กำลังหา",
+    "deadline": "วันปิดรับ {{date}}",
+    "ledBy": "นำโดย <a>{{name}}</a>",
+    "labMembers": "สมาชิก Lab",
+    "ownerLabel": "ของ {{title}}"
+  },
+  "ProjectsPage": {
+    "eyebrow": "สร้างงาน",
+    "challenges": "ชาเลนจ์",
+    "projects": "โปรเจกต์",
+    "createChallenge": "สร้างชาเลนจ์",
+    "createProject": "สร้างโปรเจกต์",
+    "introChallenges": "โจทย์และกำหนดเวลาที่ทำให้หนังเรื่องใหม่ได้เริ่ม ส่งผลงานด้วยหนังจากห้องฉายหนัง",
+    "introProjects": "หนังที่กำลังเดินหน้าทั่วทั้งคอมมูนิตี้ ขอเข้าร่วมทีม หรือสมัครประกาศแคสติ้ง",
+    "noChallenges": "ยังไม่มีชาเลนจ์",
+    "noProjects": "ยังไม่มีโปรเจกต์"
+  },
+  "ProjectFormDialog": {
+    "editTitle": "แก้ไข {{title}}",
+    "createTitle": "สร้างโปรเจกต์หรือชาเลนจ์",
+    "editDescription": "เปลี่ยนรายละเอียด วันปิดรับ หรือสถานะ ทุกการเปลี่ยนแปลงจะลงในบันทึกการตรวจสอบ",
+    "createDescription": "จะแสดงในโปรเจกต์และชาเลนจ์ เปลี่ยนภาพทีหลังได้",
+    "type": "ประเภท",
+    "status": "สถานะ",
+    "open": "เปิดอยู่: กำลังหาคน",
+    "title": "ชื่อเรื่อง",
+    "stage": "ขั้นตอน",
+    "stagePlaceholderChallenge": "เปิดวันศุกร์",
+    "stagePlaceholderProject": "พรีโปรดักชัน",
+    "deadline": "วันปิดรับ (ไม่บังคับ)",
+    "summary": "สรุป",
+    "lookingFor": "กำลังหา (คั่นด้วยเครื่องหมายจุลภาค)",
+    "lookingForPlaceholder": "ผู้กำกับ, นักแสดง, แกฟเฟอร์",
+    "space": "ห้อง (ไม่บังคับ)",
+    "wholeCollective": "ทั้ง Collective",
+    "save": "บันทึกการเปลี่ยนแปลง",
+    "createChallenge": "สร้างชาเลนจ์",
+    "createProject": "สร้างโปรเจกต์"
+  }
+}

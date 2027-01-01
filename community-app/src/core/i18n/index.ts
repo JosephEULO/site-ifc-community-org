@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 
 export { Trans } from 'react-i18next';
 export { i18next, loadLanguage, showLanguage, currentLanguage, currentLocale, applyDocumentLanguage, NAMESPACES, wordsChanged } from './i18n';
-export { LANGUAGES, LANGUAGE_CODES, DEFAULT_LANGUAGE, languageMeta, isLanguage, matchBrowserLanguage, browserLanguages, type Language } from './languages';
+export { LANGUAGES, LANGUAGE_CODES, DEFAULT_LANGUAGE, STARTING_LANGUAGES, languageMeta, isLanguage, matchBrowserLanguage, browserLanguages, type Language } from './languages';
 export { fmtDate, fmtTime, fmtDateTime, fmtNumber, fmtMoney, fmtList, fmtAgo } from './format';
 
 /** The translate function for one namespace (or a few; the first is the default). Re-renders when the language changes. */

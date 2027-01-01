@@ -1,0 +1,112 @@
+{
+  "Kinds": {
+    "Meetup": "Incontro",
+    "Workshop": "Workshop",
+    "Screening": "Proiezione",
+    "RoughCuts": "Rough Cuts",
+    "Panel": "Tavola rotonda",
+    "Challenge": "Sfida"
+  },
+  "KindOptions": {
+    "Meetup": "Incontro",
+    "Workshop": "Workshop",
+    "Screening": "Proiezione",
+    "RoughCuts": "Rough Cuts (proiezione di lavori in corso)",
+    "Panel": "Tavola rotonda o incontro",
+    "Challenge": "Sfida"
+  },
+  "Statuses": {
+    "scheduled": "Confermato",
+    "postponed": "Rinviato",
+    "cancelled": "Annullato"
+  },
+  "EventCard": {
+    "ownerLabel": "di {{title}}",
+    "labMembers": "Membri del Lab",
+    "pending": "In attesa di approvazione",
+    "declined": "Rifiutato",
+    "declinedNote": "Rifiutato: {{note}}",
+    "view": "Vedi evento",
+    "locked": "Questo evento è per i membri dell’Indie Film Lab.",
+    "aboutLab": "Informazioni sul Lab",
+    "edit": "Modifica evento",
+    "pictureToggle": "Mostra l’immagine dell’evento sopra il banner",
+    "pictureToggleHint": "Attivata per impostazione predefinita. Se disattivata, il banner appare senza l’immagine dell’evento."
+  },
+  "EventsPage": {
+    "eyebrow": "Ritrovarsi",
+    "title": "Eventi e workshop",
+    "preview": "Anteprima: le partecipazioni restano in questo browser",
+    "create": "Crea un evento",
+    "intro": "Workshop, proiezioni, serate per conoscersi e serate Rough Cuts, online e tra NY, NJ e Philadelphia."
+  },
+  "EventPage": {
+    "missing": "Questo evento non è disponibile",
+    "missingBody": "Potrebbe essere stato rimosso, oppure essere per i membri di una Stanza di cui non fai parte.",
+    "seeAll": "Vedi tutti gli eventi",
+    "all": "Tutti gli eventi"
+  },
+  "EventFormDialog": {
+    "addPictures": "Aggiungi un banner e un’immagine",
+    "created": "{{title}} è stato creato. Aggiungi ora il banner e l’immagine, oppure più tardi dall’area Admin dell’evento.",
+    "editTitle": "Modifica {{title}}",
+    "submitTitle": "Proponi un evento",
+    "editDescription": "Cambia i dettagli, la data, la Stanza o lo stato. Ogni modifica finisce nel Registro di controllo.",
+    "submitDescription": "Il team lo esamina prima che appaia in Eventi. Subito dopo aggiungi il banner e l’immagine.",
+    "createDescription": "Appare in Eventi, e nella sua Stanza se ne scegli una. Subito dopo aggiungi il banner e l’immagine.",
+    "title": "Titolo",
+    "kind": "Tipo",
+    "starts": "Inizio",
+    "ends": "Fine (facoltativa, per eventi di più giorni)",
+    "where": "Dove",
+    "wherePlaceholder": "Brooklyn, NY, oppure Online (Zoom)",
+    "online": "Si tiene online",
+    "space": "Stanza (facoltativa)",
+    "wholeCollective": "Tutto il Collective",
+    "status": "Stato",
+    "summary": "Riassunto",
+    "summaryPlaceholder": "Una o due righe per l’elenco degli eventi",
+    "details": "Dettagli (facoltativi)",
+    "save": "Salva modifiche",
+    "submit": "Invia per l’esame",
+    "createEvent": "Crea evento"
+  },
+  "EventPictures": {
+    "legend": "Banner e immagine",
+    "uploadBanner": "Carica banner",
+    "uploadImage": "Carica immagine",
+    "note": "Ogni immagine viene salvata appena la scegli, e finisce nel Registro di controllo."
+  },
+  "CinematicEvent": {
+    "about": "Informazioni",
+    "edit": "Modifica",
+    "editAbout": "Modifica le informazioni su {{title}}",
+    "inDays_one": "tra {{count}} giorno",
+    "inDays_many": "tra {{count}} giorni",
+    "inDays_other": "tra {{count}} giorni",
+    "tomorrow": "Domani",
+    "today": "Oggi",
+    "tonight": "Stasera",
+    "now": "In corso ora",
+    "imGoing": "Partecipo",
+    "rsvp": "Conferma la partecipazione a {{title}}",
+    "ended": "Questo evento è terminato.",
+    "cancelled": "Questo evento è stato annullato.",
+    "addToCalendar": "Aggiungi al calendario",
+    "ics": ".ics",
+    "google": "Google",
+    "whosGoing": "Chi partecipa",
+    "beFirst": "Ancora nessuno. Conferma tu la prima partecipazione.",
+    "more": "in più",
+    "where": "Dove",
+    "online": "Online",
+    "directions": "Indicazioni stradali",
+    "srNewTab": " (si apre in una nuova scheda)",
+    "hostedBy": "Organizzato da",
+    "profile": "Profilo",
+    "details": "Dettagli di {{title}}",
+    "bannerTip": "Banner: per un’immagine nitida, carica una foto orizzontale di almeno 2400 × 1000 px. Tieni volti e scritte vicino al centro: sui telefoni i bordi vengono tagliati e la parte bassa sfuma nella pagina.",
+    "dateToggle": "Mostra il riquadro della data sul banner",
+    "dateToggleHint": "Attivato per impostazione predefinita. Se disattivato, il banner mostra il titolo senza il riquadro della data."
+  }
+}

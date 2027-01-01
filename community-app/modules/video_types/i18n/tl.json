@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Uri ng video",
+    "description": "Pinipili ng mga miyembro sa isang menu kung ano ang bawat video sa Mga Itinatampok na Gawa (Demo reel, Reel ng pag-edit, Acting reel, at iba pa) o isinusulat nila ang sarili nilang salita. Mananatili ang label ngayon ng video na wala pang napili. Kapag naka-off: nakatago ang menu at ipinapakita ulit ng bawat video ang pangalan ng seksyon nito; nananatili ang mga pinili ng mga miyembro. Hindi kailangan ng pagbabago sa database. Naka-off sa simula."
+  }
+}

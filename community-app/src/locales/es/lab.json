@@ -14,6 +14,8 @@
     "details": "Ver los detalles"
   },
   "LabPage": {
+    "adminContext": "la página de Indie Film Lab",
+    "ownerLabel": "de la página de Indie Film Lab",
     "eyebrow": "Una Sala dentro del Indie Film Collective",
     "intro": "Un taller abierto para narradores independientes: oficio, psicología y el negocio de hacer cine sin esperar permiso. Filma con lo que tengas, junto a gente que te ayudará a hacerlo mejor.",
     "inviteLinks": "Enlaces de invitación para solicitar",

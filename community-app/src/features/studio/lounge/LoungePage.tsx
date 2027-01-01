@@ -15,7 +15,7 @@ import { listDiscussionCategories, listDiscussions } from '@/core/community';
 import { formatCount } from '@/core/format';
 import { canEditSpaceAbout, isSuperAdmin } from '@/core/permissions';
 import type { Space } from '@/core/types';
-import { ButtonLink, EmptyState, Icon, Reveal, Skeleton } from '@/design-system';
+import { ButtonLink, EmptyState, Icon, Reveal, Skeleton, DropdownRoot } from '@/design-system';
 import { DiscussionsPanel } from '@/features/community/Discussions';
 import { PostCard } from '@/features/feed/PostCard';
 import { SpaceLive } from '@/features/live/SpaceLive';
@@ -45,7 +45,7 @@ function LoungeHeader({ space }: { space: Space }) {
   return (
     <header className="studio-photo-header ifc-hero relative isolate overflow-hidden rounded-xl border border-line">
       <div className="absolute inset-0 -z-10"><PhotoImg photo={photo} /></div>
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/60 to-transparent" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r rtl:bg-gradient-to-l from-ink via-ink/60 to-transparent" />
       <div className="ifc-hero-body flex min-h-[150px] flex-col justify-center gap-2 p-6 sm:p-8">
         <h1 className="flex items-center gap-3 font-display text-4xl leading-tight sm:text-5xl">
           <Icon name="lounge" className="size-9 shrink-0 text-tungsten" />{t('Page.title')}
@@ -143,7 +143,7 @@ export function LoungePage({ slug }: { slug: string }) {
         <div className="flex items-end gap-2">
           <StudioTabs tabs={tabs} current={current} onChange={setView} label={t('Page.sections')} className="min-w-0 flex-1" />
           {moreViews.length > 0 && (
-            <Dropdown.Root>
+            <DropdownRoot>
               <Dropdown.Trigger aria-label={t('Page.moreSections')} className="mb-1 inline-flex shrink-0 items-center gap-1 rounded-md px-3 py-2 text-sm text-text hover:bg-surface-2 hover:text-tungsten">
                 {t('Page.more.label')}<Icon name="chevron" className="size-4" />
               </Dropdown.Trigger>
@@ -154,7 +154,7 @@ export function LoungePage({ slug }: { slug: string }) {
                   ))}
                 </Dropdown.Content>
               </Dropdown.Portal>
-            </Dropdown.Root>
+            </DropdownRoot>
           )}
         </div>
 

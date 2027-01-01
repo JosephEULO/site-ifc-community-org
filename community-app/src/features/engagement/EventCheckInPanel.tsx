@@ -66,7 +66,7 @@ function CheckInPanel({ event }: { event: CommunityEvent }) {
           <div className="w-48 shrink-0 rounded-lg bg-white p-2"><QrCode value={c.url!} label={t('Panel.qrLabel', { event: event.title })} className="block w-full" /></div>
           <div className="flex min-w-0 flex-col gap-3">
             <p className="text-sm text-muted">{t('Panel.how')}</p>
-            <p className="break-all rounded bg-surface-2 px-3 py-2 font-mono text-xs" data-testid="check-in-url">{c.url}</p>
+            <p className="break-all rounded bg-surface-2 px-3 py-2 font-mono text-xs" data-testid="check-in-url"><bdi dir="ltr">{c.url}</bdi></p>
             <div className="flex flex-wrap gap-2">
               <Button variant="secondary" onClick={() => { void navigator.clipboard?.writeText(c.url!).then(() => setCopied(true)); }}>{copied ? t('Panel.copied') : t('Panel.copy')}</Button>
               <Button variant="secondary" onClick={() => setPrinting(true)}>{t('Panel.print')}</Button>
@@ -127,7 +127,7 @@ function PrintSheet({ code, title, onDone }: { code: CheckInCode; title: string;
       <h1 style={{ fontSize: 36, fontWeight: 700 }}>{title}</h1>
       <div style={{ width: '4.5in' }}><QrCode value={code.url!} label={t('Panel.qrLabel', { event: title })} /></div>
       <p style={{ fontSize: 20, maxWidth: '5.5in' }}>{t('Print.how')}</p>
-      <p style={{ fontSize: 12, wordBreak: 'break-all' }}>{code.url}</p>
+      <p dir="ltr" style={{ fontSize: 12, wordBreak: 'break-all' }}>{code.url}</p>
     </div>,
     document.body,
   );

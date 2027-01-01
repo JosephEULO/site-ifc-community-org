@@ -26,7 +26,7 @@ import { fmtDate, fmtNumber, useT } from '@/core/i18n';
 import type { BannerBadges, BannerLook } from '@/core/profileBanner';
 import { BANNER_FACES, NO_BLEND, type BannerBlend, type BannerFace } from '@/core/profileBanner/blend';
 import type { Member } from '@/core/types';
-import { AiBadge, Icon, showsAiTag, UploadedPicture } from '@/design-system';
+import { AiBadge, Icon, showsAiTag, UploadedPicture, useDir } from '@/design-system';
 import { FoundingMedal } from '@/features/badges/FoundingMemberBadge';
 import { BadgeMark } from '@/features/badges/BadgeMark';
 import { InviteFriendsButton } from '@/features/billing/InviteFriendsButton';
@@ -68,12 +68,13 @@ export interface BlendedBannerProps {
 
 export function BlendedBanner(p: BlendedBannerProps) {
   const { t } = useT('profiles');
+  const rtl = useDir() === 'rtl';
   const { member, phone, online } = p;
   const name = <>{member.displayName}{showsAiTag(member) && <AiBadge className="ms-2 align-middle text-xs" />}</>;
   const strip = <AwardsRow {...p} />;
   const connections = <Connections {...p} />;
   const dot = (className: string) => online && (
-    <span role="img" aria-label={t('BannerV2.onlineNow')} title={t('BannerV2.onlineNow')} className={clsx('absolute -bottom-1 -right-1 block rounded-full border-ink bg-success', className)} />
+    <span role="img" aria-label={t('BannerV2.onlineNow')} title={t('BannerV2.onlineNow')} className={clsx('absolute -bottom-1 -end-1 block rounded-full border-ink bg-success', className)} />
   );
   const frame = (className: string) => (
     <div className={clsx('relative grid size-full place-items-center overflow-hidden border-[3px] border-[#EAB308] bg-ink', className)}
@@ -89,7 +90,7 @@ export function BlendedBanner(p: BlendedBannerProps) {
         <div className="relative h-[120px] overflow-hidden rounded-[14px] bg-[#0d0d0f]">
           {p.bannerImage}
           <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(11,11,13,.45) 0%, rgba(11,11,13,0) 50%), linear-gradient(180deg, rgba(13,13,15,0) 45%, rgba(13,13,15,.75) 100%)' }} />
-          <Crumb className="left-2.5 top-2 text-[13px] text-white" />
+          <Crumb className="start-2.5 top-2 text-[13px] text-white" />
         </div>
         <div className={clsx('flex items-end justify-between gap-3 px-0.5', showAvatar ? '-mt-9' : 'mt-3 justify-end')}>
           {showAvatar && <div className="relative size-[76px] shrink-0" data-page-picture>{frame('rounded-[16px]')}{dot('size-4 border-[3px]')}</div>}
@@ -111,11 +112,11 @@ export function BlendedBanner(p: BlendedBannerProps) {
     <div className="@container" data-blend="wide">
       <div className="relative overflow-hidden rounded-[14px] bg-[#0d0d0f] text-white" style={ON_PICTURE}>
         {p.bannerImage}
-        {/* How dark the left side is stays the member's choice (Adjust banner); the fade under the badge row doesn't change. */}
-        <div aria-hidden data-banner-overlay className="absolute inset-0 bg-[linear-gradient(90deg,rgba(2,6,23,.9)_0%,rgba(2,6,23,.76)_55%,rgba(2,6,23,.38)_100%)] @min-[1000px]:bg-[linear-gradient(90deg,rgba(2,6,23,.88)_0%,rgba(2,6,23,.7)_45%,rgba(2,6,23,.15)_100%)]"
-          style={{ opacity: (p.look?.banner.overlay ?? 100) / 100 }} />
+        {/* How dark the side the words start on is stays the member's choice (Adjust banner), left or, read right to left, right; the fade under the badge row doesn't change. */}
+        <div aria-hidden data-banner-overlay className="absolute inset-0 bg-[linear-gradient(var(--from-start),rgba(2,6,23,.9)_0%,rgba(2,6,23,.76)_55%,rgba(2,6,23,.38)_100%)] @min-[1000px]:bg-[linear-gradient(var(--from-start),rgba(2,6,23,.88)_0%,rgba(2,6,23,.7)_45%,rgba(2,6,23,.15)_100%)]"
+          style={{ opacity: (p.look?.banner.overlay ?? 100) / 100, '--from-start': rtl ? '270deg' : '90deg' } as CSSProperties} />
         <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(13,13,15,0) 30%, rgba(13,13,15,.62) 74%, rgba(13,13,15,.9) 100%)' }} />
-        <Crumb className="left-7 top-[18px] text-sm text-[#E2E8F0]" name={member.displayName} />
+        <Crumb className="start-7 top-[18px] text-sm text-[#E2E8F0]" name={member.displayName} />
 
         <div className="relative flex min-h-[252px] flex-col justify-end gap-4 px-7 pb-6 pt-[60px] @min-[1000px]:flex-row @min-[1000px]:items-end @min-[1000px]:gap-6">
           <div className="flex min-w-0 flex-1 items-end gap-6">

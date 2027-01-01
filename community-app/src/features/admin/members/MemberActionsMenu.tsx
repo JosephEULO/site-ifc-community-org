@@ -7,12 +7,12 @@ import {
   type Level, type MemberStatus, type Reason,
 } from '@/core/memberActions';
 import type { Member } from '@/core/types';
-import { Icon } from '@/design-system';
+import { Icon, DropdownRoot } from '@/design-system';
 import { Errors, inputClass, labelClass } from '../AdminDialog';
 import { ConfirmDialog } from '../invitations/ConfirmDialog';
 import { useAdminMutation } from '../useAdminMutation';
 
-const item = 'flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm outline-none data-[highlighted]:bg-surface data-[highlighted]:text-tungsten data-[disabled]:opacity-50';
+const item = 'flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-start text-sm outline-none data-[highlighted]:bg-surface data-[highlighted]:text-tungsten data-[disabled]:opacity-50';
 type Ask = 'hibernate' | 'wake' | 'suspend' | 'lift' | 'delete' | 'deleteSecond' | null;
 
 /**
@@ -43,7 +43,7 @@ export function MemberActionsMenu({ member: m, status, onDone }: { member: Membe
   const busy = hibernate.pending || wake.pending || suspend.pending || lift.pending || remove.pending;
   return (
     <>
-      <Dropdown.Root modal={false}>
+      <DropdownRoot modal={false}>
         <Dropdown.Trigger data-testid="member-actions-menu" className="grid size-11 shrink-0 place-items-center rounded-full text-text outline-none hover:text-tungsten focus-visible:ring-2 focus-visible:ring-tungsten" aria-label={t('menu.more', { name: m.displayName })}>
           <Icon name="more" />
         </Dropdown.Trigger>
@@ -59,7 +59,7 @@ export function MemberActionsMenu({ member: m, status, onDone }: { member: Membe
             <Dropdown.Item className={`${item} text-danger data-[highlighted]:text-danger`} disabled={superAdmin} onSelect={() => setAsk('delete')}>{t('menu.delete')}</Dropdown.Item>
           </Dropdown.Content>
         </Dropdown.Portal>
-      </Dropdown.Root>
+      </DropdownRoot>
       {notice && <p role="status" className="text-[11px] text-muted">{notice}</p>}
       {ask === 'hibernate' && (
         <ConfirmDialog title={t('hibernate.title', { name: m.displayName })} description={t('hibernate.body')} confirm={t('hibernate.yes')} cancel={t('cancel')} busy={busy}
@@ -100,7 +100,7 @@ export function MemberActionsMenu({ member: m, status, onDone }: { member: Membe
       {ask === 'delete' && (
         <ConfirmDialog title={t('delete.title', { name: m.displayName })} description={t('delete.body')} confirm={t('delete.next')} cancel={t('cancel')} danger
           onClose={close} onConfirm={() => setAsk('deleteSecond')}>
-          <ul className="mt-3 list-disc pl-5 text-sm text-muted">
+          <ul className="mt-3 list-disc ps-5 text-sm text-muted">
             <li>{t('delete.goes')}</li>
             <li>{t('delete.credits')}</li>
             <li>{t('delete.kept')}</li>

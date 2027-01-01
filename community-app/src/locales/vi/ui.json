@@ -1,0 +1,22 @@
+{
+  "RoleLine": {
+    "roles": "Vai trò:",
+    "everyoneInSpace": "Mọi người trong Phòng này có vai trò {{role}}",
+    "everyoneInCollective": "Mọi {{role}} trong Collective"
+  },
+  "AiBadge": {
+    "title": "Tài khoản AI, không phải người thật",
+    "tag": "AI",
+    "account": "tài khoản"
+  },
+  "LiveBadge": {
+    "live": "TRỰC TIẾP",
+    "liveNowTitle": "Đang trực tiếp: {{title}}",
+    "note": "đang trực tiếp",
+    "noteTitle": "đang trực tiếp: {{title}}"
+  },
+  "DateTile": {
+    "live": "{{date}}, đang trực tiếp",
+    "liveTitle": "{{date}}, đang trực tiếp: {{title}}"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "LocationDialog": {
+    "titleOwn": "Dove vivi?",
+    "titleOther": "Correggi il luogo di {{name}}",
+    "titleOtherUnnamed": "Correggi il luogo di questo membro",
+    "descriptionOwn": "Scegli la tua città, oppure “La mia città non è nell’elenco”. Il tuo profilo mostra solo la città e lo stato o la regione, e solo se mostri il luogo nelle Impostazioni.",
+    "descriptionOther": "La modifica viene annotata nel Registro di controllo con il tuo nome.",
+    "save": "Salva luogo"
+  },
+  "LocationPicker": {
+    "label": "Dove vivi",
+    "placeholder": "Inizia a scrivere la tua città",
+    "cities": "Città",
+    "looking": "Ricerca…",
+    "noMatch": "Ancora nessuna città corrispondente. Continua a scrivere, oppure scegli “La mia città non è nell’elenco”.",
+    "hint": "La tua città, in qualsiasi parte del mondo. Per restringere la ricerca, aggiungi una virgola e lo stato o il Paese, come “Newark, NJ”. Il tuo profilo mostra solo la città e lo stato o la regione, e solo se scegli di mostrarli.",
+    "notListed": "La mia città non è nell’elenco",
+    "country": "Paese",
+    "region": "Stato o regione",
+    "city": "Città o paese",
+    "backToList": "Torna all’elenco delle città",
+    "credit": "Elenco delle città da <geo>GeoNames</geo>, con licenza <license>CC BY 4.0</license>."
+  },
+  "LocationPrompt": {
+    "label": "Aggiungi il tuo luogo",
+    "body": "Dove vivi? Aggiungi la tua città, così i membri vicino a te possono trovarti. Basta un attimo.",
+    "add": "Aggiungi il mio luogo",
+    "notNow": "Non ora"
+  },
+  "WhereMembersAre": {
+    "title": "Dove sono i membri",
+    "members_one": "{{count}} membro",
+    "members_many": "{{count}} membri",
+    "members_other": "{{count}} membri",
+    "countries_one": "{{count}} Paese",
+    "countries_many": "{{count}} Paesi",
+    "countries_other": "{{count}} Paesi",
+    "summary": "{{members}} in {{countries}}. Gli account demo e IA non vengono contati.",
+    "noRegion": "Nessuno stato o regione",
+    "empty": "Nessun membro ha ancora aggiunto il proprio luogo."
+  },
+  "Errors": {
+    "pickPlace": "Aggiungi il luogo in cui vivi: scegli la tua città, oppure “La mia città non è nell’elenco”.",
+    "country": "Scegli un Paese.",
+    "city": "Aggiungi la tua città o il tuo paese.",
+    "cityTooLong": "La città può avere al massimo {{max}} caratteri.",
+    "regionTooLong": "Lo stato o la regione possono avere al massimo {{max}} caratteri.",
+    "signIn": "Prima accedi.",
+    "notFound": "Profilo non trovato.",
+    "ownOnly": "Puoi cambiare solo il tuo luogo."
+  }
+}

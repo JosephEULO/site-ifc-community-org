@@ -1,0 +1,7 @@
+{
+  "HumanCheck": {
+    "label": "Pagsusuri kung tao",
+    "failed": "Hindi natapos ang pagsusuri. Susubukan nito ulit; kung patuloy itong pumapalya, i-reload ang page.",
+    "notLoaded": "Hindi nag-load ang pagsusuri."
+  }
+}

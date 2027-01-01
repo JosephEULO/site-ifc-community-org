@@ -1,0 +1,182 @@
+{
+  "Attach": {
+    "label": "Ảnh chụp màn hình và tệp",
+    "hint": "Không bắt buộc. Tối đa {{max}} tệp: ảnh chụp màn hình (PNG, JPEG, WebP, GIF), PDF, tệp văn bản hoặc nhật ký, hoặc video ngắn (MP4, MOV, WebM), mỗi tệp 10 MB. Chỉ bạn và ban quản trị mở được.",
+    "chosen": "Các tệp đã chọn",
+    "remove": "Gỡ {{name}}",
+    "add": "Thêm ảnh chụp màn hình hoặc tệp",
+    "list": "Tệp đính kèm",
+    "uploading": "Đang tải lên…",
+    "failed": "Không tải lên được {{name}}: {{error}}",
+    "signIn": "Hãy đăng nhập lại để đính kèm tệp.",
+    "problem": {
+      "type": "Không thể đính kèm {{name}}. Hãy dùng hình ảnh, PDF, tệp văn bản hoặc nhật ký, hoặc video ngắn.",
+      "size": "{{name}} lớn hơn 10 MB.",
+      "count": "Bạn có thể đính kèm tối đa {{max}} tệp; {{name}} đã bị bỏ ra."
+    }
+  },
+  "Bug": {
+    "thanks": "Cảm ơn bạn. Báo lỗi của bạn đã đến ban quản trị.",
+    "follow": "Bạn có thể theo dõi trong <a>Trợ giúp & Hỗ trợ</a>, và bạn sẽ nhận được thông báo khi lỗi được sửa.",
+    "back": "Quay lại nơi tôi đang xem",
+    "another": "Báo lỗi khác",
+    "formLabel": "Báo lỗi",
+    "category": "Đây là loại sự cố nào?",
+    "choose": "Chọn một mục",
+    "categories": {
+      "broken": "Có gì đó bị hỏng",
+      "looks_wrong": "Hiển thị sai",
+      "too_slow": "Quá chậm",
+      "account": "Không đăng nhập được / tài khoản",
+      "messages": "Tin nhắn & thông báo",
+      "other": "Khác"
+    },
+    "severity": "Sự cố này cản trở bạn đến mức nào?",
+    "severities": {
+      "minor": "Nhẹ",
+      "annoying": "Khó chịu",
+      "blocks_me": "Không dùng được"
+    },
+    "what": "Chuyện gì đã xảy ra?",
+    "expected": "Bạn mong đợi điều gì sẽ xảy ra? (không bắt buộc)",
+    "addedHeading": "Đã thêm giúp bạn",
+    "page": "Trang",
+    "pageUnknown": "Không rõ (bạn đã mở thẳng trang này)",
+    "device": "Thiết bị",
+    "privacy": "Chỉ đội hỗ trợ xem được báo lỗi và các tệp của bạn.",
+    "send": "Gửi báo lỗi"
+  },
+  "Ideas": {
+    "signInTitle": "Đăng nhập để đề xuất tính năng",
+    "signIn": "Đăng nhập",
+    "signInBody": "Thành viên có thể đăng ý tưởng và bình chọn cho ý tưởng của người khác.",
+    "offNote": "Đề xuất tính năng đang tắt. Chỉ bạn thấy trang này cho đến khi tính năng được bật.",
+    "eyebrow": "Cùng xây dựng cộng đồng",
+    "title": "Đề xuất tính năng",
+    "intro": "Cho chúng tôi biết điều gì sẽ giúp cộng đồng tốt hơn. Hãy bình chọn cho những ý tưởng bạn sẽ dùng; ban quản trị đọc từng ý tưởng và cho biết mỗi ý tưởng đang ở bước nào.",
+    "formLabel": "Đề xuất tính năng",
+    "formHeading": "Ý tưởng của bạn",
+    "thanks": "Cảm ơn bạn. Ý tưởng của bạn đã lên bảng.",
+    "area": "Ý tưởng này về phần nào của cộng đồng?",
+    "choose": "Chọn một mục",
+    "areas": {
+      "feed": "Bảng tin và bài đăng",
+      "members": "Thành viên và hồ sơ",
+      "messages": "Tin nhắn",
+      "events": "Sự kiện",
+      "projects": "Dự án và việc làm",
+      "rooms": "Không gian và Phòng",
+      "learning": "Học tập và tài nguyên",
+      "account": "Tài khoản và cài đặt",
+      "other": "Lý do khác"
+    },
+    "titleLabel": "Tiêu đề ngắn",
+    "body": "Bạn muốn có gì, và vì sao?",
+    "send": "Đăng ý tưởng",
+    "boardHeading": "Ý tưởng từ thành viên",
+    "filter": "Hiện",
+    "all": "Tất cả ý tưởng",
+    "statuses": {
+      "new": "Mới",
+      "under_review": "Đang xem xét",
+      "planned": "Trong kế hoạch",
+      "building": "Đang xây dựng",
+      "done": "Đã xong",
+      "not_planned": "Không có kế hoạch"
+    },
+    "none": "Chưa có ý tưởng nào ở đây.",
+    "ownIdea": "Bạn không thể bình chọn cho ý tưởng của chính mình",
+    "vote": "Bình chọn cho {{title}}",
+    "unvote": "Bỏ bình chọn của bạn cho {{title}}",
+    "votes_other": "{{count}} lượt bình chọn",
+    "duplicate": "Trùng lặp",
+    "yours": "Ý tưởng của bạn"
+  },
+  "Triage": {
+    "notStaffTitle": "Dành cho đội hỗ trợ",
+    "notStaffBody": "Trang này dành cho những người phụ trách báo lỗi và ý tưởng.",
+    "eyebrow": "Ban quản trị",
+    "title": "Góp ý",
+    "intro": "Báo lỗi và ý tưởng từ thành viên. Mọi thay đổi ở đây đều được ghi vào Nhật ký kiểm tra. Các báo cáo kiểm duyệt vẫn nằm ở trang Kiểm duyệt.",
+    "bothOff": "Biểu mẫu báo lỗi mới và Đề xuất tính năng đều đang tắt.",
+    "bugsHeading": "Báo lỗi",
+    "noBugs": "Chưa có báo lỗi nào.",
+    "someone": "Một thành viên",
+    "status": "Trạng thái",
+    "bugStatus": {
+      "new": "Mới",
+      "looking": "Đang tìm hiểu",
+      "fixed": "Đã sửa",
+      "closed": "Đã đóng"
+    },
+    "duplicateOf": "Trùng với",
+    "pickOriginal": "Chọn bản gốc",
+    "markAs": "Đánh dấu là",
+    "bugTriage": {
+      "confirmed": "Đã xác nhận",
+      "duplicate": "Trùng lặp",
+      "not_a_bug": "Không phải lỗi",
+      "spam": "Spam"
+    },
+    "ideasHeading": "Ý tưởng",
+    "noIdeas": "Chưa có ý tưởng nào.",
+    "ideaTriage": {
+      "duplicate": "Trùng lặp",
+      "spam": "Spam"
+    },
+    "clear": "Bỏ đánh dấu",
+    "helpful": "Các bước hoặc ảnh chụp màn hình hữu ích (+3 điểm Pilot Builder)"
+  },
+  "Card": {
+    "title": "Gửi góp ý",
+    "subtitle": "Một lỗi, một ý tưởng hay một câu hỏi. Góp ý sẽ đến thẳng ban quản trị.",
+    "closeLabel": "Đóng",
+    "typeLabel": "Loại góp ý",
+    "types": {
+      "bug": "Lỗi",
+      "idea": "Ý tưởng",
+      "question": "Câu hỏi"
+    },
+    "messageLabel": "Chuyện gì đã xảy ra, hoặc điều gì sẽ giúp ích?",
+    "placeholder": {
+      "bug": "Chuyện gì đã xảy ra, và bạn mong đợi điều gì?",
+      "idea": "Bạn muốn có gì, và điều đó sẽ giúp bạn làm gì?",
+      "question": "Bạn muốn biết điều gì?"
+    },
+    "count": "{{count}} / {{max}}",
+    "attach": "Đính kèm ảnh chụp màn hình",
+    "attachHint": "Hoặc thả hay dán ảnh vào. PNG, JPEG hoặc WebP, tối đa 3 MB.",
+    "thumbAlt": "Ảnh chụp màn hình của bạn",
+    "remove": "Gỡ",
+    "removeLabel": "Gỡ {{name}}",
+    "shotProblem": {
+      "type": "Hãy đính kèm ảnh PNG, JPEG hoặc WebP.",
+      "size": "Ảnh chụp màn hình tối đa 3 MB."
+    },
+    "uploadFailed": "Không tải ảnh chụp màn hình lên được: {{error}}",
+    "privacy": "Gửi kèm: trang bạn đang xem, email đăng nhập của bạn và các lỗi gần đây trong trình duyệt, để chúng tôi có thể trả lời bạn.",
+    "cancel": "Hủy",
+    "send": "Gửi",
+    "sending": "Đang gửi…",
+    "thanksTitle": "Cảm ơn bạn — góp ý đã đến ban quản trị",
+    "thanksBody": {
+      "bug": "Chúng tôi sẽ tìm hiểu và báo cho bạn khi lỗi được sửa.",
+      "idea": "Ý tưởng đã lên bảng ý tưởng, nơi mọi người có thể bình chọn.",
+      "question": "Một người trong ban quản trị sẽ trả lời trong các cuộc chat hỗ trợ của bạn."
+    },
+    "close": "Đóng",
+    "open": "Gửi góp ý",
+    "reportBug": "Báo lỗi",
+    "shareIdea": "Chia sẻ ý tưởng",
+    "askQuestion": "Đặt câu hỏi",
+    "bugIntro": "Cho ban quản trị biết điều gì đã trục trặc. Bạn có thể đính kèm ảnh chụp màn hình.",
+    "ideaIntro": "Bạn có ý tưởng cho cộng đồng? Hãy chia sẻ với ban quản trị.",
+    "sentWith": "Gửi kèm",
+    "sentPage": "Trang",
+    "sentEmail": "Email đăng nhập",
+    "sentEmailSuperAdmin": "Super Admin thấy được email",
+    "sentErrors": "Lỗi trình duyệt gần đây",
+    "sentNoErrors": "Không có",
+    "sentShot": "Ảnh chụp màn hình"
+  }
+}

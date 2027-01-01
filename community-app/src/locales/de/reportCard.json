@@ -1,0 +1,133 @@
+{
+  "Kind": {
+    "distributor": "Verleih",
+    "festival": "Festival",
+    "sales_agent": "Sales Agent / Weltvertrieb",
+    "aggregator": "Aggregator",
+    "company": "Unternehmen"
+  },
+  "KindPlural": {
+    "distributor": "Verleihe",
+    "festival": "Festivals",
+    "sales_agent": "Sales Agents / Weltvertriebe",
+    "aggregator": "Aggregatoren"
+  },
+  "Paid": {
+    "yes": "Pünktlich bezahlt",
+    "late": "Verspätet bezahlt",
+    "never": "Nie bezahlt",
+    "not_applicable": "Keine Zahlung offen"
+  },
+  "Gate": {
+    "signInTitle": "Melde dich an, um das Verleih-Zeugnis zu sehen",
+    "signIn": "Anmelden",
+    "signInHelp": "Mitglieder bewerten Verleihe und Festivals, mit denen sie gearbeitet haben.",
+    "unavailable": "Diese Seite ist nicht verfügbar",
+    "library": "Ressourcen-Bibliothek",
+    "unavailableHelp": "Vielleicht ist die Seite umgezogen, oder sie ist gerade nicht offen.",
+    "off": "Das Verleih-Zeugnis ist ausgeschaltet. Nur du kannst es sehen. Mitglieder sehen nichts, bis du es einschaltest.",
+    "adminModules": "Admin, Module"
+  },
+  "Stars": {
+    "none": "Noch keine Bewertungen",
+    "label": "{{value}} von 5 Sternen"
+  },
+  "StarInput": {
+    "stars_one": "{{count}} Stern",
+    "stars_other": "{{count}} Sterne"
+  },
+  "ScoreLine": {
+    "reviews_one": "{{count}} Bewertung",
+    "reviews_other": "{{count}} Bewertungen",
+    "paidOnTime": "{{pct}} % pünktlich bezahlt",
+    "workAgain": "{{pct}} % würden wieder zusammenarbeiten",
+    "transparency": "Transparenz {{score}}/5"
+  },
+  "Teaser": {
+    "eyebrow": "Verleih & Vertrieb",
+    "eyebrowOff": "Vertrieb · Ausgeschaltet: Nur du siehst das",
+    "guideFallback": "Der Leitfaden des Teams zu Verleihverträgen und zur Auswahl von Festivals.",
+    "readGuide": "Den ganzen Leitfaden lesen",
+    "about": "Mitglieder bewerten Verleihe, Festivals und Sales Agents, mit denen sie gearbeitet haben: pünktlich bezahlt, Transparenz und ob sie es wieder tun würden.",
+    "open": "Verleih-Zeugnis öffnen"
+  },
+  "Guide": {
+    "title": "Leitfaden zum Vertrieb",
+    "text": "Text des Leitfadens",
+    "help": "Beginne eine Zeile mit „## “ für eine Überschrift und mit „- “ für einen Listenpunkt. Lass zwischen Abschnitten eine Leerzeile.",
+    "save": "Leitfaden speichern",
+    "empty": "Das Team hat den Leitfaden noch nicht geschrieben.",
+    "saved": "Leitfaden gespeichert.",
+    "edit": "Leitfaden bearbeiten"
+  },
+  "Page": {
+    "title": "Verleih-Zeugnis",
+    "demo": "Beispielfirmen",
+    "add": "Firma hinzufügen",
+    "intro": "Mitglieder bewerten Verleihe, Festivals, Sales Agents und Aggregatoren, mit denen sie gearbeitet haben. Nur Mitglieder können das lesen.",
+    "listHeading": "Zeugnis",
+    "kindGroup": "Art der Firma",
+    "search": "Firmen suchen",
+    "noMatch": "Keine passenden Firmen",
+    "none": "Noch keine Firmen",
+    "noneReviewer": "Füg eine Firma hinzu, mit der du gearbeitet hast, und schreib die erste Bewertung.",
+    "checkBack": "Schau bald wieder vorbei.",
+    "kindHidden": "{{kind}} · Ausgeblendet",
+    "reviewed": "Du hast diese Firma bewertet"
+  },
+  "AddCompany": {
+    "description": "Füg einen Verleih, ein Festival, einen Sales Agent oder einen Aggregator hinzu, mit dem du gearbeitet hast, und schreib dann deine Bewertung. Wenn es schon einen Eintrag gibt, kommst du direkt dorthin.",
+    "website": "Website (optional)",
+    "submit": "Firma hinzufügen"
+  },
+  "Listing": {
+    "name": "Name der Firma",
+    "kind": "Art",
+    "website": "Website",
+    "hide": "Diesen Eintrag und seine Bewertungen für Mitglieder ausblenden",
+    "save": "Eintrag speichern"
+  },
+  "Company": {
+    "notListed": "Diese Firma ist nicht eingetragen",
+    "notListedHelp": "Vielleicht wurde sie ausgeblendet oder umbenannt.",
+    "kindHidden": "{{kind}} · Für Mitglieder ausgeblendet",
+    "editListing": "Eintrag bearbeiten",
+    "reviews": "Bewertungen",
+    "noReviews": "Noch keine Bewertungen",
+    "beFirst": "Erzähl als Erstes, wie es gelaufen ist."
+  },
+  "Review": {
+    "aMember": "Ein Mitglied",
+    "yours": "Deine Bewertung",
+    "again": "Würde wieder zusammenarbeiten",
+    "notAgain": "Würde nicht wieder zusammenarbeiten",
+    "transparency": "Transparenz {{score}}/5",
+    "year": "Zusammenarbeit im Jahr {{year}}",
+    "shownAs": "Andere Mitglieder sehen „Ein Mitglied“.",
+    "hidden": "Vom Team ausgeblendet. Andere Mitglieder können sie nicht sehen.",
+    "hiddenWhy": "Vom Team ausgeblendet: {{reason}} Andere Mitglieder können sie nicht sehen.",
+    "showAgain": "Wieder anzeigen",
+    "by": "Bewertung von {{name}}",
+    "whyHidden": "Warum sie ausgeblendet ist (das sieht, wer sie geschrieben hat)",
+    "hideReview": "Bewertung ausblenden",
+    "hide": "Verbergen",
+    "confirmDeleteMine": "Deine Bewertung löschen?",
+    "confirmDelete": "Diese Bewertung von {{name}} löschen?"
+  },
+  "Form": {
+    "editTitle": "Deine Bewertung bearbeiten",
+    "writeTitle": "Bewertung schreiben",
+    "needAgain": "Gib an, ob du wieder mit dieser Firma arbeiten würdest.",
+    "overall": "Insgesamt",
+    "transparency": "Transparenz",
+    "paid": "Wurdest du pünktlich bezahlt?",
+    "again": "Würdest du wieder mit dieser Firma arbeiten?",
+    "body": "Deine Bewertung",
+    "bodyHelp": "Bleib bei dem, was du selbst erlebt hast. Lass private Angaben über andere weg, sonst blendet das Team die Bewertung aus.",
+    "year": "Jahr der Zusammenarbeit (optional)",
+    "showName": "Meinen Namen bei dieser Bewertung anzeigen. Ohne Häkchen sehen andere Mitglieder „Ein Mitglied“, das Team sieht weiterhin, dass sie von dir ist.",
+    "saved": "Bewertung gespeichert.",
+    "saveChanges": "Änderungen speichern",
+    "post": "Bewertung posten"
+  }
+}

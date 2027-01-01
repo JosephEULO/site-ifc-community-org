@@ -172,7 +172,7 @@ function ScreenshotPicker({ files, onChange, onErrors, disabled }: { files: File
             <li key={`${f.name}-${i}`} className="relative">
               {previews[i] && <img src={previews[i]} alt={t('ReportBug.shotAlt', { n: i + 1 })} className="size-24 border border-line object-cover" />}
               <button type="button" aria-label={t('ReportBug.removeShot', { n: i + 1 })} onClick={() => onChange(files.filter((_, j) => j !== i))}
-                className="absolute -right-2 -top-2 inline-flex size-6 items-center justify-center rounded-full border border-line bg-surface text-sm leading-none text-text hover:border-tungsten">×</button>
+                className="absolute -end-2 -top-2 inline-flex size-6 items-center justify-center rounded-full border border-line bg-surface text-sm leading-none text-text hover:border-tungsten">×</button>
             </li>
           ))}
         </ul>

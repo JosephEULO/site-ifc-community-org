@@ -4,7 +4,7 @@ import { demoAccounts } from '@/core/auth/demoAccounts';
 import { joinedAccount, useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { Link } from 'react-router';
-import { Avatar, Icon } from '@/design-system';
+import { Avatar, Icon, DropdownRoot } from '@/design-system';
 import { useT } from '@/core/i18n';
 import { stopViewAs } from '@/core/viewAs';
 import { ViewAsMenuItems } from './ViewAs';
@@ -19,7 +19,7 @@ export function AccountSwitcher() {
   const queryClient = useQueryClient();
 
   return (
-    <Dropdown.Root>
+    <DropdownRoot>
       <Dropdown.Trigger className="flex items-center gap-2 border border-line bg-surface py-1 ps-1 pe-3 text-sm transition hover:border-tungsten/60">
         {viewer.member ? (
           <Avatar member={viewer.member} size="sm" />
@@ -76,6 +76,6 @@ export function AccountSwitcher() {
           <ViewAsMenuItems itemClassName="flex items-center gap-2 rounded-[var(--radius-card)] px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface" separatorClassName="my-2 h-px bg-line" />
         </Dropdown.Content>
       </Dropdown.Portal>
-    </Dropdown.Root>
+    </DropdownRoot>
   );
 }

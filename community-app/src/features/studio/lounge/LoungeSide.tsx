@@ -105,7 +105,7 @@ function UpcomingActivities({ events }: { events: CommunityEvent[] }) {
           <li key={e.id} className="relative flex items-center gap-3 border-t border-line py-3 first:border-t-0 first:pt-0">
             <DateChip iso={e.startsAt} eventId={e.id} />
             <span className="min-w-0 flex-1">
-              <Link to={`/events/${e.id}`} className="block text-[15px] font-semibold leading-snug after:absolute after:inset-0 after:content-[''] hover:text-tungsten focus-visible:outline-none focus-visible:underline">{e.title}</Link>
+              <Link to={`/events/${e.id}`} className="block text-[15px] font-semibold leading-snug after:absolute after:inset-0 after:content-[''] hover:text-tungsten focus-visible:outline-none focus-visible:underline as-written">{e.title}</Link>
               <span className="mt-0.5 flex items-center gap-1.5 text-[13px] text-text/85"><LineIcon name="pin" className="size-3.5 shrink-0" /><span className="break-words">{e.location}</span></span>
               <span className="flex items-center gap-1.5 text-[13px] text-text/85"><LineIcon name="clock" className="size-3.5" />{whenLabel(e.startsAt)}</span>
             </span>
@@ -123,7 +123,7 @@ function LabCard() {
   return (
     <StudioCard aria-labelledby="lounge-lab" className="relative isolate overflow-hidden">
       <div className="absolute inset-0 -z-10"><PhotoImg photo={photo} /></div>
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-l from-ink via-ink/80 to-ink/20" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-l rtl:bg-gradient-to-r from-ink via-ink/80 to-ink/20" />
       <div className="flex min-h-[190px] flex-col items-center justify-center gap-3 p-6 text-center sm:items-end sm:pe-8">
         <div className="flex flex-col items-center gap-2">
           <h2 id="lounge-lab" className="text-2xl font-medium tracking-[0.22em]">{t('Side.labTitle')}</h2>

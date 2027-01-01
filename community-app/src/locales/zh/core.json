@@ -1,0 +1,688 @@
+{
+  "Tiers": {
+    "free": "永久免费",
+    "perMonth": "{{amount}}/月",
+    "community": {
+      "name": "社区",
+      "unlocks": {
+        "profile": "个人资料",
+        "lounge": "Lounge",
+        "openGroups": "开放群组",
+        "events": "活动",
+        "directory": "成员名录"
+      }
+    },
+    "storyteller": {
+      "name": "Collective+ Emerging",
+      "unlocks": {
+        "resources": "成员资源",
+        "workshopDiscounts": "工作坊折扣",
+        "challenges": "每月挑战"
+      }
+    },
+    "talent": {
+      "name": "Collective+ Talent",
+      "unlocks": {
+        "listing": "在“演员与剧组”中展示",
+        "castingApply": "申请演员招募"
+      }
+    },
+    "filmmaker": {
+      "name": "Collective+ Creator",
+      "unlocks": {
+        "castingPost": "发布演员招募和项目",
+        "search": "搜索“演员与剧组”",
+        "roughCuts": "向 Rough Cuts 投稿"
+      }
+    },
+    "studio": {
+      "name": "Studio",
+      "unlocks": {
+        "teamSeats": "团队席位",
+        "featured": "推荐展示"
+      }
+    },
+    "talentCreatorName": "Collective+ Talent 和 Creator"
+  },
+  "Billing": {
+    "trial_other": "{{count}} 天免费试用",
+    "noTrial": "无试用期",
+    "percentOff": "减 {{n}}%",
+    "amountOff": "减 {{amount}}",
+    "standing": {
+      "hand": "由超级管理员设置。",
+      "handUntil": "由超级管理员设置，有效期至 {{date}}。",
+      "cancelled": "已取消。{{tier}} 可保留到 {{date}}，之后转为免费方案。",
+      "trialing": "免费试用至 {{date}}。之后 {{tier}} 按月收费。",
+      "pastDue": "你上次的付款没有成功。{{tier}} 可保留到 {{date}}；请在“管理账单”中更新你的银行卡。",
+      "renews": "{{date}} 续费。",
+      "paidMonthly": "按月付费。",
+      "free": "永久免费。随时可以升级。"
+    },
+    "previewStripe": "预览版：不会收取任何费用。在正式网站上，这里会打开 Stripe。"
+  },
+  "Challenges": {
+    "title": "给挑战起一个 3 到 90 个字符的标题。",
+    "summary": "写一段 10 到 300 个字符的简短摘要。",
+    "brief": "挑战说明请控制在 6,000 个字符以内。",
+    "rules": "规则请控制在 4,000 个字符以内。",
+    "prize": "奖品说明请控制在 500 个字符以内。",
+    "dates": "设置启动时间、制作期结束时间和截止时间。",
+    "order": "先是启动，然后是制作期，最后是截止时间。",
+    "screening": "放映时间要在截止时间之后。",
+    "entryTitle": "给你的参赛作品起一个 2 到 120 个字符的标题。",
+    "logline": "一句话梗概请控制在 300 个字符以内。",
+    "credits": "署名请控制在 500 个字符以内。",
+    "script": "请以 PDF 格式上传剧本。",
+    "scriptSize": "请以 PDF 格式上传剧本，不超过 10 MB。",
+    "filmLink": "添加影片链接，须以 https:// 开头",
+    "rights": "请确认你有权用这部作品参赛。"
+  },
+  "Fiscal": {
+    "title": "给项目起一个 3 到 120 个字符的标题。",
+    "logline": "写一段 10 到 300 个字符的一句话梗概。",
+    "description": "项目描述请控制在 4,000 个字符以内。",
+    "budget": "请以整数美元填写预算，最高 $10,000,000。",
+    "timeline": "时间表请控制在 500 个字符以内。",
+    "confirm": "请确认全部三项声明。",
+    "goal": "请以整数美元填写目标金额，最高 $10,000,000。"
+  },
+  "Account": {
+    "passwordLength": "至少使用 {{n}} 个字符。",
+    "passwordMix": "请同时使用字母和数字。",
+    "emailInvalid": "请输入有效的邮箱地址。",
+    "emailLong": "这个邮箱地址太长了。",
+    "firstName": "请填写你的名字。",
+    "firstNameLong": "名字请控制在 40 个字符以内。",
+    "lastNameLong": "姓氏请控制在 40 个字符以内。",
+    "oauthSoon": "{{provider}} 登录即将推出。目前请使用邮箱。",
+    "enterPassword": "请输入密码。"
+  },
+  "DemoAccounts": {
+    "visitor": {
+      "label": "访客",
+      "description": "未登录。只能看到公开预览。"
+    },
+    "member": {
+      "label": "Collective 成员",
+      "description": "{{name}}，免费成员。"
+    },
+    "applicant": {
+      "label": "Lab 申请人",
+      "description": "{{name}}，已申请加入 Indie Film Lab。"
+    },
+    "lab": {
+      "label": "Lab 成员",
+      "description": "{{name}}，已获准加入 Indie Film Lab。"
+    },
+    "moderator": {
+      "label": "版主",
+      "description": "{{name}}，社区版主。"
+    },
+    "admin": {
+      "label": "超级管理员",
+      "description": "{{name}}，拥有全部审批权限。"
+    },
+    "joined": {
+      "label": "你（新成员）",
+      "description": "你在加入流程中创建的个人资料。"
+    }
+  },
+  "Operations": {
+    "draftHelpText": "关于 Indie Film Collective\nIndie Film Collective 是独立电影人的社区：演员、编剧、剧组人员，以及每一个做电影的人。加入是免费的。\n\n会员与方案\n社区成员资格永久免费。四个付费等级（Collective+ Emerging、Collective+ Talent、Collective+ Creator 和 Studio）可以开放网站的更多部分，例如“项目”和“演员与剧组”。在“设置”的“会员”中选择或更改你的方案。\n\n账单\n要更改方案、更新银行卡、查看收据或取消，请打开“设置”，进入“会员”，再选择“管理账单”。付款由 Stripe 处理；银行卡信息绝不会传到社区网站。如果你取消，方案会保留到已付费周期结束。如果付款失败，你的方案会保留一小段宽限期，方便你更新银行卡。\n\nIndie Film Lab\nIndie Film Lab 是一个私密房间，面向提交申请并获得录取的电影人。请在 Lab 页面申请。每份申请都由社区创始人亲自阅读并决定；没有自动批准，客服支持也无法加快进度或提前告知结果。有消息时你会收到邮件，也可以在 Lab 页面查看申请状态。\n\n你的个人资料和设置\n在你的个人资料页面编辑个人资料。在“设置”中选择谁能查看你的个人资料、提到你和给你发私信。你可以在“设置”的“账号”中下载你的数据或删除账号。\n\n房间\n房间是围绕某个专业、地点或项目的群组。你可以在“房间”页面加入开放的房间。私密房间需要版主提供的邀请链接。\n\n报告问题\n要举报帖子或评论，请打开它的菜单并选择“举报”。要报告网站的 Bug，请使用“帮助”页面上的“报告 Bug”，或把情况告诉客服助手。",
+    "demoHelper": "预览版：AI 助手的脚本演示，会引用帮助文本。在正式网站上，回答由 Claude 撰写。",
+    "acceptInviteDemo": "这个预览版使用演示账号，因此邀请链接不会让任何人登录。在正式网站上，这个链接会让新成员登录，并请其设置密码。"
+  },
+  "Moderation": {
+    "applyAnyway": "{{reason}}。没有它你仍然可以申请。",
+    "reasons": {
+      "spam": "垃圾信息或骗局",
+      "harassment": "骚扰或霸凌",
+      "hate": "仇恨或歧视",
+      "sexual": "色情内容",
+      "violence": "暴力或威胁",
+      "privacy": "私人信息",
+      "copyright": "未经许可使用他人作品",
+      "other": "其他原因"
+    },
+    "pickReason": "请选择原因。",
+    "noteLong": "备注请控制在 {{max}} 个字符以内。",
+    "sayWhat": "说明哪里有问题，方便版主知道该查看什么。",
+    "inviteDays": "链接有效期可设为 1 到 {{max}} 天。",
+    "inviteUses": "链接可使用次数可设为 1 到 {{max}} 次。",
+    "invite": {
+      "expired": "这个邀请链接已过期。请向发送者索取新链接。",
+      "usedUp": "这个邀请链接已达到使用次数上限。请向发送者索取新链接。",
+      "revoked": "这个邀请链接已关闭。请向发送者索取新链接。",
+      "invalid": "这个邀请链接无效。请检查是否复制完整。"
+    }
+  },
+  "Api": {
+    "demoAuth": "这个预览版使用演示账号：请在右上角切换账号。真实登录将随正式网站推出。"
+  },
+  "Labels": {
+    "eventStatus": {
+      "scheduled": "照常举行",
+      "postponed": "已延期",
+      "cancelled": "已取消"
+    },
+    "audience": {
+      "members": "所有成员",
+      "filmmakers": "Collective+ Creator 及以上",
+      "team": "仅限我和版主"
+    },
+    "sentiment": {
+      "positive": "效果好",
+      "concern": "有疑虑",
+      "mixed": "好坏参半"
+    },
+    "insight": {
+      "story": "故事与叙事",
+      "structure": "结构",
+      "dialogue": "对白",
+      "pacing": "节奏与韵律",
+      "editing": "剪辑",
+      "performances": "表演",
+      "direction": "导演",
+      "cinematography": "摄影",
+      "sound": "声音与音乐",
+      "design": "美术设计与制作质感",
+      "originality": "原创性与创意",
+      "engagement": "观众投入度",
+      "technical": "技术问题"
+    },
+    "stage": {
+      "assembly": "初剪",
+      "roughCut": "粗剪",
+      "fineCut": "精剪",
+      "pictureLock": "画面锁定",
+      "soundMix": "混音",
+      "final": "终版"
+    },
+    "format": {
+      "short": "短片",
+      "feature": "长片",
+      "seriesEpisode": "剧集单集",
+      "pilot": "试播集",
+      "documentary": "纪录片",
+      "musicVideo": "音乐视频",
+      "webSeries": "网络剧",
+      "other": "其他"
+    },
+    "company": {
+      "distributor": "发行商",
+      "festival": "电影节",
+      "sales_agent": "销售代理",
+      "aggregator": "聚合平台",
+      "other": "公司"
+    },
+    "companyPlural": {
+      "distributor": "发行商",
+      "festival": "电影节",
+      "sales_agent": "销售代理",
+      "aggregator": "聚合平台"
+    },
+    "paid": {
+      "yes": "按时付款",
+      "late": "延迟付款",
+      "never": "从未付款",
+      "notApplicable": "没有应付款项"
+    }
+  },
+  "Richtext": {
+    "cantPlay": "这不是我们能播放的链接。请使用 {{sites}}。",
+    "cantCheck": "暂时无法检查这个链接。请重试。",
+    "embedSites": "YouTube、Vimeo、SoundCloud、Spotify、Bandcamp，或指向 MP4、WebM、MP3、WAV、M4A 或 OGG 文件的直接链接"
+  },
+  "Upload": {
+    "audioRefused": "无法上传 {{name}}：音频请以链接形式分享。在帖子中另起一行，粘贴 SoundCloud、Spotify 或 Bandcamp 链接，或音频文件的链接。",
+    "videoRefused": "无法上传 {{name}}：视频请以链接形式分享。在帖子中另起一行，粘贴 YouTube 或 Vimeo 链接，或视频文件的链接。",
+    "typeWithVideo": "{{name}}：请使用 JPG、PNG、WebP、GIF 或 AVIF 图片，MP4、MOV 或 WebM 视频，或 .vtt 字幕文件。",
+    "type": "{{name}}：请使用 JPG、PNG、WebP、GIF 或 AVIF 图片。",
+    "captionsAdmin": "{{name}}：字幕文件须配合已上传的视频使用，而视频只有社区超级管理员可以添加。",
+    "imageSize": "{{name}} 超过 10 MB。请尝试导出更小的图片。",
+    "videoSize": "{{name}} 超过演示版的 500 MB 上限。请尝试更短的片段或更小的导出文件。",
+    "unsupported": "不支持的文件类型。",
+    "dropped": "上传时连接中断（模拟）。",
+    "cancelled": "已取消上传。",
+    "imagesOnly": "这里只能上传图片。视频和音频请以链接形式分享。",
+    "imageType": "请使用 JPG、PNG、WebP、GIF 或 AVIF 图片。",
+    "signIn": "登录后即可上传。",
+    "unfinished": "上传没有完成。请检查网络连接后重试。",
+    "refused": "你不能在这里上传。",
+    "processing": "无法处理这张图片。请重试。",
+    "captionsLanguage": "选择字幕语言（例如 en 或 es）。",
+    "captionsSize": "字幕文件不能超过 1 MB。",
+    "captionsFormat": "字幕必须是 WebVTT (.vtt) 文件。",
+    "videoTitle": "给视频起个标题。",
+    "addressExpired": "这个上传地址已过期。请重试。",
+    "videoMissing": "找不到这个视频。",
+    "streamNoAnswer": "Cloudflare Stream 没有响应。请重试。",
+    "addressRefused": "无法使用这个上传地址。",
+    "videoUnfinished": "视频没有上传完成。请重试。"
+  },
+  "Links": {
+    "website": "网站",
+    "portfolio": "作品集",
+    "x": "X (Twitter)",
+    "link": "链接",
+    "tooMany": "最多添加 {{max}} 个链接。",
+    "chooseKind": "请选择每个链接的类型。",
+    "tooLong": "{{label}} 链接请控制在 {{max}} 个字符以内。",
+    "https": "{{label}} 请使用以 https:// 开头的完整网址。",
+    "wrongSite": "{{label}} 链接必须是 {{host}} 上的网址。",
+    "tmdbNotice": "本产品使用 TMDB API，但未获得 TMDB 的认可或认证。"
+  },
+  "Profile": {
+    "videoLink": "请使用 YouTube 或 Vimeo 链接。",
+    "name": "请填写你的名字（至少 2 个字符）。",
+    "nameLong": "名字请控制在 60 个字符以内。",
+    "handleShort": "用户名至少需要 3 个字符。",
+    "handleLong": "用户名请控制在 30 个字符以内。",
+    "handlePattern": "请使用小写字母、数字和单个连字符。",
+    "location": "请填写城市或地区。",
+    "bioLong": "个人简介请控制在 2,000 个字符以内。",
+    "sectionMax": "{{section}}最多可放 {{max}} 项。",
+    "required": "{{section}}，第 {{n}} 项：{{field}}为必填。",
+    "itemProblem": "{{section}}，第 {{n}} 项：{{problem}}",
+    "handleReserved": "这个用户名已被保留。请换一个。",
+    "titleLong": "头衔不超过 40 个字符。"
+  },
+  "ProfileSections": {
+    "unreadable": "无法读取布局。请重试。",
+    "once": "每个版块必须出现一次，且只能出现一次。请重新加载后重试。",
+    "roles": "角色",
+    "about": "关于",
+    "links": "链接",
+    "portfolio": "作品集",
+    "posts": "近期帖子"
+  },
+  "Skills": {
+    "groups": {
+      "directing": "导演",
+      "producing": "制片",
+      "writing": "编剧",
+      "camera": "摄影",
+      "lighting-grip": "灯光与机械",
+      "sound": "声音",
+      "post": "剪辑与后期",
+      "art": "美术、服装与化妆",
+      "performance": "表演",
+      "music": "音乐",
+      "general": "其他"
+    },
+    "items": {
+      "directingActors": "指导演员",
+      "shotListing": "分镜头表",
+      "storyboarding": "故事板",
+      "blocking": "走位调度",
+      "rehearsal": "排练",
+      "documentaryInterviewing": "纪录片采访",
+      "budgeting": "预算编制",
+      "scheduling": "拍摄日程安排",
+      "locationScouting": "勘景",
+      "permits": "拍摄许可",
+      "fundraising": "筹款",
+      "crowdfunding": "众筹",
+      "festivalStrategy": "电影节策略",
+      "distribution": "发行",
+      "screenwriting": "剧本写作",
+      "scriptDevelopment": "剧本开发",
+      "scriptEditing": "剧本修改",
+      "treatments": "故事大纲",
+      "pitchDecks": "提案简报",
+      "storyEditing": "故事编辑",
+      "cinematography": "摄影",
+      "cameraOperating": "摄影机操作",
+      "steadicam": "斯坦尼康",
+      "gimbal": "稳定器",
+      "handheld": "手持拍摄",
+      "focusPulling": "跟焦",
+      "dronePilotLicensed": "无人机飞手（持证）",
+      "underwaterFilming": "水下拍摄",
+      "liveMulticam": "多机位直播",
+      "lightingDesign": "灯光设计",
+      "lowBudgetLighting": "低成本布光",
+      "rigging": "吊挂与装置搭建",
+      "dollyGrip": "移动车操作",
+      "dmxLightingControl": "DMX 灯光控制",
+      "generatorOperation": "发电机操作",
+      "productionSound": "现场录音",
+      "boomOperating": "话筒杆操作",
+      "wirelessMics": "无线话筒",
+      "soundDesign": "声音设计",
+      "dialogueEditing": "对白剪辑",
+      "foley": "拟音",
+      "mixing": "混音",
+      "adr": "后期配音 (ADR)",
+      "editing": "剪辑",
+      "colorGrading": "调色",
+      "visualEffects": "视觉特效",
+      "motionGraphics": "动态图形",
+      "compositing": "合成",
+      "subtitling": "字幕制作",
+      "davinciResolve": "DaVinci Resolve",
+      "premierePro": "Premiere Pro",
+      "finalCutPro": "Final Cut Pro",
+      "avidMediaComposer": "Avid Media Composer",
+      "afterEffects": "After Effects",
+      "productionDesign": "美术设计",
+      "setDressing": "场景陈设",
+      "props": "道具",
+      "costumeDesign": "服装设计",
+      "sewing": "缝纫",
+      "makeup": "化妆",
+      "sfxMakeup": "特效化妆",
+      "hairStyling": "发型设计",
+      "improv": "即兴表演",
+      "stageCombat": "舞台打斗",
+      "stunts": "特技",
+      "dance": "舞蹈",
+      "singing": "演唱",
+      "accentsAndDialects": "口音与方言",
+      "voiceActing": "配音",
+      "selfTaping": "自录试镜",
+      "teleprompter": "提词器",
+      "filmScoring": "电影配乐",
+      "composing": "作曲",
+      "musicSupervision": "音乐监督",
+      "songwriting": "歌曲创作",
+      "musicProduction": "音乐制作",
+      "photography": "摄影（静态）",
+      "socialMediaVideo": "社交媒体视频",
+      "teachingAndWorkshops": "教学与工作坊",
+      "liveStreaming": "直播",
+      "animation": "动画",
+      "aiAssistedFilmmaking": "AI 辅助电影制作",
+      "translation": "翻译"
+    },
+    "tooMany": "最多 {{max}} 项技能。",
+    "empty": "技能不能为空。",
+    "tooLong": "每项技能不超过 {{max}} 个字符。"
+  },
+  "Collab": {
+    "roles": {
+      "none": "至少添加一个角色。",
+      "tooMany": "一则招募最多列出 {{max}} 个角色。",
+      "fresh": "角色 {{n}} 需要重新填写：请移除后再次添加。",
+      "name": "角色 {{n}}：请填写 2 到 {{max}} 个字符的名称。",
+      "kind": "角色 {{n}}：请选择角色类型。",
+      "age": "角色 {{n}}：年龄范围请写得简短些。",
+      "gender": "角色 {{n}}：性别说明请写得简短些。",
+      "notes": "角色 {{n}}：角色备注请控制在 {{max}} 个字符以内。"
+    },
+    "title": "请起一个 3 到 100 个字符的标题。",
+    "roleName": "请填写角色名称（2 到 80 个字符）。",
+    "describe": "请用至少 10 个字符加以描述。",
+    "descriptionLong": "描述太长了。",
+    "pay": "请说明有偿角色的报酬。",
+    "location": "地点请控制在 100 个字符以内。",
+    "union": "请选择工会状态。",
+    "production": "请选择制作类型。",
+    "audition": "请选择试镜方式。",
+    "auditionNotes": "试镜说明请控制在 {{max}} 个字符以内。",
+    "jobKind": "请选择有偿工作或剧组招募。",
+    "rate": "招聘栏上的每份工作都会写明报酬。",
+    "unpaid": "招聘栏只发布有偿工作。无偿职务请以项目的形式发布。",
+    "positions": "一则招聘可招 1 到 50 人。",
+    "experience": "请选择经验水平。",
+    "payType": "请选择报酬方式。",
+    "applyNote": "写几句话，说说你为什么适合（至少 10 个字符）。",
+    "applyNoteLong": "备注请控制在 1,500 个字符以内。",
+    "reel": "添加作品集锦的 YouTube 或 Vimeo 链接，或留空。",
+    "link": "添加以 https:// 开头的链接，或留空。",
+    "filmTitle": "请填写片名（2 到 100 个字符）。",
+    "logline": "写一段 10 到 300 个字符的一句话梗概。",
+    "synopsis": "剧情简介请控制在 4,000 个字符以内。",
+    "filmLink": "添加 YouTube 或 Vimeo 链接。影片从这些网站播放，不会上传到这里。",
+    "runtime": "片长须为 1 到 300 分钟。",
+    "rights": "请确认你有权分享这部影片。",
+    "people": "请确认出镜的每个人都同意向成员展示。",
+    "screeningAudience": "放映室的影片会向所有成员展示。",
+    "credits": "署名不超过 1,500 个字符。",
+    "feedbackWanted": "你想获得哪方面的反馈，不超过 500 个字符。",
+    "fieldMax": {
+      "genre": "体裁不超过 40 个字符。",
+      "format": "形式不超过 40 个字符。",
+      "stage": "阶段不超过 40 个字符。",
+      "director": "导演不超过 100 个字符。",
+      "statement": "创作者自述不超过 1,500 个字符。"
+    },
+    "versionLabel": "版本名称不超过 30 个字符，例如 V1。",
+    "closeAfterOpen": "反馈的结束时间必须晚于开始时间。",
+    "insight": {
+      "none": "请至少选择一个反馈类别。",
+      "tooMany": "最多选择 20 个反馈类别。",
+      "customName": "自定义类别需要名称。",
+      "customLength": "每个自定义类别的名称须为 2 到 40 个字符。",
+      "unknown": "这个反馈类别不在可选范围内。",
+      "once": "每个类别只能选择一次。",
+      "questions": "最多提出 10 个问题。",
+      "questionLength": "每个问题须为 5 到 300 个字符。",
+      "questionCategory": "每个问题须属于某个已选类别，或针对整部影片。"
+    },
+    "jobImages": "最多添加 {{max}} 张图片。",
+    "jobImagesBad": "这些图片无法使用。"
+  },
+  "Community": {
+    "headline": "一句话介绍请控制在 120 个字符以内。",
+    "availableFrom": "请选择你从哪天起有档期。",
+    "reel": "作品集锦链接须以 https:// 开头。",
+    "ageOrder": "可饰年龄请先填最小的，再填最大的。",
+    "ageRange": "可饰年龄范围为 1 到 99 岁。",
+    "skillsGear": "最多 20 项技能和 20 件器材。",
+    "dayRate": "日薪请控制在 60 个字符以内。",
+    "pollChoices": "投票需要 2 到 10 个选项。",
+    "pollChoiceLength": "每个选项须为 1 到 80 个字符。",
+    "pollCloses": "投票的截止时间可设为从现在起 5 分钟到 90 天。",
+    "resourceTitle": "标题须为 3 到 120 个字符。",
+    "resourceDescription": "描述不超过 1,000 个字符。",
+    "resourceCategory": "请选择类别。",
+    "discussionTitle": "讨论需要标题（3 到 140 个字符）。",
+    "discussionBody": "写点什么来开启讨论吧。",
+    "resourceRoom": "请选择一个仍然存在的房间。"
+  },
+  "Spaces": {
+    "name": "房间名称须为 3 到 60 个字符。",
+    "tagline": "标语须为 5 到 120 个字符。",
+    "description": "请用至少 10 个字符说明这个房间的用途。",
+    "visibility": "请选择谁可以加入。",
+    "topics": "一个房间最多可有 5 个话题。",
+    "reason": "原因请控制在 1,000 个字符以内。"
+  },
+  "CardLayout": {
+    "page": "这个页面不能调整布局。",
+    "column": "这个布局包含未知的栏。",
+    "save": "无法保存这个布局。"
+  },
+  "Projects": {
+    "title": "项目标题须为 3 到 100 个字符。",
+    "summary": "请用 10 到 300 个字符描述项目。",
+    "stage": "请选择阶段。",
+    "format": "请选择形式。",
+    "genre": "体裁请控制在 40 个字符以内。",
+    "location": "地点请控制在 80 个字符以内。",
+    "lookingFor": "最多列出 8 个你在招募的职务。"
+  },
+  "Outreach": {
+    "subject": "请填写邮件简报的主题。",
+    "subjectLong": "主题请写成一行，不超过 150 个字符。",
+    "body": "请先撰写邮件简报，再保存。",
+    "bodyLong": "邮件简报请控制在 20,000 个字符以内。"
+  },
+  "Perks": {
+    "title": "给福利起一个 3 到 120 个字符的标题。",
+    "partner": "请填写商家或合作方名称（2 到 120 个字符）。",
+    "description": "描述请控制在 2,000 个字符以内。",
+    "codeOrLink": "请添加优惠码、链接，或两者都添加。",
+    "code": "优惠码请控制在 60 个字符以内。",
+    "link": "请输入以 https:// 开头的完整链接",
+    "location": "地点请控制在 120 个字符以内。",
+    "expires": "请选择最后可用的日期。"
+  },
+  "ReportCard": {
+    "rating": "请打 1 到 5 星。",
+    "review": "请写一条 20 到 2,000 个字符的评价。",
+    "year": "请以四位数字填写年份。",
+    "name": "公司名称须为 2 到 120 个字符。",
+    "website": "请输入以 https:// 开头的完整网站地址"
+  },
+  "ApiKeys": {
+    "prices": "价格为每百万 token 的美元金额，从 0 到 1,000。"
+  },
+  "Guide": {
+    "name": "给向导起一个 2 到 40 个字符的名字。",
+    "instructions": "指令请控制在 2,000 个字符以内。",
+    "personality": "个性描述请控制在 500 个字符以内。",
+    "bio": "简介请控制在 300 个字符以内。",
+    "customTone": "自定义语气需要填写个性描述。",
+    "alwaysAi": "向导始终是 AI。它的指令、个性描述和简介都不能说它是真人。",
+    "provider": "请为该模型选择服务商。",
+    "claudeModel": "Claude 模型名称以 claude- 开头。",
+    "openaiModel": "OpenAI 模型名称以 gpt- 开头（或 o 加一个数字）。",
+    "geminiModel": "Gemini 模型名称以 gemini- 开头。",
+    "range": "{{what}}必须是 {{lo}} 到 {{hi}} 之间的整数。",
+    "what": {
+      "nudgeAfterHours": "提醒前等待的小时数",
+      "quietAfterHours": "回复冷清帖子前等待的小时数",
+      "introductionsPerWeek": "每周介绍次数",
+      "startersPerWeek": "每周开启话题次数",
+      "checkinAfterDays": "离开多少天后问候",
+      "dailyPostCap": "每天发帖数",
+      "dailyMessageCap": "每天私信数",
+      "dailyEmailCap": "每天邮件数",
+      "memberMessageWeekCap": "每位成员每周收到的私信数",
+      "memberEmailWeekCap": "每位成员每周收到的邮件数",
+      "memberEmailMonthCap": "每位成员每月收到的邮件数",
+      "chatDailyLimit": "每位成员每天可发给向导的消息数",
+      "chatRetentionDays": "聊天记录保留天数"
+    },
+    "spendLimit": "每月支出上限须在 $0 到 $10,000 之间。",
+    "logAction": {
+      "post": "已发帖",
+      "comment": "已评论",
+      "message": "已发送私信",
+      "email": "已将邮件加入队列",
+      "support_reply": "客服回复",
+      "skipped": "已跳过",
+      "refused": "用语被拒",
+      "failed": "失败",
+      "note_requested": "已请求备注",
+      "chat": "聊天回复"
+    },
+    "trigger": {
+      "welcome": "欢迎",
+      "introduction": "介绍",
+      "starter": "开启话题",
+      "nudge": "无人回答的问题",
+      "milestone": "里程碑",
+      "reply": "回复",
+      "welcome_email": "欢迎邮件",
+      "checkin_email": "问候邮件",
+      "note_email": "你写的便条",
+      "support_chat": "客服聊天",
+      "quiet": "冷清帖子",
+      "space_welcome": "房间新成员",
+      "chat": "聊天"
+    },
+    "chat": {
+      "off": "这位向导目前不接受聊天。",
+      "limit": "你今天发给向导的消息已达上限。请明天再试。",
+      "spend_limit": "向导已达到本月上限，目前无法回答。"
+    },
+    "chatPerson": "你仍然可以通过“帮助”联系真人。",
+    "skillLength": "每项技能须为 2 到 40 个字符。",
+    "skillCount": "一位向导最多可有 {{n}} 项技能。",
+    "skillLinks": "技能应为简短的名称，不含链接。",
+    "skillAi": "向导始终是 AI。它的技能不能说它是真人。"
+  },
+  "Settings": {
+    "cantSave": "无法保存这些设置。"
+  },
+  "Live": {
+    "meetingTime": "请选择从现在起一年之内的时间。",
+    "sessionTitle": "给这场活动起一个 3 到 120 个字符的标题。",
+    "meetingTitle": "给会议起一个 3 到 120 个字符的标题。",
+    "description": "描述请控制在 1,000 个字符以内。",
+    "callsOff": "通话功能尚未开启。"
+  },
+  "Posts": {
+    "empty": "写点什么，或附上视频片段或图片。",
+    "tooLong": "帖子不超过 {{max}} 个字符。",
+    "oneImage": "请至少附上一张图片。",
+    "fourImages": "每个帖子最多附上 4 张图片。",
+    "imageAlt": "请为每张图片添加描述，让每个人都能欣赏（替代文字）。",
+    "videoAlt": "请为视频添加简短描述（替代文字）。",
+    "projectTitle": "发布项目进展时，请写明项目名称。"
+  },
+  "About": {
+    "space": "描述须为 10 到 600 个字符。",
+    "long": "描述请控制在 2,000 个字符以内。"
+  },
+  "Hero": {
+    "picture": "无法使用这张图片。",
+    "position": "无法使用这个位置。",
+    "buttonLink": "按钮链接须指向本站页面（例如 /events）或 https:// 网址。",
+    "choosePicture": "请为这张幻灯片选择图片。",
+    "linkOrFile": "请使用视频链接或视频文件，二者选一。",
+    "videoFile": "无法使用这个视频文件。",
+    "videoLink": "请粘贴 YouTube 或 Vimeo 链接。",
+    "videoLinkSlide": "请为这张幻灯片粘贴 YouTube 或 Vimeo 链接。",
+    "transition": "请选择淡入淡出或滑动。",
+    "settings": "无法使用这些设置。",
+    "mode": "无法使用这种轮播类型。",
+    "sliderRevolution": "请先粘贴 Slider Revolution 的嵌入代码。",
+    "alt": "图片描述请控制在 {{max}} 个字符以内。",
+    "headline": "标题请控制在 {{max}} 个字符以内。",
+    "text": "文字请控制在 {{max}} 个字符以内。",
+    "buttonLabel": "按钮文字请控制在 {{max}} 个字符以内。",
+    "shade": "渐变范围为 0 到 {{max}}%。",
+    "interval": "每张幻灯片显示 {{min}} 到 {{max}} 秒。"
+  },
+  "Chapters": {
+    "name": "分会名称须为 2 到 {{max}} 个字符。",
+    "slug": "子域名须为 1 到 32 个小写字母、数字或连字符（连字符不能在开头或结尾），且不能是 Collective 保留的名称，例如 www 或 api。",
+    "description": "描述请控制在 {{max}} 个字符以内。",
+    "signInToJoin": "登录后即可加入分会。",
+    "notHere": "这个分会不存在。",
+    "signIn": "请先登录。",
+    "editorsOnly": "只有超级管理员和该分会的协调人可以更改。",
+    "adminFields": "只有超级管理员可以更改分会的名称、子域名、地区、房间、顺序或设置。",
+    "slugTaken": "已有其他分会使用这个地址。",
+    "spaceTaken": "这个房间已属于其他分会。",
+    "adminOrder": "只有超级管理员可以调整分会顺序。",
+    "adminRemove": "只有超级管理员可以移除分会。",
+    "adminCoordinators": "只有超级管理员可以指定分会协调人。",
+    "pickMember": "请选择一位 Collective 成员。",
+    "noAi": "AI 账号不能担任分会协调人。",
+    "tryAgain": "操作没有成功。请重试。",
+    "area": "地区请控制在 {{max}} 个字符以内。",
+    "timeZone": "请从列表中选择时区。",
+    "language": "请选择网站支持的语言。",
+    "adminModules": "只有超级管理员可以开启或关闭分会的页面。",
+    "areaCountry": "请选择国家或地区。",
+    "areaLong": "州（省）和城市请分别控制在 80 个字符以内。",
+    "areaRegion": "请填写该城市所在的州、省或地区。",
+    "adminAreas": "只有超级管理员可以更改分会覆盖的地点。",
+    "areaThere": "这个地点已在列表中。",
+    "inviteWho": "只有超级管理员和分会协调人可以邀请成员。",
+    "holdAdmin": "只有超级管理员可以禁止成员加入或允许其重新加入。",
+    "areaOnly": "这个分会面向其所在地区的电影人。分会协调人可以邀请你。"
+  },
+  "FilmDetails": {
+    "genre": "请从列表中选择体裁。",
+    "format": "请从列表中选择形式。",
+    "year": "年份须在 1888 到 {{max}} 之间。",
+    "people": "最多添加 {{max}} 个署名。",
+    "role": "请为每个署名选择导演、编剧或摄影指导。",
+    "name": "请为每个署名填写名字（不超过 {{max}} 个字符）。",
+    "laurels": "最多添加 {{max}} 个电影节和奖项。",
+    "festival": "请填写每个电影节的名称（2 到 {{max}} 个字符）。",
+    "award": "每个奖项或入选单元不超过 {{max}} 个字符。",
+    "laurelYear": "电影节年份须在 1888 到 {{max}} 之间。",
+    "trailer": "预告片链接须为 YouTube 或 Vimeo 网址。",
+    "language": "语言不超过 {{max}} 个字符。",
+    "subtitles": "字幕不超过 {{max}} 个字符。",
+    "advisory": "内容提示不超过 {{max}} 个字符。"
+  }
+}

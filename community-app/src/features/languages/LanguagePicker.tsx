@@ -1,16 +1,17 @@
 /**
  * The language picker (Languages module): in Settings, the site footer and onboarding. Each language is listed by its
  * own name ("Español", "Français"), so anyone can find theirs. Members' choice is saved to their account; visitors'
- * in this browser. A native select: it never cuts a name off and works with every screen reader and phone.
+ * in this browser. A line under it says what is still in English (LANG-016), once another language is showing;
+ * `englishNote={false}` leaves it out where there is no room. A native select: it never cuts a name off and works with every screen reader and phone.
  */
 import clsx from 'clsx';
 import { useId, useState } from 'react';
-import { currentLanguage, languageMeta, showLanguage, useT } from '@/core/i18n';
+import { currentLanguage, DEFAULT_LANGUAGE, languageMeta, showLanguage, useT } from '@/core/i18n';
 import { saveVisitorLanguage, setMyLanguage } from '@/core/languages';
 import { useViewer } from '@/core/auth/useViewer';
 import { useLanguageConfig, useRefreshLanguages } from './useLanguages';
 
-export function LanguagePicker({ variant = 'field', className, onChosen }: { variant?: 'field' | 'compact' | 'card'; className?: string; onChosen?: (code: string) => void }) {
+export function LanguagePicker({ variant = 'field', className, englishNote = true, onChosen }: { variant?: 'field' | 'compact' | 'card'; className?: string; englishNote?: boolean; onChosen?: (code: string) => void }) {
   const { t, i18n } = useT('languages');
   const { config } = useLanguageConfig();
   const { viewer } = useViewer();
@@ -20,6 +21,8 @@ export function LanguagePicker({ variant = 'field', className, onChosen }: { var
   const value = config.languages.includes(i18n.language) ? i18n.language : currentLanguage();
 
   if (!config.module || config.languages.length < 2) return null;
+
+  const stillEnglish = !englishNote || value === DEFAULT_LANGUAGE ? undefined : `${id}-english`;
 
   const choose = async (code: string) => {
     setError(null);
@@ -37,17 +40,18 @@ export function LanguagePicker({ variant = 'field', className, onChosen }: { var
   // right. The label stays for screen readers ("Language"); the globe is decorative.
   if (variant === 'card') {
     return (
-      <div className={clsx('flex items-center gap-2', className)}>
+      <div className={clsx('flex flex-wrap items-center justify-end gap-2', className)}>
         <label htmlFor={id} className="inline-flex text-[var(--kc-gold,#f0b23c)]">
           <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="size-5">
             <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" />
           </svg>
           <span className="sr-only">{t('Picker.label')}</span>
         </label>
-        <select id={id} value={value} onChange={(e) => void choose(e.target.value)}
+        <select id={id} value={value} onChange={(e) => void choose(e.target.value)} aria-describedby={stillEnglish}
           className="min-w-0 max-w-full rounded-md border border-white/5 bg-[#151417]/85 py-1.5 ps-3 pe-8 text-sm font-semibold text-[var(--kc-text,#f1ede6)]">
-          {config.languages.map((code) => <option key={code} value={code} lang={code}>{languageMeta(code).native}</option>)}
+          {config.languages.map((code) => { const meta = languageMeta(code); return <option key={code} value={code} lang={meta.tag ?? code}>{meta.native}</option>; })}
         </select>
+        {stillEnglish && <p id={stillEnglish} className="basis-full text-end text-xs text-[var(--kc-text,#f1ede6)]">{t('Picker.stillEnglish')}</p>}
         {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
       </div>
     );
@@ -62,6 +66,7 @@ export function LanguagePicker({ variant = 'field', className, onChosen }: { var
         id={id}
         value={value}
         onChange={(e) => void choose(e.target.value)}
+        aria-describedby={stillEnglish}
         className={clsx(
           'min-w-0 max-w-full border border-line bg-surface-2 text-text',
           variant === 'compact' ? 'px-2 py-1 text-xs' : 'w-full px-3 py-2 text-sm sm:w-72',
@@ -69,9 +74,10 @@ export function LanguagePicker({ variant = 'field', className, onChosen }: { var
       >
         {config.languages.map((code) => {
           const meta = languageMeta(code);
-          return <option key={code} value={code} lang={code}>{meta.native}</option>;
+          return <option key={code} value={code} lang={meta.tag ?? code}>{meta.native}</option>;
         })}
       </select>
+      {stillEnglish && <p id={stillEnglish} className={clsx('text-muted', variant === 'compact' ? 'basis-full text-xs' : 'text-sm')}>{t('Picker.stillEnglish')}</p>}
       {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
     </div>
   );

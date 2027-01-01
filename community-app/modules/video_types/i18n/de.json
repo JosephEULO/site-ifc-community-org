@@ -1,0 +1,6 @@
+{
+  "module": {
+    "label": "Art des Videos",
+    "description": "Mitglieder wählen in einem Menü, was jedes Video unter „Arbeiten im Fokus“ ist (Showreel, Schnitt-Showreel, Schauspiel-Showreel und so weiter), oder schreiben es selbst. Ein Video ohne Auswahl behält seine heutige Bezeichnung. Aus: Das Menü ist ausgeblendet und jedes Video zeigt wieder den Namen seines Bereichs; die Auswahl der Mitglieder bleibt gespeichert. Braucht keine Datenbankänderung. Anfangs ausgeschaltet."
+  }
+}

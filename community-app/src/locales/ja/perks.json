@@ -1,0 +1,74 @@
+{
+  "Kinds": {
+    "local_business": {
+      "label": "地元のお店",
+      "plural": "地元のお店"
+    },
+    "gear": {
+      "label": "機材",
+      "plural": "機材"
+    },
+    "screening": {
+      "label": "上映会",
+      "plural": "上映会"
+    },
+    "software": {
+      "label": "ソフトウェア",
+      "plural": "ソフトウェア"
+    },
+    "other": {
+      "label": "その他",
+      "plural": "その他"
+    }
+  },
+  "PerksGate": {
+    "signIn": "メンバー特典を見るにはログインしてください",
+    "signInButton": "ログイン",
+    "signInBody": "メンバーは、地元のお店や機材レンタル会社の割引、メンバー限定の上映会の席を利用できます。",
+    "unavailable": "このページは利用できません",
+    "home": "ホームに戻る",
+    "unavailableBody": "移動したか、現在公開されていない可能性があります。",
+    "off": "メンバー特典はオフになっています。準備中は自分だけに表示され、モジュールをオンにするまでメンバーには何も表示されません。",
+    "adminModules": "管理 › モジュール"
+  },
+  "PerksPage": {
+    "eyebrow": "メンバー向け",
+    "title": "メンバー特典",
+    "sample": "サンプルの特典",
+    "add": "特典を追加",
+    "intro": "地元のお店や機材レンタル会社の割引と、メンバー限定の上映会の席です。コードはメンバー専用なので、Collective の外では共有しないでください。",
+    "kindFilter": "特典の種類",
+    "empty": "まだ特典はありません",
+    "emptyStaff": "メンバー向けの最初の特典を追加しましょう。",
+    "emptyMember": "運営チームがここに特典を追加します。また後でご覧ください。"
+  },
+  "PerkCard": {
+    "copyFailed": "コピーできませんでした。コードを選択して、自分でコピーしてください。",
+    "expired": "{{date}} に期限切れ",
+    "until": "{{date}} まで",
+    "hidden": "メンバーには非表示",
+    "noLongerSeen": "メンバーには表示されなくなりました",
+    "code": "コード {{code}}",
+    "copy": "コードをコピー",
+    "for": "（{{title}}）",
+    "get": "特典を利用する",
+    "confirmRemove": "「{{title}}」を削除しますか？"
+  },
+  "PerkDialog": {
+    "editTitle": "{{title}} を編集",
+    "description": "「メンバー特典」でメンバーに表示されます。コードかリンク、またはその両方を入力してください。",
+    "title": "タイトル",
+    "titlePlaceholder": "週末レンタル 15% オフ",
+    "partner": "お店またはパートナー",
+    "kind": "種類",
+    "how": "利用方法",
+    "code": "コード",
+    "link": "リンク",
+    "where": "場所（任意）",
+    "wherePlaceholder": "Brooklyn, NY",
+    "lastDay": "最終日（任意）",
+    "show": "メンバーに表示する",
+    "save": "特典を保存",
+    "addPerk": "特典を追加"
+  }
+}

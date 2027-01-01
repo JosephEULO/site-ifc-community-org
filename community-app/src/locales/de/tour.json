@@ -1,0 +1,88 @@
+{
+  "progress": "Station {{n}} von {{total}}",
+  "next": "Weiter",
+  "back": "Zurück",
+  "skip": "Tour überspringen",
+  "done": "Fertig",
+  "take": "Tour starten",
+  "replay": "Tour wiederholen",
+  "stops": {
+    "welcome": {
+      "title": "Willkommen im Collective",
+      "body": "Hier ist ein kurzer Rundblick, Station für Station. Du kannst die Tour jetzt überspringen und jederzeit über die Hilfe wiederholen."
+    },
+    "feed": {
+      "title": "Der Feed",
+      "body": "Beiträge von Mitgliedern und aus deinen Spaces. Zeig, woran du gerade arbeitest, such dir eine Crew und feuere andere an."
+    },
+    "people": {
+      "title": "Finde deine Leute",
+      "body": "Stöbere nach Fach und Ort durch die Mitglieder, vernetz dich mit ihnen und sieh, wer Leute für die Zusammenarbeit sucht."
+    },
+    "gather": {
+      "title": "Spaces und Events",
+      "body": "Spaces sind Räume für ein Thema oder ein Chapter. Events sind Screenings, Treffen und Workshops, bei denen du mitmachen kannst."
+    },
+    "messages": {
+      "title": "Nachrichten",
+      "body": "Unterhalte dich zu zweit oder in kleinen Gruppen. Neue Nachrichten erscheinen hier."
+    },
+    "feedback": {
+      "title": "Fehler melden, Funktion vorschlagen",
+      "body": "Etwas ist kaputt oder du hast eine tolle Idee? Nutze „Fehler melden“ oder „Funktion vorschlagen“, hier im Menü oder in der Hilfe. Wähle die passende Art, beschreib, was passiert ist, und füg Screenshots oder Dateien hinzu."
+    },
+    "points": {
+      "title": "Pilot-Builder-Punkte",
+      "body": "Du sammelst Punkte, wenn das Team deinen Fehlerbericht bestätigt oder deine Idee einplant und wenn du mitmachst: mit Beiträgen, Hilfe für andere und Events. Erreichst du ein Level, bekommst du ein Abzeichen, Vorteile und Monate bezahlter Mitgliedschaft.",
+      "link": "Deine Punkte ansehen"
+    },
+    "help": {
+      "title": "Hilfe und Einstellungen",
+      "body": "In der Hilfe findest du Antworten und den Support-Chat. In den Einstellungen kannst du diese Tour und die Linkbeschreibungen ausschalten. Das war’s. Viel Spaß!"
+    }
+  },
+  "hints": {
+    "feed": "Beiträge von Mitgliedern und aus deinen Spaces.",
+    "lounge": "Lockerer Chat mit der ganzen Community.",
+    "discover": "Neue Mitglieder, Projekte und Dinge zum Mitmachen.",
+    "members": "Das Mitgliederverzeichnis: Suche nach Fach und Ort.",
+    "actors": "Schauspieltalente in der Community.",
+    "above-the-line": "Drehbuch, Regie und Produktion.",
+    "below-the-line": "Crew: Kamera, Ton, Szenenbild und mehr.",
+    "crews": "Unabhängige Crews zum Mitmachen oder Gründen.",
+    "connections": "Leute, mit denen du vernetzt bist, und Anfragen.",
+    "talent": "Cast und Crew, die für Jobs verfügbar sind.",
+    "spaces": "Räume für ein Thema, ein Fach oder ein Chapter.",
+    "events": "Screenings, Treffen und Workshops.",
+    "chapters": "Lokale Chapter in deiner Nähe.",
+    "projects": "Filme, die gerade entstehen, und wer daran mitarbeitet.",
+    "casting": "Offene Casting-Aufrufe.",
+    "jobs": "Bezahlte Crew- und Produktionsjobs.",
+    "fiscal": "Gemeinnützige Trägerschaft (Fiscal Sponsorship) für dein Projekt.",
+    "challenges": "Filmchallenges zum Mitmachen.",
+    "screening": "Filme von Mitgliedern ansehen und besprechen.",
+    "rough-cuts": "Teile einen Rohschnitt und bekomm Feedback.",
+    "lab": "Das Lab: Mentoring und Entwicklung.",
+    "resources": "Anleitungen, Vorlagen und Tools.",
+    "messages": "Deine Unterhaltungen.",
+    "saved": "Beiträge und Seiten, die du gespeichert hast.",
+    "perks": "Rabatte und Angebote für Mitglieder.",
+    "help": "Antworten, der Support-Chat und deine Meldungen.",
+    "report-bug": "Sag dem Team, dass etwas nicht funktioniert.",
+    "ideas": "Schlag eine Funktion vor und stimm für Ideen ab.",
+    "notifications": "Was es für dich Neues gibt.",
+    "search": "Suche nach Leuten, Beiträgen und Projekten.",
+    "moderation": "Meldungen zum Prüfen (nur Team).",
+    "support": "Support-Unterhaltungen (nur Team).",
+    "feedback": "Fehlerberichte und Ideen zum Sichten (nur Team).",
+    "admin": "Community-Einstellungen (nur Admins)."
+  },
+  "Settings": {
+    "title": "Tour und Linkbeschreibungen",
+    "description": "Die Willkommenstour und die kurzen Beschreibungen zu den Menülinks.",
+    "showTour": "Geführte Tour anzeigen",
+    "showTourHint": "Ausschalten, damit die Tour nicht startet. Du kannst sie über die Hilfe wiederholen.",
+    "showHints": "Linkbeschreibungen anzeigen",
+    "showHintsHint": "Eine kurze Zeile dazu, wohin ein Menülink führt, wenn du darauf zeigst oder ihn gedrückt hältst."
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "names": {
+    "terms": "Termini di servizio",
+    "privacy": "Informativa sulla privacy",
+    "deletion": "Disattivazione ed eliminazione dell’account"
+  },
+  "Footer": {
+    "label": "Documenti legali"
+  },
+  "LegalPage": {
+    "eyebrow": "Documenti legali dell’Indie Film Collective",
+    "draftNote": "Non ancora pubblicata. Solo tu puoi vedere questa pagina finché non attivi Documenti legali in Admin, Moduli.",
+    "draftTextNote": "Bozza di lavoro per la revisione legale. Questo testo non è definitivo e deve essere esaminato da un avvocato prima della pubblicazione.",
+    "notYetTitle": "Questa pagina non è ancora disponibile",
+    "notYetBody": "I documenti legali del Collective saranno pubblicati qui a breve.",
+    "backHome": "Torna alla home",
+    "deleteAside": "Elimina il tuo account",
+    "deleteCta": "Elimina il tuo account nelle Impostazioni",
+    "deleteSignedOut": "Per eliminare il tuo account, accedi e apri Impostazioni, I tuoi dati.",
+    "signIn": "Accedi",
+    "otherPolicies": "Altri documenti legali"
+  },
+  "Consent": {
+    "label": "Accetto i <terms>Termini di servizio</terms> e ho letto l’<privacy>Informativa sulla privacy</privacy>.",
+    "newTab": "(i documenti si aprono in una nuova scheda)",
+    "required": "Spunta la casella per accettare i Termini di servizio prima di continuare."
+  },
+  "Settings": {
+    "policyHint": "cosa rimuove l’eliminazione dell’account e cosa resta"
+  }
+}

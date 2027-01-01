@@ -1,0 +1,72 @@
+{
+  "module": {
+    "label": "Pilot HQ",
+    "description": "Pilot HQ, il punto di riferimento dei membri per il programma pilota: Il mio riepilogo mostra i punti pilota di un membro, il suo traguardo verso i mesi gratuiti di Collective+, il moltiplicatore attivo in questo momento e i progressi in Da testare; la scheda Da testare ha un interruttore a parte. Richiede che Punti Pilot Builder sia attivato. Inizialmente disattivato."
+  },
+  "hq": {
+    "eyebrow": "Programma pilota",
+    "title": "Pilot HQ",
+    "intro": "Prova la community, dicci cosa non funziona e guadagna mesi gratuiti di Collective+. L’iscrizione è sempre gratuita.",
+    "tabs": "Sezioni di Pilot HQ",
+    "toTest": "Da testare",
+    "scorecard": "Il mio riepilogo"
+  },
+  "stage": {
+    "founding": "Membro fondatore: fino a {{cap}} mesi gratuiti",
+    "pilot": "Membro pilota: fino a {{cap}} mesi gratuiti"
+  },
+  "points": {
+    "label": "I tuoi punti pilota",
+    "notYet": "I punti pilota iniziano a contare quando parte il pilota, il {{date}}.",
+    "notYetSoon": "I punti pilota iniziano a contare quando parte il pilota."
+  },
+  "steps": {
+    "heading": "I tuoi traguardi",
+    "onStep": "Traguardo {{step}} di {{total}}",
+    "none": "Ancora nessun traguardo",
+    "toNext": "Ancora {{count}} punti per il traguardo {{step}}",
+    "toNextBonus": "Ancora {{count}} punti per il traguardo bonus {{step}}",
+    "all": "Hai raggiunto tutti i traguardi. Grazie!",
+    "step": "Traguardo {{step}}: {{points}} punti",
+    "bonus": "Traguardo bonus {{step}}: {{points}} punti",
+    "reached": "raggiunto",
+    "months_one": "I tuoi traguardi valgono {{count}} mese gratuito di Collective+.",
+    "months_many": "I tuoi traguardi valgono {{count}} mesi gratuiti di Collective+.",
+    "months_other": "I tuoi traguardi valgono {{count}} mesi gratuiti di Collective+.",
+    "monthsNone": "Ogni traguardo vale un mese gratuito di Collective+.",
+    "approve": "Il team approva ogni mese prima che inizi. Fare test in ogni fase ed essere Tester della fase possono aggiungerne un altro ciascuno."
+  },
+  "boost": {
+    "heading": "Moltiplicatore in questo momento",
+    "phase_desktop": "×2 se fai test su un computer nella fase Desktop",
+    "phase_mobile": "×2 se fai test su un telefono nella fase Mobile",
+    "phase_tablet": "×2 se fai test su un tablet nella fase Tablet",
+    "release_candidate": "×2 nella release candidate",
+    "bug_bash": "×2 durante questo weekend di bug bash",
+    "streak": "×1,5 se fai test ogni settimana di questa fase",
+    "none": "Nessun moltiplicatore in questo momento.",
+    "highest": "Conta solo il più alto. I moltiplicatori aumentano i punti, mai i mesi."
+  },
+  "phase": {
+    "heading": "Questa fase",
+    "desktop": "Desktop",
+    "mobile": "Mobile",
+    "tablet": "Tablet",
+    "release_candidate": "Release candidate",
+    "dates": "{{name}}: {{from}} – {{to}}",
+    "next": "Prossima: {{name}}, dal {{date}}",
+    "done": "{{done}} di {{total}} voci di Da testare completate su {{device}}",
+    "desktopA": "un computer",
+    "tabletA": "un tablet",
+    "mobileA": "un telefono",
+    "open": "Apri Da testare"
+  },
+  "how": "Come funzionano i punti pilota",
+  "loadFailed": "Non è stato possibile caricare il tuo riepilogo. Riprova tra poco.",
+  "retry": "Riprova",
+  "signIn": {
+    "title": "Accedi per vedere il tuo riepilogo",
+    "body": "Pilot HQ è per i membri del Collective.",
+    "action": "Accedi"
+  }
+}

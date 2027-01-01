@@ -1,0 +1,131 @@
+{
+  "Kind": {
+    "distributor": "Nhà phát hành",
+    "festival": "Liên hoan phim",
+    "sales_agent": "Đại lý bán phim",
+    "aggregator": "Aggregator",
+    "company": "Công ty"
+  },
+  "KindPlural": {
+    "distributor": "Nhà phát hành",
+    "festival": "Liên hoan phim",
+    "sales_agent": "Đại lý bán phim",
+    "aggregator": "Aggregator"
+  },
+  "Paid": {
+    "yes": "Trả tiền đúng hạn",
+    "late": "Trả tiền trễ",
+    "never": "Không trả",
+    "not_applicable": "Không nợ khoản nào"
+  },
+  "Gate": {
+    "signInTitle": "Đăng nhập để xem bảng đánh giá",
+    "signIn": "Đăng nhập",
+    "signInHelp": "Thành viên đánh giá các nhà phát hành và liên hoan phim họ từng làm việc cùng.",
+    "unavailable": "Trang này không khả dụng",
+    "library": "Thư viện tài nguyên",
+    "unavailableHelp": "Trang có thể đã được chuyển đi, hoặc hiện chưa mở.",
+    "off": "Bảng đánh giá nhà phát hành đang tắt. Chỉ bạn thấy; thành viên không thấy gì cho đến khi bạn bật lên.",
+    "adminModules": "Quản trị, Mô-đun"
+  },
+  "Stars": {
+    "none": "Chưa có đánh giá",
+    "label": "{{value}} trên 5 sao"
+  },
+  "StarInput": {
+    "stars_other": "{{count}} sao"
+  },
+  "ScoreLine": {
+    "reviews_other": "{{count}} bài đánh giá",
+    "paidOnTime": "{{pct}}% trả tiền đúng hạn",
+    "workAgain": "{{pct}}% sẽ làm việc cùng lần nữa",
+    "transparency": "minh bạch {{score}}/5"
+  },
+  "Teaser": {
+    "eyebrow": "Phát hành",
+    "eyebrowOff": "Phát hành · Đang tắt: chỉ bạn thấy",
+    "guideFallback": "Hướng dẫn của ban quản trị về việc ký với nhà phát hành và chọn liên hoan phim.",
+    "readGuide": "Đọc toàn bộ hướng dẫn",
+    "about": "Thành viên đánh giá các nhà phát hành, liên hoan phim và đại lý bán phim họ từng làm việc cùng: có trả tiền đúng hạn không, mức độ minh bạch, và họ có muốn quay lại không.",
+    "open": "Mở bảng đánh giá"
+  },
+  "Guide": {
+    "title": "Hướng dẫn phát hành",
+    "text": "Nội dung hướng dẫn",
+    "help": "Bắt đầu dòng bằng “## ” để tạo tiêu đề và “- ” để tạo mục trong danh sách. Để một dòng trống giữa các phần.",
+    "save": "Lưu hướng dẫn",
+    "empty": "Ban quản trị chưa viết hướng dẫn.",
+    "saved": "Đã lưu hướng dẫn.",
+    "edit": "Chỉnh sửa hướng dẫn"
+  },
+  "Page": {
+    "title": "Bảng đánh giá nhà phát hành",
+    "demo": "Các công ty mẫu",
+    "add": "Thêm công ty",
+    "intro": "Thành viên đánh giá các nhà phát hành, liên hoan phim, đại lý bán phim và aggregator họ từng làm việc cùng. Chỉ thành viên mới đọc được.",
+    "listHeading": "Bảng đánh giá",
+    "kindGroup": "Loại công ty",
+    "search": "Tìm công ty",
+    "noMatch": "Không có công ty nào khớp",
+    "none": "Chưa có công ty nào",
+    "noneReviewer": "Hãy thêm một công ty bạn từng làm việc cùng và viết bài đánh giá đầu tiên.",
+    "checkBack": "Hãy sớm quay lại nhé.",
+    "kindHidden": "{{kind}} · Đang ẩn",
+    "reviewed": "Bạn đã đánh giá"
+  },
+  "AddCompany": {
+    "description": "Thêm một nhà phát hành, liên hoan phim, đại lý bán phim hoặc aggregator bạn từng làm việc cùng, rồi viết bài đánh giá. Nếu công ty đã có trong danh sách, bạn sẽ được đưa thẳng đến đó.",
+    "website": "Trang web (không bắt buộc)",
+    "submit": "Thêm công ty"
+  },
+  "Listing": {
+    "name": "Tên công ty",
+    "kind": "Loại",
+    "website": "Trang web",
+    "hide": "Ẩn mục này và các bài đánh giá của mục với thành viên",
+    "save": "Lưu mục"
+  },
+  "Company": {
+    "notListed": "Công ty này không có trong danh sách",
+    "notListedHelp": "Công ty có thể đã bị ẩn hoặc đổi tên.",
+    "kindHidden": "{{kind}} · Đang ẩn với thành viên",
+    "editListing": "Chỉnh sửa mục",
+    "reviews": "Bài đánh giá",
+    "noReviews": "Chưa có bài đánh giá nào",
+    "beFirst": "Hãy là người đầu tiên kể lại trải nghiệm."
+  },
+  "Review": {
+    "aMember": "Một thành viên",
+    "yours": "Bài đánh giá của bạn",
+    "again": "Sẽ làm việc cùng họ lần nữa",
+    "notAgain": "Sẽ không làm việc cùng họ nữa",
+    "transparency": "Minh bạch {{score}}/5",
+    "year": "Làm việc cùng năm {{year}}",
+    "shownAs": "Hiển thị với thành viên khác là “Một thành viên”.",
+    "hidden": "Đã bị ban quản trị ẩn. Thành viên khác không thấy được.",
+    "hiddenWhy": "Đã bị ban quản trị ẩn: {{reason}} Thành viên khác không thấy được.",
+    "showAgain": "Hiện lại",
+    "by": "bài đánh giá của {{name}}",
+    "whyHidden": "Vì sao bài bị ẩn (tác giả sẽ thấy)",
+    "hideReview": "Ẩn bài đánh giá",
+    "hide": "Ẩn",
+    "confirmDeleteMine": "Xóa bài đánh giá của bạn?",
+    "confirmDelete": "Xóa bài đánh giá này của {{name}}?"
+  },
+  "Form": {
+    "editTitle": "Chỉnh sửa bài đánh giá của bạn",
+    "writeTitle": "Viết bài đánh giá",
+    "needAgain": "Hãy cho biết bạn có muốn làm việc cùng họ lần nữa không.",
+    "overall": "Tổng thể",
+    "transparency": "Minh bạch",
+    "paid": "Bạn có được trả tiền đúng hạn không?",
+    "again": "Bạn có muốn làm việc cùng họ lần nữa không?",
+    "body": "Bài đánh giá của bạn",
+    "bodyHelp": "Chỉ kể những gì đã xảy ra với bạn. Đừng nêu thông tin riêng tư của người khác; ban quản trị sẽ ẩn những bài không tuân theo điều này.",
+    "year": "Năm hai bên làm việc cùng (không bắt buộc)",
+    "showName": "Hiển thị tên tôi trên bài đánh giá này. Nếu bỏ chọn, thành viên khác thấy “Một thành viên”; ban quản trị vẫn thấy đó là bạn.",
+    "saved": "Đã lưu bài đánh giá.",
+    "saveChanges": "Lưu thay đổi",
+    "post": "Đăng bài đánh giá"
+  }
+}

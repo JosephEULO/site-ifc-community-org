@@ -1,0 +1,71 @@
+{
+  "module": {
+    "label": "Pilot HQ",
+    "description": "Pilot HQ, ang hub ng mga miyembro para sa pilot program: ipinapakita ng Scorecard ko ang mga Pilot point ng miyembro, ang step niya papunta sa mga libreng buwan ng Collective+, ang multiplier na umiiral ngayon, at ang pag-usad niya sa Mga ite-test; may sariling switch ang tab na Mga ite-test. Kailangang naka-on ang Mga puntos na Pilot Builder. Naka-off sa simula."
+  },
+  "hq": {
+    "eyebrow": "Pilot program",
+    "title": "Pilot HQ",
+    "intro": "Subukan ang komunidad, sabihin sa amin kung ano ang nasisira, at kumuha ng mga libreng buwan ng Collective+. Laging libre ang membership.",
+    "tabs": "Mga seksyon ng Pilot HQ",
+    "toTest": "Mga ite-test",
+    "scorecard": "Scorecard ko"
+  },
+  "stage": {
+    "founding": "Founding Member: hanggang {{cap}} libreng buwan",
+    "pilot": "Pilot Member: hanggang {{cap}} libreng buwan"
+  },
+  "points": {
+    "label": "Mga Pilot point mo",
+    "notYet": "Magsisimulang bilangin ang mga Pilot point kapag nagsimula ang pilot sa {{date}}.",
+    "notYetSoon": "Magsisimulang bilangin ang mga Pilot point kapag nagsimula ang pilot."
+  },
+  "steps": {
+    "heading": "Mga step mo",
+    "onStep": "Step {{step}} sa {{total}}",
+    "none": "Wala pa sa anumang step",
+    "toNext": "{{count}} puntos na lang para sa step {{step}}",
+    "toNextBonus": "{{count}} puntos na lang para sa bonus step {{step}}",
+    "all": "Naabot mo na ang bawat step. Salamat!",
+    "step": "Step {{step}}: {{points}} puntos",
+    "bonus": "Bonus step {{step}}: {{points}} puntos",
+    "reached": "naabot na",
+    "months_one": "Katumbas ang mga step mo ng {{count}} libreng buwan ng Collective+.",
+    "months_other": "Katumbas ang mga step mo ng {{count}} libreng buwan ng Collective+.",
+    "monthsNone": "Katumbas ang bawat step ng isang libreng buwan ng Collective+.",
+    "approve": "Inaaprubahan ng team ang bawat buwan bago ito magsimula. Puwedeng magdagdag ng tig-isa pang buwan ang pag-test sa bawat phase at ang Tester of the Phase."
+  },
+  "boost": {
+    "heading": "Multiplier ngayon",
+    "phase_desktop": "×2 para sa pag-test sa computer sa Desktop phase",
+    "phase_mobile": "×2 para sa pag-test sa telepono sa Mobile phase",
+    "phase_tablet": "×2 para sa pag-test sa tablet sa Tablet phase",
+    "release_candidate": "×2 sa release candidate",
+    "bug_bash": "×2 ngayong bug bash weekend",
+    "streak": "×1.5 para sa pag-test bawat linggo ng phase na ito",
+    "none": "Walang multiplier ngayon.",
+    "highest": "Ang pinakamalaki lang ang binibilang. Pinapataas ng mga multiplier ang mga puntos, hindi kailanman ang mga buwan."
+  },
+  "phase": {
+    "heading": "Ang phase na ito",
+    "desktop": "Desktop",
+    "mobile": "Mobile",
+    "tablet": "Tablet",
+    "release_candidate": "Release candidate",
+    "dates": "{{name}}: {{from}} hanggang {{to}}",
+    "next": "Susunod: {{name}}, mula {{date}}",
+    "done": "{{done}} sa {{total}} item sa Mga ite-test ang tapos na sa {{device}}",
+    "desktopA": "computer",
+    "tabletA": "tablet",
+    "mobileA": "telepono",
+    "open": "Buksan ang Mga ite-test"
+  },
+  "how": "Paano gumagana ang mga Pilot point",
+  "loadFailed": "Hindi ma-load ang scorecard mo. Subukan ulit maya-maya.",
+  "retry": "Subukan ulit",
+  "signIn": {
+    "title": "Mag-sign in para makita ang scorecard mo",
+    "body": "Para sa mga miyembro ng Collective ang Pilot HQ.",
+    "action": "Mag-sign in"
+  }
+}

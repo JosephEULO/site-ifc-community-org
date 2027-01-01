@@ -1,0 +1,74 @@
+{
+  "Kinds": {
+    "local_business": {
+      "label": "本地商家",
+      "plural": "本地商家"
+    },
+    "gear": {
+      "label": "器材",
+      "plural": "器材"
+    },
+    "screening": {
+      "label": "放映",
+      "plural": "放映"
+    },
+    "software": {
+      "label": "软件",
+      "plural": "软件"
+    },
+    "other": {
+      "label": "其他",
+      "plural": "其他"
+    }
+  },
+  "PerksGate": {
+    "signIn": "登录后即可查看成员福利",
+    "signInButton": "登录",
+    "signInBody": "成员可享受本地商家和器材租赁公司的折扣，以及成员专属放映的座位。",
+    "unavailable": "无法查看此页面",
+    "home": "返回首页",
+    "unavailableBody": "它可能已被移动，或目前没有开放。",
+    "off": "成员福利已关闭。在你设置期间，只有你能看到；在你开启该模块之前，成员什么都看不到。",
+    "adminModules": "管理后台 › 模块"
+  },
+  "PerksPage": {
+    "eyebrow": "面向成员",
+    "title": "成员福利",
+    "sample": "示例福利",
+    "add": "添加福利",
+    "intro": "本地商家和器材租赁公司的折扣，以及成员专属放映的座位。优惠码仅限成员使用，请不要在 Collective 之外分享。",
+    "kindFilter": "福利类型",
+    "empty": "还没有福利",
+    "emptyStaff": "为成员添加第一项福利。",
+    "emptyMember": "团队会在这里添加福利。请稍后再来看看。"
+  },
+  "PerkCard": {
+    "copyFailed": "无法复制。请选中优惠码手动复制。",
+    "expired": "已于 {{date}} 过期",
+    "until": "有效期至 {{date}}",
+    "hidden": "已对成员隐藏",
+    "noLongerSeen": "成员已看不到",
+    "code": "优惠码 {{code}}",
+    "copy": "复制优惠码",
+    "for": "（{{title}}）",
+    "get": "领取福利",
+    "confirmRemove": "移除“{{title}}”？"
+  },
+  "PerkDialog": {
+    "editTitle": "编辑 {{title}}",
+    "description": "成员会在“成员福利”中看到。请提供优惠码、链接，或两者都提供。",
+    "title": "标题",
+    "titlePlaceholder": "周末租赁优惠 15%",
+    "partner": "商家或合作方",
+    "kind": "类型",
+    "how": "使用方法",
+    "code": "验证码",
+    "link": "链接",
+    "where": "地点（可选）",
+    "wherePlaceholder": "纽约布鲁克林",
+    "lastDay": "最后一天（可选）",
+    "show": "向成员显示",
+    "save": "保存福利",
+    "addPerk": "添加福利"
+  }
+}

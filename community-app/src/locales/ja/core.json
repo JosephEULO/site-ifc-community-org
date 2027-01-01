@@ -1,0 +1,688 @@
+{
+  "Tiers": {
+    "free": "ずっと無料",
+    "perMonth": "{{amount}}／月",
+    "community": {
+      "name": "コミュニティ",
+      "unlocks": {
+        "profile": "プロフィール",
+        "lounge": "Lounge",
+        "openGroups": "オープングループ",
+        "events": "イベント",
+        "directory": "メンバー一覧"
+      }
+    },
+    "storyteller": {
+      "name": "Collective+ Emerging",
+      "unlocks": {
+        "resources": "メンバー向けリソース",
+        "workshopDiscounts": "ワークショップの割引",
+        "challenges": "毎月のチャレンジ"
+      }
+    },
+    "talent": {
+      "name": "Collective+ Talent",
+      "unlocks": {
+        "listing": "「俳優・スタッフ」への掲載",
+        "castingApply": "キャスト募集への応募"
+      }
+    },
+    "filmmaker": {
+      "name": "Collective+ Creator",
+      "unlocks": {
+        "castingPost": "キャスト募集とプロジェクトの投稿",
+        "search": "「俳優・スタッフ」の検索",
+        "roughCuts": "Rough Cuts への提出"
+      }
+    },
+    "studio": {
+      "name": "Studio",
+      "unlocks": {
+        "teamSeats": "チーム用の利用枠",
+        "featured": "注目枠への掲載"
+      }
+    },
+    "talentCreatorName": "Collective+ Talent & Creator"
+  },
+  "Billing": {
+    "trial_other": "{{count}} 日間の無料トライアル",
+    "noTrial": "トライアルなし",
+    "percentOff": "{{n}}% オフ",
+    "amountOff": "{{amount}} オフ",
+    "standing": {
+      "hand": "スーパー管理者が設定しました。",
+      "handUntil": "スーパー管理者が {{date}} まで設定しました。",
+      "cancelled": "解約済みです。{{date}} までは {{tier}} を利用でき、その後は無料プランに移ります。",
+      "trialing": "{{date}} まで無料トライアルです。その後、{{tier}} の料金が毎月かかります。",
+      "pastDue": "前回のお支払いを処理できませんでした。{{date}} までは {{tier}} を利用できます。「お支払いの管理」でカード情報を更新してください。",
+      "renews": "{{date}} に更新されます。",
+      "paidMonthly": "月払いです。",
+      "free": "ずっと無料です。いつでもアップグレードできます。"
+    },
+    "previewStripe": "プレビュー：料金は発生しません。本番サイトでは Stripe が開きます。"
+  },
+  "Challenges": {
+    "title": "チャレンジのタイトルは3〜90文字で入力してください。",
+    "summary": "概要は10〜300文字で短く書いてください。",
+    "brief": "課題の説明は6,000文字以内にしてください。",
+    "rules": "ルールは4,000文字以内にしてください。",
+    "prize": "賞品の説明は500文字以内にしてください。",
+    "dates": "キックオフ、制作期間の終了日、締め切りを設定してください。",
+    "order": "キックオフ、制作期間、締め切りの順になるようにしてください。",
+    "screening": "上映は締め切りより後にしてください。",
+    "entryTitle": "エントリーのタイトルは2〜120文字で入力してください。",
+    "logline": "ログラインは300文字以内にしてください。",
+    "credits": "クレジットは500文字以内にしてください。",
+    "script": "脚本は PDF でアップロードしてください。",
+    "scriptSize": "脚本は10 MB 以内の PDF でアップロードしてください。",
+    "filmLink": "https:// で始まる作品へのリンクを追加してください",
+    "rights": "自分にエントリーする権利がある作品であることを確認してください。"
+  },
+  "Fiscal": {
+    "title": "プロジェクトのタイトルは3〜120文字で入力してください。",
+    "logline": "ログラインは10〜300文字で書いてください。",
+    "description": "説明は4,000文字以内にしてください。",
+    "budget": "予算はドル単位の整数で、$10,000,000 以内で入力してください。",
+    "timeline": "スケジュールは500文字以内にしてください。",
+    "confirm": "3つの項目すべてを確認してください。",
+    "goal": "目標額はドル単位の整数で、$10,000,000 以内で入力してください。"
+  },
+  "Account": {
+    "passwordLength": "{{n}} 文字以上にしてください。",
+    "passwordMix": "文字と数字の両方を使ってください。",
+    "emailInvalid": "有効なメールアドレスを入力してください。",
+    "emailLong": "メールアドレスが長すぎます。",
+    "firstName": "名を入力してください。",
+    "firstNameLong": "名は40文字未満にしてください。",
+    "lastNameLong": "姓は40文字未満にしてください。",
+    "oauthSoon": "{{provider}} でのログインは近日対応予定です。今はメールアドレスをお使いください。",
+    "enterPassword": "パスワードを入力してください。"
+  },
+  "DemoAccounts": {
+    "visitor": {
+      "label": "ビジター",
+      "description": "未ログイン。公開プレビューのみ。"
+    },
+    "member": {
+      "label": "Collective メンバー",
+      "description": "{{name}} さん、無料メンバー。"
+    },
+    "applicant": {
+      "label": "Lab 応募者",
+      "description": "{{name}} さん、Indie Film Lab に応募済み。"
+    },
+    "lab": {
+      "label": "Lab メンバー",
+      "description": "{{name}} さん、Indie Film Lab の参加を承認済み。"
+    },
+    "moderator": {
+      "label": "モデレーター",
+      "description": "{{name}} さん、コミュニティのモデレーター。"
+    },
+    "admin": {
+      "label": "スーパー管理者",
+      "description": "{{name}} さん、すべての承認権限あり。"
+    },
+    "joined": {
+      "label": "あなた（新メンバー）",
+      "description": "参加の手続きで作成したプロフィール。"
+    }
+  },
+  "Operations": {
+    "draftHelpText": "Indie Film Collective について\nIndie Film Collective は、俳優、脚本家、スタッフなど、映画を作るすべての人のための、インディペンデント映画制作者のコミュニティです。メンバーシップは無料で始められます。\n\nメンバーシップとプラン\nコミュニティメンバーシップはずっと無料です。4つの有料プラン（Collective+ Emerging、Collective+ Talent、Collective+ Creator、Studio）にすると、プロジェクトや「俳優・スタッフ」など、使える範囲が広がります。プランの選択や変更は、設定の「メンバーシップ」でできます。\n\nお支払い\nプランの変更、カード情報の更新、領収書の確認、解約は、設定の「メンバーシップ」から「お支払いの管理」を開いてください。お支払いは Stripe が処理し、カード情報がコミュニティサイトに届くことはありません。解約しても、支払い済みの期間が終わるまでは今のプランを利用できます。お支払いに失敗した場合は、カード情報を更新するための短い猶予期間があり、その間は今のプランを利用できます。\n\nIndie Film Lab\nIndie Film Lab は、応募して選ばれた映画制作者のための非公開のルームです。Lab のページから応募できます。応募はすべてコミュニティの創設者が読んで判断します。自動承認はなく、サポートが審査を早めたり、結果を事前にお伝えしたりすることはできません。お知らせがあればメールが届き、応募の状況は Lab のページで確認できます。\n\nプロフィールと設定\nプロフィールは自分のプロフィールページで編集できます。プロフィールを見られる人、自分をタグ付けできる人、メッセージを送れる人は、設定で選べます。データのダウンロードやアカウントの削除は、設定の「アカウント」でできます。\n\nルーム\nルームは、職種、場所、プロジェクトごとのグループです。オープンなルームには、ルームのページから参加できます。非公開のルームには、モデレーターからの招待リンクが必要です。\n\n問題を報告する\n投稿やコメントを通報するには、そのメニューから「通報する」を選んでください。サイトの不具合は、ヘルプページの「不具合を報告」から知らせるか、サポートのヘルパーに状況を伝えてください。",
+    "demoHelper": "プレビュー：ヘルプの文章を引用する、台本どおりのAIヘルパーのデモです。本番サイトでは Claude が回答を書きます。",
+    "acceptInviteDemo": "このプレビューではデモアカウントを使っているため、招待リンクでログインすることはできません。本番サイトでは、このリンクで新しいメンバーがログインし、パスワードを設定します。"
+  },
+  "Moderation": {
+    "applyAnyway": "{{reason}}。なくても応募できます。",
+    "reasons": {
+      "spam": "スパムまたは詐欺",
+      "harassment": "嫌がらせまたはいじめ",
+      "hate": "ヘイトまたは差別",
+      "sexual": "性的な内容",
+      "violence": "暴力または脅し",
+      "privacy": "個人情報",
+      "copyright": "他の人の作品の無断使用",
+      "other": "その他"
+    },
+    "pickReason": "理由を選んでください。",
+    "noteLong": "メモは {{max}} 文字未満にしてください。",
+    "sayWhat": "モデレーターが何を確認すればよいかわかるように、何が問題かを書いてください。",
+    "inviteDays": "リンクの有効期間は1〜{{max}} 日で設定できます。",
+    "inviteUses": "リンクの使用回数は1〜{{max}} 回で設定できます。",
+    "invite": {
+      "expired": "この招待リンクは有効期限が切れています。送ってくれた人に新しいリンクをお願いしてください。",
+      "usedUp": "この招待リンクは使用回数の上限に達しています。送ってくれた人に新しいリンクをお願いしてください。",
+      "revoked": "この招待リンクは無効にされました。送ってくれた人に新しいリンクをお願いしてください。",
+      "invalid": "この招待リンクは正しくありません。全体をコピーできているか確認してください。"
+    }
+  },
+  "Api": {
+    "demoAuth": "このプレビューではデモアカウントを使っています。右上でアカウントを切り替えてください。実際のログインは本番サイトで使えるようになります。"
+  },
+  "Labels": {
+    "eventStatus": {
+      "scheduled": "予定どおり開催",
+      "postponed": "延期",
+      "cancelled": "中止"
+    },
+    "audience": {
+      "members": "すべてのメンバー",
+      "filmmakers": "Collective+ Creator 以上",
+      "team": "自分とモデレーターのみ"
+    },
+    "sentiment": {
+      "positive": "良い",
+      "concern": "気になる",
+      "mixed": "一長一短"
+    },
+    "insight": {
+      "story": "ストーリーと語り",
+      "structure": "構成",
+      "dialogue": "セリフ",
+      "pacing": "テンポとリズム",
+      "editing": "編集",
+      "performances": "演技",
+      "direction": "演出",
+      "cinematography": "撮影",
+      "sound": "音響と音楽",
+      "design": "美術とプロダクションバリュー",
+      "originality": "独創性と創造性",
+      "engagement": "観客の引き込み",
+      "technical": "技術的な問題"
+    },
+    "stage": {
+      "assembly": "仮つなぎ",
+      "roughCut": "ラフカット",
+      "fineCut": "ファインカット",
+      "pictureLock": "ピクチャーロック",
+      "soundMix": "サウンドミックス",
+      "final": "完成版"
+    },
+    "format": {
+      "short": "短編",
+      "feature": "長編",
+      "seriesEpisode": "シリーズの1話",
+      "pilot": "パイロット",
+      "documentary": "ドキュメンタリー",
+      "musicVideo": "ミュージックビデオ",
+      "webSeries": "ウェブシリーズ",
+      "other": "その他"
+    },
+    "company": {
+      "distributor": "配給会社",
+      "festival": "映画祭",
+      "sales_agent": "セールスエージェント",
+      "aggregator": "アグリゲーター",
+      "other": "会社"
+    },
+    "companyPlural": {
+      "distributor": "配給会社",
+      "festival": "映画祭",
+      "sales_agent": "セールスエージェント",
+      "aggregator": "アグリゲーター"
+    },
+    "paid": {
+      "yes": "期日どおりに支払われた",
+      "late": "支払いが遅れた",
+      "never": "支払われなかった",
+      "notApplicable": "支払いの対象なし"
+    }
+  },
+  "Richtext": {
+    "cantPlay": "このリンクは再生できません。{{sites}} を使ってください。",
+    "cantCheck": "今はリンクを確認できませんでした。もう一度お試しください。",
+    "embedSites": "YouTube、Vimeo、SoundCloud、Spotify、Bandcamp、または MP4、WebM、MP3、WAV、M4A、OGG ファイルへの直接リンク"
+  },
+  "Upload": {
+    "audioRefused": "{{name}} はアップロードできません。音声はリンクで共有します。SoundCloud、Spotify、Bandcamp のリンク、または音声ファイルへのリンクを、投稿の中で1行に単独で貼り付けてください。",
+    "videoRefused": "{{name}} はアップロードできません。動画はリンクで共有します。YouTube や Vimeo のリンク、または動画ファイルへのリンクを、投稿の中で1行に単独で貼り付けてください。",
+    "typeWithVideo": "{{name}}：JPG、PNG、WebP、GIF、AVIF の画像、MP4、MOV、WebM の動画、または .vtt の字幕ファイルを使ってください。",
+    "type": "{{name}}：JPG、PNG、WebP、GIF、AVIF の画像を使ってください。",
+    "captionsAdmin": "{{name}}：字幕ファイルはアップロードした動画に付けるもので、追加できるのはコミュニティのスーパー管理者だけです。",
+    "imageSize": "{{name}} は10 MB を超えています。画像を小さくして書き出してみてください。",
+    "videoSize": "{{name}} はデモの上限の500 MB を超えています。短いクリップか、軽い書き出しでお試しください。",
+    "unsupported": "対応していないファイル形式です。",
+    "dropped": "アップロード中に接続が切れました（シミュレーション）。",
+    "cancelled": "アップロードをキャンセルしました。",
+    "imagesOnly": "ここにアップロードできるのは画像だけです。動画と音声はリンクで共有してください。",
+    "imageType": "JPG、PNG、WebP、GIF、AVIF の画像を使ってください。",
+    "signIn": "アップロードするにはログインしてください。",
+    "unfinished": "アップロードが完了しませんでした。接続を確認して、もう一度お試しください。",
+    "refused": "ここにはアップロードできません。",
+    "processing": "画像を処理できませんでした。もう一度お試しください。",
+    "captionsLanguage": "字幕の言語を選んでください（例：en、es）。",
+    "captionsSize": "字幕ファイルは1 MB までです。",
+    "captionsFormat": "字幕は WebVTT（.vtt）ファイルにしてください。",
+    "videoTitle": "動画のタイトルを入力してください。",
+    "addressExpired": "アップロード先の有効期限が切れました。もう一度お試しください。",
+    "videoMissing": "動画が見つかりません。",
+    "streamNoAnswer": "Cloudflare Stream から応答がありませんでした。もう一度お試しください。",
+    "addressRefused": "このアップロード先は使えません。",
+    "videoUnfinished": "動画のアップロードが完了しませんでした。もう一度お試しください。"
+  },
+  "Links": {
+    "website": "ウェブサイト",
+    "portfolio": "ポートフォリオ",
+    "x": "X（Twitter）",
+    "link": "リンク",
+    "tooMany": "リンクは {{max}} 件まで追加できます。",
+    "chooseKind": "それぞれのリンクの種類を選んでください。",
+    "tooLong": "{{label}}のリンクは {{max}} 文字未満にしてください。",
+    "https": "{{label}}には https:// で始まる完全なアドレスを入力してください。",
+    "wrongSite": "{{label}}のリンクは {{host}} のものにしてください。",
+    "tmdbNotice": "この製品は TMDB API を使用していますが、TMDB による推奨や認定を受けたものではありません。"
+  },
+  "Profile": {
+    "videoLink": "YouTube か Vimeo のリンクを使ってください。",
+    "name": "名前を入力してください（2文字以上）。",
+    "nameLong": "名前は60文字未満にしてください。",
+    "handleShort": "ユーザー名は3文字以上にしてください。",
+    "handleLong": "ユーザー名は30文字未満にしてください。",
+    "handlePattern": "半角の英小文字、数字、連続しないハイフンを使ってください。",
+    "location": "市区町村か地域を追加してください。",
+    "bioLong": "自己紹介は2,000文字未満にしてください。",
+    "sectionMax": "{{section}}に追加できるのは {{max}} 件までです。",
+    "required": "{{section}}の {{n}} 件目：{{field}}は必須です。",
+    "itemProblem": "{{section}}の {{n}} 件目：{{problem}}",
+    "handleReserved": "このユーザー名は使えません。別のものをお試しください。",
+    "titleLong": "肩書きは40文字以内にしてください。"
+  },
+  "ProfileSections": {
+    "unreadable": "レイアウトを読み込めませんでした。もう一度お試しください。",
+    "once": "すべてのセクションを1回ずつ配置する必要があります。再読み込みして、もう一度お試しください。",
+    "roles": "役割",
+    "about": "紹介",
+    "links": "リンク",
+    "portfolio": "ポートフォリオ",
+    "posts": "最近の投稿"
+  },
+  "Skills": {
+    "groups": {
+      "directing": "演出",
+      "producing": "プロデュース",
+      "writing": "脚本",
+      "camera": "カメラ",
+      "lighting-grip": "照明・特機",
+      "sound": "音響",
+      "post": "編集・ポストプロダクション",
+      "art": "美術・衣装・メイク",
+      "performance": "演技・パフォーマンス",
+      "music": "音楽",
+      "general": "その他"
+    },
+    "items": {
+      "directingActors": "演技指導",
+      "shotListing": "カット割り",
+      "storyboarding": "絵コンテ",
+      "blocking": "ブロッキング（動きの段取り）",
+      "rehearsal": "リハーサル",
+      "documentaryInterviewing": "ドキュメンタリーのインタビュー",
+      "budgeting": "予算作成",
+      "scheduling": "スケジュール作成",
+      "locationScouting": "ロケハン",
+      "permits": "撮影許可の取得",
+      "fundraising": "資金調達",
+      "crowdfunding": "クラウドファンディング",
+      "festivalStrategy": "映画祭戦略",
+      "distribution": "配給",
+      "screenwriting": "脚本執筆",
+      "scriptDevelopment": "脚本開発",
+      "scriptEditing": "脚本の直し",
+      "treatments": "トリートメント",
+      "pitchDecks": "企画書・ピッチ資料",
+      "storyEditing": "ストーリー構成の監修",
+      "cinematography": "撮影",
+      "cameraOperating": "カメラオペレーション",
+      "steadicam": "ステディカム",
+      "gimbal": "ジンバル",
+      "handheld": "手持ち撮影",
+      "focusPulling": "フォーカス送り",
+      "dronePilotLicensed": "ドローン操縦（有資格）",
+      "underwaterFilming": "水中撮影",
+      "liveMulticam": "ライブのマルチカメラ",
+      "lightingDesign": "照明デザイン",
+      "lowBudgetLighting": "低予算の照明",
+      "rigging": "リギング",
+      "dollyGrip": "ドリー操作",
+      "dmxLightingControl": "DMX 照明制御",
+      "generatorOperation": "発電機の操作",
+      "productionSound": "現場録音",
+      "boomOperating": "ブーム操作",
+      "wirelessMics": "ワイヤレスマイク",
+      "soundDesign": "サウンドデザイン",
+      "dialogueEditing": "セリフ編集",
+      "foley": "フォーリー（効果音）",
+      "mixing": "ミキシング",
+      "adr": "アフレコ（ADR）",
+      "editing": "編集",
+      "colorGrading": "カラーグレーディング",
+      "visualEffects": "視覚効果（VFX）",
+      "motionGraphics": "モーショングラフィックス",
+      "compositing": "コンポジット",
+      "subtitling": "字幕制作",
+      "davinciResolve": "DaVinci Resolve",
+      "premierePro": "Premiere Pro",
+      "finalCutPro": "Final Cut Pro",
+      "avidMediaComposer": "Avid Media Composer",
+      "afterEffects": "After Effects",
+      "productionDesign": "プロダクションデザイン",
+      "setDressing": "セットの飾り込み",
+      "props": "小道具",
+      "costumeDesign": "衣装デザイン",
+      "sewing": "縫製",
+      "makeup": "メイク",
+      "sfxMakeup": "特殊メイク",
+      "hairStyling": "ヘアスタイリング",
+      "improv": "即興演技",
+      "stageCombat": "殺陣・舞台アクション",
+      "stunts": "スタント",
+      "dance": "ダンス",
+      "singing": "歌",
+      "accentsAndDialects": "なまり・方言",
+      "voiceActing": "声の演技",
+      "selfTaping": "セルフテープの撮影",
+      "teleprompter": "プロンプター",
+      "filmScoring": "映画音楽",
+      "composing": "作曲",
+      "musicSupervision": "音楽監修",
+      "songwriting": "ソングライティング",
+      "musicProduction": "音楽制作",
+      "photography": "写真撮影",
+      "socialMediaVideo": "SNS 向け動画",
+      "teachingAndWorkshops": "講師・ワークショップ",
+      "liveStreaming": "ライブ配信",
+      "animation": "アニメーション",
+      "aiAssistedFilmmaking": "AI を活用した映画制作",
+      "translation": "翻訳"
+    },
+    "tooMany": "スキルは {{max}} 個まで追加できます。",
+    "empty": "スキルを空にすることはできません。",
+    "tooLong": "スキルは1つにつき {{max}} 文字までです。"
+  },
+  "Collab": {
+    "roles": {
+      "none": "役割を1つ以上追加してください。",
+      "tooMany": "1つの募集に載せられる役割は {{max}} つまでです。",
+      "fresh": "役割 {{n}} は作り直しが必要です。いったん削除して、もう一度追加してください。",
+      "name": "役割 {{n}}：名前を2〜{{max}} 文字で入力してください。",
+      "kind": "役割 {{n}}：役割の種類を選んでください。",
+      "age": "役割 {{n}}：年齢層は短く書いてください。",
+      "gender": "役割 {{n}}：性別の欄は短く書いてください。",
+      "notes": "役割 {{n}}：メモは {{max}} 文字以内にしてください。"
+    },
+    "title": "タイトルは3〜100文字で入力してください。",
+    "roleName": "役割の名前を入力してください（2〜80文字）。",
+    "describe": "説明を10文字以上で書いてください。",
+    "descriptionLong": "説明が長すぎます。",
+    "pay": "有償の役割には報酬を書いてください。",
+    "location": "場所は100文字以内にしてください。",
+    "union": "ユニオンの区分を選んでください。",
+    "production": "制作の種類を選んでください。",
+    "audition": "オーディションの方法を選んでください。",
+    "auditionNotes": "オーディションのメモは {{max}} 文字以内にしてください。",
+    "jobKind": "有償の仕事かスタッフ募集かを選んでください。",
+    "rate": "求人掲示板の求人には、必ず報酬を書いてください。",
+    "unpaid": "求人掲示板は報酬のある仕事のためのものです。無償の役割はプロジェクトとして投稿してください。",
+    "positions": "1つの投稿で募集できるのは1〜50人です。",
+    "experience": "経験レベルを選んでください。",
+    "payType": "報酬の形を選んでください。",
+    "applyNote": "自分がこの仕事に合う理由を簡単に書いてください（10文字以上）。",
+    "applyNoteLong": "メッセージは1,500文字以内にしてください。",
+    "reel": "リールの YouTube か Vimeo のリンクを追加するか、空欄のままにしてください。",
+    "link": "https:// で始まるリンクを追加するか、空欄のままにしてください。",
+    "filmTitle": "作品のタイトルを入力してください（2〜100文字）。",
+    "logline": "ログラインは10〜300文字で書いてください。",
+    "synopsis": "あらすじは4,000文字以内にしてください。",
+    "filmLink": "YouTube か Vimeo のリンクを追加してください。作品はこれらのサイトから表示され、ここにアップロードされることはありません。",
+    "runtime": "上映時間は1〜300分で入力してください。",
+    "rights": "この作品を共有する権利があることを確認してください。",
+    "people": "映っている全員が、メンバーに見せることに同意していることを確認してください。",
+    "screeningAudience": "試写室の作品は、すべてのメンバーに表示されます。",
+    "credits": "クレジットは1,500文字までです。",
+    "feedbackWanted": "フィードバックがほしい点は500文字までです。",
+    "fieldMax": {
+      "genre": "ジャンルは40文字までです。",
+      "format": "形式は40文字までです。",
+      "stage": "制作段階は40文字までです。",
+      "director": "監督は100文字までです。",
+      "statement": "制作者のコメントは1,500文字までです。"
+    },
+    "versionLabel": "バージョン名は30文字までです（例：V1）。",
+    "closeAfterOpen": "フィードバックの終了は、開始より後にしてください。",
+    "insight": {
+      "none": "フィードバックのカテゴリーを1つ以上選んでください。",
+      "tooMany": "フィードバックのカテゴリーは20個まで選べます。",
+      "customName": "カスタムカテゴリーには名前が必要です。",
+      "customLength": "カスタムカテゴリーの名前は、それぞれ2〜40文字にしてください。",
+      "unknown": "そのフィードバックのカテゴリーは選択肢にありません。",
+      "once": "同じカテゴリーは1回しか選べません。",
+      "questions": "質問は10個までです。",
+      "questionLength": "質問はそれぞれ5〜300文字にしてください。",
+      "questionCategory": "質問は、選んだカテゴリーのどれか、または作品全体に対するものにしてください。"
+    },
+    "jobImages": "画像は {{max}} 枚まで追加できます。",
+    "jobImagesBad": "その画像は使えません。"
+  },
+  "Community": {
+    "headline": "ひとこと自己紹介は120文字以内にしてください。",
+    "availableFrom": "いつから参加できるか、日付を選んでください。",
+    "reel": "リールのリンクは https:// で始まるものにしてください。",
+    "ageOrder": "演じられる年齢は、低いほうを先に入力してください。",
+    "ageRange": "演じられる年齢は1〜99で入力してください。",
+    "skillsGear": "スキルと機材は、それぞれ20個までです。",
+    "dayRate": "日当は60文字以内にしてください。",
+    "pollChoices": "アンケートの選択肢は2〜10個にしてください。",
+    "pollChoiceLength": "選択肢はそれぞれ1〜80文字にしてください。",
+    "pollCloses": "アンケートの締め切りは、今から5分後〜90日後の間で設定できます。",
+    "resourceTitle": "タイトルは3〜120文字にしてください。",
+    "resourceDescription": "説明は1,000文字までです。",
+    "resourceCategory": "カテゴリーを選んでください。",
+    "discussionTitle": "ディスカッションにはタイトルが必要です（3〜140文字）。",
+    "discussionBody": "ディスカッションを始める内容を書いてください。",
+    "resourceRoom": "今あるルームの中から選んでください。"
+  },
+  "Spaces": {
+    "name": "ルーム名は3〜60文字にしてください。",
+    "tagline": "キャッチコピーは5〜120文字にしてください。",
+    "description": "何のためのルームか、10文字以上で書いてください。",
+    "visibility": "参加できる人を選んでください。",
+    "topics": "ルームのトピックは5つまでです。",
+    "reason": "理由は1,000文字以内にしてください。"
+  },
+  "CardLayout": {
+    "page": "このページは並べ替えできません。",
+    "column": "このレイアウトには不明な列があります。",
+    "save": "このレイアウトは保存できません。"
+  },
+  "Projects": {
+    "title": "プロジェクトのタイトルは3〜100文字にしてください。",
+    "summary": "プロジェクトの説明を10〜300文字で書いてください。",
+    "stage": "制作段階を選んでください。",
+    "format": "形式を選んでください。",
+    "genre": "ジャンルは40文字以内にしてください。",
+    "location": "場所は80文字以内にしてください。",
+    "lookingFor": "探している役割は8つまで載せられます。"
+  },
+  "Outreach": {
+    "subject": "ニュースレターの件名を入力してください。",
+    "subjectLong": "件名は1行、150文字以内にしてください。",
+    "body": "保存する前に、ニュースレターの本文を書いてください。",
+    "bodyLong": "ニュースレターは20,000文字未満にしてください。"
+  },
+  "Perks": {
+    "title": "特典のタイトルは3〜120文字で入力してください。",
+    "partner": "お店やパートナーの名前を入力してください（2〜120文字）。",
+    "description": "説明は2,000文字以内にしてください。",
+    "codeOrLink": "コードかリンク、またはその両方を追加してください。",
+    "code": "コードは60文字以内にしてください。",
+    "link": "リンクは https:// で始まる完全なアドレスで入力してください",
+    "location": "場所は120文字以内にしてください。",
+    "expires": "利用できる最終日を選んでください。"
+  },
+  "ReportCard": {
+    "rating": "1〜5個の星で評価してください。",
+    "review": "レビューは20〜2,000文字で書いてください。",
+    "year": "年は4桁で入力してください。",
+    "name": "会社名は2〜120文字で入力してください。",
+    "website": "ウェブサイトは https:// で始まる完全なアドレスで入力してください"
+  },
+  "ApiKeys": {
+    "prices": "料金は100万トークンあたりの米ドルで、0〜1,000の範囲で入力してください。"
+  },
+  "Guide": {
+    "name": "ガイドの名前は2〜40文字で入力してください。",
+    "instructions": "指示は2,000文字以内にしてください。",
+    "personality": "性格の説明は500文字以内にしてください。",
+    "bio": "自己紹介は300文字以内にしてください。",
+    "customTone": "カスタムの話し方には、性格の設定が必要です。",
+    "alwaysAi": "ガイドは常に AI です。指示、性格、自己紹介に、人間だと書くことはできません。",
+    "provider": "そのモデルの提供元を選んでください。",
+    "claudeModel": "Claude のモデル名は claude- で始まります。",
+    "openaiModel": "OpenAI のモデル名は gpt-（または o と数字）で始まります。",
+    "geminiModel": "Gemini のモデル名は gemini- で始まります。",
+    "range": "{{what}}は {{lo}}〜{{hi}} の整数で入力してください。",
+    "what": {
+      "nudgeAfterHours": "声かけまでの時間数",
+      "quietAfterHours": "反応のない投稿に返信するまでの時間数",
+      "introductionsPerWeek": "1週間あたりの紹介の数",
+      "startersPerWeek": "1週間あたりの話題の数",
+      "checkinAfterDays": "近況をうかがうまでの不在日数",
+      "dailyPostCap": "1日あたりの投稿数",
+      "dailyMessageCap": "1日あたりのメッセージ数",
+      "dailyEmailCap": "1日あたりのメール数",
+      "memberMessageWeekCap": "メンバー1人への1週間あたりのメッセージ数",
+      "memberEmailWeekCap": "メンバー1人への1週間あたりのメール数",
+      "memberEmailMonthCap": "メンバー1人への1か月あたりのメール数",
+      "chatDailyLimit": "メンバー1人がガイドに送れる1日あたりのメッセージ数",
+      "chatRetentionDays": "チャットの保存日数"
+    },
+    "spendLimit": "毎月の利用額の上限は $0〜$10,000 で入力してください。",
+    "logAction": {
+      "post": "投稿",
+      "comment": "コメント",
+      "message": "メッセージを送信",
+      "email": "メールを送信待ちに追加",
+      "support_reply": "サポートの返信",
+      "skipped": "スキップ",
+      "refused": "文章を却下",
+      "failed": "失敗",
+      "note_requested": "メッセージの依頼",
+      "chat": "チャットの返信"
+    },
+    "trigger": {
+      "welcome": "ウェルカム",
+      "introduction": "紹介",
+      "starter": "話題づくり",
+      "nudge": "回答のない質問",
+      "milestone": "節目",
+      "reply": "返信",
+      "welcome_email": "ウェルカムメール",
+      "checkin_email": "近況うかがいのメール",
+      "note_email": "あなたからのメッセージ",
+      "support_chat": "サポートチャット",
+      "quiet": "反応のない投稿",
+      "space_welcome": "ルームの新メンバー",
+      "chat": "チャット"
+    },
+    "chat": {
+      "off": "このガイドは現在チャットを受け付けていません。",
+      "limit": "ガイドに送れる今日のメッセージの上限に達しました。明日もう一度お試しください。",
+      "spend_limit": "ガイドが今月の上限に達したため、今は回答できません。"
+    },
+    "chatPerson": "ヘルプから人に連絡することはできます。",
+    "skillLength": "スキルはそれぞれ2〜40文字にしてください。",
+    "skillCount": "ガイドに設定できるスキルは {{n}} 個までです。",
+    "skillLinks": "スキルは短い名前にし、リンクは入れないでください。",
+    "skillAi": "ガイドは常に AI です。スキルに、人間だと書くことはできません。"
+  },
+  "Settings": {
+    "cantSave": "この設定は保存できません。"
+  },
+  "Live": {
+    "meetingTime": "今から1年先までの時刻を選んでください。",
+    "sessionTitle": "セッションのタイトルは3〜120文字で入力してください。",
+    "meetingTitle": "ミーティングのタイトルは3〜120文字で入力してください。",
+    "description": "説明は1,000文字以内にしてください。",
+    "callsOff": "通話はまだオンになっていません。"
+  },
+  "Posts": {
+    "empty": "何か書くか、動画または画像を添付してください。",
+    "tooLong": "投稿は {{max}} 文字までです。",
+    "oneImage": "画像を1枚以上添付してください。",
+    "fourImages": "1つの投稿に添付できる画像は4枚までです。",
+    "imageAlt": "誰もが楽しめるように、すべての画像に説明（代替テキスト）を付けてください。",
+    "videoAlt": "動画の短い説明（代替テキスト）を追加してください。",
+    "projectTitle": "プロジェクトの近況には、プロジェクト名を入力してください。"
+  },
+  "About": {
+    "space": "説明は10〜600文字にしてください。",
+    "long": "説明は2,000文字未満にしてください。"
+  },
+  "Hero": {
+    "picture": "この画像は使えません。",
+    "position": "この位置は使えません。",
+    "buttonLink": "ボタンのリンク先は、このサイトのページ（/events など）か https:// で始まるアドレスにしてください。",
+    "choosePicture": "このスライドの画像を選んでください。",
+    "linkOrFile": "動画のリンクか動画ファイルの、どちらか一方だけを使ってください。",
+    "videoFile": "この動画ファイルは使えません。",
+    "videoLink": "YouTube か Vimeo のリンクを貼り付けてください。",
+    "videoLinkSlide": "このスライドの YouTube か Vimeo のリンクを貼り付けてください。",
+    "transition": "フェードかスライドを選んでください。",
+    "settings": "この設定は使えません。",
+    "mode": "この種類のスライダーは使えません。",
+    "sliderRevolution": "先に Slider Revolution の埋め込みコードを貼り付けてください。",
+    "alt": "画像の説明は {{max}} 文字未満にしてください。",
+    "headline": "見出しは {{max}} 文字以内にしてください。",
+    "text": "テキストは {{max}} 文字以内にしてください。",
+    "buttonLabel": "ボタンの文字は {{max}} 文字以内にしてください。",
+    "shade": "グラデーションは0〜{{max}}% で設定できます。",
+    "interval": "各スライドの表示時間は {{min}}〜{{max}} 秒です。"
+  },
+  "Chapters": {
+    "name": "支部名は2〜{{max}} 文字にしてください。",
+    "slug": "サブドメインは1〜32文字の英小文字、数字、ハイフンにしてください（ハイフンは先頭と末尾には使えません）。www や api など、Collective が確保しているものは使えません。",
+    "description": "説明は {{max}} 文字以内にしてください。",
+    "signInToJoin": "支部に参加するにはログインしてください。",
+    "notHere": "この支部は見つかりません。",
+    "signIn": "先にログインしてください。",
+    "editorsOnly": "変更できるのは、スーパー管理者とこの支部のコーディネーターだけです。",
+    "adminFields": "支部の名前、サブドメイン、地域、スペース、順番、設定を変更できるのは、スーパー管理者だけです。",
+    "slugTaken": "このアドレスは、すでに別の支部が使っています。",
+    "spaceTaken": "このスペースは、すでに別の支部のものです。",
+    "adminOrder": "支部を並べ替えられるのは、スーパー管理者だけです。",
+    "adminRemove": "支部を削除できるのは、スーパー管理者だけです。",
+    "adminCoordinators": "支部コーディネーターを選べるのは、スーパー管理者だけです。",
+    "pickMember": "Collective のメンバーを選んでください。",
+    "noAi": "AI アカウントは支部のコーディネーターになれません。",
+    "tryAgain": "うまくいきませんでした。もう一度お試しください。",
+    "area": "地域は {{max}} 文字以内にしてください。",
+    "timeZone": "タイムゾーンを一覧から選んでください。",
+    "language": "サイトの対応言語の中から選んでください。",
+    "adminModules": "支部のページを切り替えられるのは、スーパー管理者だけです。",
+    "areaCountry": "国を選んでください。",
+    "areaLong": "州と市は、それぞれ80文字以内にしてください。",
+    "areaRegion": "市がある州や地域を追加してください。",
+    "adminAreas": "支部の対象地域を変更できるのは、スーパー管理者だけです。",
+    "areaThere": "この場所はすでに一覧にあります。",
+    "inviteWho": "メンバーを招待できるのは、スーパー管理者と支部コーディネーターだけです。",
+    "holdAdmin": "メンバーの参加を止めたり、また参加できるようにしたりできるのは、スーパー管理者だけです。",
+    "areaOnly": "この支部は、地域内の映画制作者のためのものです。支部コーディネーターから招待を受けることもできます。"
+  },
+  "FilmDetails": {
+    "genre": "ジャンルを一覧から選んでください。",
+    "format": "形式を一覧から選んでください。",
+    "year": "年は1888〜{{max}} の間で入力してください。",
+    "people": "クレジットは {{max}} 件まで追加できます。",
+    "role": "それぞれのクレジットに、監督、脚本、撮影監督のどれかを選んでください。",
+    "name": "それぞれのクレジットに名前を入力してください（{{max}} 文字まで）。",
+    "laurels": "映画祭と受賞歴は {{max}} 件まで追加できます。",
+    "festival": "映画祭の名前をそれぞれ入力してください（2〜{{max}} 文字）。",
+    "award": "受賞や選出の内容は、それぞれ {{max}} 文字までです。",
+    "laurelYear": "映画祭の年は1888〜{{max}} の間で入力してください。",
+    "trailer": "予告編のリンクは YouTube か Vimeo のアドレスにしてください。",
+    "language": "言語は {{max}} 文字までです。",
+    "subtitles": "字幕は {{max}} 文字までです。",
+    "advisory": "内容に関する注意は {{max}} 文字までです。"
+  }
+}

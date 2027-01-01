@@ -1,0 +1,25 @@
+{
+  "Admin": {
+    "notYours": "Solo il Super Admin può vedere questa pagina.",
+    "intro": "I membri senza attività da {{days}} giorni vengono nascosti dall’elenco dei membri, dalla ricerca, dalle pagine dei profili e dai Top Builder. Ricevono un avviso {{warn}} giorni prima, e basta accedere per riattivare l’account. I moderatori e il Super Admin non vengono mai ibernati. Ogni modifica è nel Registro di controllo.",
+    "countsLabel": "Conteggi dell’ibernazione",
+    "counts": {
+      "hibernated": "Ibernati",
+      "warned": "Avvisati",
+      "exempt": "Esenti"
+    },
+    "headings": {
+      "hibernated": "Ibernati",
+      "warned": "Avvisati, non ancora ibernati",
+      "exempt": "Esenti"
+    },
+    "none": "Nessuno qui.",
+    "reason": "Motivo (obbligatorio per esentare)",
+    "exempt": "Esenta",
+    "unexempt": "Togli l’esenzione",
+    "wake": "Riattiva",
+    "exemptFor": "Esenta {{name}} dall’ibernazione",
+    "unexemptFor": "Togli l’esenzione a {{name}}",
+    "wakeFor": "Riattiva {{name}}"
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "module": {
+    "label": "Bàn điều hành Pilot",
+    "description": "Bàn điều hành Pilot, dành cho Super Admin: một trang để xác nhận báo lỗi và đặt mức nghiêm trọng, chọn Tester xuất sắc cho từng giai đoạn thử nghiệm (được một tháng Collective+ miễn phí, cần duyệt như mọi tháng khác), công bố các cuối tuần săn lỗi, và duyệt hoặc từ chối những tháng thành viên đã đạt được. Thành viên không thấy gì từ trang này. Cần bật Điểm Pilot (quy định 2027). Mặc định tắt."
+  },
+  "eyebrow": "Chương trình thí điểm",
+  "title": "Bàn điều hành Pilot",
+  "intro": "Xác nhận báo lỗi, chọn Tester xuất sắc của từng giai đoạn, công bố các đợt săn lỗi và duyệt những tháng thành viên đã đạt được. Đây là thời gian Collective+ miễn phí: không ai bị tính tiền.",
+  "onlyAdmin": {
+    "title": "Dành cho Super Admin",
+    "body": "Bàn điều hành Pilot là nơi ban quản trị vận hành chương trình thí điểm."
+  },
+  "failed": "Chưa lưu được. Hãy thử lại.",
+  "loadFailed": "Không tải được phần này. Hãy thử lại sau giây lát.",
+  "phase": {
+    "desktop": "Máy tính",
+    "mobile": "Điện thoại",
+    "tablet": "Máy tính bảng",
+    "release_candidate": "Bản ứng viên phát hành"
+  },
+  "level": {
+    "minor": "Nhỏ (5 điểm)",
+    "major": "Lớn (10 điểm)",
+    "critical": "Nghiêm trọng hoặc bảo mật (20 điểm)"
+  },
+  "reports": {
+    "title": "Báo lỗi cần xác nhận",
+    "intro": "Điểm chỉ được tính sau khi bạn xác nhận báo lỗi. Hãy đặt mức nghiêm trọng, và đánh dấu vào ô khi các bước, ảnh chụp màn hình hoặc video giúp bạn tái hiện được lỗi (+3).",
+    "none": "Không có báo lỗi nào đang chờ.",
+    "meta": "Từ {{who}} · {{when}} · {{device}}",
+    "someone": "một khách",
+    "noDevice": "không ghi thiết bị",
+    "level": "Mức nghiêm trọng",
+    "helpful": "Các bước rõ ràng, ảnh chụp màn hình hoặc video (+3)",
+    "confirm": "Xác nhận",
+    "notABug": "Không phải lỗi",
+    "spam": "Spam",
+    "done": {
+      "confirmed": "Đã xác nhận.",
+      "not_a_bug": "Đã đánh dấu không phải lỗi.",
+      "spam": "Đã đánh dấu là spam.",
+      "duplicate": "Đã đánh dấu là trùng lặp."
+    }
+  },
+  "testers": {
+    "title": "Tester xuất sắc của giai đoạn",
+    "intro": "Mỗi giai đoạn một tên. Người được chọn nhận một tháng Collective+ miễn phí (chỉ một lần, dù được chọn ở bao nhiêu giai đoạn), và tháng đó chờ duyệt bên dưới như mọi tháng khác.",
+    "rewardsOff": "Phần thưởng Collective+ đang tắt, nên hiện giờ tên được lưu mà chưa kèm tháng nào. Hãy tặng tháng khi phần thưởng đã bật.",
+    "phase": "{{name}}: {{from}} đến {{to}}",
+    "named": "{{who}}",
+    "pick": "Chọn trong số những người thử nghiệm hàng đầu của giai đoạn này",
+    "candidate": "{{who}} ({{points}} điểm)",
+    "note": "Lý do (không bắt buộc)",
+    "name": "Chọn Tester xuất sắc của giai đoạn",
+    "namedDone": "Đã chọn Tester xuất sắc cho giai đoạn {{name}}.",
+    "noCandidates": "Chưa ai có điểm Pilot trong giai đoạn này.",
+    "clear": "Rút lại tên",
+    "cleared": "Đã rút lại tên cho giai đoạn {{name}}.",
+    "giveMonth": "Tặng tháng",
+    "monthGiven": "Đã tặng tháng cho {{who}}. Tháng này đang chờ duyệt bên dưới."
+  },
+  "month": {
+    "none": "Chưa tặng tháng nào.",
+    "pending": "Tháng của người này đang chờ duyệt bên dưới.",
+    "approved": "Tháng của người này đã được duyệt.",
+    "declined": "Tháng của người này đã bị từ chối.",
+    "reversed": "Tháng của người này đã bị thu hồi.",
+    "granted": "Đã tặng tháng cho người này."
+  },
+  "bashes": {
+    "title": "Cuối tuần săn lỗi",
+    "intro": "Trong đợt săn lỗi, điểm thử nghiệm được nhân đôi (áp dụng hệ số nhân cao nhất, không bao giờ quá một hệ số). Kéo dài tối đa bốn ngày.",
+    "none": "Chưa công bố đợt săn lỗi nào.",
+    "row": "{{label}}: {{from}} đến {{to}}",
+    "untitled": "Bug bash",
+    "cancel": "Hủy đợt này",
+    "cancelled": "Đã hủy đợt săn lỗi.",
+    "starts": "Bắt đầu",
+    "ends": "Kết thúc",
+    "label": "Tên (không bắt buộc)",
+    "add": "Công bố đợt săn lỗi",
+    "added": "Đã công bố đợt săn lỗi."
+  },
+  "months": {
+    "title": "Các tháng đang chờ duyệt",
+    "intro": "Mỗi tháng bắt đầu ngay khi bạn duyệt. Nếu bạn từ chối, tháng đó không tính vào giới hạn của thành viên.",
+    "off": "Phần thưởng Collective+ đang tắt, nên hiện chưa tặng tháng nào.",
+    "none": "Không có tháng nào đang chờ.",
+    "row": "{{who}}: {{what}}, {{months}} tháng",
+    "noPath": "chưa chọn lựa chọn Collective+ nào",
+    "approve": "Duyệt",
+    "decline": "Từ chối",
+    "approved": "Đã duyệt cho {{who}}.",
+    "declined": "Đã từ chối cho {{who}}."
+  },
+  "path": {
+    "emerging": "Collective+ Emerging",
+    "talent": "Collective+ Talent",
+    "creator": "Collective+ Creator",
+    "talent_creator": "Collective+ Talent & Creator"
+  },
+  "reward": {
+    "step": "Mốc {{n}}",
+    "bonus": "Mốc thưởng {{n}}",
+    "every_phase": "Mọi giai đoạn",
+    "tester_of_phase": "Tester xuất sắc của giai đoạn",
+    "other": "Phần thưởng trước đây"
+  }
+}

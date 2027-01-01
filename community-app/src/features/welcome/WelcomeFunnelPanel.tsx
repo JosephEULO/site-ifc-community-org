@@ -49,12 +49,12 @@ export function WelcomeFunnelPanel() {
         <h3 className="font-display text-xl">{t('Funnel.byVersionTitle', { version: data.version })}</h3>
         {data.byVersion.length === 0 ? <p className="text-sm text-muted">{t('Funnel.noneYet')}</p> : (
           <table className="w-full max-w-md text-sm">
-            <thead><tr className="border-b border-line text-left text-muted"><th scope="col" className="py-2">{t('Funnel.version')}</th><th scope="col" className="py-2 text-right">{t('Funnel.members')}</th></tr></thead>
+            <thead><tr className="border-b border-line text-start text-muted"><th scope="col" className="py-2">{t('Funnel.version')}</th><th scope="col" className="py-2 text-end">{t('Funnel.members')}</th></tr></thead>
             <tbody>
               {data.byVersion.map((v) => (
                 <tr key={v.version} className="border-b border-line/60">
                   <td className="py-2">{v.version}{v.version === data.version ? ` ${t('Funnel.current')}` : ''}</td>
-                  <td className="py-2 text-right tabular-nums">{fmtNumber(v.count)}</td>
+                  <td className="py-2 text-end tabular-nums">{fmtNumber(v.count)}</td>
                 </tr>
               ))}
             </tbody>

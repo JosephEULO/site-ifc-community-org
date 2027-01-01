@@ -1,0 +1,131 @@
+{
+  "Kind": {
+    "distributor": "发行商",
+    "festival": "电影节",
+    "sales_agent": "销售代理",
+    "aggregator": "聚合平台",
+    "company": "公司"
+  },
+  "KindPlural": {
+    "distributor": "发行商",
+    "festival": "电影节",
+    "sales_agent": "销售代理",
+    "aggregator": "聚合平台"
+  },
+  "Paid": {
+    "yes": "按时付款",
+    "late": "延迟付款",
+    "never": "从未付款",
+    "not_applicable": "没有应付款项"
+  },
+  "Gate": {
+    "signInTitle": "登录后即可查看评分卡",
+    "signIn": "登录",
+    "signInHelp": "成员会为自己合作过的发行商和电影节评分。",
+    "unavailable": "无法查看此页面",
+    "library": "资源库",
+    "unavailableHelp": "它可能已被移动，或目前没有开放。",
+    "off": "发行商评分卡已关闭。只有你能看到它；在你开启之前，成员什么都看不到。",
+    "adminModules": "管理后台 › 模块"
+  },
+  "Stars": {
+    "none": "还没有评分",
+    "label": "{{value}} 星，满分 5 星"
+  },
+  "StarInput": {
+    "stars_other": "{{count}} 星"
+  },
+  "ScoreLine": {
+    "reviews_other": "{{count}} 条评价",
+    "paidOnTime": "{{pct}}% 表示按时付款",
+    "workAgain": "{{pct}}% 愿意再次合作",
+    "transparency": "透明度 {{score}}/5"
+  },
+  "Teaser": {
+    "eyebrow": "发行",
+    "eyebrowOff": "发行 · 已关闭：只有你能看到",
+    "guideFallback": "团队编写的指南，介绍如何与发行商签约、如何选择电影节。",
+    "readGuide": "阅读完整指南",
+    "about": "成员会为自己合作过的发行商、电影节和销售代理评分：是否按时付款、是否透明，以及是否愿意再次合作。",
+    "open": "打开评分卡"
+  },
+  "Guide": {
+    "title": "发行指南",
+    "text": "指南正文",
+    "help": "以“## ”开头的行会成为标题，以“- ”开头的行会成为列表项。各部分之间请空一行。",
+    "save": "保存指南",
+    "empty": "团队还没有写好指南。",
+    "saved": "指南已保存。",
+    "edit": "编辑指南"
+  },
+  "Page": {
+    "title": "发行商评分卡",
+    "demo": "示例公司",
+    "add": "添加公司",
+    "intro": "成员会为自己合作过的发行商、电影节、销售代理和内容聚合商评分。只有成员可以阅读。",
+    "listHeading": "评分卡",
+    "kindGroup": "公司类型",
+    "search": "搜索公司",
+    "noMatch": "没有匹配的公司",
+    "none": "还没有公司",
+    "noneReviewer": "添加一家你合作过的公司，写下第一条评价。",
+    "checkBack": "请稍后再来看看。",
+    "kindHidden": "{{kind}} · 已隐藏",
+    "reviewed": "你已评价"
+  },
+  "AddCompany": {
+    "description": "添加你合作过的发行商、电影节、销售代理或内容聚合商，然后写下评价。如果它已在列表中，你会直接进入它的页面。",
+    "website": "网站（可选）",
+    "submit": "添加公司"
+  },
+  "Listing": {
+    "name": "公司名称",
+    "kind": "类型",
+    "website": "网站",
+    "hide": "对成员隐藏这家公司及其评价",
+    "save": "保存公司信息"
+  },
+  "Company": {
+    "notListed": "这家公司不在列表中",
+    "notListedHelp": "它可能已被隐藏或改名。",
+    "kindHidden": "{{kind}} · 已对成员隐藏",
+    "editListing": "编辑公司信息",
+    "reviews": "评价",
+    "noReviews": "还没有评价",
+    "beFirst": "来第一个说说合作情况吧。"
+  },
+  "Review": {
+    "aMember": "一位成员",
+    "yours": "你的评价",
+    "again": "愿意再次合作",
+    "notAgain": "不愿再次合作",
+    "transparency": "透明度 {{score}}/5",
+    "year": "合作年份：{{year}}",
+    "shownAs": "对其他成员显示为“一位成员”。",
+    "hidden": "已被团队隐藏。其他成员看不到。",
+    "hiddenWhy": "已被团队隐藏：{{reason}} 其他成员看不到。",
+    "showAgain": "重新显示",
+    "by": "{{name}} 的评价",
+    "whyHidden": "隐藏原因（作者可以看到）",
+    "hideReview": "隐藏评价",
+    "hide": "隐藏",
+    "confirmDeleteMine": "删除你的评价？",
+    "confirmDelete": "删除 {{name}} 的这条评价？"
+  },
+  "Form": {
+    "editTitle": "编辑你的评价",
+    "writeTitle": "写评价",
+    "needAgain": "请说明你是否愿意再次与他们合作。",
+    "overall": "总体",
+    "transparency": "透明度",
+    "paid": "他们按时付款了吗？",
+    "again": "你愿意再次与他们合作吗？",
+    "body": "你的评价",
+    "bodyHelp": "请只写你亲身经历的事。不要写他人的隐私信息；不符合要求的评价会被团队隐藏。",
+    "year": "合作年份（可选）",
+    "showName": "在这条评价上显示我的名字。如果不勾选，其他成员会看到“一位成员”；团队仍能看到是你。",
+    "saved": "评价已保存。",
+    "saveChanges": "保存更改",
+    "post": "发布评价"
+  }
+}

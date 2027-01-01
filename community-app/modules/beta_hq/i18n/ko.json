@@ -1,0 +1,70 @@
+{
+  "module": {
+    "label": "Pilot HQ",
+    "description": "Pilot HQ는 파일럿 프로그램에 참여하는 멤버를 위한 공간이에요. 내 점수표에는 멤버의 파일럿 포인트, Collective+ 무료 기간을 향한 스텝, 지금 적용되는 배수, 테스트할 항목 진행률이 표시돼요. 테스트할 항목 탭은 스위치가 따로 있어요. 파일럿 빌더 포인트가 켜져 있어야 해요. 처음에는 꺼져 있어요."
+  },
+  "hq": {
+    "eyebrow": "파일럿 프로그램",
+    "title": "Pilot HQ",
+    "intro": "커뮤니티를 직접 써 보고, 문제가 있으면 알려 주고, Collective+ 무료 기간을 받으세요. 멤버십은 언제나 무료예요.",
+    "tabs": "Pilot HQ 섹션",
+    "toTest": "테스트할 항목",
+    "scorecard": "내 점수표"
+  },
+  "stage": {
+    "founding": "창립 멤버: 무료 기간 최대 {{cap}}개월",
+    "pilot": "파일럿 멤버: 무료 기간 최대 {{cap}}개월"
+  },
+  "points": {
+    "label": "내 파일럿 포인트",
+    "notYet": "파일럿 포인트는 파일럿이 시작되는 {{date}}부터 쌓여요.",
+    "notYetSoon": "파일럿 포인트는 파일럿이 시작되면 쌓이기 시작해요."
+  },
+  "steps": {
+    "heading": "내 스텝",
+    "onStep": "스텝 {{step}}/{{total}}",
+    "none": "아직 도달한 스텝 없음",
+    "toNext": "스텝 {{step}}까지 {{count}}포인트",
+    "toNextBonus": "보너스 스텝 {{step}}까지 {{count}}포인트",
+    "all": "모든 스텝에 도달했어요. 고마워요!",
+    "step": "스텝 {{step}}: {{points}}포인트",
+    "bonus": "보너스 스텝 {{step}}: {{points}}포인트",
+    "reached": "도달함",
+    "months_other": "도달한 스텝으로 Collective+ 무료 {{count}}개월을 받을 수 있어요.",
+    "monthsNone": "스텝마다 Collective+ 무료 1개월을 받을 수 있어요.",
+    "approve": "무료 기간은 시작되기 전에 운영팀이 한 달씩 승인해요. 모든 단계에서 테스트하면 1개월, 단계별 베스트 테스터로 뽑히면 1개월을 더 받을 수 있어요."
+  },
+  "boost": {
+    "heading": "지금 적용되는 배수",
+    "phase_desktop": "컴퓨터 단계에서 컴퓨터로 테스트하면 ×2",
+    "phase_mobile": "휴대폰 단계에서 휴대폰으로 테스트하면 ×2",
+    "phase_tablet": "태블릿 단계에서 태블릿으로 테스트하면 ×2",
+    "release_candidate": "출시 후보 단계에서 ×2",
+    "bug_bash": "이번 버그 배시 주말 동안 ×2",
+    "streak": "이 단계의 모든 주에 테스트하면 ×1.5",
+    "none": "지금 적용되는 배수가 없어요.",
+    "highest": "가장 큰 배수 하나만 적용돼요. 배수는 포인트에만 적용되고 개월 수에는 절대 적용되지 않아요."
+  },
+  "phase": {
+    "heading": "이번 단계",
+    "desktop": "컴퓨터",
+    "mobile": "휴대폰",
+    "tablet": "태블릿",
+    "release_candidate": "출시 후보",
+    "dates": "{{name}}: {{from}}~{{to}}",
+    "next": "다음: {{name}}, {{date}}부터",
+    "done": "{{device}}에서 테스트할 항목 {{total}}개 중 {{done}}개 완료",
+    "desktopA": "컴퓨터",
+    "tabletA": "태블릿",
+    "mobileA": "휴대폰",
+    "open": "테스트할 항목 열기"
+  },
+  "how": "파일럿 포인트 안내",
+  "loadFailed": "점수표를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
+  "retry": "다시 시도",
+  "signIn": {
+    "title": "로그인하고 내 점수표 보기",
+    "body": "Pilot HQ는 Collective 멤버를 위한 곳이에요.",
+    "action": "로그인"
+  }
+}

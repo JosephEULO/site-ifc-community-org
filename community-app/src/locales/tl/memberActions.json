@@ -1,0 +1,174 @@
+{
+  "cancel": "Kanselahin",
+  "aiModerator": "AI Moderator",
+  "staff": "Staff",
+  "menu": {
+    "more": "Higit pang aksyon para kay {{name}}",
+    "hibernate": "I-hibernate",
+    "wake": "Gisingin",
+    "suspend": "I-suspend…",
+    "lift": "Alisin ang suspensyon",
+    "delete": "I-delete ang miyembro…"
+  },
+  "status": {
+    "hibernated": "Naka-hibernate",
+    "suspended": "Naka-suspend (level {{level}})"
+  },
+  "hibernate": {
+    "title": "I-hibernate si {{name}}?",
+    "body": "Itatago siya sa buong site ng komunidad at isa-sign out. Walang made-delete. Kapag nag-sign in siya ulit, o ginamit ang Gisingin, babalik ang lahat.",
+    "yes": "I-hibernate"
+  },
+  "wake": {
+    "title": "Gisingin si {{name}}?",
+    "body": "Lalabas siya ulit sa site ng komunidad, kasama ang lahat ng ginawa niya.",
+    "yes": "Gisingin"
+  },
+  "lift": {
+    "title": "Alisin ang suspensyon ni {{name}}?",
+    "body": "Makakapag-sign in siya ulit at lalabas sa site ng komunidad, kasama ang lahat ng ginawa niya.",
+    "yes": "Alisin ang suspensyon"
+  },
+  "suspend": {
+    "title": "I-suspend si {{name}}?",
+    "body": "Pumili ng level at dahilan. Nakatala sa record niya ang bawat sanction, at ipinapaalam ito sa staff.",
+    "secondAdmin": "Super Admin ang miyembrong ito: kailangang kumpirmahin ng pangalawang Super Admin bago ito ipatupad.",
+    "level": "Level",
+    "reason": "Dahilan",
+    "note": "Note (opsyonal)",
+    "noteRequired": "Note (kailangan para sa Iba pa)",
+    "yes1": "Magpadala ng paalala",
+    "yes2": "Magbigay ng babala",
+    "yes3": "I-suspend",
+    "yes4": "I-hold na ngayon"
+  },
+  "levels": {
+    "1": {
+      "name": "Paalala",
+      "short": "Munting paalala. Hindi itinatala bilang sanction.",
+      "long": "Magiliw na paalala tungkol sa Kodigo ng Kabaitan. Hindi ito itinatala bilang sanction."
+    },
+    "2": {
+      "name": "Pormal na babala",
+      "short": "Nakatala. Mananatili siyang nakikita.",
+      "long": "Isang pormal na babala, na nakatala sa record ng miyembro. Mananatili siyang nakikita at puwede pa ring mag-sign in."
+    },
+    "3": {
+      "name": "Suspensyon na may takdang panahon",
+      "short": "7 araw, 30 kapag naulit.",
+      "long": "Nakatago sa komunidad at hindi makakapag-sign in nang {{first}} araw, {{repeat}} araw kapag naulit. Kusa itong natatapos."
+    },
+    "4": {
+      "name": "Agarang hold",
+      "short": "Hinihintay ang pagsusuri.",
+      "long": "Itinatago agad at hindi makakapag-sign in habang sinusuri ito ng isang tao. Para sa mga pagbabanta, sekswal na maling asal, pamimilit sa hindi ligtas na trabaho, at hate speech."
+    },
+    "5": {
+      "name": "Pag-alis",
+      "short": "I-delete.",
+      "long": "Ide-delete ang account at ang lahat ng ginawa nito. Pangalan lang ang matitira sa mga credit sa proyekto ng iba. Hindi na ito mababawi."
+    }
+  },
+  "reasons": {
+    "kindness_code": "Paglabag sa Kodigo ng Kabaitan",
+    "under_review": "Sinusuri pa",
+    "threats": "Mga pagbabanta",
+    "sexual_misconduct": "Sekswal na maling asal",
+    "unsafe_work_pressure": "Pamimilit sa hindi ligtas na trabaho",
+    "hate_speech": "Hate speech",
+    "other": "Iba pa"
+  },
+  "delete": {
+    "title": "I-delete si {{name}}?",
+    "body": "Permanente ito at hindi na mababawi.",
+    "goes": "Made-delete ang profile, mga post, comment, mensaheng ipinadala, reaction, follow, upload, at entry sa Rough Cuts niya, kasama ang sign-up card at litrato niya.",
+    "credits": "Pangalan lang niya ang matitira sa mga credit sa proyekto ng iba, bilang plain text.",
+    "kept": "Isang linya lang sa audit na may mga id at bilang ang itatago.",
+    "next": "Magpatuloy",
+    "confirmTitle": "Mag-type para kumpirmahin",
+    "typeIt": "I-type ang {{name}} o DELETE para i-delete ang miyembrong ito.",
+    "typeLabel": "Pangalan o DELETE",
+    "yes": "I-delete nang tuluyan"
+  },
+  "done": {
+    "hibernated": "Naka-hibernate na si {{name}}.",
+    "woken": "Nakabalik na si {{name}}.",
+    "lifted": "Inalis na ang suspensyon ni {{name}}.",
+    "deleted": "Na-delete na si {{name}}.",
+    "pendingConfirm": "Naghihintay na kumpirmahin ng pangalawang Super Admin.",
+    "level1": "Naipadala na ang paalala kay {{name}}.",
+    "level2": "Nabigyan na ng babala si {{name}}.",
+    "level3": "Naka-suspend na si {{name}}.",
+    "level4": "Naka-hold si {{name}} habang hinihintay ang pagsusuri."
+  },
+  "guidelines": {
+    "levelN": "Level {{n}}"
+  },
+  "staffGuide": {
+    "title": "Gabay sa moderation para sa staff",
+    "intro": "Kung paano pinagpapasyahan at sinusuri ang mga sanction. Kailangan ng bawat sanction ng nakatalang dahilan at itinatala ito sa record ng miyembro. Binabasa ng mga miyembro ang bersyong nasa simpleng pananalita sa page ng Mga Pamantayan ng Komunidad.",
+    "aiDecidesTitle": "Paano nagpapasya ang AI Moderator",
+    "aiDecides": "Ang laging naka-on na AI Moderator ay kusang nagbibigay ng paalala o pormal na babala, at ng agarang hold na {{days}} araw para sa mga pagbabanta, sekswal na maling asal, pamimilit sa hindi ligtas na trabaho, o hate speech. Anumang mas mabigat (suspensyon na may takdang panahon, 30 araw na suspensyon, mas mahabang hold, o pag-alis), at anumang sanction sa isang miyembro ng staff, ay iminumungkahi lang nito. Itinatala ang bawat aksyon ng AI kasama ang gumawa na “AI Moderator” at ang dahilan nito.",
+    "confirmTitle": "Kung kailan kailangang kumpirmahin ng tao",
+    "confirm": "Naghihintay sa ibaba ang mga mungkahi ng AI hanggang kumpirmahin o tanggihan ng isang Super Admin ang mga ito. Naghihintay ng pangalawang Super Admin ang pag-suspend sa isang Super Admin. Laging kailangan sa pag-alis na i-type ang pangalan ng miyembro, o DELETE, para kumpirmahin.",
+    "appealsReviewTitle": "Paano suriin ang isang apela",
+    "appealsReview": "Puwedeng umapela ang miyembro sa loob ng {{appeal}} araw. Hindi dapat ang nagpataw ng sanction ang magpapasya; laging sa tao napupunta ang sanction ng AI. Basahin ang dahilan, ang mensahe ng miyembro, at ang record niya, saka panatilihin o baligtarin ang desisyon. Kapag binaligtad ito, aalisin agad ang suspensyon.",
+    "noticesTitle": "Mga abiso sa staff",
+    "notices": "Ipinapaalam sa app sa lahat ng nasa staff (bawat aktibong moderator, admin, at Super Admin) ang bawat sanction, isang beses bawat isa, sinuman ang nagpataw nito. Makakatanggap lang ng email ang mga miyembro kapag naaprubahan na ng may-ari ang teksto.",
+    "emailsTitle": "Mga email sa miyembro",
+    "emails": "Draft ang mga email para sa na-hibernate, na-suspend, at inalis hanggang aprubahan ng may-ari ang mga ito. Sa iyo lang mapupunta ang test.",
+    "publicPage": "Buksan ang pampublikong page ng Mga Pamantayan ng Komunidad"
+  },
+  "emails": {
+    "title": "Mga email sa miyembro",
+    "member_hibernated": "Naka-hibernate",
+    "member_suspended": "Naka-suspend o naka-hold",
+    "member_deleted": "Inalis",
+    "approved": "naaprubahan",
+    "draft": "draft, hindi ipinapadala",
+    "test": "Magpadala ng test sa akin"
+  },
+  "queue": {
+    "title": "Naghihintay ng tao",
+    "none": "Walang naghihintay.",
+    "proposed": "Iminungkahi ni {{by}} ang {{level}} para kay {{name}} ({{reason}}).",
+    "pending": "Naghihintay ng pangalawang Super Admin ang {{level}} para kay {{name}} ({{reason}}).",
+    "confirm": "Kumpirmahin",
+    "reject": "Tanggihan"
+  },
+  "appeals": {
+    "title": "Mga bukas na apela",
+    "none": "Walang bukas na apela.",
+    "row": "Umapela si {{name}}: {{level}}.",
+    "uphold": "Panatilihin",
+    "overturn": "Baligtarin"
+  },
+  "notice": {
+    "title": "Naka-suspend ang account mo",
+    "reason": "Dahilan: {{reason}}.",
+    "until": "Matatapos ito sa {{date}}.",
+    "review": "Naka-hold ito habang sinusuri ng isang tao sa team.",
+    "appeal": "Puwede kang umapela sa loob ng {{days}} araw. Titingnan ito ng taong hindi gumawa ng desisyon.",
+    "support": "Makipag-ugnayan sa Support"
+  },
+  "standards": {
+    "eyebrow": "Ang Collective",
+    "title": "Mga Pamantayan ng Komunidad",
+    "intro": "Kung ano ang nangyayari kapag may lumabag sa Kodigo ng Kabaitan, sa simpleng pananalita. Nagsisimula kami sa maliit at lumalampas lang doon kapag kinakailangan.",
+    "levelsTitle": "Ang limang level",
+    "seriousTitle": "Mga seryosong kaso",
+    "serious": "Puwedeng humantong agad sa agarang hold ang mga pagbabanta, sekswal na maling asal, pamimilit na magtrabaho nang hindi ligtas, at hate speech habang sinusuri ng isang tao ang nangyari.",
+    "aiTitle": "Ang AI Moderator",
+    "ai": "Binabantayan ng isang AI Moderator ang komunidad sa lahat ng oras. Sa sarili nito, kaya lang nitong magpadala ng paalala, magbigay ng pormal na babala, o mag-hold ng account nang hanggang {{days}} araw sa mga seryosong kaso. Laging tao ang nagpapasya sa anumang mas mabigat, at ipinapaalam ito sa staff sa bawat pagkakataon.",
+    "appealsTitle": "Mga apela",
+    "appeals": "Puwede kang umapela sa anumang sanction sa loob ng {{days}} araw. Isang tao sa team namin ang susuri nito, at hindi ito ang taong gumawa ng desisyon.",
+    "readCode": "Basahin ang Kodigo ng Kabaitan"
+  },
+  "appealPage": {
+    "title": "Mag-apela ng suspensyon",
+    "intro": "Sabihin sa amin kung bakit sa tingin mo ay pagkakamali ang desisyong ito. Puwede kang umapela sa loob ng {{days}} araw, at susuriin ito ng taong hindi gumawa ng desisyon.",
+    "why": "Ang apela mo",
+    "send": "Ipadala ang apela",
+    "sent": "Salamat. Naipadala na ang apela mo, at susuriin ito ng isang tao sa team namin."
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "RoleLine": {
+    "roles": "Роли:",
+    "everyoneInSpace": "Все в этой комнате с ролью «{{role}}»",
+    "everyoneInCollective": "Все в Collective с ролью «{{role}}»"
+  },
+  "AiBadge": {
+    "title": "Это аккаунт ИИ, а не человек",
+    "tag": "ИИ",
+    "account": "аккаунт"
+  },
+  "LiveBadge": {
+    "live": "В ЭФИРЕ",
+    "liveNowTitle": "Сейчас в эфире: {{title}}",
+    "note": "сейчас в эфире",
+    "noteTitle": "сейчас в эфире: {{title}}"
+  },
+  "DateTile": {
+    "live": "{{date}}, сейчас в эфире",
+    "liveTitle": "{{date}}, сейчас в эфире: {{title}}"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "module": {
+    "label": "Seite zum Pilotprogramm",
+    "description": "Die öffentliche Seite /beta (auch /pilot): was das Pilotprogramm ist, die Phasen und ihre Termine, wie Testen kostenlose Monate Collective+ bringt (die Mitgliedschaft ist immer kostenlos) und ein Button „Einladung anfragen“ für Gäste. Sie öffnet nie die Registrierung: Beitreten geht weiterhin nur mit Einladung. Mitglieder bekommen einen Link zu Pilot HQ. Anfangs ausgeschaltet."
+  },
+  "hero": {
+    "eyebrow": "Pilotprogramm",
+    "title": "Hilf uns, das Collective aufzubauen",
+    "intro": "Ab dem 1. Januar testen Mitglieder die Community Phase für Phase und sagen uns, was nicht funktioniert. Testen ist freiwillig und bringt kostenlose Monate Collective+. Die Mitgliedschaft ist immer kostenlos."
+  },
+  "cta": {
+    "request": "Einladung anfragen",
+    "signIn": "Schon Mitglied? Anmelden",
+    "hq": "Pilot HQ öffnen",
+    "report": "Fehler melden",
+    "inviteOnly": "Solange das Pilotprogramm läuft, ist der Beitritt nur mit Einladung möglich."
+  },
+  "how": {
+    "heading": "So funktioniert es",
+    "one": "Tritt dem Collective bei. Wer vor dem 1. Januar beitritt, ist Gründungsmitglied. Wer ab dem 1. Januar beitritt, ist Pilotmitglied.",
+    "two": "Öffne Pilot HQ, wähle das Gerät, das du gerade nutzt, und arbeite „Zu testen“ durch: „Funktioniert“, „Problem gefunden“ oder „Überspringen“.",
+    "three": "Melde Fehler und Ideen. Das Team bestätigt sie, und deine Pilotpunkte bringen dir nach und nach kostenlose Monate Collective+."
+  },
+  "phases": {
+    "heading": "Die Phasen",
+    "note": "Eine Phase geht erst weiter, wenn zwei Wochen lang kein schwerer Fehler offen war. Termine können sich also verschieben.",
+    "desktop": "Desktop",
+    "mobile": "Mobil",
+    "tablet": "Tablet",
+    "release_candidate": "Release Candidate",
+    "desktopBody": "Jeder Teil der Community am Computer.",
+    "mobileBody": "Handys.",
+    "tabletBody": "Tablets.",
+    "release_candidateBody": "Ein letzter Durchgang durch alles vor dem öffentlichen Start.",
+    "dates": "{{from}} bis {{to}}",
+    "now": "Jetzt"
+  },
+  "earn": {
+    "heading": "Was Testen bringt",
+    "intro": "Punkte zählen, sobald das Team sie bestätigt. Aktivität in der Community bringt Anerkennung und Abzeichen, nie Monate.",
+    "bugs": "Ein bestätigter Fehler: {{minor}}, {{major}} oder {{critical}} Punkte (gering, schwer, kritisch oder Sicherheit)",
+    "helpful": "Klare Schritte, ein Screenshot oder ein Video, mit denen wir ihn nachstellen können: +{{n}}",
+    "duplicate": "Ein Fehler, den schon jemand gemeldet hat: {{n}}",
+    "fix": "„Bei mir funktioniert’s“ zu einem behobenen Fehler: {{n}}",
+    "ideas": "Eine Idee, die wir annehmen: {{a}}, und +{{b}}, wenn sie umgesetzt ist",
+    "toTest": "Eine Testaufgabe, auf einem Gerät erledigt: {{n}}, und +{{m}}, wenn sie noch niemand getestet hatte (bis zu {{cap}} pro Tag)",
+    "phase": "Alle Testaufgaben einer Phase auf einem Gerät: +{{n}}",
+    "boosts": "Multiplikatoren erhöhen Punkte, nie Monate, und nur der größte zählt: ×2 auf dem Gerät der Phase, ×2 an Bug-Bash-Wochenenden, ×2 im Release Candidate, ×1,5 fürs Testen in jeder Woche einer Phase."
+  },
+  "steps": {
+    "heading": "Etappen zu kostenlosen Monaten",
+    "intro": "Jede Etappe ist ein kostenloser Monat Collective+ Emerging, Talent, Creator oder Talent & Creator, ganz wie du willst. Das Team genehmigt jeden Monat.",
+    "founding": "Gründungsmitglieder: {{base}} Etappen, bis zu {{cap}} Monate",
+    "pilot": "Pilotmitglieder: {{base}} Etappen, bis zu {{cap}} Monate",
+    "list": "Etappen bei {{points}} Punkten.",
+    "bonus": "Nach der letzten Etappe gibt es alle {{every}} Punkte eine Bonus-Etappe (bis zu {{max}}), einen Monat mehr fürs Testen in jeder Phase und einen für „Tester:in der Phase“."
+  },
+  "free": "Die Mitgliedschaft ist immer kostenlos. Collective+ ist optional, und die Monate, die du dir verdienst, sind kostenlos.",
+  "loadFailed": "Diese Seite konnte nicht geladen werden. Versuch es gleich noch einmal.",
+  "retry": "Erneut versuchen"
+}

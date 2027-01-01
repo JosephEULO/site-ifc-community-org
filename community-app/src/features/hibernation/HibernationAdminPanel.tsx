@@ -58,7 +58,7 @@ function MemberRow({ row, list }: { row: HibernationRow; list: 'hibernated' | 'w
   return (
     <li>
       <Card className="flex flex-col gap-3 p-4">
-        <p className="font-medium">{row.name}{row.handle ? <span className="text-sm text-muted"> @{row.handle}</span> : null}</p>
+        <p className="font-medium">{row.name}{row.handle ? <span className="text-sm text-muted"> <bdi dir="ltr">@{row.handle}</bdi></span> : null}</p>
         <div className="flex flex-wrap items-end gap-2">
           <label className="flex min-w-[12rem] flex-1 flex-col gap-1 text-xs">{t('Admin.reason')}
             <input className={inputClass} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />

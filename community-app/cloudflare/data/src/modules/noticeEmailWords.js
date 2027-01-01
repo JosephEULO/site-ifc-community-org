@@ -1,12 +1,14 @@
-// The words of the "someone reached out" emails (member_notice_emails, NOTICE-001), in the four languages the site's emails
-// are written in. Names and fixed words only: never the text of a message, a comment or anyone else's post.
-// The es, fr and pt words await a native speaker's review.
+// The words of the "someone reached out" emails (member_notice_emails, NOTICE-001), in every language the site's emails are
+// written in: the first four here, the twelve newer ones (LANG-015, LANG-016) from words/ in the same shape. Names and fixed
+// words only: never the text of a message, a comment or anyone else's post.
+// All but English await a native speaker's review.
+import { NEW_LANGS, PHRASES, sayIn } from '../words/index.js';
 
 /** "Maya", "Maya and Sam", "Maya and 3 others". */
 const join = (and, others) => (names) => (names.length === 1 ? names[0]
   : names.length === 2 ? `${names[0]} ${and} ${names[1]}` : `${names[0]} ${and} ${others(names.length - 1)}`);
 
-export const NOTICE_WORDS = {
+const FIRST_FOUR = {
   en: {
     someone: 'A member',
     names: join('and', (n) => `${n} others`),
@@ -169,4 +171,35 @@ export const NOTICE_WORDS = {
     footer: 'Você recebe isto porque alguém procurou você enquanto você estava fora. Estes e-mails chegam no máximo a cada poucas horas, e você pode parar quando quiser.',
   },
 };
+
+/**
+ * A newer language's words in the shape of the English ones, from its flat phrases ('notice.line.reply', and
+ * 'notice.line.reply__many' for more than one person). What it doesn't have is said in English.
+ */
+function inNewLanguage(lang) {
+  const phrases = PHRASES[lang];
+  const en = FIRST_FOUR.en;
+  const fill = (key, values) => phrases[key]?.replace(/\{\{(\w+)\}\}/g, (_all, name) => String(values[name] ?? ''));
+  const told = (key, english) => (who, many) => (many && fill(`${key}__many`, { who })) || fill(key, { who }) || english(who, many);
+  const { hi } = sayIn(phrases, 'mail', { hi: en.hi });
+  return {
+    ...sayIn(phrases, 'notice', en),
+    someone: phrases['extra.someone'] ?? en.someone,
+    names: (names) => (names.length === 1 ? names[0]
+      : (names.length === 2 ? fill('notice.two', { a: names[0], b: names[1] }) : fill('notice.others', { a: names[0], n: names.length - 1 })) ?? en.names(names)),
+    hi,
+    line: Object.fromEntries(Object.entries(en.line).map(([kind, say]) => [kind, told(`notice.line.${kind}`, say)])),
+    reachedOut: told('notice.reachedOut', en.reachedOut),
+    likedYours: told('notice.likedYours', en.likedYours),
+    yourPost: (t) => fill('notice.yourPost', { t }) ?? en.yourPost(t),
+    yourComment: (t) => fill('notice.yourComment', { t }) ?? en.yourComment(t),
+    more: (n) => (n === 1 ? phrases['notice.moreOne'] : fill('notice.more', { n })) ?? en.more(n),
+    settings: phrases['layout.howOften'] ?? en.settings,
+    unsubscribe: phrases['layout.unsubscribe'] ?? en.unsubscribe,
+  };
+}
+
+export const NOTICE_WORDS = { ...FIRST_FOUR, ...Object.fromEntries(NEW_LANGS.map((l) => [l, inNewLanguage(l)])) };
+/** What ends a sentence built here ("Maya liked your post."): Chinese, Japanese and Hindi have their own mark, Thai none. */
+export const fullStop = (lang) => ({ zh: '。', ja: '。', hi: '।', th: '' })[lang] ?? '.';
 export const noticeWords = (lang) => NOTICE_WORDS[lang] ?? NOTICE_WORDS.en;

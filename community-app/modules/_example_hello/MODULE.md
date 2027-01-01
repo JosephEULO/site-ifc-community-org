@@ -23,7 +23,7 @@ One page that shows a greeting read from its own table, for Collective+ Emerging
 | Page | `ui/Screen.tsx` (path `example-hello`, listed in `ui/index.ts`) |
 | Call | `client/api.ts` → `GET /m/example-hello/greeting` in `worker/routes.js` |
 | Table | `example_hello_greetings`, `migrations/9900_example_hello.sql` |
-| Words | `i18n/{en,es,fr,pt}.json` (namespace `mod_example_hello`) |
+| Words | `i18n/<lang>.json` (namespace `mod_example_hello`) |
 | Tests | `tests/unit` and `tests/ui` (Vitest project `example_hello`), `tests/worker` and `tests/e2e` (the real Worker) |
 
 ## With everything off

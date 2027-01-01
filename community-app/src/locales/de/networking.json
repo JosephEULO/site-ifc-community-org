@@ -1,0 +1,166 @@
+{
+  "Ring": {
+    "noRole": "Noch keine Hauptrolle"
+  },
+  "groups": {
+    "directors": {
+      "label": "Regie",
+      "glow": "Blau"
+    },
+    "producers": {
+      "label": "Produktion",
+      "glow": "Grün"
+    },
+    "actors": {
+      "label": "Schauspiel",
+      "glow": "Gelb"
+    },
+    "camera": {
+      "label": "Bildgestaltung / Kamera",
+      "glow": "Rot"
+    },
+    "writers": {
+      "label": "Text / Drehbuch",
+      "glow": "Violett"
+    },
+    "post": {
+      "label": "Schnitt / Postproduktion",
+      "glow": "Orange"
+    },
+    "hmw": {
+      "label": "Maske / Haare / Kostüm",
+      "glow": "Pink"
+    },
+    "sound": {
+      "label": "Ton / Audio",
+      "glow": "Weiß"
+    },
+    "art": {
+      "label": "Szenenbild / Ausstattung",
+      "glow": "Türkis"
+    },
+    "lighting": {
+      "label": "Licht / Bühne",
+      "glow": "Limettengrün"
+    }
+  },
+  "Pass": {
+    "kicker": "Backstage-Pass",
+    "also": "Außerdem: {{roles}}",
+    "noRole": "Filmschaffende",
+    "necklace": "Leuchtkette: {{color}}",
+    "scanToConnect": "Scannen und vernetzen",
+    "qrProfile": "QR-Code zum Profil von {{name}}",
+    "qrEvent": "QR-Code für {{event}}",
+    "backTitle": "Bleibt im Gespräch",
+    "backBody": "Scanne den Code, um die Leute zu finden, die du bei {{event}} getroffen hast, dich mit ihnen zu vernetzen und deine Projekte zu teilen.",
+    "tagline": "Licht. Kamera. Community."
+  },
+  "Glow": {
+    "title": "Testkarte für Leuchtketten",
+    "howTo": "Halte in einem dunklen Raum jede Leuchtkette neben ihr Farbfeld. Prüf es auf Armlänge und quer durch den Raum, mit ein paar Leuten (auch mit jemandem, der farbenblind ist). Notier, welche Paare verwechselt werden.",
+    "footer": "Auf jedem Pass stehen auch Rollenname, Kürzel und Kettenfarbe. Die Farbe ist also nie die einzige Möglichkeit, Rollen zu unterscheiden."
+  },
+  "RoleColors": {
+    "title": "Rollenfarben",
+    "intro": "Eine Volltonfarbe und ein kurzes Kürzel für jede Rollengruppe. Sie umranden die Profilfotos der Mitglieder und färben die Backstage-Pässe. Rollenname und Kürzel stehen immer bei der Farbe, damit niemand in einem dunklen Raum Farben unterscheiden muss.",
+    "off": "Rollenfarben sind ausgeschaltet, deshalb haben Profilfotos noch keinen Rand. Du kannst die Farben hier schon einrichten.",
+    "openModules": "„Module“ öffnen",
+    "liveReadOnly": "Das sind die Ausgangsfarben. Änderungen für alle speichern kannst du nach dem Umzug zu Cloudflare. Bis dahin lassen sie sich in der Vorschau ändern.",
+    "closeTitle": "Manche Farben sind in dunklen Locations leicht zu verwechseln",
+    "closePair": "{{a}} und {{b}} sehen sich ähnlich (Unterschied {{d}}, unter 12 ist riskant). Eine andere Farbe oder ein anderes Kürzel hilft.",
+    "name": "Name",
+    "namePlaceholder": "Name der Gruppe",
+    "code": "Code",
+    "color": "Farbe",
+    "pickColor": "Farbe für {{group}} auswählen",
+    "hex": "Farbcode für {{group}}",
+    "glow": "Kettenfarbe",
+    "retire": "Stilllegen",
+    "bringBack": "Zurückholen",
+    "addGroup": "Gruppe hinzufügen",
+    "rolesTitle": "Zu welcher Gruppe jede Rolle gehört",
+    "rolesIntro": "Jede Rolle übernimmt die Gruppe ihres Departments oder, wenn sie keins hat, die ihrer Kategorie. Wähle hier eine Gruppe, um eine einzelne Rolle gesondert zuzuordnen.",
+    "source": {
+      "role": "{{group}}, für diese Rolle festgelegt",
+      "department": "{{group}}, aus dem Department",
+      "category": "{{group}}, aus der Kategorie",
+      "none": "{{group}}"
+    },
+    "noColorYet": "Noch keine Farbe",
+    "roleGroup": "Gruppe für {{role}}",
+    "followGroup": "Wie Department oder Kategorie",
+    "save": "Änderungen speichern",
+    "discard": "Änderungen verwerfen",
+    "reset": "Zurück zu den ursprünglichen zehn",
+    "resetConfirm": "Die zehn ursprünglichen Gruppen und Farben wiederherstellen?",
+    "resetYes": "Wiederherstellen",
+    "saved": "Gespeichert.",
+    "errColor": "{{group}} braucht eine Farbe im Format #2F6BFF.",
+    "errCode": "{{group}} braucht ein Kürzel aus 1 bis 4 Großbuchstaben oder Zahlen.",
+    "errName": "Eine neue Gruppe braucht einen Namen.",
+    "errSameCode": "Zwei Gruppen haben dasselbe Kürzel. Gib jeder ein eigenes."
+  },
+  "Printer": {
+    "off": "Event Networking ist ausgeschaltet. Du kannst hier Pässe einrichten und drucken. Mitglieder sehen nichts davon, bis es eingeschaltet ist.",
+    "title": "Backstage-Pässe",
+    "intro": "Druck Pässe für ein Event vor Ort. Auf jedem Pass steht die Hauptrolle auf einem Streifen in der Rollenfarbe, mit Kürzel und Kettenfarbe, dazu die weiteren Rollen und ein QR-Code zum Profil.",
+    "untitledEvent": "Event des Indie Film Collective",
+    "eventName": "Name des Events",
+    "eventNamePlaceholder": "Rooftop-Mixer",
+    "when": "Datum und Uhrzeit",
+    "whenPlaceholder": "Do, 4. Dez., 19 Uhr",
+    "chapter": "Chapter (optional)",
+    "chapterPlaceholder": "New York City",
+    "prefix": "Passnummer beginnt mit",
+    "link": "Event-Link für die Rückseite des Passes (optional)",
+    "linkPlaceholder": "https://",
+    "peopleTitle": "Wer einen Pass bekommt",
+    "source": {
+      "members": "Mitglieder",
+      "sheet": "Tabelle"
+    },
+    "search": "Mitglied suchen",
+    "selectShown": "Alle angezeigten auswählen",
+    "clear": "Leeren",
+    "picked_one": "{{count}} Mitglied ausgewählt",
+    "picked_other": "{{count}} Mitglieder ausgewählt",
+    "sheetHelp": "Eine CSV-Datei mit Kopfzeile: Name, Hauptrolle, zweite Rolle, dritte Rolle, Chapter und Profillink (nur der Name ist erforderlich). Rollen werden mit der Liste der Community abgeglichen. Eine Rolle ohne Treffer wird trotzdem gedruckt, in Grau.",
+    "chooseFile": "CSV-Datei auswählen",
+    "sample": "Beispiel herunterladen",
+    "loaded_one": "{{name}}: {{count}} Person",
+    "loaded_other": "{{name}}: {{count}} Personen",
+    "unmatched": "Nicht in der Rollenliste, werden grau gedruckt: {{roles}}",
+    "optionsTitle": "Pass und Papier",
+    "size": "Passgröße",
+    "sizes": {
+      "s43": "4 × 3 Zoll, Querformat",
+      "s34": "3 × 4 Zoll, Hochformat",
+      "s46": "4 × 6 Zoll, Hochformat"
+    },
+    "paper": "Papier",
+    "letter": "US Letter",
+    "a4": "A4",
+    "order": "Reihenfolge",
+    "byColor": "Nach Farbe, dann nach Name",
+    "byName": "Nach Name",
+    "sides": "Seiten",
+    "frontAndBack": "Vorder- und Rückseite",
+    "frontOnly": "Nur Vorderseite",
+    "inkSaver": "Tintensparend (weißer Hintergrund)",
+    "showMore": "Weitere Rollen anzeigen",
+    "showChapter": "Chapter anzeigen",
+    "showNumber": "Passnummer anzeigen",
+    "previewTitle": "Vorschau",
+    "glowCard": "Testkarte für Leuchtketten drucken",
+    "print_one": "{{count}} Pass drucken",
+    "print_other": "{{count}} Pässe drucken",
+    "printHelp": "Druckt {{perSheet}} pro Blatt in Originalgröße (Skalierung auf 100 % stellen), mit Schnittlinien. Wähle im Druckfenster „Als PDF speichern“, um ein PDF zu bekommen. Für Rückseiten beidseitig drucken und {{flip}}.",
+    "flipLong": "über die lange Seite wenden",
+    "flipShort": "über die kurze Seite wenden",
+    "empty": "Wähle Mitglieder aus oder lade eine Tabelle, um die Pässe zu sehen.",
+    "showing": "{{shown}} von {{count}} werden angezeigt. Gedruckt werden alle.",
+    "phaseNote": "Vorerst öffnet der QR-Code auf der Vorderseite das Profil des Mitglieds. Event-Seiten, der Check-in durch deine Einlass-Crew und der Networking-Raum des Events kommen in den nächsten Phasen.",
+    "sheetNote": "{{event}} · Blatt {{n}} von {{total}}"
+  }
+}

@@ -18,6 +18,9 @@ export function niceMax(v: number): number {
   return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
 }
 
+/** Time runs left to right in the charts, in every language; without this Arabic would also swap where labels are anchored. */
+const LTR = { direction: 'ltr' } as const;
+
 /** A trend line under a number: area, line and an emphasized last point. Flat when every value is the same. */
 export function Sparkline({ values, label }: { values: number[]; label: string }) {
   if (values.length < 2) return null;
@@ -44,7 +47,7 @@ export function AreaLine({ points, label, unit, locale }: { points: { label: str
   const d = points.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(p.value).toFixed(1)}`).join(' ');
   const last = points[n - 1]!;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full overflow-visible" role="img" aria-label={label}>
+    <svg viewBox={`0 0 ${W} ${H}`} style={LTR} className="block h-auto w-full overflow-visible" role="img" aria-label={label}>
       {[0, 1, 2, 3, 4].map((t) => {
         const v = (max * t) / 4;
         return (

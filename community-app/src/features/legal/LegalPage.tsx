@@ -39,9 +39,9 @@ export function LegalPage({ id }: { id: PolicyId }) {
       {!live && <p role="note" className="mb-6 border border-tungsten/40 bg-tungsten-soft px-4 py-3 text-sm">{t('LegalPage.draftNote')}</p>}
       {policy.draft && <p role="note" className="mb-6 border border-danger/50 px-4 py-3 text-sm text-danger">{t('LegalPage.draftTextNote')}</p>}
       <p className="label-caps text-tungsten">{t('LegalPage.eyebrow')}</p>
-      <h1 id="policy-title" lang={title ? 'en' : undefined} className="mt-2 font-display text-4xl leading-tight sm:text-5xl">{heading}</h1>
-      {/* The approved wording is English; the page around it follows the reader's language. */}
-      <div lang="en" className="mt-2">
+      <h1 id="policy-title" lang={title ? 'en' : undefined} dir={title ? 'ltr' : undefined} className="mt-2 font-display text-4xl leading-tight sm:text-5xl">{heading}</h1>
+      {/* The approved wording is English, so it reads left to right; the page around it follows the reader's language. */}
+      <div lang="en" dir="ltr" className="mt-2">
         <MarkdownBlocks blocks={blocks} />
       </div>
       {id === 'deletion' && (
