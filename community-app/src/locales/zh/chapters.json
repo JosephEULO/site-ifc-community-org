@@ -38,6 +38,7 @@
   "spaceBody": "与本地成员交流，分享拍摄信息，安排聚会。",
   "goToSpace": "前往 {{name}}",
   "noSpace": "这个分会的房间即将推出。",
+  "spaceForMembers": "这个分会有自己的房间，供分会成员使用。",
   "membersTitle": "成员",
   "noMembers": "还没有成员。来做第一个加入的人吧。",
   "membersSignIn": "登录后即可查看这个分会有哪些成员。",

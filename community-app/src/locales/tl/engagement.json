@@ -2,7 +2,7 @@
   "Panel": {
     "title": "Check-in code",
     "window": "Bukas ang check-in mula {{opens}} hanggang {{closes}}",
-    "none": "Gumawa ng QR code para sa event na ito. Ini-scan ito ng mga miyembro gamit ang IFC member card app, o ang camera ng phone nila, para mag-check in.",
+    "none": "Gumawa ng QR code para sa event na ito. Ini-scan ito ng mga miyembro gamit ang tifc member card app, o ang camera ng phone nila, para mag-check in.",
     "make": "Gumawa ng check-in code",
     "qrLabel": "QR code para sa check-in sa {{event}}",
     "how": "Ipakita ang code na ito sa pinto o i-print ito. Ini-scan ito ng mga miyembro para mag-check in nang isang beses; gumagana lang ito habang bukas ang check-in.",
@@ -26,7 +26,7 @@
   },
   "Print": {
     "eyebrow": "Mag-check in",
-    "how": "I-scan gamit ang IFC member card app o ang camera ng phone mo, at mag-sign in para mag-check in."
+    "how": "I-scan gamit ang tifc member card app o ang camera ng phone mo, at mag-sign in para mag-check in."
   },
   "Page": {
     "eyebrow": "Check-in sa event",
@@ -58,7 +58,7 @@
     "checkInsTitle": "Mga check-in",
     "noCheckIns": "Wala pang check-in.",
     "metTitle": "Mga nakilala mo",
-    "noneMet": "Wala pang ibinabahaging card. Ibahagi ang card mo gamit ang IFC member card app sa isang event.",
+    "noneMet": "Wala pang ibinabahaging card. Ibahagi ang card mo gamit ang tifc member card app sa isang event.",
     "fromForm": "Mula sa form ng card",
     "nameOnly": "Pangalan lang",
     "youShared": "Ibinahagi mo",
@@ -91,7 +91,7 @@
     "offTitle": "Naka-off ang Engagement Tracker",
     "offBody": "I-on ito sa Admin, Mga Module (Mga meetup) para masimulan ang mga check-in sa event.",
     "failed": "Hindi ma-load ang engagement.",
-    "intro": "Mga check-in sa mga in-person na event at mga contact card na ibinahagi gamit ang IFC member card app.",
+    "intro": "Mga check-in sa mga in-person na event at mga contact card na ibinahagi gamit ang tifc member card app.",
     "period": "Panahon",
     "days_one": "{{count}} araw",
     "days_other": "{{count}} araw",

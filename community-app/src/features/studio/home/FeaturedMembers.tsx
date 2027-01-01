@@ -5,7 +5,7 @@ import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { roleLabelFor } from '@/core/taxonomy';
 import type { Member } from '@/core/types';
-import { Avatar } from '@/design-system';
+import { AiBadge, showsAiTag, Avatar } from '@/design-system';
 import { RoomAvatar } from '@/features/spaces/RoomAvatar';
 import { SectionTitle, StudioCard } from '../kit';
 import { useHomeModules } from './useHomeModules';
@@ -65,7 +65,7 @@ export function FeaturedMembers() {
             <li key={m.id} className="min-w-0 text-center">
               <Link to={`/members/${m.handle}`} className="group flex flex-col items-center gap-1.5">
                 <Avatar member={m} size="lg" shape="square" />
-                <span className="w-full break-words text-sm font-medium group-hover:text-tungsten">{m.displayName}</span>
+                <span className="w-full break-words text-sm font-medium group-hover:text-tungsten">{m.displayName}{showsAiTag(m) && <AiBadge />}</span>
               </Link>
               {primaryRole(m) && <span className="block break-words text-xs text-muted"><ShortRole>{primaryRole(m)!}</ShortRole></span>}
             </li>

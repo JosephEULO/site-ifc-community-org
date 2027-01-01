@@ -70,5 +70,13 @@
   "MentionList": {
     "label": "Personen zum Markieren",
     "everyoneHint": "Benachrichtigt alle Mitglieder, die das sehen können"
+  },
+  "ReelPopup": {
+    "close": "Reel schließen",
+    "play": "Reel abspielen: {{title}}",
+    "reelOf": "Reel von {{name}}",
+    "previous": "Vorheriges Video",
+    "next": "Nächstes Video",
+    "position": "{{n}} von {{total}}"
   }
 }

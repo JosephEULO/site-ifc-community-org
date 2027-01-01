@@ -2,7 +2,7 @@
   "Panel": {
     "title": "Mã check-in",
     "window": "Check-in mở từ {{opens}} đến {{closes}}",
-    "none": "Tạo mã QR cho sự kiện này. Thành viên quét mã bằng ứng dụng thẻ thành viên IFC, hoặc bằng máy ảnh điện thoại, để check-in.",
+    "none": "Tạo mã QR cho sự kiện này. Thành viên quét mã bằng ứng dụng thẻ thành viên tifc, hoặc bằng máy ảnh điện thoại, để check-in.",
     "make": "Tạo mã check-in",
     "qrLabel": "Mã QR check-in cho {{event}}",
     "how": "Để mã này ở cửa hoặc in ra. Mỗi thành viên quét một lần để check-in; mã chỉ có tác dụng trong thời gian check-in mở.",
@@ -24,7 +24,7 @@
   },
   "Print": {
     "eyebrow": "Check-in",
-    "how": "Quét bằng ứng dụng thẻ thành viên IFC hoặc máy ảnh điện thoại, rồi đăng nhập để check-in."
+    "how": "Quét bằng ứng dụng thẻ thành viên tifc hoặc máy ảnh điện thoại, rồi đăng nhập để check-in."
   },
   "Page": {
     "eyebrow": "Check-in sự kiện",
@@ -56,7 +56,7 @@
     "checkInsTitle": "Lượt check-in",
     "noCheckIns": "Chưa có lượt check-in nào.",
     "metTitle": "Những người bạn đã gặp",
-    "noneMet": "Chưa có lượt chia sẻ thẻ nào. Hãy chia sẻ thẻ của bạn bằng ứng dụng thẻ thành viên IFC tại một sự kiện.",
+    "noneMet": "Chưa có lượt chia sẻ thẻ nào. Hãy chia sẻ thẻ của bạn bằng ứng dụng thẻ thành viên tifc tại một sự kiện.",
     "fromForm": "Từ biểu mẫu trên thẻ",
     "nameOnly": "Chỉ có tên",
     "youShared": "Bạn đã chia sẻ",
@@ -87,7 +87,7 @@
     "offTitle": "Theo dõi tương tác đang tắt",
     "offBody": "Bật trong Quản trị, Mô-đun (Buổi gặp mặt) để bắt đầu check-in sự kiện.",
     "failed": "Không tải được dữ liệu tương tác.",
-    "intro": "Lượt check-in tại các sự kiện trực tiếp và thẻ liên hệ được chia sẻ qua ứng dụng thẻ thành viên IFC.",
+    "intro": "Lượt check-in tại các sự kiện trực tiếp và thẻ liên hệ được chia sẻ qua ứng dụng thẻ thành viên tifc.",
     "period": "Khoảng thời gian",
     "days_other": "{{count}} ngày",
     "totals": {

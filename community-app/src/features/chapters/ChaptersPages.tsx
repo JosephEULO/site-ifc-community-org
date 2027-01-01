@@ -365,7 +365,7 @@ function ChapterView({ slug, home = false }: { slug: string; /** The chapter's o
   const on = isModuleOn('chapters');
   const [editing, setEditing] = useState(false);
   const { data: chapter, isLoading } = useQuery({ queryKey: ['chapters', 'one', slug, ...key], queryFn: () => getChapter(viewer, slug) });
-  const { data: spaces } = useQuery({ queryKey: ['spaces', ...key], queryFn: () => getSpaces(viewer), enabled: Boolean(chapter?.spaceId) });
+  const { data: spaces, isLoading: spacesLoading } = useQuery({ queryKey: ['spaces', ...key], queryFn: () => getSpaces(viewer), enabled: Boolean(chapter?.spaceId) });
   // The directory by place: where this chapter sits, and the chapters inside it, worked out from the areas.
   const byPlace = isModuleOn('chapter_directory');
   const { data: all } = useQuery({ queryKey: ['chapters', 'list', ...key], queryFn: () => listChapters(viewer), enabled: byPlace && Boolean(chapter) });
@@ -450,7 +450,10 @@ function ChapterView({ slug, home = false }: { slug: string; /** The chapter's o
           <h2 id="chapter-space" className="font-display text-2xl">{t('spaceTitle')}</h2>
           {space ? (
             <p className="mt-3 text-sm break-words">{t('spaceBody')} <Link to={`/spaces/${space.slug}`} className="text-tungsten hover:underline">{t('goToSpace', { name: space.name })}</Link></p>
-          ) : <p className="mt-3 text-sm text-muted">{t('noSpace')}</p>}
+          ) : spacesLoading ? <Skeleton className="mt-3 h-5" /> : (
+            // Linked, but not one this reader can open (chapter Spaces are private): "coming soon" would be untrue.
+            <p className="mt-3 text-sm text-muted">{t(chapter.spaceId ? 'spaceForMembers' : 'noSpace')}</p>
+          )}
         </Card>
         <Card as="section" aria-labelledby="chapter-members" className="p-5 lg:col-span-2">
           <h2 id="chapter-members" className="font-display text-2xl">{t('membersTitle')}</h2>

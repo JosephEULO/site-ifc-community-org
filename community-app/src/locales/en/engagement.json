@@ -2,7 +2,7 @@
   "Panel": {
     "title": "Check-in code",
     "window": "Check-in is open {{opens}} to {{closes}}",
-    "none": "Make a QR code for this event. Members scan it with the IFC member card app, or with their phone camera, to check in.",
+    "none": "Make a QR code for this event. Members scan it with the tifc member card app, or with their phone camera, to check in.",
     "make": "Make check-in code",
     "qrLabel": "Check-in QR code for {{event}}",
     "how": "Show this code at the door or print it. Members scan it to check in once; it works only while check-in is open.",
@@ -26,7 +26,7 @@
   },
   "Print": {
     "eyebrow": "Check in",
-    "how": "Scan with the IFC member card app or your phone camera, and sign in to check in."
+    "how": "Scan with the tifc member card app or your phone camera, and sign in to check in."
   },
   "Page": {
     "eyebrow": "Event check-in",
@@ -58,7 +58,7 @@
     "checkInsTitle": "Check-ins",
     "noCheckIns": "No check-ins yet.",
     "metTitle": "Who you met",
-    "noneMet": "No card shares yet. Share your card with the IFC member card app at an event.",
+    "noneMet": "No card shares yet. Share your card with the tifc member card app at an event.",
     "fromForm": "From the card’s form",
     "nameOnly": "Name only",
     "youShared": "You shared",
@@ -91,7 +91,7 @@
     "offTitle": "The Engagement Tracker is off",
     "offBody": "Turn it on in Admin, Modules (Meetups) to start event check-ins.",
     "failed": "Engagement couldn’t load.",
-    "intro": "Check-ins at in-person events and contact cards shared through the IFC member card app.",
+    "intro": "Check-ins at in-person events and contact cards shared through the tifc member card app.",
     "period": "Period",
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",

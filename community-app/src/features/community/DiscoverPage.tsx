@@ -8,7 +8,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
 import { eventDate } from '@/core/format';
 import type { MockStill, ReactionKey } from '@/core/types';
-import { Avatar, Button, ButtonLink, Card, DateTile, ErrorList, inputClass, PageHeader, RoleLine, Skeleton, Still, Switch } from '@/design-system';
+import { AiBadge, showsAiTag, Avatar, Button, ButtonLink, Card, DateTile, ErrorList, inputClass, PageHeader, RoleLine, Skeleton, Still, Switch } from '@/design-system';
 import { listingStill } from '../collab/shared';
 import { AdminDialog } from '../admin/AdminDialog';
 import { OnlineDot } from './OnlinePresence';
@@ -148,7 +148,7 @@ function Posts() {
         <li key={i.post.id}>
           <Link to={`/posts/${i.post.id}`} className={pictureTile}>
             <Still still={postStill(i, (name) => t('DiscoverPage.authorPicture', { name }))} className="h-32" />
-            <span className="flex-1 p-4"><span className="text-sm font-medium">{i.author.displayName}</span><span className="mt-1 line-clamp-3 block text-sm text-text/85">{i.post.title ?? i.post.body.replace(/[*_#>`[\]()]/g, '')}</span></span>
+            <span className="flex-1 p-4"><span className="text-sm font-medium">{i.author.displayName}{showsAiTag(i.author) && <AiBadge />}</span><span className="mt-1 line-clamp-3 block text-sm text-text/85">{i.post.title ?? i.post.body.replace(/[*_#>`[\]()]/g, '')}</span></span>
           </Link>
         </li>
       ))}

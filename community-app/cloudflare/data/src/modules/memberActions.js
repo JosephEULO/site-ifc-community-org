@@ -26,6 +26,7 @@ import { auditStatement } from '../audit.js';
 import { notifyStatements } from '../notify.js';
 import { btrim } from '../rules/profile.js';
 import { eraseStatements } from './operations.js';
+import { removalStatements, removeFiles } from '../mediaRemovals.js';
 import { deleteCardPhoto } from './frontDoorV2.js';
 import { sendMemberActionEmailNow, siteUrl } from './senders.js';
 import { sha256Hex } from '../actor.js';
@@ -552,17 +553,6 @@ export function mediaPrefixes(id, projectIds = []) {
     ...projectIds.map((p) => `pictures/project/${p}/`)];
   return [...own, ...own.map((p) => `originals/${p}`)];
 }
-async function deletePrefix(bucket, prefix) {
-  let n = 0;
-  let cursor;
-  do {
-    const page = await bucket.list({ prefix, cursor, limit: 1000 });
-    const keys = page.objects.map((o) => o.key);
-    if (keys.length) { await bucket.delete(keys); n += keys.length; }
-    cursor = page.truncated ? page.cursor : undefined;
-  } while (cursor);
-  return n;
-}
 
 /**
  * The extra statements Delete runs beside the shared erase (operations.js eraseStatements), so everything the member made
@@ -617,15 +607,15 @@ async function removeMember(env, actor, p, confirmText) {
   const erase = await eraseStatements(env, id);
   const prefixes = mediaPrefixes(id, owned);
   // The erase and its audit line in one batch (R-003): a crash after it can't leave a Delete unrecorded. The uploads go
-  // after, best effort; their counts are in the answer.
+  // after, and what the storage refuses is tried again by the 10-minute job; their counts are in the answer.
   await env.DB.batch([
     ...extras,
     env.DB.prepare('delete from onboarding_signups where lower(email) = (select lower(email) from profiles where id = ?1)').bind(id),
     ...erase,
+    ...(await removalStatements(env, prefixes)),
     activity(env, actor.id, ACTIVITY.removed, id, { level: 5, by: 'staff', ...counts, media_folders: prefixes.length, card_photos: cards.filter((c) => c.photo_key).length }),
   ]);
-  let files = 0;
-  if (env.MEDIA) for (const prefix of prefixes) files += await deletePrefix(env.MEDIA, prefix).catch((e) => { console.error('member_removed media:', e?.message ?? e); return 0; });
+  const { files } = await removeFiles(env, prefixes);
   let photos = 0;
   for (const c of cards) if (c.photo_key && (await deleteCardPhoto(env, c.photo_key))) photos += 1;
   return json({ id, status: 'deleted', counts: { ...counts, files, card_photos: photos } });

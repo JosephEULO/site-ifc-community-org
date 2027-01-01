@@ -2,7 +2,7 @@
   "Panel": {
     "title": "Check-in-Code",
     "window": "Der Check-in ist von {{opens}} bis {{closes}} offen",
-    "none": "Erstell einen QR-Code für dieses Event. Mitglieder scannen ihn mit der App für die IFC-Mitgliedskarte oder mit der Handykamera, um einzuchecken.",
+    "none": "Erstell einen QR-Code für dieses Event. Mitglieder scannen ihn mit der App für die tifc-Mitgliedskarte oder mit der Handykamera, um einzuchecken.",
     "make": "Check-in-Code erstellen",
     "qrLabel": "QR-Code zum Einchecken für {{event}}",
     "how": "Zeig diesen Code am Eingang oder druck ihn aus. Mitglieder scannen ihn, um einmal einzuchecken; er funktioniert nur, solange der Check-in offen ist.",
@@ -26,7 +26,7 @@
   },
   "Print": {
     "eyebrow": "Einchecken",
-    "how": "Scanne den Code mit der App für die IFC-Mitgliedskarte oder deiner Handykamera und melde dich an, um einzuchecken."
+    "how": "Scanne den Code mit der App für die tifc-Mitgliedskarte oder deiner Handykamera und melde dich an, um einzuchecken."
   },
   "Page": {
     "eyebrow": "Event-Check-in",
@@ -58,7 +58,7 @@
     "checkInsTitle": "Check-ins",
     "noCheckIns": "Noch keine Check-ins.",
     "metTitle": "Wen du getroffen hast",
-    "noneMet": "Noch keine geteilten Karten. Teile deine Karte bei einem Event mit der App für die IFC-Mitgliedskarte.",
+    "noneMet": "Noch keine geteilten Karten. Teile deine Karte bei einem Event mit der App für die tifc-Mitgliedskarte.",
     "fromForm": "Über das Formular der Karte",
     "nameOnly": "Nur Name",
     "youShared": "Du hast geteilt",
@@ -91,7 +91,7 @@
     "offTitle": "Der Aktivitäts-Tracker ist ausgeschaltet",
     "offBody": "Schalte ihn unter Admin, Module (Treffen) ein, um Event-Check-ins zu starten.",
     "failed": "Die Aktivität konnte nicht geladen werden.",
-    "intro": "Check-ins bei Events vor Ort und Kontaktkarten, die über die App für die IFC-Mitgliedskarte geteilt wurden.",
+    "intro": "Check-ins bei Events vor Ort und Kontaktkarten, die über die App für die tifc-Mitgliedskarte geteilt wurden.",
     "period": "Zeitraum",
     "days_one": "{{count}} Tag",
     "days_other": "{{count}} Tage",

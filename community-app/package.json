@@ -21,6 +21,7 @@
     "db:gen-reference": "jiti scripts/gen-reference-data.ts",
     "check:i18n": "node scripts/check-i18n.mjs",
     "i18n:pending": "node scripts/check-i18n.mjs --pending",
+    "check:name": "node scripts/check-short-name.mjs",
     "test:unit": "vitest run"
   },
   "dependencies": {

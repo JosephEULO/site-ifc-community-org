@@ -120,7 +120,7 @@ export default {
   'mail.memberAction.reasons.threats': 'تهدید',
   'mail.memberAction.reasons.under_review': 'در حال بررسی',
   'mail.memberAction.reasons.unsafe_work_pressure': 'فشار برای کار در شرایط ناایمن',
-  'mail.memberAction.signOff': 'با مهر،\nتیم جامعهٔ IFC',
+  'mail.memberAction.signOff': 'با مهر،\nتیم جامعهٔ tifc',
   'mail.memberAction.standards': 'معیارهای جامعهٔ ما را بخوانید: {{url}}',
   'mail.memberAction.suspendedReview': 'حساب شما در جامعهٔ Indie Film Collective تا وقتی ماجرا را بررسی می‌کنیم تعلیق شده است.',
   'mail.memberAction.suspendedSubject': 'حساب Indie Film Collective شما تعلیق شده است',

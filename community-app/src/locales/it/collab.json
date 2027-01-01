@@ -356,7 +356,9 @@
     "intro": "Chi ha fatto il film riceve una notifica con la tua nota.",
     "note": "Nota per chi ha fatto il film (facoltativa)",
     "list": "Metti in programma",
-    "dontList": "Non mettere in programma"
+    "dontList": "Non mettere in programma",
+    "awardsWaiting": "Sono stati aggiunti premi o crediti a questo film. Si vedono in questa pagina. Le altre persone citate li avranno sul banner del profilo dopo la tua verifica.",
+    "awardsRight": "Sono corretti"
   },
   "AwardsPanel": {
     "title": "Premi",
@@ -385,7 +387,8 @@
     "vote": "Vota questo film",
     "edit": "Modifica film",
     "confirmTakeDown": "Ritirare “{{title}}”? Anche le sue note non saranno più visibili.",
-    "takeDown": "Ritira"
+    "takeDown": "Ritira",
+    "awardsWaiting": "I tuoi nuovi premi o crediti si vedono qui. Le persone che hai citato li avranno sul banner del profilo dopo la verifica del team."
   },
   "EditFilmDialog": {
     "title": "Modifica il film",

@@ -581,7 +581,7 @@
     },
     "engagement_tracker": {
       "label": "Engagement Tracker",
-      "description": "Check-in at in-person events. Each in-person event gets a QR code its hosts show or print (Check-in code, on the event page) and can swap for a new one. Members scan it with the IFC member card app, or with their phone camera into the site, and are checked in once, with the time and, if they allow it, roughly where they were. The card app also tells the site when a member shares their contact card, and with whom. Members see their own check-ins, shares and who they met in Settings, and can stop their location being kept. Hosts see who checked in to their events; Admin, Engagement shows everything by event, member and month (Super Admin only). Needs the Cloudflare data service. Starts off."
+      "description": "Check-in at in-person events. Each in-person event gets a QR code its hosts show or print (Check-in code, on the event page) and can swap for a new one. Members scan it with the tifc member card app, or with their phone camera into the site, and are checked in once, with the time and, if they allow it, roughly where they were. The card app also tells the site when a member shares their contact card, and with whom. Members see their own check-ins, shares and who they met in Settings, and can stop their location being kept. Hosts see who checked in to their events; Admin, Engagement shows everything by event, member and month (Super Admin only). Needs the Cloudflare data service. Starts off."
     },
     "comment_reactions": {
       "label": "Reactions on comments",
@@ -598,6 +598,10 @@
     "lab_page_look": {
       "label": "Indie Film Lab page: new look",
       "description": "The cinematic Indie Film Lab page from your mockup: a big photo banner, picture cards for the previews, photo-backed member quotes and a locked discussions band, always dark. Same apply flow, invite links and members-only discussions. Off: the current layout. Starts off; you can try it first at /lab?look=new."
+    },
+    "reel_popup": {
+      "label": "Demo reels in a pop-up card",
+      "description": "Demo and acting reels on profiles, Featured Work and Actors & Crew cards open in a card over the page and play there; X, Escape or a click outside closes it. On a profile, people can swipe in the card to the member’s other reels (or use its arrows). Works with YouTube, Vimeo and video files; any other link still opens on its own site in a new tab. So does every link in a casting application: a self-tape is never played on the page. Off: reels play in place on profiles, and links open a new tab, as now. Starts off."
     },
     "email_template_v2": {
       "label": "Branded email layout",
@@ -781,7 +785,7 @@
     },
     "member_card": {
       "label": "Member card",
-      "description": "Adds “Member card” to the menu under each member’s photo at the top right, on computers and phones. It opens their own card in the IFC member card app, in a new tab, at the card app’s address followed by their handle. Until that address is set on the site (once you pick the card app’s domain), the item shows as Soon and does nothing. Nothing else changes and nothing is shared. Starts off."
+      "description": "Adds “Member card” to the menu under each member’s photo at the top right, on computers and phones. It opens their own card in the tifc member card app, in a new tab, at the card app’s address followed by their handle. Until that address is set on the site (once you pick the card app’s domain), the item shows as Soon and does nothing. Nothing else changes and nothing is shared. Starts off."
     },
     "report_bug": {
       "label": "Report a Bug",
@@ -865,7 +869,7 @@
     },
     "chapter_rooms": {
       "label": "Chapter Rooms",
-      "description": "Every chapter gets its own Room, named after it: Activity, Events, Members and Discussions on, the other Room features off. Its coordinators moderate it, and joining or leaving the chapter joins or leaves the Room. Chapter Rooms are private: they show in the Rooms list only to the chapter’s members, and the Room is reached from the chapter. Archiving a chapter keeps its Room and posts. Off: new chapters get no Room, and joining a chapter doesn’t change Rooms. Starts on."
+      "description": "Every chapter gets its own Room, named after it: Activity, Events, Member list, Discussions, Welcome, Casting & Jobs and Room Chat on, the other Room features off. Its coordinators moderate it, and joining or leaving the chapter joins or leaves the Room. Chapter Rooms are private: they show in the Rooms list only to the chapter’s members, and the Room is reached from the chapter. Archiving a chapter keeps its Room and posts. Off: new chapters get no Room, and joining a chapter doesn’t change Rooms. Starts on."
     },
     "chapter_auto_join": {
       "label": "Chapter auto-join",
@@ -881,7 +885,7 @@
     },
     "profile_banner_v2": {
       "label": "New profile banner",
-      "description": "A new banner at the top of every member profile: the banner picture with a dark overlay, the picture as a rounded square with a gold border (and the green dot while they’re online, if they show it), their name, the year they joined, their roles and their city and state as links (to that place’s chapter when a live chapter covers it, else to the members from there), one featured badge with “+N badges” for the rest, and their links as small brand icons, starting with their IFC member card. Everything else sits in a ⋯ menu: members change, crop and darken their own banner and picture and choose their featured badge there; visitors only get Share and Copy link. Off: the old banner, unchanged. Starts off."
+      "description": "A new banner at the top of every member profile: the banner picture with a dark overlay, the picture as a rounded square with a gold border (and the green dot while they’re online, if they show it), their name, the year they joined, their roles and their city and state as links (to that place’s chapter when a live chapter covers it, else to the members from there), one featured badge with “+N badges” for the rest, and their links as small brand icons, starting with their tifc member card. Everything else sits in a ⋯ menu: members change, crop and darken their own banner and picture and choose their featured badge there; visitors only get Share and Copy link. Off: the old banner, unchanged. Starts off."
     },
     "chapter_elections": {
       "label": "Chapter elections",
@@ -913,7 +917,7 @@
     },
     "code_of_conduct": {
       "label": "Collective Kindness Code agreement",
-      "description": "Every signed-in member, new or existing, who hasn’t agreed to the current Collective Kindness Code (the IFC Code of Conduct) is sent to read it first: the Dos and the Don’ts, a box to tick (“I’ve read The Collective Kindness Code and agree to follow it”) and an Agree button. Until they agree they can only read the Kindness Code and the policies, open Settings and Help, or sign out. The Kindness Code is also at /code-of-conduct, linked in the footer and on Help. Changing the Kindness Code’s version asks everyone to agree again. Admin, Welcome flow shows how many agreed to each version, and the welcome funnel (counts only). Off: nobody is asked. Starts off."
+      "description": "Every signed-in member, new or existing, who hasn’t agreed to the current Collective Kindness Code (the tifc Code of Conduct) is sent to read it first: the Dos and the Don’ts, a box to tick (“I’ve read The Collective Kindness Code and agree to follow it”) and an Agree button. Until they agree they can only read the Kindness Code and the policies, open Settings and Help, or sign out. The Kindness Code is also at /code-of-conduct, linked in the footer and on Help. Changing the Kindness Code’s version asks everyone to agree again. Admin, Welcome flow shows how many agreed to each version, and the welcome funnel (counts only). Off: nobody is asked. Starts off."
     },
     "profile_required": {
       "label": "Required profile",

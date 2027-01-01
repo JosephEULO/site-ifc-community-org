@@ -564,7 +564,7 @@
     },
     "engagement_tracker": {
       "label": "Theo dõi tương tác",
-      "description": "Check-in tại các sự kiện trực tiếp. Mỗi sự kiện trực tiếp có một mã QR để người tổ chức hiển thị hoặc in ra (Mã check-in, trên trang sự kiện) và có thể đổi mã mới. Thành viên quét bằng ứng dụng thẻ thành viên IFC, hoặc bằng camera điện thoại để vào trang, và được check-in một lần, kèm thời gian và, nếu họ cho phép, vị trí gần đúng của họ. Ứng dụng thẻ cũng báo cho trang khi một thành viên chia sẻ danh thiếp, và với ai. Thành viên xem được các lần check-in, lần chia sẻ và những người đã gặp trong Cài đặt, và có thể ngừng việc lưu vị trí của mình. Người tổ chức thấy ai đã check-in tại sự kiện của họ; Quản trị, Mức độ tương tác hiển thị tất cả theo sự kiện, thành viên và tháng (chỉ Super Admin). Cần dịch vụ dữ liệu Cloudflare. Mặc định tắt."
+      "description": "Check-in tại các sự kiện trực tiếp. Mỗi sự kiện trực tiếp có một mã QR để người tổ chức hiển thị hoặc in ra (Mã check-in, trên trang sự kiện) và có thể đổi mã mới. Thành viên quét bằng ứng dụng thẻ thành viên tifc, hoặc bằng camera điện thoại để vào trang, và được check-in một lần, kèm thời gian và, nếu họ cho phép, vị trí gần đúng của họ. Ứng dụng thẻ cũng báo cho trang khi một thành viên chia sẻ danh thiếp, và với ai. Thành viên xem được các lần check-in, lần chia sẻ và những người đã gặp trong Cài đặt, và có thể ngừng việc lưu vị trí của mình. Người tổ chức thấy ai đã check-in tại sự kiện của họ; Quản trị, Mức độ tương tác hiển thị tất cả theo sự kiện, thành viên và tháng (chỉ Super Admin). Cần dịch vụ dữ liệu Cloudflare. Mặc định tắt."
     },
     "comment_reactions": {
       "label": "Cảm xúc trên bình luận",
@@ -764,7 +764,7 @@
     },
     "member_card": {
       "label": "Thẻ thành viên",
-      "description": "Thêm “Thẻ thành viên” vào menu dưới ảnh của mỗi thành viên ở góc trên bên phải, trên máy tính và điện thoại. Mục này mở thẻ của chính họ trong ứng dụng thẻ thành viên IFC, trong tab mới, tại địa chỉ của ứng dụng thẻ kèm tên người dùng của họ. Cho đến khi địa chỉ đó được đặt trên trang (khi bạn đã chọn tên miền cho ứng dụng thẻ), mục hiển thị là Sắp có và không làm gì. Không có gì khác thay đổi và không có gì được chia sẻ. Mặc định tắt."
+      "description": "Thêm “Thẻ thành viên” vào menu dưới ảnh của mỗi thành viên ở góc trên bên phải, trên máy tính và điện thoại. Mục này mở thẻ của chính họ trong ứng dụng thẻ thành viên tifc, trong tab mới, tại địa chỉ của ứng dụng thẻ kèm tên người dùng của họ. Cho đến khi địa chỉ đó được đặt trên trang (khi bạn đã chọn tên miền cho ứng dụng thẻ), mục hiển thị là Sắp có và không làm gì. Không có gì khác thay đổi và không có gì được chia sẻ. Mặc định tắt."
     },
     "report_bug": {
       "label": "Báo lỗi",
@@ -848,7 +848,7 @@
     },
     "chapter_rooms": {
       "label": "Phòng của chi hội",
-      "description": "Mỗi chi hội có một Phòng riêng mang tên chi hội: bật Hoạt động, Sự kiện, Thành viên và Thảo luận, tắt các tính năng Phòng khác. Điều phối viên của chi hội kiểm duyệt Phòng, và khi tham gia hoặc rời chi hội thì cũng tham gia hoặc rời Phòng. Phòng của chi hội là riêng tư: chỉ thành viên của chi hội thấy trong danh sách Phòng, và Phòng được mở từ chi hội. Khi lưu trữ chi hội, Phòng và các bài đăng vẫn được giữ. Khi tắt: chi hội mới không có Phòng, và việc tham gia chi hội không thay đổi gì ở các Phòng. Mặc định bật."
+      "description": "Mỗi chi hội có một Phòng riêng mang tên chi hội: bật Hoạt động, Sự kiện, Danh sách thành viên, Thảo luận, Chào mừng, Casting & việc làm và Trò chuyện trong Phòng, tắt các tính năng Phòng khác. Điều phối viên của chi hội kiểm duyệt Phòng, và khi tham gia hoặc rời chi hội thì cũng tham gia hoặc rời Phòng. Phòng của chi hội là riêng tư: chỉ thành viên của chi hội thấy trong danh sách Phòng, và Phòng được mở từ chi hội. Khi lưu trữ chi hội, Phòng và các bài đăng vẫn được giữ. Khi tắt: chi hội mới không có Phòng, và việc tham gia chi hội không thay đổi gì ở các Phòng. Mặc định bật."
     },
     "chapter_auto_join": {
       "label": "Tự động tham gia chi hội",
@@ -864,7 +864,7 @@
     },
     "profile_banner_v2": {
       "label": "Ảnh bìa hồ sơ mới",
-      "description": "Phần đầu trang mới cho mọi hồ sơ thành viên: ảnh bìa với lớp phủ tối, ảnh đại diện hình vuông bo góc có viền vàng (và chấm xanh khi họ online, nếu họ cho hiển thị), tên, năm tham gia, vai trò, thành phố và bang dưới dạng link (đến chi hội của nơi đó khi có chi hội đang mở, nếu không thì đến danh sách thành viên ở đó), một huy hiệu nổi bật kèm “+N huy hiệu” cho phần còn lại, và các link dưới dạng biểu tượng thương hiệu nhỏ, bắt đầu bằng thẻ thành viên IFC của họ. Mọi thứ khác nằm trong menu ⋯: thành viên thay đổi, cắt và làm tối ảnh bìa và ảnh của mình, và chọn huy hiệu nổi bật ở đó; khách chỉ có Chia sẻ và Sao chép link. Khi tắt: phần đầu trang cũ, không thay đổi. Mặc định tắt."
+      "description": "Phần đầu trang mới cho mọi hồ sơ thành viên: ảnh bìa với lớp phủ tối, ảnh đại diện hình vuông bo góc có viền vàng (và chấm xanh khi họ online, nếu họ cho hiển thị), tên, năm tham gia, vai trò, thành phố và bang dưới dạng link (đến chi hội của nơi đó khi có chi hội đang mở, nếu không thì đến danh sách thành viên ở đó), một huy hiệu nổi bật kèm “+N huy hiệu” cho phần còn lại, và các link dưới dạng biểu tượng thương hiệu nhỏ, bắt đầu bằng thẻ thành viên tifc của họ. Mọi thứ khác nằm trong menu ⋯: thành viên thay đổi, cắt và làm tối ảnh bìa và ảnh của mình, và chọn huy hiệu nổi bật ở đó; khách chỉ có Chia sẻ và Sao chép link. Khi tắt: phần đầu trang cũ, không thay đổi. Mặc định tắt."
     },
     "chapter_elections": {
       "label": "Bầu cử chi hội",
@@ -896,7 +896,7 @@
     },
     "code_of_conduct": {
       "label": "Đồng ý với Bộ Quy tắc Tử tế của Collective",
-      "description": "Mọi thành viên đã đăng nhập, mới hay cũ, chưa đồng ý với Bộ Quy tắc Tử tế hiện hành của Collective (Quy tắc ứng xử của IFC) sẽ được đưa đến đọc trước: Việc nên làm và Việc không được làm, một ô để đánh dấu (“Tôi đã đọc Bộ Quy tắc Tử tế của Collective và đồng ý tuân theo”) và nút Đồng ý. Cho đến khi đồng ý, họ chỉ có thể đọc Bộ Quy tắc Tử tế và các chính sách, mở Cài đặt và Trợ giúp, hoặc đăng xuất. Bộ Quy tắc Tử tế cũng có tại /code-of-conduct, có link ở chân trang và trong Trợ giúp. Khi đổi phiên bản Bộ Quy tắc Tử tế, mọi người được yêu cầu đồng ý lại. Quản trị, Quy trình chào mừng cho biết bao nhiêu người đã đồng ý với từng phiên bản, và các bước chào mừng (chỉ có số lượng). Khi tắt: không ai được yêu cầu. Mặc định tắt."
+      "description": "Mọi thành viên đã đăng nhập, mới hay cũ, chưa đồng ý với Bộ Quy tắc Tử tế hiện hành của Collective (Quy tắc ứng xử của tifc) sẽ được đưa đến đọc trước: Việc nên làm và Việc không được làm, một ô để đánh dấu (“Tôi đã đọc Bộ Quy tắc Tử tế của Collective và đồng ý tuân theo”) và nút Đồng ý. Cho đến khi đồng ý, họ chỉ có thể đọc Bộ Quy tắc Tử tế và các chính sách, mở Cài đặt và Trợ giúp, hoặc đăng xuất. Bộ Quy tắc Tử tế cũng có tại /code-of-conduct, có link ở chân trang và trong Trợ giúp. Khi đổi phiên bản Bộ Quy tắc Tử tế, mọi người được yêu cầu đồng ý lại. Quản trị, Quy trình chào mừng cho biết bao nhiêu người đã đồng ý với từng phiên bản, và các bước chào mừng (chỉ có số lượng). Khi tắt: không ai được yêu cầu. Mặc định tắt."
     },
     "profile_required": {
       "label": "Bắt buộc hoàn thiện hồ sơ",
@@ -1009,6 +1009,10 @@
     "member_notice_emails": {
       "label": "Email khi có người liên hệ",
       "description": "Gửi email cho thành viên đang vắng mặt khi có người nhắn tin cho họ, muốn kết nối, bình luận hoặc trả lời một bài đăng, nhắc đến họ, góp ý cho phim, hoặc thích nội dung của họ. Một email gom tất cả, nhiều nhất bốn giờ một lần và ba email mỗi ngày; nếu chỉ có lượt thích thì mỗi ngày một lần. Email không bao giờ được gửi khi họ đang mở trang, không bao giờ vượt qua lệnh chặn, và không bao giờ nói về hướng dẫn viên AI. Email cho biết ai và việc gì, không bao giờ có nội dung tin nhắn. Trong Cài đặt, thành viên chọn nhận tất cả, mọi thứ trừ lượt thích, hoặc không nhận gì, và mọi email đều có link hủy đăng ký. Mặc định tắt."
+    },
+    "reel_popup": {
+      "label": "Demo reel trong thẻ bật lên",
+      "description": "Demo reel và reel diễn xuất trên hồ sơ, trong “Tác phẩm nổi bật” và trên các thẻ “Diễn viên & ê-kíp” mở trong một thẻ nằm trên trang và phát ngay tại đó; nhấn X, phím Escape hoặc nhấp ra ngoài để đóng. Trên hồ sơ, có thể vuốt trong thẻ để xem các reel khác của thành viên đó (hoặc dùng mũi tên của thẻ). Hoạt động với YouTube, Vimeo và tệp video; mọi link khác vẫn mở trên trang web của nó trong tab mới. Mọi link trong đơn ứng tuyển casting cũng vậy: self-tape không bao giờ được phát trên trang. Khi tắt: reel phát ngay tại chỗ trên hồ sơ, còn link mở trong tab mới như hiện nay. Mặc định tắt."
     }
   },
   "spaceModules": {

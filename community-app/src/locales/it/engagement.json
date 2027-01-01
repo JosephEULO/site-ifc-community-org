@@ -2,7 +2,7 @@
   "Panel": {
     "title": "Codice per il check-in",
     "window": "Il check-in è aperto da {{opens}} a {{closes}}",
-    "none": "Crea un codice QR per questo evento. I membri lo scansionano con l’app della scheda membro IFC, o con la fotocamera del telefono, per fare il check-in.",
+    "none": "Crea un codice QR per questo evento. I membri lo scansionano con l’app della scheda membro tifc, o con la fotocamera del telefono, per fare il check-in.",
     "make": "Crea codice per il check-in",
     "qrLabel": "Codice QR per il check-in a {{event}}",
     "how": "Mostra questo codice all’ingresso o stampalo. I membri lo scansionano per fare il check-in una volta; funziona solo finché il check-in è aperto.",
@@ -28,7 +28,7 @@
   },
   "Print": {
     "eyebrow": "Check-in",
-    "how": "Scansiona con l’app della scheda membro IFC o con la fotocamera del telefono, e accedi per fare il check-in."
+    "how": "Scansiona con l’app della scheda membro tifc o con la fotocamera del telefono, e accedi per fare il check-in."
   },
   "Page": {
     "eyebrow": "Check-in all’evento",
@@ -60,7 +60,7 @@
     "checkInsTitle": "Check-in",
     "noCheckIns": "Ancora nessun check-in.",
     "metTitle": "Chi hai incontrato",
-    "noneMet": "Ancora nessuna scheda condivisa. Condividi la tua scheda con l’app della scheda membro IFC a un evento.",
+    "noneMet": "Ancora nessuna scheda condivisa. Condividi la tua scheda con l’app della scheda membro tifc a un evento.",
     "fromForm": "Dal modulo della scheda",
     "nameOnly": "Solo nome",
     "youShared": "Hai condiviso tu",
@@ -95,7 +95,7 @@
     "offTitle": "L’Engagement Tracker è disattivato",
     "offBody": "Attivalo in Admin, Moduli (Incontri) per iniziare a usare i check-in agli eventi.",
     "failed": "Non è stato possibile caricare i dati sul coinvolgimento.",
-    "intro": "Check-in agli eventi in presenza e schede di contatto condivise con l’app della scheda membro IFC.",
+    "intro": "Check-in agli eventi in presenza e schede di contatto condivise con l’app della scheda membro tifc.",
     "period": "Periodo",
     "days_one": "{{count}} giorno",
     "days_many": "{{count}} giorni",

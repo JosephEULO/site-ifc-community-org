@@ -354,7 +354,9 @@
     "intro": "Quien hizo la película recibe una notificación con tu nota.",
     "note": "Nota para quien hizo la película (opcional)",
     "list": "Publicarla",
-    "dontList": "No publicarla"
+    "dontList": "No publicarla",
+    "awardsWaiting": "El cineasta ha añadido premios o créditos. Se ven en esta página. Las demás personas acreditadas los tendrán en el banner de su perfil cuando los hayas revisado.",
+    "awardsRight": "Son correctos"
   },
   "AwardsPanel": {
     "title": "Premios",
@@ -383,7 +385,8 @@
     "vote": "Votar por esta película",
     "edit": "Editar película",
     "confirmTakeDown": "¿Retirar «{{title}}»? Sus notas también dejarán de verse.",
-    "takeDown": "Retirarla"
+    "takeDown": "Retirarla",
+    "awardsWaiting": "Tus nuevos premios o créditos se ven aquí. Las personas que acreditaste los tendrán en el banner de su perfil cuando el equipo los haya revisado."
   },
   "EditFilmDialog": {
     "title": "Editar la película",

@@ -22,7 +22,7 @@ import { shortRoleTitle } from '@/core/taxonomy/shortTitles';
 import type { CommunityEvent, Member } from '@/core/types';
 import { fmtDate, fmtDateTime, fmtTime, useT } from '@/core/i18n';
 import { LAB_SPACE_ID } from '@/core/api/seed';
-import { Avatar, Button, ButtonLink, DateTile, Icon, Pill } from '@/design-system';
+import { AiBadge, showsAiTag, Avatar, Button, ButtonLink, DateTile, Icon, Pill } from '@/design-system';
 import { MemberCardGrid } from '@/features/studio/members/MemberCardGrid';
 import { HeroBanner } from '../hero/HeroBanner';
 import { useStudioPhoto } from '../studio/kit';
@@ -329,7 +329,7 @@ function HostCard({ memberId }: { memberId: string }) {
       <div className="mt-3 flex items-center gap-3">
         <Avatar member={host} size="row" to={`/members/${host.handle}`} />
         <div className="min-w-0 flex-1">
-          <Link to={`/members/${host.handle}`} className="block break-words font-semibold hover:text-tungsten">{host.displayName}</Link>
+          <Link to={`/members/${host.handle}`} className="block break-words font-semibold hover:text-tungsten">{host.displayName}{showsAiTag(host) && <AiBadge />}</Link>
           {role && <span className="block break-words text-sm text-muted">{role}</span>}
         </div>
         <Link to={`/members/${host.handle}`} className="shrink-0 rounded-lg border border-line px-3 py-1.5 text-sm font-semibold hover:border-muted">{t('CinematicEvent.profile')}<span className="sr-only">: {host.displayName}</span></Link>

@@ -68,5 +68,13 @@
   "MentionList": {
     "label": "คนที่แท็กได้",
     "everyoneHint": "แจ้งเตือนสมาชิกทุกคนที่เห็นสิ่งนี้ได้"
+  },
+  "ReelPopup": {
+    "close": "ปิดรีล",
+    "play": "เล่นรีล: {{title}}",
+    "reelOf": "รีลของ {{name}}",
+    "previous": "วิดีโอก่อนหน้า",
+    "next": "วิดีโอถัดไป",
+    "position": "{{n}} จาก {{total}}"
   }
 }

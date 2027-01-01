@@ -539,7 +539,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "engagement_tracker",
       "label": "Engagement Tracker",
-      "description": "Check-in at in-person events. Each in-person event gets a QR code its hosts show or print (Check-in code, on the event page) and can swap for a new one. Members scan it with the IFC member card app, or with their phone camera into the site, and are checked in once, with the time and, if they allow it, roughly where they were. The card app also tells the site when a member shares their contact card, and with whom. Members see their own check-ins, shares and who they met in Settings, and can stop their location being kept. Hosts see who checked in to their events; Admin, Engagement shows everything by event, member and month (Super Admin only). Needs the Cloudflare data service. Starts off.",
+      "description": "Check-in at in-person events. Each in-person event gets a QR code its hosts show or print (Check-in code, on the event page) and can swap for a new one. Members scan it with the tifc member card app, or with their phone camera into the site, and are checked in once, with the time and, if they allow it, roughly where they were. The card app also tells the site when a member shares their contact card, and with whom. Members see their own check-ins, shares and who they met in Settings, and can stop their location being kept. Hosts see who checked in to their events; Admin, Engagement shows everything by event, member and month (Super Admin only). Needs the Cloudflare data service. Starts off.",
       "group": "rooms_events",
       "defaultOn": false,
       "optIn": true,
@@ -681,6 +681,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "reel_popup",
+      "label": "Demo reels in a pop-up card",
+      "description": "Demo and acting reels on profiles, Featured Work and Actors & Crew cards open in a card over the page and play there; X, Escape or a click outside closes it. On a profile, people can swipe in the card to the member’s other reels (or use its arrows). Works with YouTube, Vimeo and video files; any other link still opens on its own site in a new tab. So does every link in a casting application: a self-tape is never played on the page. Off: reels play in place on profiles, and links open a new tab, as now. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-REEL-POPUP",
+      "parent": "core_profiles",
+      "gate": null
+    },
+    {
       "id": "admin_in_profile_menu",
       "label": "Super Admin panel in the profile menu",
       "description": "Moves the link to this Admin panel out of the main menu and into the menu under your photo at the top right, where only Super Admins see it. Nobody else’s menu changes, and who can open Admin stays the same. Off: Admin stays in the main menu. Starts off.",
@@ -743,7 +755,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "code_of_conduct",
       "label": "Collective Kindness Code agreement",
-      "description": "Every signed-in member, new or existing, who hasn’t agreed to the current Collective Kindness Code (the IFC Code of Conduct) is sent to read it first: the Dos and the Don’ts, a box to tick (“I’ve read The Collective Kindness Code and agree to follow it”) and an Agree button. Until they agree they can only read the Kindness Code and the policies, open Settings and Help, or sign out. The Kindness Code is also at /code-of-conduct, linked in the footer and on Help. Changing the Kindness Code’s version asks everyone to agree again. Admin, Welcome flow shows how many agreed to each version, and the welcome funnel (counts only). Off: nobody is asked. Starts off.",
+      "description": "Every signed-in member, new or existing, who hasn’t agreed to the current Collective Kindness Code (the tifc Code of Conduct) is sent to read it first: the Dos and the Don’ts, a box to tick (“I’ve read The Collective Kindness Code and agree to follow it”) and an Agree button. Until they agree they can only read the Kindness Code and the policies, open Settings and Help, or sign out. The Kindness Code is also at /code-of-conduct, linked in the footer and on Help. Changing the Kindness Code’s version asks everyone to agree again. Admin, Welcome flow shows how many agreed to each version, and the welcome funnel (counts only). Off: nobody is asked. Starts off.",
       "group": "signin",
       "defaultOn": false,
       "optIn": true,
@@ -1535,7 +1547,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "profile_banner_v2",
       "label": "New profile banner",
-      "description": "A new banner at the top of every member profile: the banner picture with a dark overlay, the picture as a rounded square with a gold border (and the green dot while they’re online, if they show it), their name, the year they joined, their roles and their city and state as links (to that place’s chapter when a live chapter covers it, else to the members from there), one featured badge with “+N badges” for the rest, and their links as small brand icons, starting with their IFC member card. Everything else sits in a ⋯ menu: members change, crop and darken their own banner and picture and choose their featured badge there; visitors only get Share and Copy link. Off: the old banner, unchanged. Starts off.",
+      "description": "A new banner at the top of every member profile: the banner picture with a dark overlay, the picture as a rounded square with a gold border (and the green dot while they’re online, if they show it), their name, the year they joined, their roles and their city and state as links (to that place’s chapter when a live chapter covers it, else to the members from there), one featured badge with “+N badges” for the rest, and their links as small brand icons, starting with their tifc member card. Everything else sits in a ⋯ menu: members change, crop and darken their own banner and picture and choose their featured badge there; visitors only get Share and Copy link. Off: the old banner, unchanged. Starts off.",
       "group": "you",
       "defaultOn": false,
       "optIn": true,
@@ -1559,7 +1571,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "member_card",
       "label": "Member card",
-      "description": "Adds “Member card” to the menu under each member’s photo at the top right, on computers and phones. It opens their own card in the IFC member card app, in a new tab, at the card app’s address followed by their handle. Until that address is set on the site (once you pick the card app’s domain), the item shows as Soon and does nothing. Nothing else changes and nothing is shared. Starts off.",
+      "description": "Adds “Member card” to the menu under each member’s photo at the top right, on computers and phones. It opens their own card in the tifc member card app, in a new tab, at the card app’s address followed by their handle. Until that address is set on the site (once you pick the card app’s domain), the item shows as Soon and does nothing. Nothing else changes and nothing is shared. Starts off.",
       "group": "you",
       "defaultOn": false,
       "optIn": true,
@@ -1811,7 +1823,7 @@ export const MODULE_CATALOG = Object.freeze({
     {
       "id": "chapter_rooms",
       "label": "Chapter Rooms",
-      "description": "Every chapter gets its own Room, named after it: Activity, Events, Members and Discussions on, the other Room features off. Its coordinators moderate it, and joining or leaving the chapter joins or leaves the Room. Chapter Rooms are private: they show in the Rooms list only to the chapter’s members, and the Room is reached from the chapter. Archiving a chapter keeps its Room and posts. Off: new chapters get no Room, and joining a chapter doesn’t change Rooms. Starts on.",
+      "description": "Every chapter gets its own Room, named after it: Activity, Events, Member list, Discussions, Welcome, Casting & Jobs and Room Chat on, the other Room features off. Its coordinators moderate it, and joining or leaving the chapter joins or leaves the Room. Chapter Rooms are private: they show in the Rooms list only to the chapter’s members, and the Room is reached from the chapter. Archiving a chapter keeps its Room and posts. Off: new chapters get no Room, and joining a chapter doesn’t change Rooms. Starts on.",
       "group": "rooms_events",
       "defaultOn": true,
       "optIn": false,

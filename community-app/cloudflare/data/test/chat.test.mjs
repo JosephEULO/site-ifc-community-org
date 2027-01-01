@@ -265,10 +265,11 @@ test('the New message search finds everyone by name or @handle, marked when they
   assert.ok(bot.id);
   // Demo people on the live data are AI demo guides (is_demo = 1, is_ai = 1). With Demo content on they are found, as
   // their Message button shows; with it off they are not. A real AI account still never is (Joey, 2026-11-28).
-  const demoGuide = await person({ name: 'Jasmine Rivera', handle: 'jasmine-rivera', extra: { is_ai: 1, is_demo: 1 }, settings: { who_can_message: 'nobody' } });
+  const demoGuide = await person({ name: 'Jasmine Rivera', handle: 'jasmine-rivera', extra: { is_ai: 1, ai_tag: 1, is_demo: 1 }, settings: { who_can_message: 'nobody' } });
   await setModule('demo_content', true);
   assert.deepEqual(await names(ana, 'jasmine'), ['jasmine-rivera']);
   assert.equal((await find(ana, 'jasmine'))[0].isDemo, true, 'marked demo, so the app writes through the guide chat');
+  assert.deepEqual([(await find(ana, 'jasmine'))[0].isAi, (await find(ana, 'jasmine'))[0].aiTag], [true, true], 'and marked AI, for the label (GUIDES-002)');
   assert.deepEqual(await names(ana, 'riverguide'), [], 'a real AI account still never');
   await setModule('demo_content', false);
   assert.deepEqual(await names(ana, 'jasmine'), [], 'Demo content off');

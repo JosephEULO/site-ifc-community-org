@@ -68,5 +68,13 @@
   "MentionList": {
     "label": "Những người có thể gắn thẻ",
     "everyoneHint": "Thông báo cho mọi thành viên xem được nội dung này"
+  },
+  "ReelPopup": {
+    "close": "Đóng reel",
+    "play": "Phát reel: {{title}}",
+    "reelOf": "Reel của {{name}}",
+    "previous": "Video trước",
+    "next": "Video tiếp theo",
+    "position": "{{n}} trên {{total}}"
   }
 }

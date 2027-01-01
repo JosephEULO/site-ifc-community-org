@@ -39,13 +39,14 @@ export const pendingConnectionCount: typeof Mock.pendingConnectionCount = async 
   return r.ok ? r.value?.count ?? 0 : 0;
 };
 
-type Wire = { requestId: string; at: string; member: { id: string; handle: string; displayName: string; avatar: PictureJson | null; location?: string | null; isDemo?: boolean; roles?: string[] } };
+type Wire = { requestId: string; at: string; member: { id: string; handle: string; displayName: string; avatar: PictureJson | null; location?: string | null; isAi?: boolean; aiTag?: boolean; isDemo?: boolean; roles?: string[] } };
 const toEntries = (list: Wire[] | undefined) => (list ?? []).map((e) => ({
   requestId: e.requestId, at: e.at,
   member: {
     id: e.member.id, handle: e.member.handle, displayName: e.member.displayName,
     avatar: still(e.member.avatar, e.member.displayName),
     ...(e.member.location ? { location: e.member.location } : {}),
+    ...(e.member.isAi ? { isAi: true, ...(e.member.aiTag === false ? { aiTagOff: true } : {}) } : {}),
     ...(e.member.isDemo ? { isDemo: true } : {}),
     roleIds: e.member.roles ?? [],
   },

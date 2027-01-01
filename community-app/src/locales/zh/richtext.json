@@ -68,5 +68,13 @@
   "MentionList": {
     "label": "可以提到的人",
     "everyoneHint": "通知每位能看到此内容的成员"
+  },
+  "ReelPopup": {
+    "close": "关闭作品集锦",
+    "play": "播放作品集锦：{{title}}",
+    "reelOf": "{{name}} 的作品集锦",
+    "previous": "上一个视频",
+    "next": "下一个视频",
+    "position": "第 {{n}} 个，共 {{total}} 个"
   }
 }

@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import type { Member } from '@/core/types';
-import { Avatar, Card, RoleLine, Still } from '@/design-system';
+import { AiBadge, Avatar, Card, RoleLine, showsAiTag, Still } from '@/design-system';
 import { OnlineDot } from '../community/OnlinePresence';
 import { useT } from '@/core/i18n';
 
@@ -15,6 +15,7 @@ export function ProfileCard({ member, spaceSlug }: { member: Member; spaceSlug?:
         <div className="flex justify-center"><span className="relative inline-block"><Avatar member={member} size="lg" className="ring-4 ring-surface" onlineDot={false} /><OnlineDot memberId={member.id} /></span></div>
         <h2 className="mt-3 font-display text-2xl leading-tight">
           <Link to={`/members/${member.handle}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{member.displayName}</Link>
+          {showsAiTag(member) && <AiBadge />}
         </h2>
         <RoleLine roles={member.roles} size="md" spaceSlug={spaceSlug} className="relative z-10 mt-1 w-fit max-w-full" />
         {member.location && <p className="mt-2 text-xs text-muted">{member.location}</p>}

@@ -581,7 +581,7 @@
     },
     "engagement_tracker": {
       "label": "Aktivitäts-Tracker",
-      "description": "Check-in bei Events vor Ort. Jedes Event vor Ort bekommt einen QR-Code, den seine Hosts zeigen oder drucken („Check-in-Code“ auf der Event-Seite) und gegen einen neuen tauschen können. Mitglieder scannen ihn mit der App für die IFC-Mitgliedskarte oder mit der Handykamera auf der Website und werden einmal eingecheckt, mit Uhrzeit und, wenn sie es erlauben, ungefährem Standort. Die Karten-App meldet der Website auch, wann ein Mitglied seine Kontaktkarte teilt und mit wem. Mitglieder sehen in den Einstellungen ihre eigenen Check-ins, was sie geteilt und wen sie getroffen haben, und können verhindern, dass ihr Standort gespeichert wird. Hosts sehen, wer bei ihren Events eingecheckt hat. Unter Admin, Aktivität steht alles nach Event, Mitglied und Monat (nur Super Admin). Benötigt den Cloudflare-Datendienst. Anfangs ausgeschaltet."
+      "description": "Check-in bei Events vor Ort. Jedes Event vor Ort bekommt einen QR-Code, den seine Hosts zeigen oder drucken („Check-in-Code“ auf der Event-Seite) und gegen einen neuen tauschen können. Mitglieder scannen ihn mit der App für die tifc-Mitgliedskarte oder mit der Handykamera auf der Website und werden einmal eingecheckt, mit Uhrzeit und, wenn sie es erlauben, ungefährem Standort. Die Karten-App meldet der Website auch, wann ein Mitglied seine Kontaktkarte teilt und mit wem. Mitglieder sehen in den Einstellungen ihre eigenen Check-ins, was sie geteilt und wen sie getroffen haben, und können verhindern, dass ihr Standort gespeichert wird. Hosts sehen, wer bei ihren Events eingecheckt hat. Unter Admin, Aktivität steht alles nach Event, Mitglied und Monat (nur Super Admin). Benötigt den Cloudflare-Datendienst. Anfangs ausgeschaltet."
     },
     "comment_reactions": {
       "label": "Reaktionen auf Kommentare",
@@ -781,7 +781,7 @@
     },
     "member_card": {
       "label": "Mitgliedskarte",
-      "description": "Fügt dem Menü unter dem Foto jedes Mitglieds oben rechts „Mitgliedskarte“ hinzu, am Computer und auf dem Handy. Damit öffnet sich die eigene Karte in der App für die IFC-Mitgliedskarte, in einem neuen Tab, unter der Adresse der Karten-App und dem Nutzernamen. Bis diese Adresse auf der Website hinterlegt ist (sobald du die Domain der Karten-App gewählt hast), steht beim Menüpunkt „Bald“, und er tut nichts. Sonst ändert sich nichts, und es wird nichts geteilt. Anfangs ausgeschaltet."
+      "description": "Fügt dem Menü unter dem Foto jedes Mitglieds oben rechts „Mitgliedskarte“ hinzu, am Computer und auf dem Handy. Damit öffnet sich die eigene Karte in der App für die tifc-Mitgliedskarte, in einem neuen Tab, unter der Adresse der Karten-App und dem Nutzernamen. Bis diese Adresse auf der Website hinterlegt ist (sobald du die Domain der Karten-App gewählt hast), steht beim Menüpunkt „Bald“, und er tut nichts. Sonst ändert sich nichts, und es wird nichts geteilt. Anfangs ausgeschaltet."
     },
     "report_bug": {
       "label": "Fehler melden",
@@ -865,7 +865,7 @@
     },
     "chapter_rooms": {
       "label": "Chapter-Räume",
-      "description": "Jedes Chapter bekommt einen eigenen Raum mit seinem Namen: Aktivität, Events, Mitglieder und Diskussionen sind an, die übrigen Raumfunktionen aus. Die Koordination des Chapters moderiert ihn, und wer dem Chapter beitritt oder es verlässt, tritt auch dem Raum bei oder verlässt ihn. Chapter-Räume sind privat: In der Raumliste erscheinen sie nur für Mitglieder des Chapters, und man erreicht den Raum über das Chapter. Wird ein Chapter archiviert, bleiben Raum und Beiträge erhalten. Aus: Neue Chapter bekommen keinen Raum, und der Beitritt zu einem Chapter ändert nichts an den Räumen. Anfangs eingeschaltet."
+      "description": "Jedes Chapter bekommt einen eigenen Raum mit seinem Namen: Aktivität, Events, Mitgliederliste, Diskussionen, Willkommen, Casting & Jobs und Raum-Chat sind an, die übrigen Raumfunktionen aus. Die Koordination des Chapters moderiert ihn, und wer dem Chapter beitritt oder es verlässt, tritt auch dem Raum bei oder verlässt ihn. Chapter-Räume sind privat: In der Raumliste erscheinen sie nur für Mitglieder des Chapters, und man erreicht den Raum über das Chapter. Wird ein Chapter archiviert, bleiben Raum und Beiträge erhalten. Aus: Neue Chapter bekommen keinen Raum, und der Beitritt zu einem Chapter ändert nichts an den Räumen. Anfangs eingeschaltet."
     },
     "chapter_auto_join": {
       "label": "Automatischer Chapter-Beitritt",
@@ -881,7 +881,7 @@
     },
     "profile_banner_v2": {
       "label": "Neues Profilbanner",
-      "description": "Ein neues Banner oben in jedem Mitgliederprofil: das Bannerbild mit dunkler Überlagerung, das Profilfoto mit abgerundeten Ecken und goldenem Rand (und dem grünen Punkt, solange das Mitglied online ist und das anzeigt), der Name, das Beitrittsjahr, die Rollen sowie Stadt und Bundesstaat als Links (zum Chapter des Ortes, wenn ein aktives Chapter ihn abdeckt, sonst zu den Mitgliedern von dort), ein hervorgehobenes Abzeichen mit „+N Abzeichen“ für die übrigen und die Links als kleine Marken-Icons, zuerst die IFC-Mitgliedskarte. Alles andere steckt in einem ⋯-Menü: Dort ändern Mitglieder ihr Banner und Foto, schneiden sie zu, dunkeln sie ab und wählen ihr hervorgehobenes Abzeichen. Gäste sehen nur „Teilen“ und „Link kopieren“. Aus: das alte Banner, unverändert. Anfangs ausgeschaltet."
+      "description": "Ein neues Banner oben in jedem Mitgliederprofil: das Bannerbild mit dunkler Überlagerung, das Profilfoto mit abgerundeten Ecken und goldenem Rand (und dem grünen Punkt, solange das Mitglied online ist und das anzeigt), der Name, das Beitrittsjahr, die Rollen sowie Stadt und Bundesstaat als Links (zum Chapter des Ortes, wenn ein aktives Chapter ihn abdeckt, sonst zu den Mitgliedern von dort), ein hervorgehobenes Abzeichen mit „+N Abzeichen“ für die übrigen und die Links als kleine Marken-Icons, zuerst die tifc-Mitgliedskarte. Alles andere steckt in einem ⋯-Menü: Dort ändern Mitglieder ihr Banner und Foto, schneiden sie zu, dunkeln sie ab und wählen ihr hervorgehobenes Abzeichen. Gäste sehen nur „Teilen“ und „Link kopieren“. Aus: das alte Banner, unverändert. Anfangs ausgeschaltet."
     },
     "chapter_elections": {
       "label": "Chapter-Wahlen",
@@ -913,7 +913,7 @@
     },
     "code_of_conduct": {
       "label": "Zustimmung zum Freundlichkeitskodex des Collective",
-      "description": "Jedes angemeldete Mitglied, ob neu oder schon länger dabei, das dem aktuellen Freundlichkeitskodex des Collective (dem Verhaltenskodex von IFC) nicht zugestimmt hat, bekommt ihn zuerst zu lesen: die Dos und Don’ts, ein Kästchen zum Anhaken („Ich habe den Freundlichkeitskodex des Collective gelesen und halte mich daran“) und einen Button „Zustimmen“. Bis dahin kann es nur den Freundlichkeitskodex und die Richtlinien lesen, Einstellungen und Hilfe öffnen oder sich abmelden. Der Freundlichkeitskodex steht auch unter /code-of-conduct, verlinkt in der Fußzeile und in der Hilfe. Wenn sich die Version des Freundlichkeitskodex ändert, werden alle erneut um Zustimmung gebeten. Unter Admin, Willkommensablauf steht, wie viele jeder Version zugestimmt haben und wie weit Mitglieder in den Willkommensschritten sind (nur Zahlen). Aus: Niemand wird gefragt. Anfangs ausgeschaltet."
+      "description": "Jedes angemeldete Mitglied, ob neu oder schon länger dabei, das dem aktuellen Freundlichkeitskodex des Collective (dem Verhaltenskodex von tifc) nicht zugestimmt hat, bekommt ihn zuerst zu lesen: die Dos und Don’ts, ein Kästchen zum Anhaken („Ich habe den Freundlichkeitskodex des Collective gelesen und halte mich daran“) und einen Button „Zustimmen“. Bis dahin kann es nur den Freundlichkeitskodex und die Richtlinien lesen, Einstellungen und Hilfe öffnen oder sich abmelden. Der Freundlichkeitskodex steht auch unter /code-of-conduct, verlinkt in der Fußzeile und in der Hilfe. Wenn sich die Version des Freundlichkeitskodex ändert, werden alle erneut um Zustimmung gebeten. Unter Admin, Willkommensablauf steht, wie viele jeder Version zugestimmt haben und wie weit Mitglieder in den Willkommensschritten sind (nur Zahlen). Aus: Niemand wird gefragt. Anfangs ausgeschaltet."
     },
     "profile_required": {
       "label": "Profil erforderlich",
@@ -1026,6 +1026,10 @@
     "member_notice_emails": {
       "label": "E-Mails, wenn sich jemand bei einem Mitglied meldet",
       "description": "Schickt einem Mitglied, das gerade nicht da ist, eine E-Mail, wenn ihm jemand schreibt, sich vernetzen möchte, einen Beitrag kommentiert oder beantwortet, es erwähnt, Feedback zu einem Film gibt oder etwas von ihm mit „Gefällt mir“ markiert. Eine E-Mail fasst alles zusammen, höchstens alle vier Stunden und dreimal am Tag. Gibt es nur „Gefällt mir“, geht sie einmal am Tag raus. Sie kommt nie, solange das Mitglied die Website offen hat, umgeht nie eine Blockierung und handelt nie von einem KI-Guide. Darin steht, wer und was, aber nie der Text einer Nachricht. Mitglieder wählen in den Einstellungen alles, alles außer „Gefällt mir“ oder nichts, und jede E-Mail hat einen Abbestelllink. Anfangs ausgeschaltet."
+    },
+    "reel_popup": {
+      "label": "Demo-Reels in einer Pop-up-Karte",
+      "description": "Demo- und Schauspiel-Reels auf Profilen, unter „Arbeiten im Fokus“ und auf den Karten von „Cast & Crew“ öffnen sich in einer Karte über der Seite und laufen dort; X, Escape oder ein Klick daneben schließt sie. Auf einem Profil kann man in der Karte zu den anderen Reels des Mitglieds wischen (oder ihre Pfeile nutzen). Funktioniert mit YouTube, Vimeo und Videodateien; jeder andere Link öffnet sich weiterhin auf seiner eigenen Website in einem neuen Tab. Das gilt auch für alle Links in Casting-Bewerbungen: Ein Selftape wird nie auf der Seite abgespielt. Aus: Reels laufen auf den Profilen direkt an ihrer Stelle, und Links öffnen einen neuen Tab, wie bisher. Anfangs ausgeschaltet."
     }
   },
   "spaceModules": {

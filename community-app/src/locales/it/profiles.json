@@ -339,7 +339,7 @@
     "links": "Link",
     "memberCard": "Scheda membro",
     "memberCardOf": "La scheda membro di {{name}}",
-    "memberCardHelp": "Un’anteprima della scheda membro IFC.",
+    "memberCardHelp": "Un’anteprima della scheda membro tifc.",
     "openMemberCard": "Apri scheda membro",
     "newTab": "(si apre in una nuova scheda)",
     "opensNewTab": "{{name}} (si apre in una nuova scheda)",

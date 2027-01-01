@@ -70,5 +70,13 @@
   "MentionList": {
     "label": "टैग करने के लिए लोग",
     "everyoneHint": "यह देख सकने वाले हर सदस्य को सूचना मिलती है"
+  },
+  "ReelPopup": {
+    "close": "रील बंद करें",
+    "play": "रील चलाएँ: {{title}}",
+    "reelOf": "{{name}} की रील",
+    "previous": "पिछला वीडियो",
+    "next": "अगला वीडियो",
+    "position": "{{total}} में से {{n}}"
   }
 }

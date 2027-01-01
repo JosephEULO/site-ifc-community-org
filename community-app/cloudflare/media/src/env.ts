@@ -12,7 +12,9 @@ export interface R2ObjectBody {
 export interface R2Bucket {
   get(key: string): Promise<R2ObjectBody | null>;
   head(key: string): Promise<{ size: number } | null>;
-  put(key: string, value: ArrayBuffer | Uint8Array | ReadableStream, options?: { httpMetadata?: { contentType?: string; cacheControl?: string } }): Promise<unknown>;
+  /** Null when onlyIf says no, and then nothing is written. */
+  put(key: string, value: ArrayBuffer | Uint8Array | ReadableStream, options?: { onlyIf?: Headers; httpMetadata?: { contentType?: string; cacheControl?: string } }): Promise<unknown>;
+  list(options: { prefix: string; limit?: number }): Promise<{ objects: { key: string }[] }>;
   delete(keys: string | string[]): Promise<void>;
 }
 

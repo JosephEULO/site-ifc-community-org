@@ -91,7 +91,7 @@ export function SaveBar() {
 
 ## Terms kept as names
 
-Kept in Latin letters, with the English capitals, in every language: Indie Film Collective, IFC, The Collective
+Kept in Latin letters, with the English capitals, in every language: Indie Film Collective, tifc (its short name, always lowercase), The Collective
 (Collective), Indie Film Lab, the Lab, Rough Cuts, Rough Cuts Insight, SparkScore, Spark, Collective+ and its level names
 (Collective+ Emerging, Collective+ Talent, Collective+ Creator, Studio as a plan name), Spotlight, the Lounge (as a place
 name), Luminary, indieMDb, and every company or product name (Stripe, Zoom, IMDb, SAG-AFTRA, ...). The twelve newer languages

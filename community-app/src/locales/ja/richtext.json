@@ -68,5 +68,13 @@
   "MentionList": {
     "label": "タグ付けできる人",
     "everyoneHint": "これを見られるメンバー全員に通知します"
+  },
+  "ReelPopup": {
+    "close": "リールを閉じる",
+    "play": "リールを再生：{{title}}",
+    "reelOf": "{{name}} さんのリール",
+    "previous": "前の動画",
+    "next": "次の動画",
+    "position": "{{n}} / {{total}}"
   }
 }

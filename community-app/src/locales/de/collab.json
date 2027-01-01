@@ -354,7 +354,9 @@
     "intro": "Wer den Film eingereicht hat, bekommt eine Benachrichtigung mit deiner Anmerkung.",
     "note": "Anmerkung zum Film (optional)",
     "list": "Aufnehmen",
-    "dontList": "Nicht aufnehmen"
+    "dontList": "Nicht aufnehmen",
+    "awardsWaiting": "Zu diesem Film sind neue Preise oder Credits dazugekommen. Sie stehen auf dieser Seite. Auf den Profilbannern der anderen genannten Personen erscheinen sie, sobald du sie geprüft hast.",
+    "awardsRight": "Sie stimmen"
   },
   "AwardsPanel": {
     "title": "Preise",
@@ -383,7 +385,8 @@
     "vote": "Für diesen Film stimmen",
     "edit": "Film bearbeiten",
     "confirmTakeDown": "„{{title}}“ herunternehmen? Die Anmerkungen sind dann auch nicht mehr zu sehen.",
-    "takeDown": "Herunternehmen"
+    "takeDown": "Herunternehmen",
+    "awardsWaiting": "Deine neuen Preise oder Credits stehen hier. Auf den Profilbannern der Personen, die du genannt hast, erscheinen sie, sobald das Team sie geprüft hat."
   },
   "EditFilmDialog": {
     "title": "Film bearbeiten",

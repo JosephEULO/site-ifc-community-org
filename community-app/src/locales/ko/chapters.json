@@ -38,6 +38,7 @@
   "spaceBody": "지역 멤버와 이야기하고, 촬영 소식을 나누고, 모임을 계획하세요.",
   "goToSpace": "{{name}} 바로가기",
   "noSpace": "이 지부의 스페이스가 곧 열려요.",
+  "spaceForMembers": "이 지부에는 멤버 전용 스페이스가 있어요.",
   "membersTitle": "멤버",
   "noMembers": "아직 멤버가 없어요. 첫 멤버가 되어 보세요.",
   "membersSignIn": "이 지부의 멤버를 보려면 로그인하세요.",

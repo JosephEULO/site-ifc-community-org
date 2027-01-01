@@ -30,11 +30,11 @@ async function quiet<T>(path: string, empty: T): Promise<T> {
   return r.ok && r.value != null ? r.value : empty;
 }
 
-type Card = Pick<Member, 'id' | 'handle' | 'displayName' | 'avatar'>;
-interface CardRow { id: string; handle: string; display_name?: string; displayName?: string; avatar: { url?: string; path?: string } | null }
+type Card = Pick<Member, 'id' | 'handle' | 'displayName' | 'avatar' | 'isAi' | 'aiTagOff' | 'isDemo'>;
+interface CardRow { id: string; handle: string; display_name?: string; displayName?: string; avatar: { url?: string; path?: string } | null; isAi?: boolean; aiTag?: boolean; isDemo?: boolean }
 const toCard = (r: CardRow): Card => {
   const name = r.display_name ?? r.displayName ?? '';
-  return { id: r.id, handle: r.handle, displayName: name, avatar: { from: '#2a2118', to: '#0b0b0d', alt: name, src: pictureSrc(r.avatar) } };
+  return { id: r.id, handle: r.handle, displayName: name, avatar: { from: '#2a2118', to: '#0b0b0d', alt: name, src: pictureSrc(r.avatar) }, ...(r.isAi ? { isAi: true, ...(r.aiTag === false ? { aiTagOff: true } : {}) } : {}), ...(r.isDemo ? { isDemo: true } : {}) };
 };
 
 // Search, tags and saved posts ------------------------------------------------------------------------------

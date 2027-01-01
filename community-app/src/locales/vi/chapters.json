@@ -38,6 +38,7 @@
   "spaceBody": "Trò chuyện với các thành viên địa phương, chia sẻ buổi quay và lên kế hoạch gặp mặt.",
   "goToSpace": "Đến {{name}}",
   "noSpace": "Không gian của chi hội này sắp có.",
+  "spaceForMembers": "Chi hội này có Không gian riêng, dành cho thành viên của chi hội.",
   "membersTitle": "Thành viên",
   "noMembers": "Chưa có thành viên nào. Hãy là người đầu tiên tham gia.",
   "membersSignIn": "Đăng nhập để xem ai đang ở trong chi hội này.",

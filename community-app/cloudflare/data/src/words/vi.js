@@ -120,7 +120,7 @@ export default {
   'mail.memberAction.reasons.threats': 'Đe dọa',
   'mail.memberAction.reasons.under_review': 'Đang được xem xét',
   'mail.memberAction.reasons.unsafe_work_pressure': 'Gây áp lực làm việc không an toàn',
-  'mail.memberAction.signOff': 'Thân mến,\nBan quản trị cộng đồng IFC',
+  'mail.memberAction.signOff': 'Thân mến,\nBan quản trị cộng đồng tifc',
   'mail.memberAction.standards': 'Đọc Tiêu chuẩn cộng đồng của chúng tôi: {{url}}',
   'mail.memberAction.suspendedReview': 'Tài khoản của bạn trong cộng đồng Indie Film Collective bị đình chỉ trong lúc chúng tôi xem xét sự việc.',
   'mail.memberAction.suspendedSubject': 'Tài khoản Indie Film Collective của bạn đang bị đình chỉ',

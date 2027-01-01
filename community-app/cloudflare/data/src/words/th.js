@@ -120,7 +120,7 @@ export default {
   'mail.memberAction.reasons.threats': 'การข่มขู่',
   'mail.memberAction.reasons.under_review': 'อยู่ระหว่างตรวจสอบ',
   'mail.memberAction.reasons.unsafe_work_pressure': 'การกดดันให้ทำงานที่ไม่ปลอดภัย',
-  'mail.memberAction.signOff': 'ด้วยความห่วงใย\nทีมคอมมูนิตี้ IFC',
+  'mail.memberAction.signOff': 'ด้วยความห่วงใย\nทีมคอมมูนิตี้ tifc',
   'mail.memberAction.standards': 'อ่านมาตรฐานของคอมมูนิตี้: {{url}}',
   'mail.memberAction.suspendedReview': 'บัญชีของคุณในคอมมูนิตี้ Indie Film Collective ถูกระงับระหว่างที่เราตรวจสอบว่าเกิดอะไรขึ้น',
   'mail.memberAction.suspendedSubject': 'บัญชี Indie Film Collective ของคุณถูกระงับ',

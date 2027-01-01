@@ -70,5 +70,13 @@
   "MentionList": {
     "label": "Mga taong puwedeng i-tag",
     "everyoneHint": "Inaabisuhan ang bawat miyembrong makakakita nito"
+  },
+  "ReelPopup": {
+    "close": "Isara ang reel",
+    "play": "I-play ang reel: {{title}}",
+    "reelOf": "Reel ni {{name}}",
+    "previous": "Nakaraang video",
+    "next": "Susunod na video",
+    "position": "{{n}} sa {{total}}"
   }
 }

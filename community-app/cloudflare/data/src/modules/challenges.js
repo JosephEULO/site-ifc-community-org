@@ -237,7 +237,7 @@ async function listEntries({ env, actor, params }) {
   const c = await loadChallenge(env, params.id);
   if (!canSee(ctx, c)) return json([]);
   const [entries, votes, mine] = await Promise.all([
-    env.DB.prepare(`select e.*, p.id as p_id, p.handle as p_handle, p.display_name as p_name, p.avatar as p_avatar
+    env.DB.prepare(`select e.*, p.id as p_id, p.handle as p_handle, p.display_name as p_name, p.avatar as p_avatar, p.is_ai as p_ai, p.ai_tag as p_ai_tag, p.is_demo as p_demo
       from challenge_entries e left join profiles p on p.id = e.entrant_id where e.challenge_id = ?1`).bind(c.id).all(),
     env.DB.prepare(`select v.entry_id, count(*) as n from challenge_votes v join challenge_entries x on x.id = v.entry_id and x.hidden = 0
       where v.challenge_id = ?1 group by v.entry_id`).bind(c.id).all(),
@@ -263,6 +263,8 @@ async function listEntries({ env, actor, params }) {
       // e.entrant_id = auth.uid(): null for visitors, as Supabase answered.
       mine: v.signedIn ? e.entrant_id === v.id : null,
       entrant_id: e.p_id, entrant_handle: e.p_handle, entrant_name: e.p_name, entrant_avatar: parse(e.p_avatar),
+      // For the "AI" label beside the name (GUIDES-002).
+      ...(e.p_ai === 1 ? { entrant_is_ai: true, entrant_ai_tag: e.p_ai_tag === 1, entrant_is_demo: e.p_demo === 1 } : {}),
       vote_count: sees ? k : null, my_vote: mine?.entry_id === e.id,
       members_choice: results && c.kind !== SCRIPT && e.hidden !== 1 && k > 0 && k === top,
       // The crew it was entered for (Independent Crews), or null.

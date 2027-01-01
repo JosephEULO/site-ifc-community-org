@@ -103,8 +103,9 @@ export function FilmsPage({ kind }: { kind: FilmKind }) {
   const access = postingAccess(viewer);
   const canShare = kind === 'rough_cut' ? access.canShareRoughCut : access.canSubmitScreening;
   const mod = canModerate(viewer);
-  const pending = (data ?? []).filter((f) => f.status === 'pending' && mod && f.owner.id !== viewer.member?.id);
-  const listed = (data ?? []).filter((f) => !pending.includes(f));
+  // For the team: films waiting to be listed, and listed ones whose filmmaker has added awards or credits since.
+  const pending = (data ?? []).filter((f) => (f.status === 'pending' || f.awardsWaiting) && mod && f.owner.id !== viewer.member?.id);
+  const listed = (data ?? []).filter((f) => f.status !== 'pending' || !pending.includes(f));
   // screening_film_details: genre, format, runtime and year filters on the Screening Room.
   const filtering = filmDetailsOn(kind) && listed.length > 1;
   const [filters, setFilters] = useState<FilmFilters>(NO_FILTERS);
@@ -139,9 +140,11 @@ function ReviewPanel({ film }: { film: Film }) {
     <section aria-labelledby="film-review" className="mt-6 border border-line p-4">
       <h2 id="film-review" className="font-display text-xl">{t('ReviewPanel.title')}</h2>
       <p className="mt-1 text-sm text-muted">{t('ReviewPanel.intro')}</p>
+      {film.awardsWaiting && <p className="mt-3 border-s-2 border-tungsten ps-3 text-sm">{t('ReviewPanel.awardsWaiting')}</p>}
       <label className={`${labelClass} mt-3`}>{t('ReviewPanel.note')}<textarea value={note} rows={2} maxLength={500} onChange={(e) => setNote(e.target.value)} className={inputClass} /></label>
       <div className="mt-3 flex flex-wrap gap-2">
         {film.status !== 'listed' && <Button type="button" onClick={() => review.run('listed')}>{t('ReviewPanel.list')}</Button>}
+        {film.awardsWaiting && <Button type="button" onClick={() => review.run('listed')}>{t('ReviewPanel.awardsRight')}</Button>}
         {film.status !== 'declined' && <Button type="button" variant="ghost" onClick={() => review.run('declined')}>{t('ReviewPanel.dontList')}</Button>}
       </div>
       <Errors errors={review.errors} />
@@ -260,6 +263,7 @@ export function FilmPage({ kind }: { kind: FilmKind }) {
       {film.credits && <p className="mt-4 whitespace-pre-line text-sm text-muted">{film.credits}</p>}
       {d && (d.trailerUrl || d.contentAdvisory) && <div className="mt-5 flex flex-col gap-3"><FilmAdvisory film={film} /><FilmTrailer film={film} /></div>}
       {mine && film.reviewNote && <p className="mt-4 border-s-2 border-tungsten ps-3 text-sm">{t('FilmPage.moderatorNote', { note: film.reviewNote })}</p>}
+      {mine && film.awardsWaiting && <p className="mt-4 border-s-2 border-tungsten ps-3 text-sm">{t('FilmPage.awardsWaiting')}</p>}
       <div className="mt-5 flex flex-wrap items-center gap-3">
         {kind === 'screening' && film.status === 'listed' && (
           mine ? <p className="text-sm text-muted">{t('FilmCard.votes', { count: film.votes })}</p>
