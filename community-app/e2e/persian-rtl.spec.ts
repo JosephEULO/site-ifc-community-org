@@ -115,7 +115,7 @@ test('the events calendar names the days without running them together, and Engl
 
 test('a demo reel opens in a card over the Persian page, in Persian, and fits the screen', async ({ page }) => {
   await page.route(/^https:\/\/(www\.youtube-nocookie\.com|i\.ytimg\.com)\//, (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><body style="background:#26313f"></body>' }));
-  await use(page, 'fa', 'member', true, { talent: true, reel_popup: true });
+  await use(page, 'fa', 'admin', true, { talent: true, reel_popup: true }); // members see the listings from a higher level
   await page.addInitScript(() => localStorage.setItem('ifc-demo-community-v1', JSON.stringify({ listings: { 'm-theo': {
     listed: true, headline: 'Actor, drama and dark comedy', availability: 'open', availableFrom: null, travel: 'regional', skills: ['Stage combat'],
     reelUrl: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', playingAgeMin: 28, playingAgeMax: 38, unionStatus: null, experience: null, gear: [], dayRate: '', updatedAt: '2026-12-01T12:00:00.000Z',
