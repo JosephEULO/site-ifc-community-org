@@ -1,12 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { acceptInviteDemo, acceptMemberInvite } from '@/core/operations';
 import { setNewPassword } from '@/core/api';
 import { passwordProblems } from '@/core/auth/account';
 import { Button, ButtonLink, ErrorList, Notice, Skeleton } from '@/design-system';
 import { Trans, useT } from '@/core/i18n';
 import { AuthLayout, PasswordField } from './AuthParts';
+import { SignupStepPage, takeSignupStep, type StepShown } from './FrontSiteStep';
 
 type Stage = 'opening' | 'choose-password' | 'done' | 'failed' | 'demo';
 
@@ -18,6 +19,8 @@ export function AcceptInvitePage() {
   const queryClient = useQueryClient();
   const [stage, setStage] = useState<Stage>('opening');
   const [errors, setErrors] = useState<string[]>([]);
+  const navigate = useNavigate();
+  const [step, setStep] = useState<StepShown | null>(null);
   const started = useRef(false);
 
   useEffect(() => {
@@ -26,11 +29,13 @@ export function AcceptInvitePage() {
     acceptMemberInvite(code).then((r) => {
       if (r.ok) { void queryClient.invalidateQueries(); setStage('choose-password'); return; }
       if (r.errors[0] === acceptInviteDemo()) { setStage('demo'); return; }
+      if (r.frontSite) return setStep(takeSignupStep(r.frontSite));
       setErrors(r.errors);
       setStage('failed');
     });
   }, [code, queryClient]);
 
+  if (step) return <SignupStepPage shown={step} onSignIn={() => navigate('/sign-in')} />;
   return (
     <AuthLayout eyebrow={t('AcceptInvitePage.eyebrow')} title={t('AcceptInvitePage.title')}>
       {stage === 'opening' && <Skeleton className="h-24" />}

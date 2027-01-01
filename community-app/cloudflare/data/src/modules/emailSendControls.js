@@ -127,7 +127,7 @@ async function sendOne({ env, actor, request }) {
   const resend = wentOut(row, series, await sentTo(env, series, [row.email]), await inviteSendsFor(env, [row.id]));
   // The invite (email 1) through the same path as Invite and Resend: the same join link (not a fresh one), Brevo's room,
   // the series-1 tag while email_tracking is on, and the card's 10-minute send slot.
-  const r = await inviteCard(env, actor, signupId, false, { audit: null, requireInvited: row.status === 'invited' });
+  const r = await inviteCard(env, actor, signupId, false, { audit: null, requireInvited: row.status === 'invited', approves: row.status === 'new' });
   if (r.status === 200) {
     if (r.body?.signup) r.body.signup.invite_sent_at = r.body.signup.invite_sent_at ?? new Date().toISOString();
     await audit(env, actor.id, resend ? 'email_resend' : 'email_send', resend ? 'Resent an onboarding email from the card' : 'Sent an onboarding email from the card',
@@ -200,7 +200,7 @@ async function sendBatch({ env, actor, request }) {
     const claim = await env.DB.prepare(`insert into email_send_batch_items (batch_id, signup_id, series, outcome, created_by, created_at)
       values (?1, ?2, ?3, 'sending', ?4, ?5) on conflict (batch_id, signup_id) do nothing`).bind(batchId, row.id, series, actor.id, nowIso()).run();
     if (!claim.meta.changes) continue;
-    const r = await inviteCard(env, actor, row.id, false, { audit: null, settings, answerCard: false, requireInvited: row.status === 'invited' });
+    const r = await inviteCard(env, actor, row.id, false, { audit: null, settings, answerCard: false, requireInvited: row.status === 'invited', approves: row.status === 'new' });
     if (r.status === 200) {
       sentNow += 1;
       await env.DB.prepare("update email_send_batch_items set outcome = 'sent', finished_at = ?3 where batch_id = ?1 and signup_id = ?2").bind(batchId, row.id, nowIso()).run();

@@ -39,6 +39,7 @@ export function engagement(card: OnboardingSignup): Engagement {
 /** Needs attention: an email failed, or the agreement is missing or out of date (never when the website couldn't be read). */
 export function needsAttention(card: OnboardingSignup): boolean {
   if (card.status === 'joined') return false;
+  if (card.approval === 'waiting') return true;
   const a = agreementState(card.website);
   return engagement(card) === 'failed' || a === 'pending' || a === 'update_required';
 }

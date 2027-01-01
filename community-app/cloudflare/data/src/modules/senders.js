@@ -63,6 +63,7 @@ import { intakeCard } from './onboarding.js';
 import { onboardingAudit, publicCard, missingColumn } from './onboardingShared.js';
 import { outreachRoutes } from './outreach.js';
 import { syncFrontSiteSignups } from './frontSiteSync.js';
+import { approvedStatement, inviteIsApproval, putFinishedForward } from './signupApproval.js';
 import { recordPendingInviteRequests } from './inviteRequestCredit.js';
 import { runGreenRoomsBackfill } from './greenRooms.js';
 import { runParticipationSync } from './builder.js';
@@ -2071,11 +2072,11 @@ export function renderInviteEmail(firstName, link, opts = {}) {
   return withLinks({ subject, html, text }, 'color:#1d1b18');
 }
 
-class Refusal extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
+export class Refusal extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
 const signupRow = (r) => (r ? { ...r, why_joining: parse(r.why_joining) ?? [] } : r);
 
 /** public.onboarding_invite_link: the card's join link token, made again when asked or when it's nearly expired. */
-async function onboardingLinkFor(env, signup, fresh) {
+export async function onboardingLinkFor(env, signup, fresh) {
   // member_actions: the same read says whether the address belongs to a suspended member (one statement per card, review
   // M1). Before migration 0069 the tables aren't there, so the plain read answers instead.
   let c;
@@ -2115,6 +2116,8 @@ async function onboardingInviteLinkRoute({ env, actor, request }) {
  * Brevo, and only once Brevo took it the card marked invited (public.mark_onboarding_invited), the email counted and (B4)
  * an audit line written in the same batch. Answers { status, body } with the function's own words and statuses.
  * POST /admin/onboarding/invite, and admin_card_v2's Resend and Bulk invite (invitationCard.js), all come through here.
+ * approves (approve_after_signup): this press may be the Super Admin's OK too, when the card already showed a finished
+ * sign-up (signupApproval.js); a resent email never is.
  * audit: 'invite' (invite, or invite_again when the card was invited before), 'resend', or null (Bulk invite writes one
  * line for the whole run). detail: extra ids or counts for the line, never an address.
  */
@@ -2174,7 +2177,7 @@ async function releaseSendSlot(env, signupId, claim) {
   await env.DB.prepare('update onboarding_signups set send_claimed_at = null where id = ?1 and send_claimed_at = ?2').bind(signupId, claim).run();
 }
 
-export async function inviteCard(env, actor, signupId, fresh, { audit = 'invite', detail = {}, settings = null, requireInvited = false, answerCard = true } = {}) {
+export async function inviteCard(env, actor, signupId, fresh, { audit = 'invite', detail = {}, settings = null, requireInvited = false, answerCard = true, approves = audit === 'invite' } = {}) {
   // Bulk invite reads the shared settings once and passes them in (review M1); one invite reads them here, as before.
   const s = settings ?? await inviteSettings(env);
   if (missingLinks(s.wording, s.links).length) return { status: 409, body: { ...LINK_NOT_SET } };
@@ -2182,12 +2185,12 @@ export async function inviteCard(env, actor, signupId, fresh, { audit = 'invite'
   if (brevoFull && !fallbackReady(env)) return { status: 429, body: { error: 'Today’s 300 emails through Brevo are used up. Try again tomorrow.' } };
   const slot = await claimSendSlot(env, signupId, { requireInvited });
   if (slot.refuse) return slot.refuse;
-  const res = await sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevoFull, answerCard });
+  const res = await sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevoFull, answerCard, approves });
   if (res.status !== 200) await releaseSendSlot(env, signupId, slot.claim);
   return res;
 }
 
-async function sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevoFull, answerCard }) {
+async function sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevoFull, answerCard, approves }) {
   let l;
   try { l = await onboardingLinkFor(env, signupId, fresh); } catch (e) {
     if (e instanceof Refusal) return { status: e.status ?? 400, body: { error: e.message || 'That invite couldn’t be made.' } };
@@ -2206,11 +2209,14 @@ async function sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevo
     console.error(`onboarding-invite: the invite wasn't sent. ${sent.error}`);
     return { status: 502, body: { error: 'Brevo didn’t take the email. Try again in a moment, or copy the invite link.' } };
   }
+  // approve_after_signup: inviting someone whose card already shows a finished sign-up is the Super Admin's OK too.
+  const approved = approves && (await inviteIsApproval(env, signupId));
   const now = nowIso();
   const what = audit === 'invite' ? (l.inviteCount > 0 ? 'invite_again' : 'invite') : audit;
   const [marked] = await env.DB.batch([
     env.DB.prepare(`update onboarding_signups set status = case when status = 'joined' then status else 'invited' end,
       invited_at = ?2, invited_by = ?3, invite_count = invite_count + 1, updated_at = ?2 where id = ?1`).bind(signupId, now, actor.id),
+    ...(approved ? [approvedStatement(env, signupId, actor.id, now)] : []),
     // Counts against Brevo's daily room, so only an invite Brevo sent.
     ...(sent.provider === 'brevo' ? [env.DB.prepare('insert into newsletter_daily (day, invites) values (?1, 1) on conflict (day) do update set invites = newsletter_daily.invites + 1').bind(nyToday())] : []),
     ...(what ? [onboardingAudit(env, actor.id, what, signupId, { fresh: fresh === true, ...detail })] : []),
@@ -2226,6 +2232,32 @@ async function sendInvite(env, actor, signupId, fresh, { audit, detail, s, brevo
   // admin_card_v2: the invite just went out and was recorded, so the card can say so (onboardingShared.js inviteSendsFor).
   const card = cardForScreens(row);
   return { status: 200, body: { ok: true, signup: row?.admin_card_v2_ === 1 ? { ...card, invite_sent_at: now } : card } };
+}
+
+/** approve_after_signup's email, in the invite's layout (words: plain text, like the wording editor's). */
+const APPROVED_WORDS = {
+  subject: 'You’re approved. Come join the indie film collective',
+  blocks: {
+    heading: 'You’re *in*', greeting: 'Hi {{first_name}},', button: 'Join now',
+    body: 'Your sign-up is approved, and your spot in the indie film collective is ready. One last step: open the link below and sign in.',
+    small: 'The link works for {{link_days}} days. It fills in the join form with what you told us; you sign in with a code we email you, or with Google. If this wasn’t you, ignore this email.',
+  },
+};
+/** Emails someone the Super Admin just approved their join link ({ token, email, firstName } from onboardingLinkFor). Answers
+ *  whether it went. Never throws: the approval is saved already. */
+export async function sendApprovedEmail(env, l) {
+  try {
+    const s = await inviteSettings(env);
+    const cfg = brevoConfig(env);
+    const url = inviteLink(env.APP_ORIGIN, String(l.token ?? ''));
+    if (!url || !l.email || (!fallbackReady(env) && (!cfg || s.room <= 0))) return false;
+    const mail = renderInviteEmail(String(l.firstName ?? ''), url, { v2: s.v2, siteUrl: siteUrl(env), signature: s.signature, wording: APPROVED_WORDS, links: s.links, area: signatureAreaOptions(env) });
+    const sent = await sendTransactionalEmail(env, { kind: 'onboarding-approved', to: { email: l.email, name: String(l.firstName ?? '') || null },
+      subject: mail.subject, html: mail.html, text: mail.text, tags: ['newsletter-confirm'] }, { skipBrevo: !cfg || s.room <= 0 });
+    if (sent.outcome !== 'sent') { console.error(`onboarding-approved: the email wasn't sent. ${sent.error}`); return false; }
+    if (sent.provider === 'brevo') await env.DB.prepare('insert into newsletter_daily (day, invites) values (?1, 1) on conflict (day) do update set invites = newsletter_daily.invites + 1').bind(nyToday()).run();
+    return true;
+  } catch (e) { console.error('onboarding-approved not sent', { error: e?.name ?? 'Error' }); return false; }
 }
 
 /**
@@ -2421,7 +2453,7 @@ const RUNNERS = {
   // email_insights: the Super Admins' daily digest (EMAILSEND-003); skips while off or when nothing was sent.
   'email-digest': (env, at) => runEmailDigest(env, at, { siteUrl: siteUrl(env) }),
   // The front-site copies, then any card with an invite code not yet counted for its inviter (invite_request_credit).
-  'front-site-signups': async (env) => { const r = await syncFrontSiteSignups(env); await recordPendingInviteRequests(env).catch((e) => console.error('invite requests:', e?.message ?? e)); return r; },
+  'front-site-signups': async (env) => { const r = await syncFrontSiteSignups(env); await recordPendingInviteRequests(env).catch((e) => console.error('invite requests:', e?.message ?? e)); await putFinishedForward(env).catch((e) => console.error('finished sign-ups:', e?.message ?? e)); return r; },
   'listing-archive': (env, at) => runListingArchive(env, at),
   'chapter-roles': (env, at) => runChapterRoles(env, at),
   'chapter-meetups': (env, at) => runChapterMeetups(env, at),

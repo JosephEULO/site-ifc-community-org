@@ -13,7 +13,7 @@
  * - Page errors are sent with no sign-in needed and never throw or show anything, whatever the data service answers.
  */
 import { askSupportHelper } from '../guide/cloudflareGuideChat';
-import { call, setSessionToken, type DataError } from '../api/cloudflareClient';
+import { frontSiteReason, call, setSessionToken, type DataError } from '../api/cloudflareClient';
 import type { WriteResult } from '../profile/schema';
 import type { Viewer } from '../types';
 import type * as Mock from './mockOperations';
@@ -88,7 +88,8 @@ export const cancelMemberInvite: typeof Mock.cancelMemberInvite = async (_claime
 /** Opens an invite link: the data service checks the code and answers a session for the invited member, kept here. */
 export const acceptMemberInvite: typeof Mock.acceptMemberInvite = async (code) => {
   const r = await call<{ token?: string }>('/member-invites/accept', { body: { code } });
-  if (!r.ok) return { ok: false, errors: r.error.errors.length ? r.error.errors : ['This invite link isn’t valid. Ask for a new one.'] };
+  const frontSite = r.ok ? null : frontSiteReason(r.error.reason);
+  if (!r.ok) return { ok: false, errors: r.error.errors.length ? r.error.errors : ['This invite link isn’t valid. Ask for a new one.'], ...(frontSite ? { frontSite } : {}) };
   if (typeof r.value?.token !== 'string') return { ok: false, errors: ['You couldn’t be signed in just now. Try the link again in a minute.'] };
   setSessionToken(r.value.token);
   return { ok: true, value: null };

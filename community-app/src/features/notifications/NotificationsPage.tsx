@@ -68,6 +68,8 @@ export function notificationText(n: AppNotification): string {
     case 'crew': return t(`crew.${n.detail && CREW_DETAILS.has(n.detail) ? n.detail : 'other'}`, { who });
     // Invite-only joining: a new request on the website's sign-up card, for the Super Admins.
     case 'member_request': return t('memberRequest', { name: n.detail ?? '' });
+    // approve_after_signup: someone finished the main site's sign-up and waits for the OK.
+    case 'member_ready': return t('memberReady', { name: n.detail ?? '' });
     case 'member_requests': return t('memberRequests', { count: Number(n.detail) || 0 });
     case 'chapter_joined': return t('chapterJoined', { chapter: n.detail ?? '' });
     case 'chapter_call': return t(n.detail === 'producer' ? 'chapterCallProducer' : 'chapterCallOthers');

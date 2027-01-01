@@ -4,7 +4,7 @@
  * The browser does the passkey part with navigator.credentials; the data service checks every answer.
  */
 import { BACKEND } from '@/core/api/backend';
-import { call, setSessionToken } from '@/core/api/cloudflareClient';
+import { call, setSessionToken, frontSiteReason } from '@/core/api/cloudflareClient';
 
 export interface SignInOptions { passkeys: boolean; apple: boolean }
 export interface PasskeyRow { id: string; name: string; createdAt: string; lastUsedAt: string | null }
@@ -46,8 +46,8 @@ function browserProblem(e: unknown): string[] {
   return ['This browser couldn’t use a passkey. Sign in with an emailed code instead.'];
 }
 
-/** Sign in with a passkey this device already holds. */
-export async function signInWithPasskey(): Promise<Result<{ isNew: boolean }>> {
+/** Sign in with a passkey this device already holds. frontSite: no account has that passkey (switch signin_to_front_site). */
+export async function signInWithPasskey(): Promise<{ ok: true; value: { isNew: boolean } } | { ok: false; errors: string[]; frontSite?: true }> {
   const start = await call<{ challenge: string; rpId: string; timeout: number; userVerification: UserVerificationRequirement }>('/auth/passkey/start', { body: {} });
   if (!start.ok) return { ok: false, errors: say(start.error.error, start.error.errors) };
   let cred: PublicKeyCredential;
@@ -62,7 +62,7 @@ export async function signInWithPasskey(): Promise<Result<{ isNew: boolean }>> {
     id: cred.id, type: cred.type,
     response: { clientDataJSON: toB64url(a.clientDataJSON), authenticatorData: toB64url(a.authenticatorData), signature: toB64url(a.signature), userHandle: a.userHandle ? toB64url(a.userHandle) : null },
   } } });
-  if (!r.ok) return { ok: false, errors: say(r.error.error, r.error.errors) };
+  if (!r.ok) return { ok: false, errors: say(r.error.error, r.error.errors), ...(frontSiteReason(r.error.reason) ? { frontSite: true as const } : {}) };
   setSessionToken(r.value.token);
   return { ok: true, value: { isNew: r.value.isNew } };
 }

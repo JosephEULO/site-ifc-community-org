@@ -223,6 +223,7 @@ export const MEMBER_LINKS = {
   'newsletter_unsubscribes.profile_id': 'delete',
   'notifications.actor_id': 'null',
   'notifications.profile_id': 'delete',
+  'onboarding_signups.approved_by': 'null',
   'onboarding_signups.invited_by': 'null',
   'onboarding_signups.profile_id': 'delete',
   'passkeys.profile_id': 'delete',

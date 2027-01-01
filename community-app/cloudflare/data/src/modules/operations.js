@@ -28,6 +28,8 @@ import { auditStatement } from '../audit.js';
 import { sha256Hex } from '../actor.js';
 import { randomToken } from '../auth/crypto.js';
 import { SESSION_DAYS } from '../auth/accounts.js';
+import { addedNeverSignedIn, AWAITING_APPROVAL, finishSignupFirstOn, stepBeforeJoining } from './signinFrontSite.js';
+import { claimOnJoin } from './onboardingCards.js';
 import { demoOn } from '../profiles.js';
 import { byIds } from '../posts.js';
 import { Problems, btrim } from '../rules/profile.js';
@@ -493,6 +495,15 @@ async function acceptInvite({ env, request }) {
     // accept-invite: an account with no email to sign in with (here: a deleted account, a demo person or an AI guide,
     // who never sign in) can't take the invite.
     if (!p || p.deleted_at || p.is_ai === 1 || p.is_demo === 1) return fail('This invite can’t be used any more. Ask for a new one.', 410);
+    // finish_signup_first: the main site's sign-up (and with approve_after_signup the Super Admin's OK) comes first, and the
+    // link still works after.
+    const finish = await finishSignupFirstOn(env);
+    const { email } = await env.DB.prepare('select email from profiles where id = ?1').bind(i.profile_id).first();
+    const reason = finish && (await addedNeverSignedIn(env, i.profile_id)) ? await stepBeforeJoining(env, email) : null;
+    if (reason) {
+      return json({ error: 'invite_only', reason, errors: [reason === AWAITING_APPROVAL ? 'Your sign-up is complete. We look at each one before it’s approved, and we’ll email you as soon as yours is.'
+        : 'Finish your sign-up on our main site first, then open this link again.'] }, 403);
+    }
     const token = randomToken(32);
     const expiresAt = later(SESSION_DAYS * DAY);
     await env.DB.batch([
@@ -500,6 +511,7 @@ async function acceptInvite({ env, request }) {
       auditStatement(env, i.profile_id, 'member', 'Accepted the email invite', { kind: 'member', target: i.profile_id, action: 'invite_accept' }),
       env.DB.prepare('insert into sessions (token_hash, profile_id, expires_at) values (?1, ?2, ?3)').bind(await sha256Hex(token), i.profile_id, expiresAt),
     ]);
+    if (finish) await claimOnJoin(env, i.profile_id, email);
     return json({ result: 'ok', token, expiresAt });
   });
 }

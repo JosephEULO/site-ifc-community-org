@@ -33,6 +33,7 @@ export function InvitationCardActions({ card: c, name, actions: a, onView }: { c
         <Dropdown.Portal>
           <Dropdown.Content align="end" sideOffset={6} className="z-[70] w-60 rounded-xl border border-line bg-surface-2 p-1.5 shadow-2xl shadow-black/60">
             {c.status !== 'joined' && (<>
+              {c.approval === 'waiting' && <Dropdown.Item className={item} disabled={a.busy || Boolean(c.archivedAt)} onSelect={() => void a.approve()}>{t('Onboarding.approval.approve')}</Dropdown.Item>}
               <Dropdown.Item className={item} disabled={a.busy || Boolean(c.archivedAt)} onSelect={() => void a.invite()}>{t(c.status === 'invited' ? 'Onboarding.inviteAgain' : 'Onboarding.invite')}</Dropdown.Item>
               <Dropdown.Item className={item} onSelect={() => void a.copy()}>{t('Onboarding.copy')}</Dropdown.Item>
             </>)}

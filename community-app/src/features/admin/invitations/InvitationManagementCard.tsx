@@ -11,6 +11,7 @@ import { Errors, inputClass } from '../AdminDialog';
 import { AgreementPanel } from '../agreements/AgreementPanel';
 import { EmailActivityPanel, type ActivityControls, type ActivityInsights, type ActivityEmail, type ActivityGroup } from '../emailActivity/EmailActivityPanel';
 import { ConfirmDialog } from './ConfirmDialog';
+import { ApprovalNote, doneText, statusOf } from './Approval';
 import { CardAvatar } from './CardAvatar';
 import { InvitationCardActions } from './InvitationCardActions';
 import { useInvitationActions, type InvitationActions } from './useInvitationActions';
@@ -39,24 +40,26 @@ export function InvitationManagementCard({ card: c, headingRef, onClose }: { car
   const name = `${c.firstName} ${c.lastName}`;
   const v2 = isModuleOn('front_door_v2');
   const roles = useRoles(c);
+  // approve_after_signup: the OK is about the photo, so it shows whatever front_door_v2.
+  const showsPhoto = v2 || c.approval !== undefined;
   const place = cardPlace({ ...c, website: v2 ? c.website : undefined });
   return (
     <article aria-label={name} className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-5">
       <header className="flex flex-nowrap items-start gap-3">
-        {v2 && <CardAvatar card={c} name={name} />}
+        {showsPhoto && <CardAvatar card={c} name={name} />}
         <div className="min-w-0 flex-1 basis-0">
           <div className="flex flex-wrap items-baseline gap-x-2">
             <h4 ref={headingRef} tabIndex={-1} className="min-w-0 break-words font-display text-2xl leading-tight outline-none">{name}</h4>
-            {v2 && c.pronouns && <span className="text-sm text-muted">{c.pronouns}</span>}
+            {showsPhoto && c.pronouns && <span className="text-sm text-muted">{c.pronouns}</span>}
           </div>
           <p className="break-words text-sm text-muted">{roles.join(' · ')}</p>
           <p className="break-words text-sm text-muted">{place}</p>
           {c.edited?.editedAt && <p className="text-xs text-muted">{t('CardEdit.edited', { date: dateText(c.edited.editedAt) })}</p>}
           {/* Below sm the status sits under the name, so only ⋯ and × share the top right with it. */}
-          <span className="mt-1.5 block sm:hidden"><Pill tone={c.status === 'new' ? 'tungsten' : 'neutral'}>{t(`Onboarding.status.${c.status}`)}</Pill></span>
+          <span className="mt-1.5 block sm:hidden"><Pill tone={statusOf(c).tone}>{t(statusOf(c).key)}</Pill></span>
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          <span className="hidden sm:block"><Pill tone={c.status === 'new' ? 'tungsten' : 'neutral'}>{t(`Onboarding.status.${c.status}`)}</Pill></span>
+          <span className="hidden sm:block"><Pill tone={statusOf(c).tone}>{t(statusOf(c).key)}</Pill></span>
           <InvitationCardActions card={c} name={name} actions={a} />
           {onClose && (
             <button type="button" onClick={onClose} aria-label={t('InvitationCard.close', { name })} className="grid size-11 shrink-0 place-items-center rounded-full text-muted outline-none hover:text-tungsten focus-visible:ring-2 focus-visible:ring-tungsten">
@@ -65,7 +68,7 @@ export function InvitationManagementCard({ card: c, headingRef, onClose }: { car
           )}
         </div>
       </header>
-      {v2 && c.bio && <blockquote className="break-words border-s-2 border-tungsten ps-3 italic">“{c.bio}”</blockquote>}
+      {showsPhoto && c.bio && <blockquote className="break-words border-s-2 border-tungsten ps-3 italic">“{c.bio}”</blockquote>}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         <span className="inline-flex min-w-0 items-center gap-1.5 break-all"><Icon name="envelope" className="size-4 shrink-0 text-muted" />{c.email}</span>
         {c.workLink && <a href={c.workLink} target="_blank" rel="noopener noreferrer nofollow" className="text-tungsten hover:underline focus-visible:underline">{t('InvitationCard.portfolio')} ↗</a>}
@@ -212,11 +215,13 @@ function CardFooter({ card: c, name, actions: a }: { card: OnboardingSignup; nam
   const { t } = useT('admin');
   return (
     <footer className="flex flex-col gap-2 border-t border-line pt-3">
+      <ApprovalNote card={c} name={name} />
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         {c.status === 'joined' && c.member && <Link to={`/members/${c.member.handle}`} className="label-caps text-tungsten hover:underline">{t('InvitationCard.viewRecord')}</Link>}
         {c.status !== 'joined' && (<>
           <button type="button" onClick={() => void a.copy()} aria-label={t('Onboarding.copyLabel', { name })} className="label-caps min-h-11 text-tungsten hover:underline">{t('Onboarding.copy')}</button>
-          <Button type="button" variant={c.status === 'new' ? 'primary' : 'secondary'} size="sm" disabled={a.busy || Boolean(c.archivedAt)} className="px-4 py-2" onClick={() => void a.invite()}
+          {c.approval === 'waiting' && <Button type="button" size="sm" disabled={a.busy || Boolean(c.archivedAt)} className="px-4 py-2" onClick={() => void a.approve()} aria-label={t('Onboarding.approval.approveLabel', { name })}>{t('Onboarding.approval.approve')}</Button>}
+          <Button type="button" variant={c.status === 'new' && c.approval !== 'waiting' ? 'primary' : 'secondary'} size="sm" disabled={a.busy || Boolean(c.archivedAt)} className="px-4 py-2" onClick={() => void a.invite()}
             aria-label={t(c.status === 'invited' ? 'Onboarding.inviteAgainLabel' : 'Onboarding.inviteLabel', { name })}>
             {t(c.status === 'invited' ? 'Onboarding.inviteAgain' : 'Onboarding.invite')}
           </Button>
@@ -228,7 +233,7 @@ function CardFooter({ card: c, name, actions: a }: { card: OnboardingSignup; nam
           <textarea readOnly rows={2} value={a.link} onFocus={(e) => e.currentTarget.select()} className={`${inputClass} resize-none break-all text-xs`} aria-label={t('Onboarding.linkFor', { name })} />
         </label>
       )}
-      <p role="status" className="text-sm text-success">{a.done && a.done !== 'copied' ? t(`InvitationCard.done.${a.done}`, { name }) : ''}</p>
+      <p role="status" className="text-sm text-success">{doneText(t, a.done, name)}</p>
       <Errors errors={a.errors} />
     </footer>
   );

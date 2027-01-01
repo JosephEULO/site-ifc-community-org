@@ -17,4 +17,8 @@ describe('join requests in notifications (stack review fix)', () => {
   it("gives the Super Admin's member_request its own invite wording", () => {
     expect(notificationText(note('member_request', { actor: undefined, detail: 'Ana Ruiz' }))).toBe('Ana Ruiz asked for an invite. Review it in Admin › Members.');
   });
+
+  it('says who finished signing up and waits for the OK', () => {
+    expect(notificationText(note('member_ready', { actor: undefined, detail: 'Ana Ruiz' }))).toBe('Ana Ruiz finished signing up and is waiting for your OK. See Admin › Members.');
+  });
 });

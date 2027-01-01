@@ -40,7 +40,7 @@ const seed = (): OnboardingSignup[] => [
     emails: { 0: mail({ sent: [ago(0)], bounce: { kind: 'hard_bounce', at: ago(0) } }) } },
   { id: 'ob-2', email: 'tomas.oliveira-dos-santos-pereira@example.test', firstName: 'Tomás', lastName: 'Oliveira dos Santos Pereira', role: 'other', roleOther: 'Foley artist and location sound recordist', country: 'Brazil', state: 'São Paulo', city: 'São Paulo', workLink: null, whyJoining: ['learn_and_grow', 'cast_or_crew', 'get_work_seen', 'come_to_events'], status: 'new', invitedAt: null, inviteCount: 0, joinedAt: null, createdAt: ago(1), archivedAt: null, referral: { status: 'unrecognised' }, source: null,
     website: { consent: null, consentAt: null, countryName: 'Brazil', regionCode: '27', placeLabel: null, roles: [], policies: [] } },
-  { id: 'ob-3', email: 'amelie.durand@example.test', firstName: 'Amélie', lastName: 'Durand', role: 'Music & Composing', roleOther: null, country: 'France', state: null, city: 'Lyon', workLink: 'https://soundcloud.com/example', whyJoining: ['find_collaborators'], status: 'invited', invitedAt: ago(2), inviteCount: 1, joinedAt: null, createdAt: ago(3), archivedAt: null, inviteSentAt: ago(2), referral: null, source: { source: 'newsletter', campaign: null },
+  { id: 'ob-3', email: 'amelie.durand@example.test', firstName: 'Amélie', lastName: 'Durand', role: 'Music & Composing', roleOther: null, country: 'France', state: null, city: 'Lyon', workLink: 'https://soundcloud.com/example', whyJoining: ['find_collaborators'], status: 'invited', approval: 'waiting', invitedAt: ago(2), inviteCount: 1, joinedAt: null, createdAt: ago(3), archivedAt: null, inviteSentAt: ago(2), referral: null, source: { source: 'newsletter', campaign: null },
     emails: { 0: mail({ sent: [ago(3)], delivered: [ago(3)] }), 1: mail({ sent: [ago(2)], delivered: [ago(2)], opened: [ago(1.9)] }), 2: mail({ sent: [ago(0.1)], delivered: [ago(0.1)] }) },
     website: { consent: 'launch-v1', consentAt: ago(3), countryName: 'France', regionCode: null, placeLabel: null, roles: [], policies: [] } },
   { id: 'ob-4', email: 'sam.lee@example.test', firstName: 'Sam', lastName: 'Lee', role: 'Student / Emerging', roleOther: null, country: 'Canada', state: 'Ontario', city: 'Toronto', workLink: null, whyJoining: ['learn_and_grow'], status: 'joined', invitedAt: ago(6), inviteCount: 1, joinedAt: ago(5), createdAt: ago(7), archivedAt: null, inviteSentAt: ago(6), referral: null, source: null,
@@ -64,7 +64,9 @@ export async function listOnboardingSignups(viewer: Viewer): Promise<OnboardingS
   if (viewer.member?.platformRole !== 'super_admin') return [];
   // Like the data service: what the Super Admin edited comes only while signup_card_edit is on (a card never edited says so).
   const edits = adminStore.isModuleOn('signup_card_edit');
-  const withEdits = ({ edited, ...c }: OnboardingSignup): OnboardingSignup => (edits
+  const approval = adminStore.isModuleOn('finish_signup_first') && adminStore.isModuleOn('approve_after_signup');
+  const withEdits = ({ edited, approval: ok, ...rest }: OnboardingSignup): OnboardingSignup => withEdited(approval && ok ? { ...rest, approval: ok } : rest, edited);
+  const withEdited = (c: OnboardingSignup, edited: OnboardingSignup['edited']): OnboardingSignup => (edits
     ? { ...c, edited: edited ?? { role2: null, role3: null, placeLabel: null, editedAt: null, bio: c.bio ?? null, pronouns: c.pronouns ?? null } } : { ...c });
   // Like the data service: archived_at, referral and source come only while admin_card_v2 is on; off, the preview shows
   // today's sample cards (no Jordan, no archived card), so the current card is exactly as before.
@@ -90,6 +92,16 @@ export async function sendOnboardingInvite(viewer: Viewer, id: string, _again: b
   c.inviteSentAt = c.invitedAt;
   c.inviteCount += 1;
   return { ok: true, value: null };
+}
+
+/** approve_after_signup: the OK on a finished sign-up (the preview emails nobody). */
+export async function approveOnboardingSignup(viewer: Viewer, id: string): Promise<WriteResult<{ emailed: boolean }>> {
+  if (viewer.member?.platformRole !== 'super_admin') return { ok: false, errors: ['Only the Super Admin can do that.'] };
+  const c = cards.find((x) => x.id === id);
+  if (!c) return { ok: false, errors: ['That sign-up isn’t there any more.'] };
+  c.approval = 'approved';
+  if (c.status === 'new') { c.status = 'invited'; c.invitedAt = new Date().toISOString(); }
+  return { ok: true, value: { emailed: true } };
 }
 
 /** Removes a card for good (Code check L1). */

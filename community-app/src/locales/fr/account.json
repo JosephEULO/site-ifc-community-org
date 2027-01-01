@@ -133,5 +133,19 @@
     "changeEmail": "Utiliser une autre adresse",
     "spam": "Rien après quelques minutes ? Regardez dans vos spams.",
     "noAccount": "Il n’y a pas encore de compte pour cette adresse. Inscrivez-vous d’abord."
+  },
+  "FrontSiteStep": {
+    "title": "Aucune adhésion trouvée",
+    "opening": "Ouverture de notre site principal",
+    "offer": "Cette connexion ne correspond pas à une adhésion. Nouveau ici ? Demandez une invitation sur notre site principal.",
+    "request": "Demander une invitation",
+    "already": "Déjà membre, ou vous avez une invitation ? Connectez-vous avec l’adresse e-mail que nous connaissons.",
+    "another": "Se connecter autrement"
+  },
+  "AwaitingApproval": {
+    "title": "Votre inscription est complète",
+    "intro": "Merci. Nous regardons chaque inscription avant de l’approuver, et la vôtre est entre nos mains. Nous vous écrirons dès que vous pourrez nous rejoindre.",
+    "already": "Déjà approuvée ? Ouvrez le lien de cet e-mail, ou reconnectez-vous.",
+    "back": "Retour à la connexion"
   }
 }

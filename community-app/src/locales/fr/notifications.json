@@ -90,6 +90,7 @@
     },
     "memberRequest": "{{name}} a demandé une invitation. À examiner dans Admin › Membres.",
     "memberRequests": "{{count}} nouvelles demandes d’adhésion. À examiner dans Admin › Membres.",
+    "memberReady": "{{name}} a terminé son inscription et attend votre accord. Voir Admin › Membres.",
     "chapterJoined": "Vous avez rejoint {{chapter}}. Changez ou partez quand vous voulez.",
     "chapterCallProducer": "Votre antenne cherche un·e Producteur·rice d’antenne : partant·e ?",
     "chapterCallOthers": "Votre antenne a ouvert les rôles de Producteur·rice des événements, de la communication et des défis : partant·e ?",

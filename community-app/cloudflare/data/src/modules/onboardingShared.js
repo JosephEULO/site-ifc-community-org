@@ -16,7 +16,9 @@ import { json } from '../http.js';
 export const PRIVATE_CARD_COLUMNS = ['invite_token', 'invite_expires_at', 'invited_by', 'referral_code', 'profile_id', 'updated_at', 'photo_key', 'bio', 'pronouns',
   // signup_card_edit (migration 0075): the Admin list adds role_2, role_3, place_label and edited_at back while the switch is
   // on; website_email (the address the card arrived with) never leaves the data service.
-  'role_2', 'role_3', 'place_label', 'website_email', 'edited_at'];
+  'role_2', 'role_3', 'place_label', 'website_email', 'edited_at',
+  // approve_after_signup (migration 0083): the Admin list sends approval ('waiting' or 'approved') instead, while it is on.
+  'approval_asked_at', 'approved_at', 'approved_by'];
 
 /** A card row without its private columns (B1). */
 export function publicCard(row) {
@@ -36,6 +38,7 @@ export const AUDIT_ACTIONS = {
   unarchive: 'onboarding.unarchive',
   resend: 'onboarding.resend',
   bulk_invite: 'onboarding.bulk_invite',
+  approve: 'onboarding.approve',
 };
 
 const SUMMARY = {
@@ -47,6 +50,7 @@ const SUMMARY = {
   unarchive: 'Unarchived a request card',
   resend: 'Resent an onboarding email',
   bulk_invite: 'Bulk invited request cards',
+  approve: 'Approved a finished sign-up',
 };
 
 /** The audit statement for one action (add it to the action's batch, or .run() it). detail: ids and counts only. */

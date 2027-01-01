@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { BACKEND, IS_LIVE, getOnboarding, getSessionViewer, signIn, signOut, startEmailCode } from '@/core/api';
+import { BACKEND, IS_LIVE, getOnboarding, getSessionViewer, isModuleOn, signIn, signOut, startEmailCode } from '@/core/api';
 import { demoAccounts } from '@/core/auth/demoAccounts';
 import { useLiveSession } from '@/core/auth/liveSession';
 import { useSession } from '@/core/auth/session';
@@ -11,6 +11,8 @@ import { useT } from '@/core/i18n';
 import { AuthLayout, OAuthButtons, OrDivider, PasskeySignInButton, PasswordField, isDemoAnswer } from './AuthParts';
 import { HumanCheck } from '@/features/services/HumanCheck';
 import { EmailCodeStep } from './EmailCode';
+import { FrontSiteStep } from './FrontSiteStep';
+import { currentChapterSlug, signupUrl } from '@/core/chapters';
 import { clearSessionExpired, useSessionExpiry } from '@/core/api/sessionExpiry';
 
 /** In the preview: the demo accounts, one tap each (the same ones as the switcher at the top right). */
@@ -54,6 +56,9 @@ export function SignInPage() {
   // Cloudflare: no passwords. The address gets a 6-digit code, and the code signs you in.
   const byCode = BACKEND === 'cloudflare';
   const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
+  // A passkey no account has (switch signin_to_front_site): only offers the main site, since only a member can have made it.
+  const [offerFrontSite, setOfferFrontSite] = useState(false);
+  useSession((s) => s.storeVersion); // re-reads the switches when they change
   // Audit M3: sent here because the session ended (too old, or idle too long).
   const expired = useSessionExpiry((s) => s.notice);
 
@@ -77,6 +82,8 @@ export function SignInPage() {
     const setup = await getOnboarding(signedIn);
     navigate(setup?.next ? '/welcome' : '/');
   }
+
+  if (offerFrontSite) return <FrontSiteStep onSignIn={() => setOfferFrontSite(false)} />;
 
   if (byCode && codeSentTo) {
     // No account for this address: nothing was made. Join, with the address filled in and the same code carried along (in
@@ -114,11 +121,13 @@ export function SignInPage() {
       eyebrow={t('SignInPage.eyebrow')}
       title={t('SignInPage.title')}
       intro={byCode ? t('SignInPage.codeIntro') : t('SignInPage.intro')}
-      footer={<>{t('SignInPage.newHere')} <Link to="/join" className="text-tungsten hover:underline">{t('SignInPage.join')}</Link></>}
+      footer={<>{t('SignInPage.newHere')} {isModuleOn('signin_to_front_site')
+        ? <a href={signupUrl('open', currentChapterSlug())} className="text-tungsten">{t('FrontSiteStep.request')}</a>
+        : <Link to="/join" className="text-tungsten hover:underline">{t('SignInPage.join')}</Link>}</>}
     >
       {expired && <Notice><p role="status">{t('SignInPage.sessionExpired')}</p></Notice>}
       <OAuthButtons />
-      <PasskeySignInButton onSignedIn={afterSignIn} />
+      <PasskeySignInButton onSignedIn={afterSignIn} onFrontSite={() => setOfferFrontSite(true)} />
       <OrDivider />
       {byCode ? (
         <form onSubmit={sendCode} noValidate className="flex flex-col gap-4">

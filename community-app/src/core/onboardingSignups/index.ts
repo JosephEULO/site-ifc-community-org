@@ -19,6 +19,7 @@ const api = chooseBackend(mock as typeof mock, live as unknown as typeof mock, c
 export const listOnboardingSignups = api.listOnboardingSignups;
 export const onboardingInviteLink = api.onboardingInviteLink;
 export const sendOnboardingInvite = api.sendOnboardingInvite;
+export const approveOnboardingSignup = api.approveOnboardingSignup;
 export const removeOnboardingSignup = api.removeOnboardingSignup;
 export const onboardingInvitePreview = api.onboardingInvitePreview;
 export const claimMyOnboardingSignup = api.claimMyOnboardingSignup;

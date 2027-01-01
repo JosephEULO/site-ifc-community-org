@@ -10,9 +10,11 @@ import { moduleOn } from '../modules.js';
 import { countryName, leftChars } from '../rules/places.js';
 import { btrim } from '../rules/profile.js';
 import { creditCardReferral } from './inviteFrontSignup.js';
-import { carryCardIntoProfile, deleteCardPhoto } from './frontDoorV2.js';
+import { cardExtras, carryCardIntoProfile, deleteCardPhoto } from './frontDoorV2.js';
 import { onboardingAudit } from './onboardingShared.js';
-import { isV2Category, roleCategoriesV2On } from '../roleCategoriesV2.js';
+import { bridgeRoleLabels, isV2Category, roleCategoriesV2On } from '../roleCategoriesV2.js';
+import { frontRead, mapFrontCard } from './frontSiteSync.js';
+import { AWAITING_APPROVAL, FINISH_SIGNUP, finishSignupFirstOn, stepBeforeJoining } from './signinFrontSite.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -61,7 +63,12 @@ async function invitePreview({ env, request }) {
   if (!(await moduleOn(env, 'onboarding')) || typeof token !== 'string' || !TOKEN.test(token)) return json(null);
   const c = await env.DB.prepare(`select email, first_name, last_name from onboarding_signups
     where invite_token = ?1 and status <> 'joined' and invite_expires_at > ?2`).bind(token, nowIso()).first();
-  return json(c ? { email: c.email, firstName: c.first_name, lastName: c.last_name } : null);
+  if (!c) return json(null);
+  // finish_signup_first: their link proves who they are, so Join can send them straight to finish the main site's sign-up,
+  // or say that the Super Admin's OK is still to come (approve_after_signup).
+  const step = (await finishSignupFirstOn(env)) ? await stepBeforeJoining(env, c.email) : null;
+  return json({ email: c.email, firstName: c.first_name, lastName: c.last_name,
+    ...(step === FINISH_SIGNUP ? { finishSignup: true } : step === AWAITING_APPROVAL ? { awaitingApproval: true } : {}) });
 }
 
 /**
@@ -81,14 +88,21 @@ async function claimCard({ env, actor, request }) {
   if (!who || !who.mail) return json(false);
   const c = await env.DB.prepare(`select * from onboarding_signups
     where invite_token = ?1 and status <> 'joined' and invite_expires_at > ?2 and email = ?3`).bind(invite, now, who.mail).first();
-  if (!c) return json(false);
+  // finish_signup_first already used the card while they joined (claimOnJoin): the link has done its work.
+  if (!c) return json((await finishSignupFirstOn(env)) && Boolean(await env.DB.prepare("select 1 from onboarding_signups where profile_id = ?1 and status = 'joined'").bind(me).first()));
   if (who.deleted_at !== null) return json(false);
+  return json(await useCard(env, me, c));
+}
+
+/** Turns the card Joined for this member and fills what their profile doesn't have yet from it. Answers whether it did. */
+async function useCard(env, me, c) {
+  const now = nowIso();
 
   // The card turns Joined first; everything after it only acts when this very call claimed it (one all-or-nothing batch).
   const claimed = `exists (select 1 from onboarding_signups where id = ?1 and profile_id = ?2 and status = 'joined' and joined_at = ?3)`;
   const out = [
     env.DB.prepare(`update onboarding_signups set status = 'joined', joined_at = ?3, profile_id = ?2, invite_token = null,
-      invite_expires_at = null, updated_at = ?3 where id = ?1 and invite_token = ?4 and status <> 'joined'`).bind(c.id, me, now, invite),
+      invite_expires_at = null, updated_at = ?3 where id = ?1 and invite_token is ?4 and status <> 'joined'`).bind(c.id, me, now, c.invite_token),
   ];
   // Place: only when they have none yet, and only a country the city list knows. The location line first, while the place
   // is still missing.
@@ -126,7 +140,54 @@ async function claimCard({ env, actor, request }) {
   if (marked.meta.changes === 1) {
     try { await carryCardIntoProfile(env, me, c); } catch (e) { console.error('front door v2 carry failed', e); }
   }
-  return json(marked.meta.changes === 1);
+  return marked.meta.changes === 1;
+}
+
+/**
+ * finish_signup_first: this address's open card with what the person finished on the main site after it was copied (the photo,
+ * the line about them, pronouns); with no card here yet, the main site's is taken. null when there is none, or it is joined.
+ */
+export async function freshCard(env, address) {
+  const email = String(address).toLowerCase();
+  const find = () => env.DB.prepare("select * from onboarding_signups where email = ?1 and status <> 'joined'").bind(email).first();
+  let c = await find();
+  if (!env.FRONT_DB) return c;
+  try {
+    const front = await frontRead(env.FRONT_DB).prepare('select * from onboarding_signups where lower(email) in (?1, ?2) order by lower(email) = ?1 desc limit 1')
+      .bind(email, String(c?.website_email ?? email).toLowerCase()).first();
+    if (front && !c && !(await env.DB.prepare('select 1 from onboarding_signups where email = ?1').bind(email).first())) {
+      const m = mapFrontCard(front, await bridgeRoleLabels(env));
+      if (m) {
+        await env.DB.prepare(`insert into onboarding_signups (id, email, first_name, last_name, role, role_other, country, state, city, work_link, why_joining, created_at, updated_at, referral_code)
+          values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?12, ?13) on conflict (email) do nothing`)
+          .bind(crypto.randomUUID(), email, m.first_name, m.last_name, m.role, m.role_other, m.country, m.state, m.city, m.work_link, m.why_joining, m.created_at, m.referral_code ?? null).run();
+        c = await find();
+      }
+    }
+    if (front && c) {
+      const x = cardExtras(front);
+      await env.DB.prepare(`update onboarding_signups set photo_key = coalesce(photo_key, ?2), bio = coalesce(bio, ?3), pronouns = coalesce(pronouns, ?4) where id = ?1`)
+        .bind(c.id, x.photo_key, x.bio, x.pronouns).run();
+      c = await find();
+    }
+  } catch (e) { console.error('main site card not read', { error: e?.name ?? 'Error' }); }
+  return c;
+}
+
+/**
+ * finish_signup_first: someone who just joined (or signed in for the first time to an account made in Admin) with an address
+ * they have proven. Their card is used at once, invite link or not, so nothing they gave the main site is asked again. Never
+ * stops the sign-in.
+ */
+export async function claimOnJoin(env, me, address) {
+  try {
+    if (!(await finishSignupFirstOn(env))) return false;
+    const c = await freshCard(env, address);
+    return c ? await useCard(env, me, c) : false;
+  } catch (e) {
+    console.error('card not used on joining', { error: e?.name ?? 'Error' });
+    return false;
+  }
 }
 
 export const onboardingCardRoutes = [

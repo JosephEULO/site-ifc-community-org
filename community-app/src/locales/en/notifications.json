@@ -90,6 +90,7 @@
     },
     "memberRequest": "{{name}} asked for an invite. Review it in Admin › Members.",
     "memberRequests": "{{count}} new requests to join. Review them in Admin › Members.",
+    "memberReady": "{{name}} finished signing up and is waiting for your OK. See Admin › Members.",
     "chapterJoined": "You’ve joined {{chapter}}. Switch or leave anytime.",
     "chapterCallProducer": "Your chapter is looking for a Chapter Producer — step in?",
     "chapterCallOthers": "Your chapter now has Events, Outreach and Challenge Producer roles open — step in?",

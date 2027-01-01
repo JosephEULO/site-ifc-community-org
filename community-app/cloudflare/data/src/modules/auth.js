@@ -10,6 +10,7 @@ import { authSecret, clientIp, takeRequest, tidy, signInProven, createSession, c
 import { verifyHuman } from '../auth/turnstile.js';
 import { serviceModuleOn } from './services.js';
 import { moduleOn } from '../modules.js';
+import { inviteOnlyGoesBack, refusedFragment } from './signinFrontSite.js';
 import { sha256Hex } from '../actor.js';
 
 const EMAIL = /^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -109,6 +110,8 @@ async function verifyEmail({ env, request }) {
     proven = await signInProven(env, { provider: 'email', subject: email, email, name, mayCreate: b.join === true });
   } catch (e) {
     if (e instanceof SuspendedError) return json({ result: e.code, reason: e.reason, until: e.until }, 403);
+    // Going to the main site instead (signinFrontSite.js), from Sign in or Join: the code stays used.
+    if (e instanceof HttpError && e.reason) return json({ result: e.code, reason: e.reason }, e.status);
     if (!(e instanceof HttpError && e.code === 'no_account')) throw e;
     // The same code stays usable on Join for the rest of its 10 minutes, so joining needs no second email.
     await env.DB.prepare('update email_codes set used_at = null where id = ?1 and used_at = ?2').bind(used.id, used.used_at).run();
@@ -211,7 +214,7 @@ async function finishOAuth(env, back, provider, who, st) {
     return back('ifc_handoff=' + (await createHandoff(env, profileId, isNew)));
   } catch (e) {
     if (e instanceof SuspendedError) return back(suspendedFragment(e));
-    if (e instanceof HttpError && (e.code === 'join_closed' || e.code === 'account_paused' || e.code === 'no_account')) return back('ifc_error=' + e.code);
+    if (e instanceof HttpError && (e.code === 'join_closed' || e.code === 'account_paused' || e.code === 'no_account' || inviteOnlyGoesBack(e))) return back(refusedFragment(e));
     throw e;
   }
 }
@@ -399,7 +402,7 @@ async function facebookEmailFinish({ env, request }) {
     const { profileId, isNew } = await signInProven(env, { provider: 'facebook', subject: p.subject, email, name: p.name || undefined, mayCreate: token[0] === 'J' });
     return json({ result: 'ok', ...(await createSession(env, profileId)), isNew }, 200, { 'Set-Cookie': pendingCookie('', 0) });
   } catch (e) {
-    if (e instanceof HttpError && e.code === 'no_account') return json({ result: 'no_account' }, 404, { 'Set-Cookie': pendingCookie('', 0) });
+    if (e instanceof HttpError && (e.code === 'no_account' || inviteOnlyGoesBack(e))) return json({ result: e.code, ...(e.reason ? { reason: e.reason } : {}) }, e.status, { 'Set-Cookie': pendingCookie('', 0) });
     if (e instanceof SuspendedError) return json({ result: e.code, reason: e.reason, until: e.until }, 403, { 'Set-Cookie': pendingCookie('', 0) });
     if (e instanceof HttpError && (e.code === 'join_closed' || e.code === 'account_paused')) return json({ result: e.code }, 403, { 'Set-Cookie': pendingCookie('', 0) });
     throw e;

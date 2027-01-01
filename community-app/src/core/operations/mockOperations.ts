@@ -8,6 +8,7 @@
  *     on the live site the support-helper Edge Function writes the answers.
  * Saved to this browser's localStorage only.
  */
+import type { SignupStep } from '@/core/chapters/site';
 import { store } from '../api/store';
 import { postStore } from '../api/postStore';
 import { eventStore } from '../api/eventStore';
@@ -239,7 +240,7 @@ export function listMemberInvites(claimed: Viewer): Promise<MemberInviteRow[] | 
 }
 
 /** The preview has no invite emails, so an invite link only explains what would happen. */
-export function acceptMemberInvite(_code: string): Promise<WriteResult<null>> {
+export function acceptMemberInvite(_code: string): Promise<WriteResult<null> & { /** What comes first (switches finish_signup_first and approve_after_signup). */ frontSite?: SignupStep }> {
   return delay({ ok: false as const, errors: [acceptInviteDemo()] });
 }
 export const ACCEPT_INVITE_DEMO = 'This preview uses demo accounts, so invite links don’t sign anyone in. On the live site this link signs the new member in and asks them to choose a password.';

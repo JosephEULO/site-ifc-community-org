@@ -969,6 +969,42 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "signin_to_front_site",
+      "label": "Sign in sends non-members to the main site",
+      "description": "Needs Onboarding on. On, someone who signs in with Google, Facebook, Apple or an emailed code and has no membership and no invite gets no account and goes straight into the main site’s sign-up. The “New here?” link on Sign in goes there too. A person you invited still goes on to Join, and members sign in as before. The Join page makes no account for them either, even while joining is open to everyone. A passkey no account has, or Apple’s Hide My Email, shows a button to the main site. Off, they go to the Join page, as before. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-SIGNIN-TO-FRONT-SITE",
+      "parent": "onboarding",
+      "gate": "onboarding"
+    },
+    {
+      "id": "finish_signup_first",
+      "label": "Invited people finish the main site’s sign-up first",
+      "description": "Needs Onboarding on. Turn on the main site’s own sign-up page with its photo step first, or people can’t finish. On, a person you invited gets their account only once their sign-up on the main site is complete: name, role and place, a photo, and the Kindness Code. If something is missing they go there to finish, then come back and join. Whoever has done it all never repeats it, and their photo and answers fill their profile as they join. People you add yourself in Admin › Members do the same before their first sign-in. Members who have already signed in are not affected. Off, an invite is enough, as before. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-FINISH-SIGNUP-FIRST",
+      "parent": "onboarding",
+      "gate": "onboarding"
+    },
+    {
+      "id": "approve_after_signup",
+      "label": "Approve people after they finish signing up",
+      "description": "Needs “Invited people finish the main site’s sign-up first” on. On, a person you invited joins only after you approve them: they finish the sign-up on the main site, photo and Kindness Code included, you get a notification, and their card in Admin › Members › Onboarding shows the photo and an Approve button. Approving emails them their join link. Until then they see that their sign-up is complete and that you look at each one. Pressing Invite on a card that already shows a finished sign-up and its photo approves it too. People you add yourself in Admin › Members wait for your OK as well. Members who have already signed in are not affected. Off, a finished sign-up is enough, as before. Starts off.",
+      "group": "outreach",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-APPROVE-AFTER-SIGNUP",
+      "parent": "onboarding",
+      "gate": "onboarding"
+    },
+    {
       "id": "invite_only_join",
       "label": "Invite-only joining",
       "description": "Needs Onboarding on. On, the website’s sign-up card is the only way in: you approve a request by pressing Invite in Admin › Members › Onboarding, and only a person with a live invite for their email can make an account on the Join page (email code, Google, Facebook or Apple). Anyone else is told to request an invite at theindiefilmcollective.org. Existing members sign in as before, and accounts you make in Admin are not affected. Each new request also puts a line in every Super Admin’s notifications. Off, Open join decides, as before. Starts off.",

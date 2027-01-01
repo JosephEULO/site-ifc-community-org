@@ -9,6 +9,7 @@ import { authSecret, clientIp, takeRequest, tidy, signInProven, createSession, c
 import { linkFromStart, linkExpired, finishLink } from './auth.js';
 import { verifyRegistration, verifyAssertion, bytesToB64url, b64urlToBytes } from '../auth/webauthn.js';
 import { sha256Hex } from '../actor.js';
+import { FRONT_SITE, FRONT_SITE_ASK, inviteOnlyGoesBack, refusedFragment, signinFrontSiteOn } from './signinFrontSite.js';
 
 const iso = (ms = 0) => new Date(Date.now() + ms).toISOString();
 const CHALLENGE_MINUTES = 5;
@@ -161,6 +162,8 @@ async function signInFinish({ env, request }) {
     });
   } catch (e) {
     console.log(JSON.stringify({ where: 'passkey_sign_in', step: 'refused', reason: String(e.message).slice(0, 60) }));
+    // A passkey no account has (signin_to_front_site). It may be one a member removed, so the app only offers the main site.
+    if (e.message === 'unknown passkey' && (await signinFrontSiteOn(env))) return json({ result: 'refused', reason: FRONT_SITE }, 400);
     return json({ result: 'refused' }, 400);
   }
   const profileId = out.passkey.profile_id;
@@ -291,7 +294,9 @@ async function appleCallback({ env, request }) {
     return back('ifc_handoff=' + (await createHandoff(env, profileId, isNew)));
   } catch (e) {
     if (e instanceof SuspendedError) return back(suspendedFragment(e));
-    if (e instanceof HttpError && ['join_closed', 'account_paused', 'email_in_use', 'no_account'].includes(e.code)) return back('ifc_error=' + e.code);
+    // A hidden address can't be looked up, so they may well be a member, or invited, under their own: they get the choice.
+    if (e.reason === FRONT_SITE && isRelay(email)) e.reason = FRONT_SITE_ASK;
+    if (e instanceof HttpError && (['join_closed', 'account_paused', 'email_in_use', 'no_account'].includes(e.code) || inviteOnlyGoesBack(e))) return back(refusedFragment(e));
     throw e;
   }
 }

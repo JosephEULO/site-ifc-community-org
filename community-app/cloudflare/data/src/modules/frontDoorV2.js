@@ -23,6 +23,7 @@ import { json, nowIso } from '../http.js';
 import { gateOpen } from '../modules.js';
 import { ONBOARDING_STEPS, btrim, chars, basicsProblems } from '../rules/profile.js';
 import { autoPlace } from './chapters.js';
+import { approveAfterSignupOn } from './signupApproval.js';
 
 export const PHOTO_KEY = /^signup\/[0-9a-f-]{36}\.jpg$/;
 export const BIO_MAX = 160;
@@ -53,10 +54,11 @@ export const frontDoorOn = async (env) => (await env.DB.prepare("select enabled 
 
 const isJpeg = (b) => b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
 
-/** GET /admin/onboarding/:id/photo: the card's photo for the Super Admin, never cached. 404 when there is none. */
+/** GET /admin/onboarding/:id/photo: the card's photo for the Super Admin, never cached. 404 when there is none. Also while
+ *  approve_after_signup is on, whose OK is about the photo. */
 async function cardPhoto({ env, params }) {
   const none = () => json({ error: 'not_found' }, 404);
-  if (!env.MEDIA || !(await frontDoorOn(env)) || !UUID.test(params.id ?? '')) return none();
+  if (!env.MEDIA || !((await frontDoorOn(env)) || (await approveAfterSignupOn(env))) || !UUID.test(params.id ?? '')) return none();
   const c = await env.DB.prepare('select photo_key from onboarding_signups where id = ?1').bind(params.id).first();
   if (!c?.photo_key || !PHOTO_KEY.test(c.photo_key)) return none();
   const obj = await env.MEDIA.get(c.photo_key);

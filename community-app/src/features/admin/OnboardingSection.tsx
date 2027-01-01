@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { isModuleOn } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { useSession } from '@/core/auth/session';
-import { cardPlace, editedRoles, listOnboardingSignups, ONBOARDING_IS_DEMO, onboardingInviteLink, POLICY_DOCS, removeOnboardingSignup, sendOnboardingInvite, type OnboardingSignup, type PolicyRead, type WebsiteCard } from '@/core/onboardingSignups';
+import { approveOnboardingSignup, cardPlace, editedRoles, listOnboardingSignups, ONBOARDING_IS_DEMO, onboardingInviteLink, POLICY_DOCS, removeOnboardingSignup, sendOnboardingInvite, type OnboardingSignup, type PolicyRead, type WebsiteCard } from '@/core/onboardingSignups';
 import { Button, Card, MockBadge, Pill } from '@/design-system';
 import { fmtDate, useT } from '@/core/i18n';
 import { Errors, inputClass } from './AdminDialog';
@@ -13,6 +13,7 @@ import { clearCardPhotos } from './cardPhotoCache';
 import { CardAvatar } from './invitations/CardAvatar';
 import { InvitationManagementList } from './invitations/InvitationManagementList';
 import { SignupCardEditDialog } from './cardEdit/SignupCardEditDialog';
+import { ApprovalNote, statusOf } from './invitations/Approval';
 
 const dateText = (iso: string) => fmtDate(iso, { day: 'numeric', month: 'short', year: 'numeric' });
 const dateTimeText = (iso: string) => fmtDate(iso, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
@@ -32,7 +33,7 @@ export function OnboardingSection() {
   const { data } = useQuery({ queryKey: ['onboarding-signups', account.id, version], queryFn: () => listOnboardingSignups(viewer), enabled: on });
   const open = (data ?? []).filter((c) => c.status !== 'joined');
   const joined = (data ?? []).filter((c) => c.status === 'joined');
-  const waiting = open.filter((c) => c.status === 'new' && !c.archivedAt).length;
+  const waiting = open.filter((c) => (c.status === 'new' || c.approval === 'waiting') && !c.archivedAt).length;
   // The cards' photos are kept while this section is on screen, and let go when it leaves.
   useEffect(() => clearCardPhotos, []);
   return (
@@ -85,6 +86,8 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
   // Front door v2: the photo, pronouns and short bio from the website's card, and what the website holds beyond the copy
   // (the agreement, the policies read, the place as picked, the other roles), only while the switch is on.
   const v2 = isModuleOn('front_door_v2');
+  // approve_after_signup: the OK is about the photo, so it shows whatever front_door_v2.
+  const showsPhoto = v2 || c.approval !== undefined;
   const site = v2 ? c.website : undefined;
   // Email tracking: one envelope per email of the sign-up series, only while the switch is on (an email with nothing reported shows as to come or not sent).
   const tracking = isModuleOn('email_tracking');
@@ -108,6 +111,15 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
     if (!res.ok) return setErrors(res.errors);
     await queryClient.invalidateQueries({ queryKey: ['onboarding-signups'] });
   };
+  const approve = async () => {
+    setErrors([]);
+    setBusy(true);
+    const res = await approveOnboardingSignup(viewer, c.id);
+    setBusy(false);
+    if (!res.ok) return setErrors(res.errors);
+    if (!res.value.emailed) setErrors([t('Onboarding.approval.doneNoEmail')]);
+    await queryClient.invalidateQueries({ queryKey: ['onboarding-signups'] });
+  };
   const remove = async () => {
     setErrors([]);
     setBusy(true);
@@ -122,15 +134,15 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
     <Card className="flex h-full flex-col gap-3 p-5">
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <div className="flex min-w-0 items-center gap-3">
-          {v2 && <CardAvatar card={c} name={name} />}
+          {showsPhoto && <CardAvatar card={c} name={name} />}
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
             <h4 className="min-w-0 break-words font-display text-xl leading-tight">{name}</h4>
-            {v2 && c.pronouns && <span className="text-sm text-muted">{c.pronouns}</span>}
+            {showsPhoto && c.pronouns && <span className="text-sm text-muted">{c.pronouns}</span>}
           </div>
         </div>
-        <Pill tone={c.status === 'new' ? 'tungsten' : 'neutral'}>{t(`Onboarding.status.${c.status}`)}</Pill>
+        <Pill tone={statusOf(c).tone}>{t(statusOf(c).key)}</Pill>
       </div>
-      {v2 && c.bio && (
+      {showsPhoto && c.bio && (
         <blockquote className="break-words border-s-2 border-tungsten ps-3 text-sm italic">“{c.bio}”</blockquote>
       )}
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm">
@@ -163,6 +175,7 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
           <textarea readOnly rows={3} value={link} onFocus={(e) => e.currentTarget.select()} className={`${inputClass} resize-none break-all text-xs`} aria-label={t('Onboarding.linkFor', { name })} />
         </label>
       )}
+      <ApprovalNote card={c} name={name} />
       <Errors errors={errors} />
       {confirmRemove ? (
         <div role="group" aria-label={t('Onboarding.removeLabel', { name })} className="mt-auto flex flex-col gap-2 border-t border-line pt-3">
@@ -175,7 +188,8 @@ function SignupCard({ card: c }: { card: OnboardingSignup }) {
       ) : (
         <div className="mt-auto flex flex-wrap gap-2 pt-1">
           {c.status !== 'joined' && (<>
-            <Button type="button" disabled={busy} className="px-4 py-2" onClick={invite} aria-label={t(c.status === 'invited' ? 'Onboarding.inviteAgainLabel' : 'Onboarding.inviteLabel', { name })}>
+            {c.approval === 'waiting' && <Button type="button" disabled={busy} className="px-4 py-2" onClick={approve} aria-label={t('Onboarding.approval.approveLabel', { name })}>{t('Onboarding.approval.approve')}</Button>}
+            <Button type="button" variant={c.approval === 'waiting' ? 'secondary' : 'primary'} disabled={busy} className="px-4 py-2" onClick={invite} aria-label={t(c.status === 'invited' ? 'Onboarding.inviteAgainLabel' : 'Onboarding.inviteLabel', { name })}>
               {c.status === 'invited' ? t('Onboarding.inviteAgain') : t('Onboarding.invite')}
             </Button>
             <Button type="button" variant="secondary" className="px-4 py-2" onClick={copy} aria-label={t('Onboarding.copyLabel', { name })}>{t('Onboarding.copy')}</Button>
