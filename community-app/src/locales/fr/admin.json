@@ -865,7 +865,7 @@
     },
     "chapter_rooms": {
       "label": "Rooms des antennes",
-      "description": "Chaque antenne a son propre Room, à son nom : Activité, Événements, Membres et Discussions activés, les autres fonctions du Room désactivées. Ses coordinateurs le modèrent, et rejoindre ou quitter l’antenne fait de même pour le Room. Les Rooms des antennes sont privés : dans la liste des Rooms, seuls les membres de l’antenne les voient, et on y accède depuis l’antenne. Archiver une antenne conserve son Room et ses publications. Désactivé : les nouvelles antennes n’ont pas de Room, et rejoindre une antenne ne change pas les Rooms. Activé au départ."
+      "description": "Chaque antenne a son propre Room, à son nom : Activité, Événements, Liste des membres, Discussions, Accueil, Casting et offres et Chat du Salon activés, les autres fonctions du Room désactivées. Ses coordinateurs le modèrent, et rejoindre ou quitter l’antenne fait de même pour le Room. Les Rooms des antennes sont privés : dans la liste des Rooms, seuls les membres de l’antenne les voient, et on y accède depuis l’antenne. Archiver une antenne conserve son Room et ses publications. Désactivé : les nouvelles antennes n’ont pas de Room, et rejoindre une antenne ne change pas les Rooms. Activé au départ."
     },
     "chapter_auto_join": {
       "label": "Adhésion automatique aux antennes",
