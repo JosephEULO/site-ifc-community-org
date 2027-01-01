@@ -10,7 +10,7 @@ import { getFeed, reactionCount } from '@/core/api';
 import { DISCOVERY_MAX_SHOWN, saveDiscoverySettings, type DiscoverySection } from '@/core/community';
 import { useViewer } from '@/core/auth/useViewer';
 import type { MockStill, ReactionKey } from '@/core/types';
-import { Button, ErrorList, inputClass, Still, Switch } from '@/design-system';
+import { AiBadge, showsAiTag, Button, ErrorList, inputClass, Still, Switch } from '@/design-system';
 import { AdminDialog } from '../../admin/AdminDialog';
 import { SectionTitle, StudioCard } from '../kit';
 import { plainText } from './bits';
@@ -50,7 +50,7 @@ export function TopPosts({ title }: { title: string }) {
             <Link to={`/posts/${i.post.id}`} className="flex h-full min-w-0 items-start gap-3 rounded-lg border border-line bg-surface-2 p-3.5 transition hover:border-tungsten/60">
               <Still still={faceFirst(postStill(i))} decorative className="size-20 shrink-0 rounded-xl" />
               <span className="min-w-0 flex-1">
-                <span className="block break-words text-sm font-semibold">{i.author.displayName}</span>
+                <span className="block break-words text-sm font-semibold">{i.author.displayName}{showsAiTag(i.author) && <AiBadge />}</span>
                 <span className="mt-0.5 line-clamp-3 text-sm text-text/85">{i.post.title ?? plainText(i.post.body)}</span>
               </span>
             </Link>

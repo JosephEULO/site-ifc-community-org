@@ -305,6 +305,8 @@ export function profileCard(member: Member): Member {
     id: member.id, handle: member.handle, displayName: member.displayName, avatar: member.avatar, roles: member.roles,
     platformRole: member.platformRole, banner: CARD_BANNER, location: '', bio: '', openToCollaborate: false, joinedYear: 0,
     portfolio: {}, fictional: member.fictional, cardOnly: true,
+    // The AI flags, as the data service's visitor card has them (GUIDES-002).
+    ...(member.isAi ? { isAi: true } : {}), ...(member.aiTagOff ? { aiTagOff: true } : {}), ...(member.isDemo ? { isDemo: true } : {}),
   };
 }
 

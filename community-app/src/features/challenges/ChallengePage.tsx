@@ -6,7 +6,7 @@ import {
   publishChallengeResults, setChallengeEntryAward, setChallengeEntryHidden, submitChallengeEntry, votingOpen, withdrawChallengeEntry,
   type Challenge, type ChallengeEntry,
 } from '@/core/challenges';
-import { Avatar, Button, ButtonLink, Card, EmptyState, ErrorList, fieldLabelClass, inputClass, Notice, Skeleton } from '@/design-system';
+import { AiBadge, showsAiTag, Avatar, Button, ButtonLink, Card, EmptyState, ErrorList, fieldLabelClass, inputClass, Notice, Skeleton } from '@/design-system';
 import { ChallengeFormDialog } from './ChallengeFormDialog';
 import { CrewEnterAs, CrewOnEntry } from '@/features/crews/CrewEnterAs';
 import { ChapterBoard, InterChapterToggle, ShowOnBoardBox } from '@/features/chapters/ChapterBoard';
@@ -217,7 +217,7 @@ function EntryCard({ challenge: c, entry: e }: { challenge: Challenge; entry: Ch
         </div>
       )}
       <h3 className="font-display text-xl">{e.title}</h3>
-      {e.entrant && <Link to={`/members/${e.entrant.handle}`} className="flex items-center gap-2 self-start text-sm hover:text-tungsten"><Avatar member={e.entrant} size="sm" />{who}</Link>}
+      {e.entrant && <Link to={`/members/${e.entrant.handle}`} className="flex items-center gap-2 self-start text-sm hover:text-tungsten"><Avatar member={e.entrant} size="sm" /><span>{who}{showsAiTag(e.entrant) && <AiBadge />}</span></Link>}
       <CrewOnEntry crew={e.crew} />
       {e.logline && <p className="text-sm text-text/85">{e.logline}</p>}
       {e.credits && <p className="text-xs text-muted">{e.credits}</p>}

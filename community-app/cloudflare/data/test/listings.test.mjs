@@ -71,6 +71,10 @@ test('posting casting calls, with the tier words and the checks (save_casting_ca
   assert.equal(row.apply_by, '2099-01-31');
   assert.deepEqual(row.roles, [{ id: 'r1', name: 'Mara', kind: 'lead', ageRange: '30s', gender: '', description: '' }, { id: 'r2', name: 'Theo', kind: null, ageRange: '', gender: '', description: '' }]);
   assert.deepEqual(row.poster, { id: fil.id, handle: 'finfilm', display_name: 'Fin Filmmaker', avatar: null });
+  // An AI account's calls carry what its "AI" label needs; nobody else's card changes (GUIDES-002).
+  await w.db.prepare('update profiles set is_ai = 1, ai_tag = 1 where id = ?1').bind(fil.id).run();
+  assert.deepEqual((await get(tal, `/casting-calls/${cid}`)).body.poster, { id: fil.id, handle: 'finfilm', display_name: 'Fin Filmmaker', avatar: null, is_ai: true, ai_tag: true, is_demo: false });
+  await w.db.prepare('update profiles set is_ai = 0, ai_tag = 0 where id = ?1').bind(fil.id).run();
   assert.equal(row.featured_at, null);
 
   const single = (await post(fil, '/casting-calls/save', { call: null, d: call({ title: 'Background extras' }) })).body;

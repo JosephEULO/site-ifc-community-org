@@ -112,11 +112,14 @@ export function projectSql(v, ctx, a = 'p') {
 /** The profile read rules for a card: trashed members hidden (but yourself), demo people only while Demo content is on. */
 export const visibleProfileSql = (v, a = 'pr') => `(${a}.trashed_at is null or ${a}.id = ?1) and (${a}.is_demo = 0 or ${v.demo ? 1 : 0} = 1)`;
 
+/** What a card says about an AI account, so its "AI" label shows beside the name; nothing for anyone else (GUIDES-002). */
+export const aiFlags = (p) => (p.is_ai === 1 ? { is_ai: true, ai_tag: p.ai_tag === 1, is_demo: p.is_demo === 1 } : {});
+
 /** Cards as supabaseCollab.ts CARD reads them (id, handle, display_name, avatar), keyed by id; hidden people left out. */
 export async function cards(env, v, ids) {
-  const rows = await byIds(env, 'select id, handle, display_name, avatar, trashed_at, is_demo from profiles where id in ({ids})', ids);
+  const rows = await byIds(env, 'select id, handle, display_name, avatar, trashed_at, is_ai, ai_tag, is_demo from profiles where id in ({ids})', ids);
   return new Map(rows.filter((r) => (!r.trashed_at || r.id === v.id) && (r.is_demo !== 1 || v.demo))
-    .map((r) => [r.id, { id: r.id, handle: r.handle, display_name: r.display_name, avatar: parse(r.avatar) }]));
+    .map((r) => [r.id, { id: r.id, handle: r.handle, display_name: r.display_name, avatar: parse(r.avatar), ...aiFlags(r) }]));
 }
 
 const nameOf = async (env, id) => (id ? (await env.DB.prepare('select display_name from profiles where id = ?1').bind(id).first())?.display_name : null) ?? 'a member';

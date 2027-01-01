@@ -10,7 +10,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { getSavedMembers } from '@/core/directory';
 import { rankedRoleLabels } from '@/core/taxonomy';
 import type { Member } from '@/core/types';
-import { Avatar } from '@/design-system';
+import { AiBadge, showsAiTag, Avatar } from '@/design-system';
 import { MiniIcon } from '../discover/bits';
 
 export function SavedMemberRows({ members, size = 'md' }: { members: Member[]; size?: 'md' | 'row' }) {
@@ -23,7 +23,7 @@ export function SavedMemberRows({ members, size = 'md' }: { members: Member[]; s
           <li key={m.id} className="flex items-start gap-3">
             <Avatar member={m} size={size} to={to} />
             <div className="min-w-0 flex-1">
-              <Link to={to} className="block break-words font-medium leading-tight hover:text-tungsten">{m.displayName}</Link>
+              <Link to={to} className="block break-words font-medium leading-tight hover:text-tungsten">{m.displayName}{showsAiTag(m) && <AiBadge />}</Link>
               {roles && <p className="break-words text-xs text-text/85">{roles}</p>}
               {m.location && <p className="flex items-center gap-1 break-words text-xs text-text/85"><MiniIcon name="pin" className="size-3.5 shrink-0" />{m.location}</p>}
             </div>
