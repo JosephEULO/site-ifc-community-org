@@ -113,6 +113,23 @@ test('the events calendar names the days without running them together, and Engl
   await expect(title).toHaveCSS('text-align', 'right');
 });
 
+test('the English Privacy Policy, with its AI guides part, reads left to right on the Persian page', async ({ page }) => {
+  await use(page, 'fa', 'member', true, { legal_policies: true });
+  await page.goto('/privacy-policy');
+  const text = page.locator('article div[lang="en"]');
+  const heading = text.getByRole('heading', { name: 'AI guides', exact: true });
+  await expect(heading).toHaveCSS('direction', 'ltr');
+  await expect(text.getByText('What the AI is sent:')).toHaveCSS('direction', 'ltr');
+  await expect(page.locator('footer').getByText('فعلاً به انگلیسی هستند')).toHaveCount(1);
+  for (const size of sizes()) {
+    await page.setViewportSize(size);
+    await heading.scrollIntoViewIfNeeded();
+    await settled(page);
+    expect(await sideways(page)).toBeLessThanOrEqual(1);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-privacy-${size.width}.png` });
+  }
+});
+
 test('the English Terms read left to right on the Persian page, and Settings says what is still in English', async ({ page }) => {
   await use(page, 'fa', 'member', true, { legal_policies: true });
   await page.goto('/terms-of-service');
