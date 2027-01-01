@@ -1582,7 +1582,7 @@ const TASKS = {
   nudge: 'A member asked the question below and nobody has answered yet. Write a short comment that mentions the members given and asks if they can help. Do not answer the question yourself.',
   milestone: 'Write a short celebration of the milestone in the facts. Mention the member. For a first post, welcome their first post warmly. For a film, link to it.',
   reply: 'A member mentioned you or answered your post. Write a short, helpful reply. If you don\'t know, say so and suggest asking in the Space. Mention the member.',
-  welcome_email: 'Write a short, warm welcome email to a member who joined yesterday. Start with "Hi" and their first name. Suggest one or two first steps on the site (their profile, the Lounge).',
+  welcome_email: 'Write a short, warm welcome email to a member who joined in the last week. Don't say which day they joined. Start with "Hi" and their first name. Suggest one or two first steps on the site (their profile, the Lounge).',
   checkin_email: 'Write a short, friendly check-in email to a member who hasn\'t visited for a while. Start with "Hi" and their first name. No guilt, no pressure; mention that the Lounge is a good place to catch up.',
   note_email: 'The community\'s founder asked you to write this member a short email about the note below. Start with "Hi" and their first name.',
   quiet: 'Nobody has answered the member\'s post below yet. Write a short, friendly comment that responds to it and invites others to join in. Mention the member if they are in the list.',
