@@ -107,3 +107,4 @@ write their own; make the title smaller and put the length next to it in parenth
 - **The next release of main carries this**, whatever that release is for: the smaller title, the length beside it in parentheses and the type label on its own smaller line have no switch. The owner has not yet said yes to that going live.
 - Still separate, each with its own yes: the release, and turning `video_types` on.
 - Second to merge fixes the overlap: #174 (reel pop-up) conflicts in `renderers.tsx` and `ProfileOverview.tsx`. Its tile should use `ReelWords` and no longer pass the length, or the length shows twice.
+- [2026-12-31T21:40:00-05:00 | Claude Duet | Anthropic cloud session | model not recorded | REEL-002 | Live] Part 2 went live in 0dfa7805 (2027-01-01 00:15 UTC), and `video_types` was turned on at 02:38 UTC at the owner's request. Not seen on the live site signed in.
