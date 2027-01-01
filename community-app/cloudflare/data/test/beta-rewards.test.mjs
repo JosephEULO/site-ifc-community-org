@@ -39,8 +39,10 @@ test('steps reached and the next one; bonus steps are recorded as bonus_1..4', (
 
 let w;
 let n = 0;
+// Joined before 2027 is a Founding Member, whatever day the tests run on; after it, a Pilot Member (foundingMember.js).
+const BEFORE_CUTOFF = '2026-06-15T12:00:00.000Z';
 const AFTER_CUTOFF = '2027-02-01T12:00:00.000Z';
-async function person(role = 'member', createdAt = null) {
+async function person(role = 'member', createdAt = BEFORE_CUTOFF) {
   const id = crypto.randomUUID();
   const token = 'tok-br' + String(++n).padStart(4, '0') + 'e'.repeat(40);
   await w.db.batch([
@@ -48,7 +50,7 @@ async function person(role = 'member', createdAt = null) {
       .bind(id, `br${n}@example.test`, `Sample Tester ${n}`, `brtester${n}`, role),
     w.db.prepare('insert into sessions (token_hash, profile_id, expires_at) values (?1, ?2, ?3)').bind(await sha256Hex(token), id, new Date(Date.now() + 86400e3).toISOString()),
   ]);
-  if (createdAt) await w.db.prepare('update profiles set created_at = ?2 where id = ?1').bind(id, createdAt).run();
+  await w.db.prepare('update profiles set created_at = ?2 where id = ?1').bind(id, createdAt).run();
   return { id, token };
 }
 const get = (who, path) => w.call(path, { token: who?.token });
