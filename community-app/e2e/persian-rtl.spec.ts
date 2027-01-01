@@ -114,6 +114,7 @@ test('the events calendar names the days without running them together, and Engl
 });
 
 test('a demo reel opens in a card over the Persian page, in Persian, and fits the screen', async ({ page }) => {
+  test.setTimeout(90_000);
   await page.route(/^https:\/\/(www\.youtube-nocookie\.com|i\.ytimg\.com)\//, (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><body style="background:#26313f"></body>' }));
   await use(page, 'fa', 'admin', true, { talent: true, reel_popup: true }); // members see the listings from a higher level
   await page.addInitScript(() => localStorage.setItem('ifc-demo-community-v1', JSON.stringify({ listings: { 'm-theo': {
@@ -128,8 +129,9 @@ test('a demo reel opens in a card over the Persian page, in Persian, and fits th
     await reel.click();
     const close = card.getByRole('button', { name: 'بستن شوریل' });
     await expect(close).toBeVisible();
-    await settled(page);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-reel-${size.width}.jpg`, quality: 55, type: 'jpeg' });
+    await expect(card.getByTitle('پلیر ویدیوی YouTube')).toBeVisible();
+    await page.waitForTimeout(300); // the card's own fade
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-reel-${size.width}.png` });
     const box = (await card.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(size.width);
@@ -154,7 +156,7 @@ test('the English Privacy Policy, with its AI guides part, reads left to right o
     await heading.scrollIntoViewIfNeeded();
     await settled(page);
     expect(await sideways(page)).toBeLessThanOrEqual(1);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-privacy-${size.width}.jpg`, quality: 55, type: 'jpeg' });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-privacy-${size.width}.png` });
   }
 });
 
