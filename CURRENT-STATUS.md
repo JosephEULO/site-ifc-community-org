@@ -95,7 +95,7 @@ Kept by the build log thread (LOGKEEP-001), the only agent editing this file and
 | Featured Work: two videos side by side; video details filled in from the link (REEL-002) | #215 | **Live** in `df1ca502`, Dec 31 07:11 UTC | `video_autofill`, on since Dec 31 07:18 UTC | Approved at `d9c57059` with six small notes for later |
 | The blended member banner: badges, festival laurels and connections in one card (BANNER-001) | #216 | **Live** in `94d7737a`, Dec 31 08:17 UTC; migration 0470 applied | `profile_banner_blend`, on since Dec 31 08:18 UTC (observed) | Pass with notes at `72ec94a2` (reported). Left for later: a member can credit someone on a listed film with an award nobody checks |
 
-- Other open PRs, none live: #175, #174 (draft), #173 (draft), #166, #163, #161, #151, #150, #149, #130, #100, #86 (draft), #176, #180 (draft, replaced by merged #189).
+- Other open PRs, none live: #175, #174 (draft), #173 (draft), #166, #163, #151, #150, #149, #130, #100, #86 (draft), #176, #180 (draft, replaced by merged #189).
 - The invite form opening by itself on the main site lives in site-ifc-landing-org (PR #53), reported live by the coordinating session; not checked here.
 
 ## Operating instructions
