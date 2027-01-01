@@ -25,3 +25,8 @@
 
 ## Way back
 Release the version before. Saved photos stay in `site_images` and are simply not read.
+
+## Released
+- [2026-12-31T23:57:19-05:00 | Claude Duet | Anthropic cloud session | model not recorded] Reviewed and passed at 04c41018 (reported), merged as 1624a4b0 (#245) and live since 04:52 UTC on Jan 1, 2027 (deploy-production run 53090783291) on the owner's words "Put the fix live". Smoke test 53090914757 passed, 16 of 16. Way back: release 868de1c1; no database step.
+- Tests on 04c41018: app 3,093 passed, 17 skipped; browser 336 passed, 29 skipped, 5 failed, the same 5 that fail on main (run 53084864927, observed). Types, build, production bundle and the changed tests passed (run 53087255905, observed). Whole data service list 1,478 of 1,478 and media service 38 of 38 (run on a cloud computer, reported by the coordinating session).
+- Not seen: a real photo being changed on the live site.
