@@ -26,7 +26,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { canMentionEveryone } from '@/core/permissions';
 import { embedFromUrl, EVERYONE_HANDLE, safeHref, supportedEmbedSites } from '@/core/richtext';
 import type { Member } from '@/core/types';
-import { Avatar, Icon, RoleLine, arrowStep, isRtl } from '@/design-system';
+import { AiBadge, showsAiTag, Avatar, Icon, RoleLine, arrowStep, isRtl } from '@/design-system';
 import { fromEditorDoc, toEditorDoc } from './editorDoc';
 import { changeSelectionCase } from './changeCase';
 import { fmtNumber, t as tr, useT } from '@/core/i18n';
@@ -538,7 +538,7 @@ function MentionList({ id, state, anchor, onPick, onHover }: { id: string; state
           <Avatar member={m} size="sm" />
           <div className="min-w-0 flex-1">
             <div className="flex min-w-0 items-baseline gap-1.5">
-              <span className="truncate text-sm font-medium text-text">{m.displayName}</span>
+              <span className="truncate text-sm font-medium text-text">{m.displayName}{showsAiTag(m) && <AiBadge />}</span>
               <span dir="ltr" className="shrink-0 truncate text-xs text-muted">@{m.handle}</span>
             </div>
             <RoleLine roles={m.roles} size="sm" linked={false} />

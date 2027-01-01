@@ -120,7 +120,7 @@ export default {
   'mail.memberAction.reasons.threats': 'Drohungen',
   'mail.memberAction.reasons.under_review': 'Wird geprüft',
   'mail.memberAction.reasons.unsafe_work_pressure': 'Druck zu unsicherer Arbeit',
-  'mail.memberAction.signOff': 'Herzliche Grüße\nDein IFC Community-Team',
+  'mail.memberAction.signOff': 'Herzliche Grüße\nDein tifc Community-Team',
   'mail.memberAction.standards': 'Lies unsere Community-Standards: {{url}}',
   'mail.memberAction.suspendedReview': 'Dein Konto in der Community des Indie Film Collective ist gesperrt, während wir prüfen, was passiert ist.',
   'mail.memberAction.suspendedSubject': 'Dein Konto beim Indie Film Collective ist gesperrt',

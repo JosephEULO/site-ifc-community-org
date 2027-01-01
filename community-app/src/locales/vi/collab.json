@@ -352,7 +352,9 @@
     "intro": "Nhà làm phim sẽ nhận thông báo kèm lời nhắn của bạn.",
     "note": "Lời nhắn cho nhà làm phim (không bắt buộc)",
     "list": "Đăng phim",
-    "dontList": "Không đăng phim"
+    "dontList": "Không đăng phim",
+    "awardsWaiting": "Nhà làm phim đã thêm giải thưởng hoặc credit. Chúng hiển thị trên trang này. Sau khi bạn kiểm tra, chúng sẽ hiển thị trên ảnh bìa hồ sơ của những người khác có tên trong credit.",
+    "awardsRight": "Đúng rồi"
   },
   "AwardsPanel": {
     "title": "Giải thưởng",
@@ -381,7 +383,8 @@
     "vote": "Bình chọn cho phim này",
     "edit": "Chỉnh sửa phim",
     "confirmTakeDown": "Gỡ “{{title}}” xuống? Các góp ý cũng sẽ không còn hiển thị.",
-    "takeDown": "Gỡ xuống"
+    "takeDown": "Gỡ xuống",
+    "awardsWaiting": "Giải thưởng hoặc credit mới của bạn hiển thị ở đây. Sau khi ban quản trị kiểm tra, chúng sẽ hiển thị trên ảnh bìa hồ sơ của những người bạn đã ghi credit."
   },
   "EditFilmDialog": {
     "title": "Chỉnh sửa phim",

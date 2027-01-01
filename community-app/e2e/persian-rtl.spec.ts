@@ -113,6 +113,51 @@ test('the events calendar names the days without running them together, and Engl
   await expect(title).toHaveCSS('text-align', 'right');
 });
 
+test('a demo reel opens in a card over the Persian page, in Persian, and fits the screen', async ({ page }) => {
+  await page.route(/^https:\/\/(www\.youtube-nocookie\.com|i\.ytimg\.com)\//, (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><body style="background:#26313f"></body>' }));
+  await use(page, 'fa', 'member', true, { talent: true, reel_popup: true });
+  await page.addInitScript(() => localStorage.setItem('ifc-demo-community-v1', JSON.stringify({ listings: { 'm-theo': {
+    listed: true, headline: 'Actor, drama and dark comedy', availability: 'open', availableFrom: null, travel: 'regional', skills: ['Stage combat'],
+    reelUrl: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', playingAgeMin: 28, playingAgeMax: 38, unionStatus: null, experience: null, gear: [], dayRate: '', updatedAt: '2026-12-01T12:00:00.000Z',
+  } } })));
+  await page.goto('/talent');
+  const reel = page.getByRole('button', { name: /^پخش شوریل: / });
+  const card = page.getByRole('dialog', { name: /شوریل/ });
+  for (const size of sizes()) {
+    await page.setViewportSize(size);
+    await reel.click();
+    const close = card.getByRole('button', { name: 'بستن شوریل' });
+    await expect(close).toBeVisible();
+    await settled(page);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-reel-${size.width}.jpg`, quality: 55, type: 'jpeg' });
+    const box = (await card.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(size.width);
+    // Right to left, the close button is at the left end of the card.
+    const x = (await close.boundingBox())!;
+    expect(x.x + x.width / 2).toBeLessThan(box.x + box.width / 2);
+    await close.click();
+    await expect(card).toHaveCount(0);
+  }
+});
+
+test('the English Privacy Policy, with its AI guides part, reads left to right on the Persian page', async ({ page }) => {
+  await use(page, 'fa', 'member', true, { legal_policies: true });
+  await page.goto('/privacy-policy');
+  const text = page.locator('article div[lang="en"]');
+  const heading = text.getByRole('heading', { name: 'AI guides', exact: true });
+  await expect(heading).toHaveCSS('direction', 'ltr');
+  await expect(text.getByText('What the AI is sent:')).toHaveCSS('direction', 'ltr');
+  await expect(page.locator('footer').getByText('فعلاً به انگلیسی هستند')).toHaveCount(1);
+  for (const size of sizes()) {
+    await page.setViewportSize(size);
+    await heading.scrollIntoViewIfNeeded();
+    await settled(page);
+    expect(await sideways(page)).toBeLessThanOrEqual(1);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-privacy-${size.width}.jpg`, quality: 55, type: 'jpeg' });
+  }
+});
+
 test('the English Terms read left to right on the Persian page, and Settings says what is still in English', async ({ page }) => {
   await use(page, 'fa', 'member', true, { legal_policies: true });
   await page.goto('/terms-of-service');
@@ -239,38 +284,6 @@ for (const lang of ['en', 'es', 'fr', 'pt', 'it', 'de', 'zh', 'hi', 'ar', 'ja', 
   });
 }
 
-test('HELPER measure the last card in every language', async ({ browser }, info) => {
-  test.setTimeout(300_000);
-  const { readFileSync } = await import('node:fs');
-  for (const lang of ['en', 'es', 'fr', 'pt', 'it', 'de', 'zh', 'hi', 'ar', 'ja', 'ko', 'ru', 'vi', 'th', 'tl', 'fa']) {
-    const next = JSON.parse(readFileSync(`src/locales/${lang}/conduct.json`, 'utf8')).Steps.continue as string;
-    const { defaultBrowserType: _, ...use_ } = info.project.use as Record<string, unknown>;
-    const context = await browser.newContext(use_); const page = await context.newPage();
-    await use(page, lang, 'member', true, { code_of_conduct: true, kindness_cards_split: true });
-    await page.goto('/connections');
-    const dialog = page.getByRole('dialog').filter({ has: page.getByTestId('kc-photo') });
-    await page.evaluate(() => document.fonts.ready);
-    const wide = [];
-    const edge = async (b: ReturnType<typeof dialog.locator>) => { const card = (await dialog.locator('.kc-screen').boundingBox())!; const x = (await b.boundingBox())!; return Math.round(Math.min(x.x - card.x, card.x + card.width - x.x - x.width)); };
-    const pad = async (b: ReturnType<typeof dialog.locator>) => edge(b);
-    const steps = JSON.parse(readFileSync(`src/locales/${lang}/conduct.json`, 'utf8')).Steps; const out: string[] = [];
-    for (let i = 0; i < 4; i++) {
-      const gold = i < 3 ? dialog.getByRole('button', { name: next, exact: true }) : dialog.locator('button[type="submit"]');
-      await page.waitForTimeout(350);
-      for (const size of info.project.name === 'phone' ? [{ width: 390, height: 844 }, { width: 375, height: 812 }, { width: 360, height: 800 }, { width: 344, height: 882 }] : [{ width: 1280, height: 900 }]) {
-        await page.setViewportSize(size); await page.waitForTimeout(60);
-        const back = i > 0 ? await pad(dialog.getByRole('button', { name: steps.back, exact: true })) : 0;
-        const down = await dialog.evaluate((d) => d.scrollHeight - d.clientHeight);
-        out.push(`${i + 1}@${size.width}:${await pad(gold)}/${back}/s${down}`);
-        if (SHOTS && size.width === 344) { await gold.scrollIntoViewIfNeeded(); await page.screenshot({ path: `${SHOTS}/fold${i + 1}-${lang}.jpg`, type: 'jpeg', quality: 45 }); }
-      }
-      if (i < 3) await gold.click();
-    }
-    console.log(`MEASURE ${info.project.name} ${lang} ${out.join(' ')}`);
-    await context.close();
-  }
-});
-
 test('the Support Guide page is in Persian, and its safety line keeps 988', async ({ page }) => {
   await use(page, 'fa', 'admin', true, { support_guide: true });
   await page.goto('/support-guide');
@@ -281,7 +294,7 @@ test('the Support Guide page is in Persian, and its safety line keeps 988', asyn
     await page.setViewportSize(size);
     await settled(page);
     expect(await sideways(page)).toBeLessThanOrEqual(1);
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-guide-${size.width}.jpg`, type: 'jpeg', quality: 45 });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-guide-${size.width}.png` });
   }
 });
 

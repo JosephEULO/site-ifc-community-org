@@ -598,7 +598,7 @@
     },
     "engagement_tracker": {
       "label": "Monitoraggio del coinvolgimento",
-      "description": "Check-in agli eventi in presenza. Ogni evento in presenza ha un codice QR che gli host mostrano o stampano (Codice per il check-in, nella pagina dell’evento) e possono sostituire con uno nuovo. I membri lo scansionano con l’app della scheda membro IFC, o con la fotocamera del telefono aprendo il sito, e il check-in viene fatto una sola volta, con l’ora e, se lo permettono, il punto approssimativo in cui si trovavano. L’app della scheda comunica al sito anche quando un membro condivide la propria scheda di contatto, e con chi. I membri vedono nelle Impostazioni i propri check-in, le condivisioni e chi hanno incontrato, e possono impedire che la loro posizione venga conservata. Gli host vedono chi ha fatto il check-in ai loro eventi; Admin, Coinvolgimento mostra tutto per evento, membro e mese (solo Super Admin). Richiede il servizio dati Cloudflare. Inizialmente disattivato."
+      "description": "Check-in agli eventi in presenza. Ogni evento in presenza ha un codice QR che gli host mostrano o stampano (Codice per il check-in, nella pagina dell’evento) e possono sostituire con uno nuovo. I membri lo scansionano con l’app della scheda membro tifc, o con la fotocamera del telefono aprendo il sito, e il check-in viene fatto una sola volta, con l’ora e, se lo permettono, il punto approssimativo in cui si trovavano. L’app della scheda comunica al sito anche quando un membro condivide la propria scheda di contatto, e con chi. I membri vedono nelle Impostazioni i propri check-in, le condivisioni e chi hanno incontrato, e possono impedire che la loro posizione venga conservata. Gli host vedono chi ha fatto il check-in ai loro eventi; Admin, Coinvolgimento mostra tutto per evento, membro e mese (solo Super Admin). Richiede il servizio dati Cloudflare. Inizialmente disattivato."
     },
     "comment_reactions": {
       "label": "Reazioni ai commenti",
@@ -798,7 +798,7 @@
     },
     "member_card": {
       "label": "Scheda membro",
-      "description": "Aggiunge “Scheda membro” al menu sotto la foto di ogni membro in alto a destra, su computer e telefoni. Apre la sua scheda nell’app della scheda membro IFC, in una nuova scheda del browser, all’indirizzo dell’app seguito dal suo nome utente. Finché quell’indirizzo non è impostato sul sito (quando avrai scelto il dominio dell’app), la voce appare come Presto e non fa nulla. Non cambia nient’altro e non viene condiviso nulla. Inizialmente disattivato."
+      "description": "Aggiunge “Scheda membro” al menu sotto la foto di ogni membro in alto a destra, su computer e telefoni. Apre la sua scheda nell’app della scheda membro tifc, in una nuova scheda del browser, all’indirizzo dell’app seguito dal suo nome utente. Finché quell’indirizzo non è impostato sul sito (quando avrai scelto il dominio dell’app), la voce appare come Presto e non fa nulla. Non cambia nient’altro e non viene condiviso nulla. Inizialmente disattivato."
     },
     "report_bug": {
       "label": "Segnala un bug",
@@ -882,7 +882,7 @@
     },
     "chapter_rooms": {
       "label": "Stanze delle sezioni",
-      "description": "Ogni sezione riceve una propria Stanza con lo stesso nome: Attività, Eventi, Membri e Discussioni attivati, le altre funzioni della Stanza disattivate. La moderano i suoi coordinatori, e chi entra nella sezione o la lascia entra nella Stanza o la lascia. Le Stanze delle sezioni sono private: nell’elenco delle Stanze appaiono solo ai membri della sezione, e la Stanza si raggiunge dalla sezione. Archiviare una sezione ne conserva la Stanza e i post. Se disattivato: le nuove sezioni non ricevono una Stanza, e l’ingresso in una sezione non modifica le Stanze. Inizialmente attivato."
+      "description": "Ogni sezione riceve una propria Stanza con lo stesso nome: Attività, Eventi, Elenco dei membri, Discussioni, Benvenuto, Casting e lavori e Chat della Stanza attivati, le altre funzioni della Stanza disattivate. La moderano i suoi coordinatori, e chi entra nella sezione o la lascia entra nella Stanza o la lascia. Le Stanze delle sezioni sono private: nell’elenco delle Stanze appaiono solo ai membri della sezione, e la Stanza si raggiunge dalla sezione. Archiviare una sezione ne conserva la Stanza e i post. Se disattivato: le nuove sezioni non ricevono una Stanza, e l’ingresso in una sezione non modifica le Stanze. Inizialmente attivato."
     },
     "chapter_auto_join": {
       "label": "Ingresso automatico nelle sezioni",
@@ -898,7 +898,7 @@
     },
     "profile_banner_v2": {
       "label": "Nuovo banner del profilo",
-      "description": "Un nuovo banner in cima al profilo di ogni membro: l’immagine del banner con una velatura scura, la foto in un quadrato arrotondato con bordo dorato (e il punto verde quando è online, se lo mostra), il nome, l’anno di iscrizione, i ruoli e la città e lo stato come link (alla sezione di quel luogo quando una sezione attiva lo copre, altrimenti ai membri di lì), un badge in evidenza con “+N badge” per gli altri, e i link come piccole icone dei marchi, a partire dalla scheda membro IFC. Tutto il resto sta in un menu ⋯: lì i membri cambiano, ritagliano e scuriscono il proprio banner e la propria foto e scelgono il badge in evidenza; i visitatori vedono solo Condividi e Copia link. Se disattivato: il vecchio banner, invariato. Inizialmente disattivato."
+      "description": "Un nuovo banner in cima al profilo di ogni membro: l’immagine del banner con una velatura scura, la foto in un quadrato arrotondato con bordo dorato (e il punto verde quando è online, se lo mostra), il nome, l’anno di iscrizione, i ruoli e la città e lo stato come link (alla sezione di quel luogo quando una sezione attiva lo copre, altrimenti ai membri di lì), un badge in evidenza con “+N badge” per gli altri, e i link come piccole icone dei marchi, a partire dalla scheda membro tifc. Tutto il resto sta in un menu ⋯: lì i membri cambiano, ritagliano e scuriscono il proprio banner e la propria foto e scelgono il badge in evidenza; i visitatori vedono solo Condividi e Copia link. Se disattivato: il vecchio banner, invariato. Inizialmente disattivato."
     },
     "chapter_elections": {
       "label": "Elezioni nelle sezioni",
@@ -930,7 +930,7 @@
     },
     "code_of_conduct": {
       "label": "Accettazione del Codice della Gentilezza del Collective",
-      "description": "Ogni membro che ha effettuato l’accesso, nuovo o già iscritto, e non ha accettato l’attuale Codice della Gentilezza del Collective (il Codice di condotta IFC) viene prima portato a leggerlo: cosa fare e cosa no, una casella da spuntare (“Ho letto il Codice della Gentilezza del Collective e mi impegno a rispettarlo”) e un pulsante Accetto. Finché non accetta può solo leggere il Codice della Gentilezza e i documenti legali, aprire Impostazioni e Aiuto, o uscire. Il Codice della Gentilezza si trova anche su /code-of-conduct, con un link a piè di pagina e in Aiuto. Quando cambia la versione del Codice, viene chiesto a tutti di accettare di nuovo. Admin, Percorso di benvenuto mostra quanti hanno accettato ogni versione e fin dove arrivano i membri nei passaggi di benvenuto (solo conteggi). Se disattivato: non viene chiesto a nessuno. Inizialmente disattivato."
+      "description": "Ogni membro che ha effettuato l’accesso, nuovo o già iscritto, e non ha accettato l’attuale Codice della Gentilezza del Collective (il Codice di condotta tifc) viene prima portato a leggerlo: cosa fare e cosa no, una casella da spuntare (“Ho letto il Codice della Gentilezza del Collective e mi impegno a rispettarlo”) e un pulsante Accetto. Finché non accetta può solo leggere il Codice della Gentilezza e i documenti legali, aprire Impostazioni e Aiuto, o uscire. Il Codice della Gentilezza si trova anche su /code-of-conduct, con un link a piè di pagina e in Aiuto. Quando cambia la versione del Codice, viene chiesto a tutti di accettare di nuovo. Admin, Percorso di benvenuto mostra quanti hanno accettato ogni versione e fin dove arrivano i membri nei passaggi di benvenuto (solo conteggi). Se disattivato: non viene chiesto a nessuno. Inizialmente disattivato."
     },
     "profile_required": {
       "label": "Profilo obbligatorio",
@@ -1043,6 +1043,10 @@
     "member_notice_emails": {
       "label": "Email quando qualcuno cerca un membro",
       "description": "Invia un’email a un membro che non è sul sito quando qualcuno gli scrive, chiede di collegarsi, commenta un suo post o vi risponde, lo menziona, lascia un feedback su un film o mette Mi piace a qualcosa di suo. Una sola email raccoglie tutto, al massimo ogni quattro ore e tre al giorno; i soli Mi piace partono una volta al giorno. Non parte mai mentre il membro ha il sito aperto, non aggira mai un blocco e non riguarda mai una guida IA. Dice chi e che cosa, mai il testo di un messaggio. Nelle Impostazioni i membri scelgono tutto, tutto tranne i Mi piace, o niente, e ogni email ha un link per disiscriversi. Inizialmente disattivato."
+    },
+    "reel_popup": {
+      "label": "Showreel in una finestra a comparsa",
+      "description": "Gli showreel e i reel di recitazione sui profili, in “Lavori in evidenza” e sulle schede di “Attori e troupe” si aprono in una finestra sopra la pagina e si riproducono lì; la X, Esc o un clic all’esterno la chiudono. Su un profilo si può scorrere nella finestra fino agli altri showreel del membro (o usare le frecce). Funziona con YouTube, Vimeo e file video; ogni altro link si apre ancora sul proprio sito, in una nuova scheda. Lo stesso vale per tutti i link nelle candidature ai casting: un self-tape non viene mai riprodotto nella pagina. Se disattivato: gli showreel si riproducono direttamente sui profili e i link si aprono in una nuova scheda, come adesso. Inizialmente disattivato."
     }
   },
   "spaceModules": {

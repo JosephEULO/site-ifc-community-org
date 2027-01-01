@@ -354,7 +354,9 @@
     "intro": "Makakatanggap ang filmmaker ng notification na may kasamang note mo.",
     "note": "Note para sa filmmaker (opsyonal)",
     "list": "Ilista ito",
-    "dontList": "Huwag ilista"
+    "dontList": "Huwag ilista",
+    "awardsWaiting": "Nagdagdag ang filmmaker ng mga award o credit. Makikita ang mga ito sa page na ito. Lalabas ang mga ito sa profile banner ng iba pang nasa credits kapag nasuri mo na.",
+    "awardsRight": "Tama ang mga ito"
   },
   "AwardsPanel": {
     "title": "Mga award",
@@ -383,7 +385,8 @@
     "vote": "Iboto ang pelikulang ito",
     "edit": "I-edit ang pelikula",
     "confirmTakeDown": "Alisin ang “{{title}}”? Hindi na rin makikita ang notes nito.",
-    "takeDown": "Alisin ito"
+    "takeDown": "Alisin ito",
+    "awardsWaiting": "Dito makikita ang mga bago mong award o credit. Lalabas ang mga ito sa profile banner ng mga taong binigyan mo ng credit kapag nasuri na ng team."
   },
   "EditFilmDialog": {
     "title": "I-edit ang pelikula",

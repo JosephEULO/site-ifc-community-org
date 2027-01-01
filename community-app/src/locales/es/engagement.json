@@ -2,7 +2,7 @@
   "Panel": {
     "title": "Código de registro",
     "window": "El registro está abierto de {{opens}} a {{closes}}",
-    "none": "Crea un código QR para este evento. Los miembros lo escanean con la app de tarjeta de miembro de IFC, o con la cámara del teléfono, para registrarse.",
+    "none": "Crea un código QR para este evento. Los miembros lo escanean con la app de tarjeta de miembro de tifc, o con la cámara del teléfono, para registrarse.",
     "make": "Crear código de registro",
     "qrLabel": "Código QR de registro para {{event}}",
     "how": "Muestra este código en la entrada o imprímelo. Los miembros lo escanean para registrarse una vez; solo funciona mientras el registro está abierto.",
@@ -26,7 +26,7 @@
   },
   "Print": {
     "eyebrow": "Registro",
-    "how": "Escanea con la app de tarjeta de miembro de IFC o con la cámara del teléfono, e inicia sesión para registrarte."
+    "how": "Escanea con la app de tarjeta de miembro de tifc o con la cámara del teléfono, e inicia sesión para registrarte."
   },
   "Page": {
     "eyebrow": "Registro en el evento",
@@ -58,7 +58,7 @@
     "checkInsTitle": "Registros",
     "noCheckIns": "Todavía no hay registros.",
     "metTitle": "A quién conociste",
-    "noneMet": "Todavía no has compartido tarjetas. Comparte tu tarjeta con la app de tarjeta de miembro de IFC en un evento.",
+    "noneMet": "Todavía no has compartido tarjetas. Comparte tu tarjeta con la app de tarjeta de miembro de tifc en un evento.",
     "fromForm": "Del formulario de la tarjeta",
     "nameOnly": "Solo el nombre",
     "youShared": "Compartiste tú",
@@ -91,7 +91,7 @@
     "offTitle": "El Engagement Tracker está desactivado",
     "offBody": "Actívalo en Admin, Módulos (Meetups) para empezar los registros en eventos.",
     "failed": "No se pudo cargar la participación.",
-    "intro": "Registros en eventos presenciales y tarjetas de contacto compartidas con la app de tarjeta de miembro de IFC.",
+    "intro": "Registros en eventos presenciales y tarjetas de contacto compartidas con la app de tarjeta de miembro de tifc.",
     "period": "Periodo",
     "days_one": "{{count}} día",
     "days_other": "{{count}} días",

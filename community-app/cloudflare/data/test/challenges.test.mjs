@@ -286,6 +286,11 @@ test('who sees which entries, and what of them (challenge_entries_for)', async (
   assert.equal(mine.vote_count, null);
   assert.equal(anaView.find((e) => e.id === cPast).script_path, '', 'scripts stay with their writer and the team');
   assert.equal(anaView.find((e) => e.id === cPast).entrant_handle, cy.handle);
+  assert.ok(!anaView.some((e) => 'entrant_is_ai' in e), 'only an AI account’s entry carries the label’s flags (GUIDES-002)');
+  await w.db.prepare('update profiles set is_ai = 1, ai_tag = 1 where id = ?1').bind(cy.id).run();
+  const labelled = (await entries(ana, past)).find((e) => e.id === cPast);
+  await w.db.prepare('update profiles set is_ai = 0, ai_tag = 0 where id = ?1').bind(cy.id).run();
+  assert.deepEqual([labelled.entrant_is_ai, labelled.entrant_ai_tag, labelled.entrant_is_demo], [true, true, false]);
   // Ben sees his hidden entry and why.
   const benOwn = (await entries(ben, past)).find((e) => e.id === bPast);
   assert.equal(benOwn.hidden, true);

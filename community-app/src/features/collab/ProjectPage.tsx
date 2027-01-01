@@ -9,7 +9,7 @@ import {
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import type { ProjectPreview } from '@/core/types';
-import { Button, ButtonLink, Card, EmptyState, Icon, Pill, Skeleton, TextArrow } from '@/design-system';
+import { AiBadge, showsAiTag, Button, ButtonLink, Card, EmptyState, Icon, Pill, Skeleton, TextArrow } from '@/design-system';
 import { HeroBanner } from '../hero/HeroBanner';
 import { RichText } from '../richtext/RichText';
 import { AdminDialog, Errors, inputClass, labelClass } from '../admin/AdminDialog';
@@ -132,7 +132,7 @@ function ProjectPageBody({ kind, onEdit }: { kind: ProjectPreview['kind']; onEdi
           {!isChallenge && <ProjectDetailsSection project={project} className="mt-5" hideLogline={oneLine} />}
           {project.lookingFor.length > 0 && project.status !== 'closed' && <p className="mt-4 text-sm"><span className="label-caps text-muted">{t('ProjectPage.lookingFor')}</span> {project.lookingFor.join(' · ')}</p>}
           {project.deadline && <p className="mt-2 text-sm text-muted">{isChallenge ? t('ProjectPage.entriesClose', { date: shortDate(project.deadline) }) : t('ProjectPage.deadline', { date: shortDate(project.deadline) })}</p>}
-          {owner && <p className="mt-3 text-sm text-muted"><Trans t={t} i18nKey="ProjectPage.ledBy" values={{ name: owner.displayName }} components={{ a: <Link to={`/members/${owner.handle}`} className="text-text hover:underline" /> }} /></p>}
+          {owner && <p className="mt-3 text-sm text-muted"><Trans t={t} i18nKey="ProjectPage.ledBy" values={{ name: owner.displayName }} components={{ a: <Link to={`/members/${owner.handle}`} className="text-text hover:underline" /> }} />{showsAiTag(owner) && <AiBadge />}</p>}
           <div className="mt-5 flex flex-wrap items-center gap-3">
             {!isChallenge && detail?.canAskToJoin && <Button type="button" onClick={() => setAsking(true)}>{t('ProjectPage.askToJoin')}</Button>}
             {!isChallenge && mine && <Button type="button" variant="ghost" onClick={() => withdraw.run(mine.id)}>{t('ProjectPage.withdraw')}</Button>}

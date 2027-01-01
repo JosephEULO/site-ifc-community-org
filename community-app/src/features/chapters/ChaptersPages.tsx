@@ -1,4 +1,3 @@
-import clsx from 'clsx';
 /**
  * Chapters (Joey, Nov 18: "Build it", "Add Chicago too"): the list of chapters and each chapter's page. A chapter
  * page gathers what already exists: its Space, that Space's upcoming events, its members and its Chapter
@@ -21,6 +20,7 @@ import { Avatar, Button, ButtonLink, Card, EmptyState, ErrorList, Icon, PageHead
 import { AdminDialog, inputClass, labelClass } from '@/features/admin/AdminDialog';
 import { PictureEditButton } from '@/features/media/PictureEditor';
 import { GuestJoinLink, useChapterSite } from './ChapterSite';
+import { CHAPTER_COVER_SHAPE, ChapterCover } from './ChapterCover';
 import { ChapterLeadershipPanel } from './ChapterLeadership';
 import { ChapterGuidePanel, ChapterMeetupPanel, ChapterVenuesPanel, ChapterVersusEntries } from './ChapterLocal';
 import { ChapterInvites } from './ChapterAccess';
@@ -365,7 +365,7 @@ function ChapterView({ slug, home = false }: { slug: string; /** The chapter's o
   const on = isModuleOn('chapters');
   const [editing, setEditing] = useState(false);
   const { data: chapter, isLoading } = useQuery({ queryKey: ['chapters', 'one', slug, ...key], queryFn: () => getChapter(viewer, slug) });
-  const { data: spaces } = useQuery({ queryKey: ['spaces', ...key], queryFn: () => getSpaces(viewer), enabled: Boolean(chapter?.spaceId) });
+  const { data: spaces, isLoading: spacesLoading } = useQuery({ queryKey: ['spaces', ...key], queryFn: () => getSpaces(viewer), enabled: Boolean(chapter?.spaceId) });
   // The directory by place: where this chapter sits, and the chapters inside it, worked out from the areas.
   const byPlace = isModuleOn('chapter_directory');
   const { data: all } = useQuery({ queryKey: ['chapters', 'list', ...key], queryFn: () => listChapters(viewer), enabled: byPlace && Boolean(chapter) });
@@ -383,7 +383,7 @@ function ChapterView({ slug, home = false }: { slug: string; /** The chapter's o
       {!on && <OffNote />}
       {!chapter.isOpen && <p role="note" className="rounded-[var(--radius-card)] border border-tungsten/40 px-4 py-3 text-sm">{t('closedNote')}</p>}
       {/* With the consistent phone and tablet layout on, a cover with no uploaded picture is a placeholder, not shown. */}
-      <Still still={chapter.cover} className={clsx('h-44 w-full rounded-[var(--radius-card)] sm:h-64', !chapter.cover.src && 'ifc-hero-placeholder')} shade={35} />
+      <ChapterCover still={chapter.cover} className={chapter.cover.src ? undefined : 'ifc-hero-placeholder'} />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex min-w-0 items-end gap-4">
           {chapter.picture && <Still still={chapter.picture} className="size-16 shrink-0 rounded-full sm:size-20" />}
@@ -411,7 +411,7 @@ function ChapterView({ slug, home = false }: { slug: string; /** The chapter's o
             <>
               <Button type="button" variant="secondary" className="px-3 py-2" onClick={() => setEditing(true)}>{t('edit')}</Button>
               <PictureEditButton slot="banner" trigger="button" label={t('changeCover')} ownerLabel={t('coverOwner', { name: chapter.name })}
-                owner={{ kind: 'chapter', id: chapter.id }} current={chapter.cover}
+                owner={{ kind: 'chapter', id: chapter.id }} current={chapter.cover} frame={CHAPTER_COVER_SHAPE} advice={t('coverAdvice')}
                 onSave={async (p) => { const r = await setChapterCover(viewer, chapter.id, p); if (r.ok) refresh(); return r; }} />
               <PictureEditButton slot="avatar" shape="round" trigger="button" label={t('changePicture')} ownerLabel={t('coverOwner', { name: chapter.name })}
                 owner={{ kind: 'chapter', id: chapter.id }} current={chapter.picture ?? chapter.cover}
@@ -450,7 +450,10 @@ function ChapterView({ slug, home = false }: { slug: string; /** The chapter's o
           <h2 id="chapter-space" className="font-display text-2xl">{t('spaceTitle')}</h2>
           {space ? (
             <p className="mt-3 text-sm break-words">{t('spaceBody')} <Link to={`/spaces/${space.slug}`} className="text-tungsten hover:underline">{t('goToSpace', { name: space.name })}</Link></p>
-          ) : <p className="mt-3 text-sm text-muted">{t('noSpace')}</p>}
+          ) : spacesLoading ? <Skeleton className="mt-3 h-5" /> : (
+            // Linked, but not one this reader can open (chapter Spaces are private): "coming soon" would be untrue.
+            <p className="mt-3 text-sm text-muted">{t(chapter.spaceId ? 'spaceForMembers' : 'noSpace')}</p>
+          )}
         </Card>
         <Card as="section" aria-labelledby="chapter-members" className="p-5 lg:col-span-2">
           <h2 id="chapter-members" className="font-display text-2xl">{t('membersTitle')}</h2>

@@ -6,7 +6,7 @@ import { canMessage, conversationWith, findMessageRecipients, MESSAGE_LIMITS, me
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
 import { findMentionCandidates, isModuleOn } from '@/core/api';
-import { Avatar, Button } from '@/design-system';
+import { AiBadge, showsAiTag, Avatar, Button } from '@/design-system';
 import { AdminDialog, Errors, inputClass, labelClass } from '../admin/AdminDialog';
 import { useAdminMutation } from '../admin/useAdminMutation';
 import { chatWithGuide } from '@/core/guide';
@@ -103,7 +103,7 @@ export function NewMessageDialog({ onClose, onOpen }: { onClose: () => void; onO
     queryFn: () => (findOn ? findMessageRecipients(viewer, term) : findMentionCandidates(viewer, term)),
     enabled: !picked && term.length > 0,
   });
-  const results: (MemberCard & Partial<Pick<RecipientCard, 'canMessage'>>)[] = found.filter((m) => m.id !== me && !m.isAi && !(m as { deletedAt?: string }).deletedAt).slice(0, 8);
+  const results: (MemberCard & Partial<Pick<RecipientCard, 'canMessage'>>)[] = found.filter((m) => m.id !== me && (!m.isAi || (findOn && m.isDemo)) && !(m as { deletedAt?: string }).deletedAt).slice(0, 8);
   const closed = (m: (typeof results)[number]) => m.canMessage === false;
   const demo = findOn && Boolean(picked?.isDemo);
   const { data: canCheck, isLoading: checking } = useQuery({ queryKey: ['can-message', picked?.id, me, version], queryFn: () => canMessage(viewer, picked!.id), enabled: Boolean(picked) && !demo });
@@ -142,7 +142,7 @@ export function NewMessageDialog({ onClose, onOpen }: { onClose: () => void; onO
                       className={clsx('flex w-full items-center gap-3 px-3 py-2.5 text-start', closed(m) ? 'cursor-default' : 'hover:bg-surface-2', findOn && i === active && 'bg-surface-2 shadow-[inset_2px_0_0] shadow-tungsten')}>
                       <Avatar member={m} size="sm" />
                       <span className="min-w-0">
-                        <span className={clsx('block truncate font-medium', closed(m) && 'opacity-70')}>{m.displayName}</span>
+                        <span className={clsx('block truncate font-medium', closed(m) && 'opacity-70')}>{m.displayName}{showsAiTag(m) && <AiBadge />}</span>
                         <span className={clsx('block truncate text-xs text-muted', closed(m) && 'opacity-70')}><bdi dir="ltr">@{m.handle}</bdi></span>
                         {closed(m) && <span className="block text-xs text-text">{t('NewMessage.notTakingShort')}</span>}
                       </span>
@@ -156,7 +156,7 @@ export function NewMessageDialog({ onClose, onOpen }: { onClose: () => void; onO
       ) : (
         <form className="mt-5 flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); if (existing) onOpen(existing); else run.run(undefined); }}>
           <div className="flex items-center gap-3">
-            <Avatar member={picked} size="sm" /><span className="min-w-0"><span className="block truncate font-medium">{picked.displayName}</span>{findOn && <span className="block truncate text-xs text-muted"><bdi dir="ltr">@{picked.handle}</bdi></span>}</span>
+            <Avatar member={picked} size="sm" /><span className="min-w-0"><span className="block truncate font-medium">{picked.displayName}{showsAiTag(picked) && <AiBadge />}</span>{findOn && <span className="block truncate text-xs text-muted"><bdi dir="ltr">@{picked.handle}</bdi></span>}</span>
             <Button type="button" variant="ghost" className="ms-auto px-2 py-1 text-xs" onClick={() => { setPicked(null); setBody(''); setNote(''); }}>{t('NewMessage.change')}</Button>
           </div>
           {!demo && checking ? <p className="text-sm text-muted">{t('NewMessage.checking')}</p>

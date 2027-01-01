@@ -195,6 +195,12 @@ test('the team and asking to join (request_to_join, answer_join_request, withdra
   const visitorView = (await get(null, `/projects/${pid}/team`)).body;
   assert.deepEqual(visitorView.project, { owner_id: boss.id, status: 'open' });
   assert.equal(visitorView.team.length, 2);
+  // An AI account on the team carries what its "AI" label needs; the others don't (GUIDES-002).
+  assert.ok(visitorView.team.every((t) => !('is_ai' in t.member)));
+  await w.db.prepare('update profiles set is_ai = 1, ai_tag = 1 where id = ?1').bind(boss.id).run();
+  const labelled = (await get(null, `/projects/${pid}/team`)).body.team.filter((t) => t.member.is_ai);
+  await w.db.prepare('update profiles set is_ai = 0, ai_tag = 0 where id = ?1').bind(boss.id).run();
+  assert.deepEqual(labelled.map((t) => [t.member.id, t.member.ai_tag, t.member.is_demo]), [[boss.id, true, false]]);
   assert.deepEqual(visitorView.requests, []);
 
   assert.deepEqual((await post(null, `/projects/${pid}/join-requests`, { role: 'Grip', message: 'I have ten years on set.' })).body.errors, ['Sign in to ask to join.']);

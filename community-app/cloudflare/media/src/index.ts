@@ -4,7 +4,8 @@
  *
  *   POST /upload            an image, with the member's sign-in and the incoming path (X-Upload-Path). Checks
  *                           sign-in and permission (public.can_upload_media), makes the WebP sizes, stores
- *                           them and the original, answers like the optimise-image Edge Function did.
+ *                           them and the original, answers like the optimise-image Edge Function did. A name that
+ *                           is already stored is refused (409): a stored file is never written over.
  *   POST /sign              { bucket, path, ttl?, download? }: a time-limited link to a private file, when
  *                           public.can_read_media says the caller may see it.
  *   GET  /pictures/{path}   banners and pictures (public), cached for a year (every file name is new).
@@ -32,7 +33,7 @@
 import { MediaError, type MediaBucket } from '../../../supabase/functions/_shared/media';
 import type { Env } from './env';
 import { allowedOrigin, bearer, corsHeaders, json, viewAs } from './http';
-import { optimiseOnCloudflare, type MakeWebp } from './optimise';
+import { ALREADY_THERE, optimiseOnCloudflare, type MakeWebp } from './optimise';
 import { signFile, verifyFile } from './signing';
 import { checkerFor, ChecksUnavailable, originAllowedByData, ViewingAs, type Checker, type FileBucket } from './checks';
 
@@ -98,12 +99,18 @@ async function upload(req: Request, env: Env, checks: Checker, cors: Record<stri
   if (Number(req.headers.get('Content-Length') ?? 0) > MAX_BODY) return json({ error: 'Images can be up to 10 MB. Try exporting a smaller one.' }, 413, cors);
   if (!allowed) return json({ error: 'You can’t upload that here.' }, 403, cors);
   const bytes = new Uint8Array(await req.arrayBuffer());
+  const written: string[] = [];
   try {
     const done = await optimiseOnCloudflare(path, bytes, userId, makeWebpWith(env), async (bucket, key, body, contentType) => {
-      await env.MEDIA.put(`${bucket}/${key}`, body, { httpMetadata: { contentType } });
-    });
+      // Only where nothing is stored: the storage itself decides, so two uploads at the same moment can't both write.
+      const stored = await env.MEDIA.put(`${bucket}/${key}`, body, { onlyIf: new Headers({ 'If-None-Match': '*' }), httpMetadata: { contentType } });
+      if (stored === null) throw new MediaError(ALREADY_THERE, 409);
+      written.push(`${bucket}/${key}`);
+    }, async (name) => (await env.MEDIA.list({ prefix: `originals/${name}`, limit: 1 })).objects.length > 0);
     return json(done, 200, cors);
   } catch (e) {
+    // What this upload stored before it failed goes again, so nothing half made stays and the name is free for another try.
+    if (written.length) await env.MEDIA.delete(written).catch(() => undefined);
     if (e instanceof MediaError) return json({ error: e.message }, e.status, cors);
     return json({ error: 'The image couldn’t be processed. Try again.' }, 500, cors);
   }

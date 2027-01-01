@@ -72,5 +72,13 @@
   "MentionList": {
     "label": "Persone da taggare",
     "everyoneHint": "Avvisa ogni membro che può vedere questo post"
+  },
+  "ReelPopup": {
+    "close": "Chiudi lo showreel",
+    "play": "Riproduci lo showreel: {{title}}",
+    "reelOf": "Showreel di {{name}}",
+    "previous": "Video precedente",
+    "next": "Video successivo",
+    "position": "{{n}} di {{total}}"
   }
 }

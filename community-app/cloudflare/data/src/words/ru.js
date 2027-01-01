@@ -120,7 +120,7 @@ export default {
   'mail.memberAction.reasons.threats': 'Угрозы',
   'mail.memberAction.reasons.under_review': 'На рассмотрении',
   'mail.memberAction.reasons.unsafe_work_pressure': 'Принуждение к небезопасной работе',
-  'mail.memberAction.signOff': 'С заботой,\nкоманда сообщества IFC',
+  'mail.memberAction.signOff': 'С заботой,\nкоманда сообщества tifc',
   'mail.memberAction.standards': 'Прочитайте наши Нормы сообщества: {{url}}',
   'mail.memberAction.suspendedReview': 'Доступ к вашему аккаунту в сообществе Indie Film Collective приостановлен, пока мы разбираемся в том, что произошло.',
   'mail.memberAction.suspendedSubject': 'Доступ к вашему аккаунту Indie Film Collective приостановлен',

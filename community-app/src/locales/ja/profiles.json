@@ -335,7 +335,7 @@
     "links": "リンク",
     "memberCard": "メンバーカード",
     "memberCardOf": "{{name}} さんのメンバーカード",
-    "memberCardHelp": "IFC メンバーカードのプレビューです。",
+    "memberCardHelp": "tifc メンバーカードのプレビューです。",
     "openMemberCard": "メンバーカードを開く",
     "newTab": "（新しいタブで開きます）",
     "opensNewTab": "{{name}}（新しいタブで開きます）",

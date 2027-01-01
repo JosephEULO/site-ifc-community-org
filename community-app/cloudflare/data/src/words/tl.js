@@ -120,7 +120,7 @@ export default {
   'mail.memberAction.reasons.threats': 'Mga pagbabanta',
   'mail.memberAction.reasons.under_review': 'Sinusuri pa',
   'mail.memberAction.reasons.unsafe_work_pressure': 'Pamimilit sa hindi ligtas na trabaho',
-  'mail.memberAction.signOff': 'Nang may malasakit,\nAng IFC Community Team',
+  'mail.memberAction.signOff': 'Nang may malasakit,\nAng tifc Community Team',
   'mail.memberAction.standards': 'Basahin ang aming Mga Pamantayan ng Komunidad: {{url}}',
   'mail.memberAction.suspendedReview': 'Naka-suspend ang account mo sa komunidad ng Indie Film Collective habang sinusuri namin ang nangyari.',
   'mail.memberAction.suspendedSubject': 'Naka-suspend ang Indie Film Collective account mo',

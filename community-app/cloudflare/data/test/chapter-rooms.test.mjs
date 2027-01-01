@@ -1,6 +1,6 @@
 // Chapter Rooms (switch chapter_rooms; owner, Dec 13, 2026: "every chapter gets its own Room"): a new chapter gets a
-// private Room named after it (Activity, Events, Members and Discussions on; the other Room features off), its
-// coordinators moderate it, joining or leaving the chapter joins or leaves the Room, archiving keeps the Room and its
+// private Room named after it with the same seven features on (Activity, Events, Member list, Discussions, Welcome,
+// Casting & Jobs and Room Chat; the other Room features off), its coordinators moderate it, joining or leaving the chapter joins or leaves the Room, archiving keeps the Room and its
 // posts. A read-only dry run and an idempotent backfill for chapters without a Room. Made-up chapters only (Testlandia…),
 // never a real one, and never the archived NYC chapter.
 import { test, before, after } from 'node:test';
@@ -36,6 +36,10 @@ async function chapter(slug, name, over) {
 }
 const roomOf = async (chapterId) => (await one('select space_id from chapters where id = ?1', chapterId)).space_id;
 const inRoom = async (space, who) => Boolean(await one('select 1 from space_members where space_id = ?1 and profile_id = ?2', space, who.id));
+// The four basics read on and the eight Room features read off while they have no row, so only the three are written.
+const STARTS_ON = ['casting_jobs', 'room_chat', 'welcome'];
+const switchRows = async (space) => (await w.db.prepare('select module_id, enabled from space_modules where space_id = ?1 order by module_id').bind(space).all())
+  .results.map((r) => [r.module_id, r.enabled]);
 const moderates = async (space, who) => Boolean(await one('select 1 from space_moderators where space_id = ?1 and profile_id = ?2', space, who.id));
 const allow = (chapterId, who) => w.db.prepare('insert into chapter_access (chapter_id, profile_id, allowed, set_at, set_by) values (?1, ?2, 1, ?3, ?4)').bind(chapterId, who.id, new Date().toISOString(), admin.id).run();
 
@@ -49,13 +53,15 @@ before(async () => {
 });
 after(() => w?.mf.dispose());
 
-test('a new chapter gets its own private Room, named after it, with the four basics on and the rest off', async () => {
+test('a new chapter gets its own private Room, named after it, with seven features on and the rest off', async () => {
   const space = await roomOf(LAND);
   assert.ok(space, 'linked');
   const s = await one('select * from spaces where id = ?1', space);
   assert.deepEqual([s.name, s.slug, s.visibility, s.kind, s.trashed_at], ['Testlandia', 'testlandia', 'private', 'group', null]);
-  // No per-Room switch rows: Activity, Events, Members and Discussions read on, and the eight Room features read off.
-  assert.equal((await one('select count(*) as n from space_modules where space_id = ?1', space)).n, 0);
+  assert.deepEqual(await switchRows(space), STARTS_ON.map((id) => [id, 1]));
+  // As the app gets it: the three are on, and nothing says the other five Room features are.
+  const shown = (await get(admin, '/spaces')).body.find((x) => x.id === space);
+  assert.deepEqual(shown.space_modules.filter((m) => m.enabled).map((m) => m.module_id).sort(), STARTS_ON);
   assert.equal((await one("select count(*) as n from audit_log where summary = 'Created the Room for the Testlandia chapter'")).n, 1);
 });
 
@@ -65,6 +71,7 @@ test('a chapter given an existing Space doesn’t get a second one', async () =>
   const c = await chapter('testpicked', 'Testpicked', { spaceId: space });
   assert.equal(await roomOf(c), space);
   assert.equal((await one("select count(*) as n from spaces where name = 'Testpicked'")).n, 0);
+  assert.deepEqual(await switchRows(space), [], 'the picked Space keeps its own switches');
 });
 
 test('coordinators moderate the Room, and stop when they step down', async () => {
@@ -146,7 +153,10 @@ test('dry run: counts only, writes nothing; backfill: makes the missing Rooms on
   assert.equal(first.created, dry.would_create);
   const space = await roomOf(a);
   assert.deepEqual([await moderates(space, cy), await inRoom(space, cy), await inRoom(space, ana)], [true, true, true]);
+  assert.deepEqual(await switchRows(space), STARTS_ON.map((id) => [id, 1]), 'the same features as a new chapter’s Room');
   assert.equal(await roomOf(b), null, 'the archived chapter still has none');
+  await w.db.prepare("update space_modules set enabled = 0 where space_id = ?1 and module_id = 'room_chat'").bind(space).run();
   assert.deepEqual((await post(admin, '/chapters/rooms/backfill')).body, { created: 0, rooms: [] }, 'a second run does nothing');
+  assert.deepEqual(await switchRows(space), [['casting_jobs', 1], ['room_chat', 0], ['welcome', 1]], 'a feature switched off later stays off');
   assert.equal((await get(admin, '/chapters/rooms/backfill')).body.would_create, 0);
 });

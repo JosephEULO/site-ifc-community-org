@@ -17,7 +17,7 @@ import { canEditSpaceAbout, canModerate } from '@/core/permissions';
 import { CASTING_DEPARTMENT, hideRoomChat, postRoomChat, ROOM_CHAT_LIMIT, roomChat, roomRoughCuts, roomShowcase, setRoomJobDepartments, setRoomWelcome, WELCOME_LIMIT } from '@/core/roomFeatures';
 import type { Space } from '@/core/types';
 import { fmtAgo, useT } from '@/core/i18n';
-import { Avatar, Button, ButtonLink, Card, EmptyState, ErrorList, fieldLabelClass, Icon, inputClass, Pill, RoleLine, Skeleton } from '@/design-system';
+import { AiBadge, showsAiTag, Avatar, Button, ButtonLink, Card, EmptyState, ErrorList, fieldLabelClass, Icon, inputClass, Pill, RoleLine, Skeleton } from '@/design-system';
 import { MemberCardGrid } from '@/features/studio/members/MemberCardGrid';
 import { SpaceLive } from '../live/SpaceLive';
 import { SpaceMeetings } from '../live/SpaceMeetings';
@@ -416,7 +416,7 @@ export function RoomShowcase({ space }: { space: Space }) {
                   <span className="flex items-center gap-3">
                     <Avatar member={m} size="row" />
                     <span className="min-w-0">
-                      <Link to={`/members/${m.handle}`} className="block break-words font-medium after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{m.displayName}</Link>
+                      <Link to={`/members/${m.handle}`} className="block break-words font-medium after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{m.displayName}{showsAiTag(m) && <AiBadge />}</Link>
                       <RoleLine roles={m.roles} size="sm" spaceSlug={space.slug} className="relative z-10 w-fit max-w-full" />
                     </span>
                   </span>

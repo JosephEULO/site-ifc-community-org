@@ -245,13 +245,15 @@ async function myConnections({ env, actor }) {
      case when c.requester_id = ?1 then c.addressee_id else c.requester_id end as other`);
   const out = { connections: [], received: [], sent: [] };
   for (const c of rows) {
-    const p = await env.DB.prepare('select id, handle, display_name, avatar, location, is_demo, deleted_at, trashed_at from profiles where id = ?1').bind(c.other).first();
+    const p = await env.DB.prepare('select id, handle, display_name, avatar, location, is_ai, ai_tag, is_demo, deleted_at, trashed_at from profiles where id = ?1').bind(c.other).first();
     if (!p) continue;
     const roles = (await env.DB.prepare('select role_id from profile_roles where profile_id = ?1 order by rank').bind(p.id).all()).results.map((r) => r.role_id);
     const card = {
       id: p.id, handle: p.handle, displayName: p.display_name, avatar: parse(p.avatar),
       // Stricter than Supabase's my_connections, which showed the location even when its owner had hidden it (as memberCard).
       location: await locationFor(env, actor, p), isDemo: p.is_demo === 1, roles,
+      // For the "AI" label beside the name (GUIDES-002).
+      ...(p.is_ai === 1 ? { isAi: true, aiTag: p.ai_tag === 1 } : {}),
     };
     if (c.status === 'accepted') out.connections.push({ requestId: c.id, member: card, at: c.responded_at ?? c.created_at });
     else if (c.status === 'pending' && !c.sent) out.received.push({ requestId: c.id, member: card, at: c.created_at });

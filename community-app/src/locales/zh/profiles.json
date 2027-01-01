@@ -335,7 +335,7 @@
     "links": "链接",
     "memberCard": "成员名片",
     "memberCardOf": "{{name}} 的成员名片",
-    "memberCardHelp": "IFC 成员名片的预览。",
+    "memberCardHelp": "tifc 成员名片的预览。",
     "openMemberCard": "打开成员名片",
     "newTab": "（在新标签页中打开）",
     "opensNewTab": "{{name}}（在新标签页中打开）",

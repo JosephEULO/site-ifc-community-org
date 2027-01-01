@@ -6,7 +6,8 @@ import { t as tr, useT } from '@/core/i18n';
 
 /**
  * A player for a linked video or audio file. Players come only from embedFromUrl, which
- * rebuilds the address from a recognised id on a fixed host; nothing autoplays, and every
+ * rebuilds the address from a recognised id on a fixed host; nothing autoplays (except a reel the member just clicked
+ * open in its pop-up card), and every
  * player has a plain link underneath in case the site can't load inside this page.
  */
 export function MediaEmbed({ url, info: given, className, linkVerb = 'Open' }: { url?: string; info?: EmbedInfo | null; className?: string; linkVerb?: 'Open' | 'Watch' }) {
@@ -31,9 +32,13 @@ function label(info: EmbedInfo): string {
   return tr(info.media === 'video' ? 'richtext:Embed.siteVideo' : 'richtext:Embed.siteAudio', { site: info.site });
 }
 
-function Player({ info }: { info: EmbedInfo }) {
+/**
+ * The player on its own, without the caption bar. `autoplay` is only for a player the member just asked for with a
+ * click (the reel pop-up card); everywhere else nothing plays until they press play.
+ */
+export function Player({ info, autoplay = false }: { info: EmbedInfo; autoplay?: boolean }) {
   const { t } = useT('richtext');
-  if (info.player === 'video') return <video src={info.src} controls preload="metadata" className="block aspect-video w-full bg-black"><a href={info.href}>{t('MediaEmbed.download')}</a></video>;
+  if (info.player === 'video') return <video src={info.src} controls autoPlay={autoplay} preload="metadata" className="block aspect-video w-full bg-black"><a href={info.href}>{t('MediaEmbed.download')}</a></video>;
   if (info.player === 'audio') return <audio src={info.src} controls preload="metadata" className="block w-full p-3" aria-label={t('Embed.audioFile')} />;
   if (info.player === 'link') {
     return (
@@ -43,7 +48,14 @@ function Player({ info }: { info: EmbedInfo }) {
       </a>
     );
   }
-  return <IframePlayer info={info} />;
+  return <IframePlayer info={info} autoplay={autoplay} />;
+}
+
+/** The player address with the site's own "start playing" switch added (YouTube and Vimeo both read autoplay=1). */
+export function withAutoplay(src: string): string {
+  const url = new URL(src);
+  url.searchParams.set('autoplay', '1');
+  return url.toString();
 }
 
 /**
@@ -68,7 +80,7 @@ function usePlayerBlocked(src: string): boolean {
   return blocked;
 }
 
-function IframePlayer({ info }: { info: EmbedInfo }) {
+function IframePlayer({ info, autoplay = false }: { info: EmbedInfo; autoplay?: boolean }) {
   const { t } = useT('richtext');
   const blocked = usePlayerBlocked(info.src!);
   const [thumbFailed, setThumbFailed] = useState(false);
@@ -88,12 +100,12 @@ function IframePlayer({ info }: { info: EmbedInfo }) {
   }
   return (
     <iframe
-      src={info.src}
+      src={autoplay ? withAutoplay(info.src!) : info.src}
       title={t(info.media === 'video' ? 'MediaEmbed.videoPlayer' : 'MediaEmbed.audioPlayer', { site: info.site })}
-      loading="lazy"
+      loading={autoplay ? 'eager' : 'lazy'}
       referrerPolicy="strict-origin-when-cross-origin"
       sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"
-      allow="encrypted-media; picture-in-picture; fullscreen; clipboard-write"
+      allow={autoplay ? 'autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write' : 'encrypted-media; picture-in-picture; fullscreen; clipboard-write'}
       allowFullScreen
       className={clsx('block w-full border-0', isVideo && 'aspect-video')}
       style={isVideo ? undefined : { height: info.height ?? 166 }}

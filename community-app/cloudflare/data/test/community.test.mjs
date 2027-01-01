@@ -114,6 +114,12 @@ test('search: each part follows its own read rules (public.search)', async () =>
   assert.deepEqual((await get(ana, '/search?q=demo')).body.members, []);
   await setModule('demo_content', true);
   assert.deepEqual((await get(ana, '/search?q=demo')).body.members.map((m) => m.handle), ['ninademo']);
+  // A sample AI account's row carries what its "AI" label needs (GUIDES-002).
+  await w.db.prepare('update profiles set is_ai = 1, ai_tag = 1 where id = ?1').bind(demoPerson.id).run();
+  const [sample] = (await get(ana, '/search?q=demo')).body.members;
+  assert.deepEqual([sample.isAi, sample.aiTag, sample.isDemo], [true, true, true]);
+  await w.db.prepare('update profiles set is_ai = 0, ai_tag = 0 where id = ?1').bind(demoPerson.id).run();
+  assert.ok(!('isAi' in (await get(ana, '/search?q=ananight')).body.members[0]), 'nobody else’s row changes');
   await setModule('demo_content', false);
 });
 

@@ -88,6 +88,27 @@ test('GET /profiles/:id: a visitor gets only the card of a members-only profile,
   const page = await get(null, '/profile-page/secana');
   assert.equal(page.body.full, false);
   for (const k of ['bio', 'links', 'portfolio', 'location', 'banner', 'pronouns', 'skills']) assert.ok(!(k in r.body), k);
+  assert.equal(page.body.profile.is_ai, false);
+});
+
+test('GET /profile-page/:handle: a visitor sees the AI label on a members-only AI account, and nothing more than the card', async () => {
+  await person({ handle: 'secbot', extra: { is_ai: 1, ai_tag: 1 } });
+  const page = (await get(null, '/profile-page/secbot')).body;
+  assert.equal(page.full, false);
+  assert.deepEqual(Object.keys(page.profile).sort(), ['ai_tag', 'avatar', 'display_name', 'handle', 'id', 'is_ai', 'is_demo', 'platform_role', 'profile_roles']);
+  assert.equal(page.profile.is_ai, true);
+  assert.equal(page.profile.ai_tag, true);
+  assert.equal(page.profile.is_demo, false);
+});
+
+test('GET /profile-page/:handle: a visitor’s card of a sample AI profile says it is a sample, so the app keeps it on its own page', async () => {
+  await person({ handle: 'secsample', extra: { is_ai: 1, ai_tag: 1, is_demo: 1 } });
+  await setModule('demo_content', true);
+  const page = (await get(null, '/profile-page/secsample')).body;
+  await setModule('demo_content', false);
+  assert.equal(page.full, false);
+  // Without is_demo the app reads it as a community guide and sends the visitor to the members-only guide page.
+  assert.deepEqual([page.profile.is_ai, page.profile.ai_tag, page.profile.is_demo], [true, true, true]);
 });
 
 test('GET /profiles/:id: a public profile reaches visitors, without the account’s own bookkeeping', async () => {

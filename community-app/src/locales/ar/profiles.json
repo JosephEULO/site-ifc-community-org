@@ -345,7 +345,7 @@
     "links": "الروابط",
     "memberCard": "بطاقة العضو",
     "memberCardOf": "بطاقة العضو الخاصة بـ {{name}}",
-    "memberCardHelp": "معاينة لبطاقة العضو في IFC.",
+    "memberCardHelp": "معاينة لبطاقة العضو في tifc.",
     "openMemberCard": "فتح بطاقة العضو",
     "newTab": "(يُفتح في علامة تبويب جديدة)",
     "opensNewTab": "{{name}} (يُفتح في علامة تبويب جديدة)",

@@ -79,6 +79,17 @@ test('module switches: on, off, the audit line, the keys a free service needs, a
   assert.deepEqual((await lines("select summary from audit_log where area = 'module' and summary like '%events' order by id")).map((r) => r.summary),
     ['Turned off events', 'Turned on events'], 'a switch set to what it already is writes nothing');
 
+  // A look that starts off with no migration (reel_popup): no row until it is saved, and the first turn-on is a change.
+  const reel = async () => (await lines("select summary from audit_log where area = 'module' and summary like '%reel_popup' order by id")).map((r) => r.summary);
+  assert.equal(await w.db.prepare("select enabled from community_modules where id = 'reel_popup'").first(), null);
+  assert.equal((await post(admin, '/admin/modules/reel_popup', { on: false })).body, true);
+  assert.deepEqual(await reel(), [], 'off to off writes nothing');
+  await w.db.prepare("delete from community_modules where id = 'reel_popup'").run();
+  assert.equal((await post(admin, '/admin/modules/reel_popup', { on: true })).body, true);
+  assert.deepEqual(await reel(), ['Turned on reel_popup']);
+  assert.equal((await post(admin, '/admin/modules/reel_popup', { on: false })).body, true);
+  assert.deepEqual(await reel(), ['Turned on reel_popup', 'Turned off reel_popup']);
+
   assert.deepEqual((await post(admin, '/admin/modules/newsletter', { on: true })).body.errors, ['Save the Brevo API key, sender email and sender name in Admin, API keys first.']);
   assert.equal((await post(admin, '/admin/modules/posthog', { on: true })).body, true, 'its key is saved');
   assert.equal((await post(admin, '/admin/modules/newsletter', { on: false })).body, true, 'turning one off needs no keys');

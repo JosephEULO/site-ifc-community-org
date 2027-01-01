@@ -68,5 +68,13 @@
   "MentionList": {
     "label": "태그할 사람",
     "everyoneHint": "이 글을 볼 수 있는 모든 멤버에게 알림을 보내요"
+  },
+  "ReelPopup": {
+    "close": "릴 닫기",
+    "play": "릴 재생: {{title}}",
+    "reelOf": "{{name}} 님의 릴",
+    "previous": "이전 영상",
+    "next": "다음 영상",
+    "position": "{{total}}개 중 {{n}}번째"
   }
 }

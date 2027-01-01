@@ -581,7 +581,7 @@
     },
     "engagement_tracker": {
       "label": "Engagement Tracker",
-      "description": "Check-in sa mga in-person na event. May QR code ang bawat in-person na event na ipinapakita o pini-print ng mga host nito (Check-in code, sa page ng event) at puwedeng palitan ng bago. Ini-scan ito ng mga miyembro gamit ang IFC member card app, o gamit ang camera ng phone nila papunta sa site, at isang beses silang nache-check in, kasama ang oras at, kung papayagan nila, kung nasaan sila humigit-kumulang. Sinasabi rin ng card app sa site kapag ibinahagi ng miyembro ang contact card niya, at kung kanino. Nakikita ng mga miyembro sa Settings ang sarili nilang mga check-in, pagbabahagi, at kung sino ang nakilala nila, at puwede nilang ipahinto ang pagtatago ng lokasyon nila. Nakikita ng mga host kung sino ang nag-check in sa mga event nila; ipinapakita ng Admin, Engagement ang lahat ayon sa event, miyembro, at buwan (Super Admin lang). Kailangan ang Cloudflare data service. Naka-off sa simula."
+      "description": "Check-in sa mga in-person na event. May QR code ang bawat in-person na event na ipinapakita o pini-print ng mga host nito (Check-in code, sa page ng event) at puwedeng palitan ng bago. Ini-scan ito ng mga miyembro gamit ang tifc member card app, o gamit ang camera ng phone nila papunta sa site, at isang beses silang nache-check in, kasama ang oras at, kung papayagan nila, kung nasaan sila humigit-kumulang. Sinasabi rin ng card app sa site kapag ibinahagi ng miyembro ang contact card niya, at kung kanino. Nakikita ng mga miyembro sa Settings ang sarili nilang mga check-in, pagbabahagi, at kung sino ang nakilala nila, at puwede nilang ipahinto ang pagtatago ng lokasyon nila. Nakikita ng mga host kung sino ang nag-check in sa mga event nila; ipinapakita ng Admin, Engagement ang lahat ayon sa event, miyembro, at buwan (Super Admin lang). Kailangan ang Cloudflare data service. Naka-off sa simula."
     },
     "comment_reactions": {
       "label": "Mga reaction sa comment",
@@ -781,7 +781,7 @@
     },
     "member_card": {
       "label": "Member card",
-      "description": "Idinaragdag ang “Member card” sa menu sa ilalim ng litrato ng bawat miyembro sa kanang itaas, sa mga computer at phone. Binubuksan nito ang sarili nilang card sa IFC member card app, sa bagong tab, sa address ng card app na sinusundan ng handle nila. Hanggang maitakda ang address na iyon sa site (kapag napili mo na ang domain ng card app), Malapit na ang nakalagay sa item at wala itong ginagawa. Wala nang ibang nagbabago at walang ibinabahagi. Naka-off sa simula."
+      "description": "Idinaragdag ang “Member card” sa menu sa ilalim ng litrato ng bawat miyembro sa kanang itaas, sa mga computer at phone. Binubuksan nito ang sarili nilang card sa tifc member card app, sa bagong tab, sa address ng card app na sinusundan ng handle nila. Hanggang maitakda ang address na iyon sa site (kapag napili mo na ang domain ng card app), Malapit na ang nakalagay sa item at wala itong ginagawa. Wala nang ibang nagbabago at walang ibinabahagi. Naka-off sa simula."
     },
     "report_bug": {
       "label": "Mag-report ng Bug",
@@ -865,7 +865,7 @@
     },
     "chapter_rooms": {
       "label": "Mga Room ng chapter",
-      "description": "May sariling Room ang bawat chapter, na ipinangalan dito: naka-on ang Aktibidad, Mga event, Mga miyembro, at Mga talakayan, at naka-off ang iba pang feature ng Room. Ang mga coordinator nito ang nagmo-moderate, at kapag sumali o umalis sa chapter, sumasali o umaalis din sa Room. Pribado ang mga Room ng chapter: lumalabas lang ang mga ito sa listahan ng Mga Room para sa mga miyembro ng chapter, at mula sa chapter pinupuntahan ang Room. Kapag in-archive ang chapter, nananatili ang Room at mga post nito. Kapag naka-off: walang Room ang mga bagong chapter, at hindi nababago ang mga Room kapag sumali sa chapter. Naka-on sa simula."
+      "description": "May sariling Room ang bawat chapter, na ipinangalan dito: naka-on ang Aktibidad, Mga event, Listahan ng mga miyembro, Mga talakayan, Pagbati, Casting at Mga Trabaho, at Room Chat, at naka-off ang iba pang feature ng Room. Ang mga coordinator nito ang nagmo-moderate, at kapag sumali o umalis sa chapter, sumasali o umaalis din sa Room. Pribado ang mga Room ng chapter: lumalabas lang ang mga ito sa listahan ng Mga Room para sa mga miyembro ng chapter, at mula sa chapter pinupuntahan ang Room. Kapag in-archive ang chapter, nananatili ang Room at mga post nito. Kapag naka-off: walang Room ang mga bagong chapter, at hindi nababago ang mga Room kapag sumali sa chapter. Naka-on sa simula."
     },
     "chapter_auto_join": {
       "label": "Awtomatikong pagsali sa chapter",
@@ -881,7 +881,7 @@
     },
     "profile_banner_v2": {
       "label": "Bagong banner ng profile",
-      "description": "Isang bagong banner sa itaas ng profile ng bawat miyembro: ang larawan sa banner na may madilim na overlay, ang litrato bilang rounded square na may gintong border (at ang berdeng tuldok habang online siya, kung ipinapakita niya ito), ang pangalan niya, ang taon ng pagsali niya, ang mga role at ang lungsod at estado niya bilang mga link (sa chapter ng lugar na iyon kapag may live na chapter na sumasaklaw rito, kung wala ay sa mga miyembrong taga-roon), isang tampok na badge na may “+N badge” para sa iba pa, at ang mga link niya bilang maliliit na icon ng brand, simula sa IFC member card niya. Nasa ⋯ menu ang lahat ng iba pa: doon pinapalitan, kino-crop, at pinapadilim ng mga miyembro ang sarili nilang banner at larawan at pinipili ang tampok nilang badge; Ibahagi at Kopyahin ang link lang ang nakikita ng mga bisita. Kapag naka-off: ang lumang banner, walang pagbabago. Naka-off sa simula."
+      "description": "Isang bagong banner sa itaas ng profile ng bawat miyembro: ang larawan sa banner na may madilim na overlay, ang litrato bilang rounded square na may gintong border (at ang berdeng tuldok habang online siya, kung ipinapakita niya ito), ang pangalan niya, ang taon ng pagsali niya, ang mga role at ang lungsod at estado niya bilang mga link (sa chapter ng lugar na iyon kapag may live na chapter na sumasaklaw rito, kung wala ay sa mga miyembrong taga-roon), isang tampok na badge na may “+N badge” para sa iba pa, at ang mga link niya bilang maliliit na icon ng brand, simula sa tifc member card niya. Nasa ⋯ menu ang lahat ng iba pa: doon pinapalitan, kino-crop, at pinapadilim ng mga miyembro ang sarili nilang banner at larawan at pinipili ang tampok nilang badge; Ibahagi at Kopyahin ang link lang ang nakikita ng mga bisita. Kapag naka-off: ang lumang banner, walang pagbabago. Naka-off sa simula."
     },
     "chapter_elections": {
       "label": "Mga eleksyon ng chapter",
@@ -913,7 +913,7 @@
     },
     "code_of_conduct": {
       "label": "Pagsang-ayon sa Kodigo ng Kabaitan ng Collective",
-      "description": "Bawat naka-sign in na miyembro, bago man o dati na, na hindi pa sumasang-ayon sa kasalukuyang Kodigo ng Kabaitan ng Collective (ang IFC Code of Conduct) ay dinadala muna para basahin ito: ang Mga Dapat at Hindi Dapat, isang kahong lalagyan ng tsek (“Nabasa ko ang Kodigo ng Kabaitan ng Collective at sumasang-ayon akong sundin ito”), at button na Sumang-ayon. Hanggang sumang-ayon sila, ang puwede lang nilang gawin ay basahin ang Kodigo ng Kabaitan at ang mga patakaran, buksan ang Settings at Tulong, o mag-sign out. Nasa /code-of-conduct din ang Kodigo ng Kabaitan, na naka-link sa footer at sa Tulong. Kapag binago ang bersyon ng Kodigo ng Kabaitan, hinihilingan ang lahat na sumang-ayon ulit. Ipinapakita ng Admin, Daloy ng pagsali kung ilan ang sumang-ayon sa bawat bersyon, at ang funnel ng pagsali (bilang lang). Kapag naka-off: walang hinihilingan. Naka-off sa simula."
+      "description": "Bawat naka-sign in na miyembro, bago man o dati na, na hindi pa sumasang-ayon sa kasalukuyang Kodigo ng Kabaitan ng Collective (ang tifc Code of Conduct) ay dinadala muna para basahin ito: ang Mga Dapat at Hindi Dapat, isang kahong lalagyan ng tsek (“Nabasa ko ang Kodigo ng Kabaitan ng Collective at sumasang-ayon akong sundin ito”), at button na Sumang-ayon. Hanggang sumang-ayon sila, ang puwede lang nilang gawin ay basahin ang Kodigo ng Kabaitan at ang mga patakaran, buksan ang Settings at Tulong, o mag-sign out. Nasa /code-of-conduct din ang Kodigo ng Kabaitan, na naka-link sa footer at sa Tulong. Kapag binago ang bersyon ng Kodigo ng Kabaitan, hinihilingan ang lahat na sumang-ayon ulit. Ipinapakita ng Admin, Daloy ng pagsali kung ilan ang sumang-ayon sa bawat bersyon, at ang funnel ng pagsali (bilang lang). Kapag naka-off: walang hinihilingan. Naka-off sa simula."
     },
     "profile_required": {
       "label": "Kailangang profile",
@@ -1026,6 +1026,10 @@
     "member_notice_emails": {
       "label": "Mga email kapag may nakipag-ugnayan",
       "description": "Nag-e-email sa miyembrong wala sa site kapag may nag-message sa kanya, gustong mag-connect, nag-comment o sumagot sa post niya, bumanggit sa kanya, nag-iwan ng feedback sa pelikula, o nag-like sa anumang sa kanya. Iisang email ang nagtitipon ng lahat, hindi hihigit sa isa kada apat na oras at tatlo kada araw; isang beses kada araw ipinapadala kapag mga like lang. Hindi ito kailanman ipinapadala habang bukas ang site sa kanya, hindi lumalampas sa block, at hindi kailanman tungkol sa AI guide. Sinasabi nito kung sino at ano, at hindi kailanman ang laman ng mensahe. Pumipili ang mga miyembro sa Settings ng lahat, lahat maliban sa mga like, o wala, at may unsubscribe link ang bawat email. Naka-off sa simula."
+    },
+    "reel_popup": {
+      "label": "Mga demo reel sa pop-up card",
+      "description": "Bumubukas at nagpe-play sa isang card sa ibabaw ng page ang mga demo reel at acting reel sa mga profile, sa Mga Itinatampok na Gawa, at sa mga card ng Mga Aktor at Crew; isinasara ito ng X, Escape, o pag-click sa labas. Sa profile, puwedeng mag-swipe sa card papunta sa iba pang reel ng miyembro (o gamitin ang mga arrow nito). Gumagana sa YouTube, Vimeo, at mga video file; ang ibang link ay bumubukas pa rin sa sarili nitong site sa bagong tab. Ganoon din ang lahat ng link sa mga aplikasyon sa casting: hindi kailanman pine-play sa page ang self-tape. Kapag naka-off: sa mismong profile nagpe-play ang mga reel, at bumubukas sa bagong tab ang mga link, gaya ngayon. Naka-off sa simula."
     }
   },
   "spaceModules": {

@@ -352,7 +352,9 @@
     "intro": "创作者会收到附有你备注的通知。",
     "note": "给创作者的备注（可选）",
     "list": "列出",
-    "dontList": "不列出"
+    "dontList": "不列出",
+    "awardsWaiting": "创作者添加了奖项或署名。它们已显示在本页。你核对之后，它们也会显示在其他被署名者的个人资料横幅上。",
+    "awardsRight": "内容无误"
   },
   "AwardsPanel": {
     "title": "奖项",
@@ -381,7 +383,8 @@
     "vote": "为这部影片投票",
     "edit": "编辑影片",
     "confirmTakeDown": "撤下“{{title}}”？其意见也会一并不再显示。",
-    "takeDown": "撤下"
+    "takeDown": "撤下",
+    "awardsWaiting": "你新添加的奖项或署名会显示在这里。团队核对之后，它们也会显示在你所署名的人的个人资料横幅上。"
   },
   "EditFilmDialog": {
     "title": "编辑影片",

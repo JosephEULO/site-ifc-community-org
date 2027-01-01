@@ -335,7 +335,7 @@
     "links": "Link",
     "memberCard": "Thẻ thành viên",
     "memberCardOf": "Thẻ thành viên của {{name}}",
-    "memberCardHelp": "Bản xem trước thẻ thành viên IFC.",
+    "memberCardHelp": "Bản xem trước thẻ thành viên tifc.",
     "openMemberCard": "Mở thẻ thành viên",
     "newTab": "(mở trong tab mới)",
     "opensNewTab": "{{name}} (mở trong tab mới)",

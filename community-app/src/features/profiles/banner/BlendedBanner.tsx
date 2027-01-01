@@ -7,7 +7,8 @@
  *    festival laurels, with "See all" for the rest. The pills beside the name and the page's own Badges row step aside.
  *  - The city and state, then how many connections they have and some of their faces, each opening that member's profile.
  *    Signed-in members only; a member can hide theirs in Settings (the data service enforces it, not this screen).
- *  - One gold button: Connect, or Message once they're connected; Invite friends on your own.
+ *  - One gold button: Connect, or Message once they're connected; Invite friends on your own. ⋯ is always right beside
+ *    Share, on the same line (owner, Dec 31); on a phone Share is inside ⋯, so ⋯ stays beside the last button.
  *  - From 640px everything sits on the picture and is always dark, so gold is the brand's here whatever the theme. The
  *    layout follows the room the page gives it (container widths), not the screen, so a sidebar never squeezes it.
  *  - Under 640px: the short picture, then the theme's own colors; the roles take their short titles.
@@ -40,13 +41,13 @@ const ON_PICTURE = { '--color-tungsten': '#fcc01a', '--color-ink': '#0d0d0f', '-
 
 const BTN = 'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tungsten disabled:opacity-60';
 /** 44px on the banner; 34px pills on a phone, each with a 44px hit area. */
-const SIZE = { wide: 'h-11 rounded-lg px-5 text-sm', phone: 'relative h-[34px] rounded-[17px] px-[11px] text-sm after:absolute after:-inset-[5px] after:content-[""]' };
+const SIZE = { wide: 'h-11 rounded-lg px-4 text-sm', phone: 'relative h-[34px] rounded-[17px] px-[11px] text-sm after:absolute after:-inset-[5px] after:content-[""]' };
 const GOLD = 'border border-tungsten bg-tungsten text-ink hover:brightness-110';
 const DARK = { wide: 'border border-line bg-[rgba(13,13,15,.72)] text-white hover:border-tungsten hover:text-tungsten', phone: 'border border-line bg-transparent text-text hover:border-tungsten hover:text-tungsten' };
 /** The same looks for a shared button drawn inside a wrapper (Message, Invite friends). */
 const INNER = '[&_button]:inline-flex [&_button]:items-center [&_button]:justify-center [&_button]:whitespace-nowrap [&_button]:border [&_button]:font-semibold [&_button]:normal-case [&_button]:tracking-normal [&_[role=status]:empty]:hidden';
 const INNER_SIZE = {
-  wide: '[&_button]:h-11 [&_button]:rounded-lg [&_button]:px-5 [&_button]:py-0 [&_button]:text-sm',
+  wide: '[&_button]:h-11 [&_button]:rounded-lg [&_button]:px-4 [&_button]:py-0 [&_button]:text-sm',
   phone: '[&_button]:relative [&_button]:h-[34px] [&_button]:min-h-0 [&_button]:rounded-[17px] [&_button]:px-[11px] [&_button]:py-0 [&_button]:text-sm [&_button]:after:absolute [&_button]:after:-inset-[5px] [&_button]:after:content-[""]',
 };
 const INNER_GOLD = '[&_button]:border-tungsten [&_button]:bg-tungsten [&_button]:text-ink [&_button:hover]:text-ink [&_button:hover]:brightness-110';
@@ -93,7 +94,7 @@ export function BlendedBanner(p: BlendedBannerProps) {
         </div>
         <div className={clsx('flex items-end justify-between gap-3 px-0.5', showAvatar ? '-mt-9' : 'mt-3 justify-end')}>
           {showAvatar && <div className="relative size-[76px] shrink-0" data-page-picture>{frame('rounded-[16px]')}{dot('size-4 border-[3px]')}</div>}
-          <div className="flex min-w-0 flex-wrap items-center justify-end gap-1.5 pb-0.5" data-banner-actions><Actions {...p} />{p.menu}</div>
+          <div className="flex min-w-0 flex-wrap items-center justify-end gap-1.5 pb-0.5" data-banner-actions><Actions {...p} /></div>
         </div>
         <h1 className="mt-2.5 break-words font-display text-[30px] font-semibold leading-[1.05]">{name}</h1>
         {p.roles && <p className="mt-1.5 truncate text-[15px] font-medium text-tungsten [&_a:hover]:text-text" data-banner-roles>{p.roles}</p>}
@@ -134,9 +135,9 @@ export function BlendedBanner(p: BlendedBannerProps) {
               </div>
             </div>
           </div>
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 @min-[1000px]:max-w-[380px] @min-[1000px]:flex-col-reverse @min-[1000px]:flex-nowrap @min-[1000px]:items-end @min-[1000px]:gap-3.5">
-            <div className="flex flex-wrap items-center gap-2.5" data-banner-actions><Actions {...p} />{p.menu}</div>
-            <BannerLinks links={p.links} onMemberCard={p.onMemberCard} className="[&_:is(a,button)]:border [&_:is(a,button)]:border-white/20 [&_:is(a,button)]:bg-[rgba(13,13,15,.72)] [&_:is(a,button):is(:hover,:focus-visible)]:bg-[var(--brand)]" />
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 @min-[1000px]:max-w-[480px] @min-[1000px]:flex-col-reverse @min-[1000px]:flex-nowrap @min-[1000px]:items-end @min-[1000px]:gap-3.5">
+            <div className="flex flex-wrap items-center gap-2.5" data-banner-actions><Actions {...p} /></div>
+            <BannerLinks links={p.links} onMemberCard={p.onMemberCard} className="@min-[1000px]:max-w-[380px] [&_:is(a,button)]:border [&_:is(a,button)]:border-white/20 [&_:is(a,button)]:bg-[rgba(13,13,15,.72)] [&_:is(a,button):is(:hover,:focus-visible)]:bg-[var(--brand)]" />
           </div>
         </div>
         {strip}
@@ -154,8 +155,11 @@ function Crumb({ className, name }: { className: string; name?: string }) {
   );
 }
 
-/** One gold button: Connect, or Message once they're connected (or where they can't connect). Your own: Invite friends. */
-function Actions({ member, isOwner, phone, onShare }: BlendedBannerProps) {
+/**
+ * One gold button: Connect, or Message once they're connected (or where they can't connect). Your own: Invite friends.
+ * Share and ⋯ are one piece that never breaks, so a crowded row moves both to the next line, never ⋯ alone.
+ */
+function Actions({ member, isOwner, phone, onShare, menu }: BlendedBannerProps) {
   const { t } = useT('mod_profile_banner_blend');
   const { on, me, states } = useConnectionStates();
   const at = phone ? 'phone' : 'wide';
@@ -164,18 +168,16 @@ function Actions({ member, isOwner, phone, onShare }: BlendedBannerProps) {
   const canConnect = on && Boolean(me) && !(member.isAi && !member.isDemo);
   // On a phone Share is in ⋯, so two buttons and ⋯ fit beside the picture on the narrowest screen.
   const share = !phone && (
-    <button type="button" onClick={onShare} aria-label={t('banner.shareLabel', { name: member.displayName })} className={clsx(BTN, SIZE.wide, DARK.wide)}>
+    <button type="button" data-banner-share onClick={onShare} aria-label={t('banner.shareLabel', { name: member.displayName })} className={clsx(BTN, SIZE.wide, DARK.wide)}>
       <Icon name="send" className="size-4" />{t('banner.share')}
     </button>
   );
-  if (isOwner) return <><span className={inner(true)}><InviteFriendsButton /></span>{share}</>;
-  return (
-    <>
-      <ConnectButton member={member} className={clsx(BTN, SIZE[at], state === 'sent' ? DARK[at] : GOLD)} fallback={null} showConnected />
-      <span className={clsx(inner(!canConnect || state === 'connected'), 'empty:hidden')}><MessageButton member={member} /></span>
-      {share}
-    </>
-  );
+  const invite = <span className={inner(true)}><InviteFriendsButton /></span>;
+  const connect = <ConnectButton member={member} className={clsx(BTN, SIZE[at], state === 'sent' ? DARK[at] : GOLD)} fallback={null} showConnected />;
+  const message = <span className={clsx(inner(!canConnect || state === 'connected'), 'empty:hidden')}><MessageButton member={member} /></span>;
+  const pair = (last: ReactNode) => <span className={clsx('flex min-w-0 items-center', phone ? 'gap-1.5' : 'gap-2.5')} data-banner-pair>{last}{menu}</span>;
+  if (phone) return isOwner ? pair(invite) : <>{connect}{pair(message)}</>;
+  return isOwner ? <>{invite}{pair(share)}</> : <>{connect}{message}{pair(share)}</>;
 }
 
 /** "24 connections" and their faces. Nothing when there are none, or this reader may not see them. */

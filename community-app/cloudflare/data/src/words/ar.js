@@ -120,7 +120,7 @@ export default {
   'mail.memberAction.reasons.threats': 'تهديدات',
   'mail.memberAction.reasons.under_review': 'قيد المراجعة',
   'mail.memberAction.reasons.unsafe_work_pressure': 'الضغط للعمل في ظروف غير آمنة',
-  'mail.memberAction.signOff': 'مع خالص الاهتمام،\nفريق مجتمع IFC',
+  'mail.memberAction.signOff': 'مع خالص الاهتمام،\nفريق مجتمع tifc',
   'mail.memberAction.standards': 'لقراءة معايير المجتمع: {{url}}',
   'mail.memberAction.suspendedReview': 'حسابك في مجتمع Indie Film Collective موقوف ريثما نراجع ما حدث.',
   'mail.memberAction.suspendedSubject': 'حسابك في Indie Film Collective موقوف',

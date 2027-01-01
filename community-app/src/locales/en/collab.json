@@ -354,7 +354,9 @@
     "intro": "The filmmaker gets a notification with your note.",
     "note": "Note to the filmmaker (optional)",
     "list": "List it",
-    "dontList": "Don’t list it"
+    "dontList": "Don’t list it",
+    "awardsWaiting": "The filmmaker has added awards or credits. They show on this page. The other people credited get them on their profile banners once you’ve checked them.",
+    "awardsRight": "They’re right"
   },
   "AwardsPanel": {
     "title": "Awards",
@@ -383,7 +385,8 @@
     "vote": "Vote for this film",
     "edit": "Edit film",
     "confirmTakeDown": "Take “{{title}}” down? Its notes go with it from view.",
-    "takeDown": "Take it down"
+    "takeDown": "Take it down",
+    "awardsWaiting": "Your new awards or credits show here. The people you credited get them on their profile banners once the team has checked them."
   },
   "EditFilmDialog": {
     "title": "Edit the film",

@@ -137,7 +137,7 @@ function createLiveInputRequest(config, input) {
       method: 'POST',
       headers: { Authorization: `Bearer ${config.apiToken}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        meta: { name: `IFC Live: ${String(input.title).trim().slice(0, 80)}`, session: input.sessionId },
+        meta: { name: `tifc Live: ${String(input.title).trim().slice(0, 80)}`, session: input.sessionId },
         recording: { mode: 'off', requireSignedURLs: true, ...(origins.length ? { allowedOrigins: origins } : {}) },
       }),
     },
