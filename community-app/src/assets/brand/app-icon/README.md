@@ -11,3 +11,16 @@ Made from `../ifc-logo-hero.webp` (the sidebar logo), used as is: centred on its
 | `public/icons/ifc-icon-maskable-192.png`, `-512.png` | Web app manifest, purpose `maskable` (Android crops these) | 64%, the largest size that keeps the whole logo inside the 40% circle; same look as the Play icon (owner, Dec 29: the Play version for Android circle and rounded) |
 
 Guidelines checked Dec 29, 2026: Apple HIG App icons, Google Play icon design specifications, Android adaptive icons, web.dev maskable icons.
+
+## Browser tab icon (FAV-002)
+
+Joseph's own finished artwork, Dec 31, 2026: "tifc" with a red dot on a black square. Nothing redrawn; every size is his SVG scaled down.
+
+| File | Use |
+| --- | --- |
+| `public/favicon.svg` | His file, byte for byte |
+| `public/favicon.ico` | 16, 24, 32, 48, 64, 128 and 256 pixels |
+| `public/favicon-16.png`, `-32.png`, `-48.png` | Browser tabs, bookmarks |
+| `superadmin/public/` | The same files, plus `apple-touch-icon.png` at 180 (that site's home screen icon was the old "ifc" mark) |
+
+When the picture changes, change `?v=` in `index.html` and `superadmin/index.html` too: browsers keep a tab icon by its address. The clapperboard icons above are a different picture and did not change.
