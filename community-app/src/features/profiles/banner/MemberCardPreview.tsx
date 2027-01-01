@@ -7,6 +7,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { useT } from '@/core/i18n';
 import { lookImageStyle, type BannerLook } from '@/core/profileBanner';
 import type { Member } from '@/core/types';
+import { AiBadge, showsAiTag } from '@/design-system';
 import { memberCardBaseUrl, memberCardUrl } from '../../memberCard/memberCard';
 
 export function MemberCardPreview({ member, look, roles, meta, featured, onClose }: {
@@ -34,7 +35,7 @@ export function MemberCardPreview({ member, look, roles, meta, featured, onClose
                 {member.avatar.src && <img src={member.avatar.src} alt="" className="absolute inset-0 size-full" style={lookImageStyle(look.picture)} />}
               </div>
               <div className="flex min-w-0 flex-col gap-1">
-                <span className="font-display text-[28px] font-semibold leading-[1.05]">{member.displayName}</span>
+                <span className="font-display text-[28px] font-semibold leading-[1.05]">{member.displayName}{showsAiTag(member) && <AiBadge />}</span>
                 {roles && <span className="text-[13px] text-[#E2E8F0]">{roles}</span>}
                 <span className="text-xs text-[#CBD5E1]">{meta}</span>
               </div>

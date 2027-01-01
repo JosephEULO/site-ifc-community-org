@@ -7,7 +7,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { canModerateInSpace } from '@/core/permissions';
 import { timeAgo } from '@/core/format';
 import type { Space } from '@/core/types';
-import { Button, Card, EmptyState, ErrorList, fieldLabelClass, inputClass, Skeleton } from '@/design-system';
+import { AiBadge, showsAiTag, Button, Card, EmptyState, ErrorList, fieldLabelClass, inputClass, Skeleton } from '@/design-system';
 import { RichTextField } from '@/features/richtext';
 import { HumanCheck } from '@/features/services/HumanCheck';
 import { useMembersById } from '@/core/members/useMembersById';
@@ -96,7 +96,7 @@ export function DiscussionsPanel({ space, canParticipate }: { space: Space; canP
               <li key={th.postId} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
                 <div className="min-w-0 flex-1">
                   <Link to={`/posts/${th.postId}`} className="font-medium hover:underline">{th.pinned && <span className="label-caps me-2 text-tungsten">{t('DiscussionsPanel.pinned')}</span>}{th.title}</Link>
-                  <p className="text-xs text-muted">{author?.displayName ?? t('common:member')}{catName(th.categoryId) ? ` · ${catName(th.categoryId)}` : ''}</p>
+                  <p className="text-xs text-muted">{author?.displayName ?? t('common:member')}{showsAiTag(author) && <AiBadge />}{catName(th.categoryId) ? ` · ${catName(th.categoryId)}` : ''}</p>
                 </div>
                 <p className="text-xs text-muted"><span className="tabular-nums">{th.replies}</span> {t('DiscussionsPanel.repliesWord', { count: th.replies })} · {t('DiscussionsPanel.active', { time: timeAgo(th.lastActivity) })}</p>
               </li>

@@ -19,6 +19,7 @@ Updated: 2026-12-31T03:21:00-05:00 | Claude Duet | Anthropic cloud session | BAN
 Updated: 2026-12-31T19:25:00-05:00 | Claude Duet | Anthropic cloud session | COVER-001 | #234 (with #220 and #161) released; live version, switches and migrations read again
 Updated: 2026-12-31T20:07:32-05:00 | Claude Duet | Anthropic cloud session | GUIDES-001 | #236 released; only the live version, tests and smoke lines changed, switches and migrations not read again
 Updated: 2026-12-31T21:40:00-05:00 | Claude Duet | Anthropic cloud session | RELEASE-238 | the five finished updates (#238) released; video_types and reel_popup turned on; live version, switches and migrations read again
+Updated: 2026-12-31T22:34:54-05:00 | Claude Duet | Anthropic cloud session | GUIDES-002 | only the AI settings below added, read from the production database; live version, switches and migrations not read again, and the release of #244 (`ad330c9f`) is not recorded here yet
 
 This file says what is actually running in the live app right now. Unlike the logs, it is **replaced in place**: keep only the current state, under about 100 lines. The history of how it got there stays in BUILD-LOG.md and CHANGELOG.md.
 
@@ -64,6 +65,7 @@ Read from `community_modules` on 2027-01-01 at 02:38 UTC: 158 rows, 152 on, 6 of
 | `reel_popup` (a video opens in a pop-up card and swipes to the member's other videos, #174) | on | 2027-01-01 02:38 UTC |
 | Every other switch with a row | on | |
 
+- AI settings kept outside `community_modules`, read on 2027-01-01 at 03:34 UTC (observed): the community guides' main setting, `guide_settings.guide_on`, is **off**. The AI support helper, `support_settings.helper_on`, and automatic translation, `language_settings.auto_translate`, are both **off** since Dec 31, 2026, 8:18 PM ET, on the owner's word. The "AI" label, `profiles.ai_tag`, is on for all 29 sample members since Dec 31, 2026, 8:13 PM ET, on the owner's word; until #243 is released, the live site leaves it out in several places.
 - Google and Facebook sign-in are on in the production build (`VITE_OAUTH_PROVIDERS: google,facebook` in deploy-production.yml). Apple and passkeys are on by the switches above.
 - Live from merged code (no switch): Dec 29 #183 app icons, #184 Add links, #185 and #188 phone tab bar and side menu, #186 "Request an invite", #187 official sign-in buttons. Dec 30 #181 NOTICE-003: one member notice email that can't be made no longer holds up the ones behind it in the queue. Dec 30 #191 PILOT-HQ-001: Pilot HQ (My scorecard, To test) and the public /beta page, behind the three switches above. Dec 31 #215 REEL-002: Featured Work on a profile shows two videos side by side with the title, label and length under each and no arrows; on narrow screens they stack. Released Dec 31, 7:15 PM ET: #220 REEL-002 part 2, a smaller video title with the length beside it; #234 COVER-001, chapter banners three times as wide as they are tall, never shorter than before. Released Dec 31, 9:36 PM ET: #224 an award or credit added to a film after the team listed it shows on another member's banner only once a moderator has checked it, #226 the tifc tab icon, #227 ⋯ beside Share on a member's banner, #232 tifc wording.
 
@@ -73,7 +75,7 @@ Read from `community_modules` on 2027-01-01 at 02:38 UTC: 158 rows, 152 on, 6 of
 - Not on the data service's secret list as of Dec 29 (names only): any AI provider key, Stripe, TMDB, the backup dispatch token.
 
 ## Known problems right now
-- The community's AI guides cannot answer: switches on, no AI key set (Dec 29, unverified today).
+- The community's AI guides cannot answer: their main setting is off (observed 2027-01-01, 03:34 UTC), and no AI key was set as of Dec 29 (not re-checked).
 - The 07:37 UTC backup request cannot run without its dispatch secret; backups still run on GitHub's schedule.
 - A visitor's newsletter sign-up box stays closed while `turnstile` is off (reported, SIGNIN-002). Owner will set up the human check later.
 - Edge on one member's computer showed a certificate warning (reported by the owner; likely that computer).

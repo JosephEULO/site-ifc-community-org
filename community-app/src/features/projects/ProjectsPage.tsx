@@ -7,7 +7,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { canManageCommunityContent, isSuperAdmin } from '@/core/permissions';
 import { HeroBanner } from '../hero/HeroBanner';
 import type { ProjectPreview } from '@/core/types';
-import { Button, Card, PageHeader, Pill, Reveal, Skeleton } from '@/design-system';
+import { AiBadge, showsAiTag, Button, Card, PageHeader, Pill, Reveal, Skeleton } from '@/design-system';
 import { AdminSection, PageAdminPanel } from '../admin/PageAdminPanel';
 import { EditableAbout } from '../admin/EditableAbout';
 import { useRefreshAfterPicture } from '../media/usePictureSaver';
@@ -53,7 +53,7 @@ function ProjectCard({ project: p, onEdit }: { project: ProjectPreview; onEdit: 
         {p.deadline && <p className="mt-3 text-xs text-muted">{t('ProjectCard.deadline', { date: fmtDate(`${p.deadline}T12:00:00`, { month: 'long', day: 'numeric', year: 'numeric' }) })}</p>}
         {owner && (
           <p className="mt-4 text-xs text-muted">
-            <Trans t={t} i18nKey="ProjectCard.ledBy" values={{ name: owner.displayName }} components={{ a: <Link to={`/members/${owner.handle}`} className="text-text hover:underline" /> }} />
+            <Trans t={t} i18nKey="ProjectCard.ledBy" values={{ name: owner.displayName }} components={{ a: <Link to={`/members/${owner.handle}`} className="text-text hover:underline" /> }} />{showsAiTag(owner) && <AiBadge />}
             {isChallenge && ` · ${t('ProjectCard.labMembers')}`}
           </p>
         )}

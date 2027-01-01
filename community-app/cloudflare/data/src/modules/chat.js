@@ -155,7 +155,7 @@ async function messageRecipients(env, actor, url) {
   // message boxes"). Whether they take messages from you comes back as can_message (the same rules as can_message), so the
   // box marks the ones who don't and offers no way to write to them: their "Who can message me" still holds. Blocks and
   // real AI accounts stay out. ?6: staff_message_anyone for a Super Admin or Moderator.
-  const { results } = await env.DB.prepare(`select p.id, p.handle, p.display_name, p.avatar, p.is_demo,
+  const { results } = await env.DB.prepare(`select p.id, p.handle, p.display_name, p.avatar, p.is_ai, p.ai_tag, p.is_demo,
       case when ?6 = 1 or coalesce(p.is_demo, 0) = 1
         or exists (select 1 from conversations c join direct_messages d on d.conversation_id = c.id
           where c.pair_key = (case when ?1 < p.id then ?1 || ':' || p.id else p.id || ':' || ?1 end) and d.sender_id = p.id)
@@ -188,7 +188,9 @@ async function messageRecipients(env, actor, url) {
   };
   // People you can write to come first within the same match strength.
   const picked = results.map((p) => ({ p, s: score(p) })).sort((a, b) => b.s - a.s || b.p.can_message - a.p.can_message || a.p.display_name.localeCompare(b.p.display_name)).slice(0, max);
-  return json(picked.map(({ p }) => ({ id: p.id, handle: p.handle, display_name: p.display_name, avatar: parse(p.avatar), isDemo: p.is_demo === 1, canMessage: p.can_message === 1 })));
+  return json(picked.map(({ p }) => ({ id: p.id, handle: p.handle, display_name: p.display_name, avatar: parse(p.avatar), isDemo: p.is_demo === 1, canMessage: p.can_message === 1,
+    // For the "AI" label beside the name (GUIDES-002).
+    ...(p.is_ai === 1 ? { isAi: true, aiTag: p.ai_tag === 1 } : {}) })));
 }
 
 // The inbox and badge use the same visibility rules and newest-200 limit.

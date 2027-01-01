@@ -304,6 +304,11 @@ test('my_connections: three lists, newest first, in the shape the app maps (hidd
     location: 'Newark, NJ', isDemo: false, roles: ['actor', 'writer'],
   });
   assert.ok(mine.connections[0].requestId && mine.connections[0].at);
+  // A connection that is an AI account carries what its "AI" label needs; nobody else's card changes (GUIDES-002).
+  await w.db.prepare('update profiles set is_ai = 1, ai_tag = 1 where id = ?1').bind(a.id).run();
+  const [labelled] = (await get('/connections/mine', hub)).body.connections;
+  await w.db.prepare('update profiles set is_ai = 0, ai_tag = 0 where id = ?1').bind(a.id).run();
+  assert.deepEqual([labelled?.member.isAi, labelled?.member.aiTag], [true, true]);
   assert.deepEqual(mine.received.map((e) => e.member.id), [b.id]);
   assert.equal(mine.received[0].member.location, '', 'a location its owner hid stays hidden');
   assert.deepEqual(mine.sent.map((e) => e.member.id), [c.id]);

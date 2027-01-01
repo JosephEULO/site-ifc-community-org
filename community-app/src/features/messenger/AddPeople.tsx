@@ -6,14 +6,14 @@ import { findMessageRecipients, recipientQuery, type RecipientCard } from '@/cor
 import { findMentionCandidates, isModuleOn } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { useT } from '@/core/i18n';
-import { Avatar } from '@/design-system';
+import { AiBadge, showsAiTag, Avatar } from '@/design-system';
 
 /**
  * "Add people" (MSG-003): a panel over the call window, so the call carries on behind it. Search members, pick one or more,
  * and ring them all at once. It uses the New message search; the data service decides who can really be added, and says only
  * who couldn't be, never why.
  */
-type Found = Pick<RecipientCard, 'id' | 'handle' | 'displayName' | 'avatar'> & { isAi?: boolean; canMessage?: boolean };
+type Found = Pick<RecipientCard, 'id' | 'handle' | 'displayName' | 'avatar'> & { isAi?: boolean; aiTagOff?: boolean; isDemo?: boolean; canMessage?: boolean };
 
 export function AddPeople({ call, me, onClose, onAdded }: { call: MessengerCall; me: string; onClose: () => void; onAdded: (call: MessengerCall, notAdded: string[]) => void }) {
   const { t } = useT('support');
@@ -39,7 +39,7 @@ export function AddPeople({ call, me, onClose, onAdded }: { call: MessengerCall;
   const here = new Set(call.people?.map((p) => p.id) ?? [me, call.other.id]);
   const max = call.maxPeople ?? here.size;
   const left = Math.max(0, max - here.size - picked.length);
-  const results = data.filter((m) => m.id !== me && !m.isAi && !here.has(m.id)).slice(0, 12);
+  const results = data.filter((m) => m.id !== me && (!m.isAi || (findOn && m.isDemo)) && !here.has(m.id)).slice(0, 12);
   const isPicked = (id: string) => picked.some((p) => p.id === id);
   const toggle = (m: Found) => setPicked((l) => (l.some((p) => p.id === m.id) ? l.filter((p) => p.id !== m.id) : left > 0 ? [...l, m] : l));
   const waiting = clean(query).length > 0 && (isFetching || clean(query) !== term);
@@ -83,7 +83,7 @@ export function AddPeople({ call, me, onClose, onAdded }: { call: MessengerCall;
                     <label className={clsx('flex min-h-12 items-center gap-3 rounded-lg px-1.5 py-1.5', off ? 'opacity-60' : 'cursor-pointer hover:bg-white/10')}>
                       <Avatar member={{ ...m }} size="sm" shape="round" liveAs={null} onlineDot={false} className="!rounded-full" />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm">{m.displayName}</span>
+                        <span className="block truncate text-sm">{m.displayName}{showsAiTag(m) && <AiBadge />}</span>
                         <span className="block truncate text-xs text-white/65">{closed ? tc('NewMessage.notTakingShort') : `@${m.handle}`}</span>
                       </span>
                       <input type="checkbox" checked={isPicked(m.id)} disabled={off} onChange={() => toggle(m)} className="size-5 shrink-0 accent-[#fcc01a]" />
