@@ -16,23 +16,24 @@ Updated: 2026-12-31T02:16:00-05:00 | Claude Duet | Anthropic cloud session | REE
 Updated: 2026-12-31T02:20:00-05:00 | Claude Duet | Anthropic cloud session | REEL-002 | video_autofill turned on
 Updated: 2026-12-31T02:56:00-05:00 | Claude Duet | Anthropic cloud session | LOGKEEP-001 | #105 noted as merged with #196
 Updated: 2026-12-31T03:21:00-05:00 | Claude Duet | Anthropic cloud session | BANNER-001 | #216 (and #211 with it) released, migration 0470 applied, profile_banner_blend turned on
+Updated: 2026-12-31T19:25:00-05:00 | Claude Duet | Anthropic cloud session | COVER-001 | #234 (with #220 and #161) released; live version, switches and migrations read again
 
 This file says what is actually running in the live app right now. Unlike the logs, it is **replaced in place**: keep only the current state, under about 100 lines. The history of how it got there stays in BUILD-LOG.md and CHANGELOG.md.
 
-Last checked: 2026-12-31, 3:14 to 3:20 AM ET (08:14 to 08:20 UTC) | Claude Duet | BANNER-001. How: GitHub's merge and workflow run records, reads of the production database (`community_modules`, `d1_migrations`), and the live site opened signed out in a browser. "Observed" means seen there; "reported" names who said it. Lines marked Dec 29 or Dec 30 were not re-checked.
+Last checked: 2026-12-31, 7:14 to 7:20 PM ET (2027-01-01 00:14 to 00:20 UTC) | Claude Duet | COVER-001. How: GitHub's merge and workflow run records, reads of the production database (`community_modules`, `d1_migrations`), and the live site opened signed out in a browser. "Observed" means seen there; "reported" names who said it. Lines marked Dec 29 or Dec 30, and the smoke test and by-eye notes on earlier releases, were not re-checked.
 
 ## Live app
-- Status: Live (observed: deploy-production run 52929809205 succeeded, 2026-12-31 08:17 UTC, 3:17 AM ET).
-- Deployed version: there are no release tags; the commit is the version. Live commit `94d7737a` (main after PR #216 BANNER-001), observed in that run's log: Pages `ifc-community-prod` (deployment `0d1e57da`) and new versions of the Workers `ifc-data-prod` (`18498e80`) and `ifc-media-prod` (`c0718c58`).
+- Status: Live (observed: deploy-production run 53060680956 succeeded, 2027-01-01 00:15 UTC, Dec 31 7:15 PM ET).
+- Deployed version: there are no release tags; the commit is the version. Live commit `0dfa7805` (main after PR #234 COVER-001), observed in that run's log: Pages `ifc-community-prod` (deployment `2cec89af`) and new versions of the Workers `ifc-data-prod` (`605815d5`) and `ifc-media-prod` (`2a2a82ac`).
 - Super Admin site: Pages `ifc-superadmin` on `8c36f380` from 2026-12-13 as of the Dec 29 check (not re-checked).
-- Merged to main since the live commit, **not released**: nothing, as of 3:19 AM ET. This release also carried #211 ACTORS-APP-001 (`7267a23d`), with its switch off, on the owner's word.
-- Previous live commit, for a rollback: `df1ca502` (main after #215, deploy run 52921314685, 2026-12-31 07:11 UTC), observed. Release that commit again; migration 0470 only adds a table and can stay. For the banner alone, switch off `profile_banner_blend`. Before that `d15de252` (main after #196, run 52891871721, 2026-12-31 03:12 UTC), then `92cd997b` (main after #208, run 52847962594, 2026-12-30 21:56 UTC), which also carried #193 and #204.
-- Tests on the reviewed branch commit `72ec94a2` (`94d7737a` adds only records from main): whole data service list 1,433 of 1,433 (reported by the review test thread); app 3,021 passed, 17 skipped; browser 269 passed, 5 failed, and the same 5 fail on main without it (GitHub run 52925863871, observed).
-- Smoke test (16 read-only checks, signed out): passed on `94d7737a` (run 52930005183, 08:17 UTC), observed. By eye, signed out, after the switch: the home page and one member profile load, with the new banner at computer width and at 500 px; no connections show, and the banner's data address answers "sign in needed". Not seen: any signed-in page, so not the connections line, the Settings row or the member's own banner on the live site; a real phone or foldable; a profile with two videos.
-- Database `ifc-community-prod`: 93 migrations applied (observed). Newest: `0470_profile_banner_blend.sql`, 2026-12-31 08:15 UTC (one new, empty table), then `0090_beta_rewards.sql` and `0390_beta_admin.sql`, 2026-12-31 03:10 UTC, then `0380_beta_to_test.sql`, Dec 30. No migration in the repo is waiting.
+- Merged to main since the live commit, **not released**: nothing, as of 7:20 PM ET. This release also carried #220 REEL-002 part 2 and #161 GUIDE-001 on the owner's word ("Yes, all together"), and the records #223 and #230.
+- Previous live commit, for a rollback: `94d7737a` (main after #216, run 52929809205, 2026-12-31 08:17 UTC), observed. Release that commit again; there is no database step. That also takes back #220 and #161. Before that `df1ca502` (main after #215, deploy run 52921314685, 2026-12-31 07:11 UTC), observed. Release that commit again; migration 0470 only adds a table and can stay. For the banner alone, switch off `profile_banner_blend`. Before that `d15de252` (main after #196, run 52891871721, 2026-12-31 03:12 UTC), then `92cd997b` (main after #208, run 52847962594, 2026-12-30 21:56 UTC), which also carried #193 and #204.
+- Tests on the reviewed branch commit `6da8bcfe` (`0dfa7805` has the same files): app 3,046 passed, 17 skipped; browser 277 passed, 28 skipped, 5 failed, the same 5 that fail on main without it (GitHub run 53056360958, observed). Whole data service list 1,461 of 1,461 on #161's code (run 53036032822, observed); nothing in the data service changed after it.
+- Smoke test (16 read-only checks, signed out): passed on `0dfa7805` (run 53060866653, 00:16 UTC), observed. By eye, signed out: the New York City chapter page at 1440, 669 and 500 px and the New Jersey one at 1440 px show the taller banner with all the lettering; one member profile loads. Not seen: any signed-in page, Change cover, a profile with a real video (so not the smaller title and length on live data), a real phone, tablet or foldable.
+- Database `ifc-community-prod`: 93 migrations applied (observed, unchanged by this release). Newest: `0470_profile_banner_blend.sql`, 2026-12-31 08:15 UTC (one new, empty table), then `0090_beta_rewards.sql` and `0390_beta_admin.sql`, 2026-12-31 03:10 UTC, then `0380_beta_to_test.sql`, Dec 30. Waiting: `0370_support_guide.sql` (#161), not applied. The site doesn't need it while `support_guide` is off; it must be applied before that switch goes on.
 
 ## Turned on right now
-Read from `community_modules` on 2026-12-31 at 08:18 UTC: 156 rows, 150 on, 6 off. Change switches in Admin > Modules or on the Super Admin site.
+Read from `community_modules` on 2027-01-01 at 00:19 UTC: 156 rows, 150 on, 6 off; no change since 2026-12-31 08:18 UTC. Change switches in Admin > Modules or on the Super Admin site.
 
 | Module or feature | State | Changed |
 |---|---|---|
@@ -51,10 +52,12 @@ Read from `community_modules` on 2026-12-31 at 08:18 UTC: 156 rows, 150 on, 6 of
 | `video_autofill` (fills in a video's title and length from its link, #215) | on | 2026-12-31 07:18 UTC |
 | `profile_banner_blend` (the blended member banner; signed-in members see a member's connections, each member can hide theirs in Settings, #216) | on | 2026-12-31 08:18 UTC |
 | `app_actors_studio` (the Actors Studio as a connected app, #211) | **off**, no row (catalog default off) | never changed |
+| `support_guide` (Audrey, the Support Guide, #161; needs migration 0370 first) | **off**, no row (catalog default off) | never changed |
+| `video_types` (members pick what each video is, #220) | **off**, no row (catalog default off) | never changed |
 | Every other switch with a row | on | |
 
 - Google and Facebook sign-in are on in the production build (`VITE_OAUTH_PROVIDERS: google,facebook` in deploy-production.yml). Apple and passkeys are on by the switches above.
-- Live from merged code (no switch): Dec 29 #183 app icons, #184 Add links, #185 and #188 phone tab bar and side menu, #186 "Request an invite", #187 official sign-in buttons. Dec 30 #181 NOTICE-003: one member notice email that can't be made no longer holds up the ones behind it in the queue. Dec 30 #191 PILOT-HQ-001: Pilot HQ (My scorecard, To test) and the public /beta page, behind the three switches above. Dec 31 #215 REEL-002: Featured Work on a profile shows two videos side by side with the title, label and length under each and no arrows; on narrow screens they stack.
+- Live from merged code (no switch): Dec 29 #183 app icons, #184 Add links, #185 and #188 phone tab bar and side menu, #186 "Request an invite", #187 official sign-in buttons. Dec 30 #181 NOTICE-003: one member notice email that can't be made no longer holds up the ones behind it in the queue. Dec 30 #191 PILOT-HQ-001: Pilot HQ (My scorecard, To test) and the public /beta page, behind the three switches above. Dec 31 #215 REEL-002: Featured Work on a profile shows two videos side by side with the title, label and length under each and no arrows; on narrow screens they stack. Released Dec 31, 7:15 PM ET: #220 REEL-002 part 2, a smaller video title with the length beside it; #234 COVER-001, chapter banners three times as wide as they are tall, never shorter than before.
 
 ## Connected services
 - Cloudflare Pages, Workers, D1 and R2; GitHub releases, smoke tests and nightly backups (observed Dec 30: backup-freshness run 52661072412 succeeded 02:14 UTC).
