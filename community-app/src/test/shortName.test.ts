@@ -32,6 +32,10 @@ describe('the short name', () => {
   it('keeps each allowed phrase to its own files', () => {
     expect(find('"1": "Create a key named IFC site, with sending access."', 'src/locales/en/admin.json')).toBe(0);
     expect(find('"1": "Create a key named IFC site, with sending access."', 'src/locales/en/home.json')).toBe(1);
+    // What members may type to the Support Guide, in lowercase only; its own words still say tifc.
+    expect(find('"what is ifc",', 'modules/support_guide/answers/en.json')).toBe(0);
+    expect(find('"answer": "The IFC is a nonprofit."', 'modules/support_guide/answers/en.json')).toBe(1);
+    expect(find('"what is ifc",', 'modules/support_guide/locales/en.json')).toBe(1);
   });
 
   it('runs on its own (pnpm check:name)', () => {

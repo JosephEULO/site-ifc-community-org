@@ -22,6 +22,7 @@ export const ALLOWED = [
   { phrase: /\b(?:IFC (?:site|staging|newsletter)|ifc-staging)\b/g, files: /^src\/(?:core\/apiKeys\/keyHelp\.ts|locales\/[^/]+\/admin\.json)$/, why: 'names of keys and apps the owner may already have made at other services (Admin, API keys)' },
   { phrase: /To you, love, IFC/g, files: /^cloudflare\/data\/src\/modules\/senders\.js$/, why: 'describes a picture whose gift tag says IFC (public/email/gift-logo-v1.jpg)' },
   { phrase: /'ifc'/g, files: /^(?:src\/core\/profile\/handles\.ts|cloudflare\/data\/src\/rules\/profile\.js)$/, why: 'a handle nobody may take' },
+  { phrase: /\bifc\b/g, files: /^modules\/support_guide\/(?:answers\/en\.json|crisis\/(?:hints|ordinary)\.txt|worker\/crisisWeights\.js|migrations\/0370_support_guide\.sql)$/, why: 'words members may still type to the Support Guide, so it understands them; it answers with tifc' },
 ];
 
 // In capitals it is a name wherever it stands alone; in lowercase only when it isn't a part of a code name.
