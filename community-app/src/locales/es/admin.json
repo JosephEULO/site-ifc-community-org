@@ -599,6 +599,10 @@
       "label": "Página de Indie Film Lab: nuevo diseño",
       "description": "La página cinematográfica de Indie Film Lab de tu maqueta: un gran banner con foto, tarjetas con imagen para los avances, citas de miembros sobre fotos y una franja de debates cerrada, siempre en oscuro. El mismo proceso de solicitud, enlaces de invitación y debates solo para miembros. Apagado: el diseño actual. Empieza apagado; puedes probarlo antes en /lab?look=new."
     },
+    "reel_popup": {
+      "label": "Reels en una tarjeta emergente",
+      "description": "Los reels de demostración y de actuación en los perfiles, Trabajo destacado y las tarjetas de Actores y equipo se abren en una tarjeta sobre la página y se reproducen ahí; la X, Escape o un clic fuera la cierran. En un perfil, se puede deslizar en la tarjeta a los otros reels del miembro (o usar sus flechas). Funciona con YouTube, Vimeo y archivos de video; cualquier otro enlace se sigue abriendo en su propio sitio en una pestaña nueva, igual que todos los enlaces de las postulaciones a castings: un self-tape nunca se reproduce en la página. Apagado: los reels se reproducen en los perfiles y los enlaces abren una pestaña nueva, como ahora. Empieza apagado."
+    },
     "email_template_v2": {
       "label": "Diseño de correo con la marca",
       "description": "Todos los correos que envía el sitio (el resumen semanal, las notas del guía de la comunidad, los correos del Lab y de la membresía, los avisos al equipo, las invitaciones, el código para iniciar sesión y el boletín) usan un mismo diseño: el logo del Indie Film Collective sobre una franja oscura, los colores y tipos de letra del sitio, un título claro, tarjetas de eventos y publicaciones con la fecha, el lugar y un botón, y un pie con los enlaces para darte de baja y para la configuración de correo. Mide 600px de ancho para caber en el teléfono, tiene versión de solo texto y conserva sus colores en modo oscuro. Las palabras no cambian. Apagado: los correos actuales. Empieza apagado."

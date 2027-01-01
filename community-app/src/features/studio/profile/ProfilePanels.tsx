@@ -10,6 +10,7 @@ import type { FeedItem } from '@/core/api/mockApi';
 import type { Member } from '@/core/types';
 import { EmptyState, Reveal } from '@/design-system';
 import { PostCard } from '@/features/feed/PostCard';
+import { MemberReels } from '@/features/profiles/portfolio/MemberReels';
 import { sectionRenderers } from '@/features/profiles/portfolio/renderers';
 import { Pill, StudioCard } from '../kit';
 import { CardTitle, ProjectTile } from './ProfileOverview';
@@ -26,6 +27,7 @@ export function PortfolioCards({ member, sections, emptyText }: { member: Member
   const { t } = useT('studioProfile');
   if (!sections.length) return <StudioCard className="p-5">{emptyText}</StudioCard>;
   return (
+    <MemberReels member={member} sections={sections}>
     <div className="flex flex-col gap-5">
       {sections.map((section) => {
         const entries = member.portfolio[section.id] ?? [];
@@ -44,6 +46,7 @@ export function PortfolioCards({ member, sections, emptyText }: { member: Member
         );
       })}
     </div>
+    </MemberReels>
   );
 }
 

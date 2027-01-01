@@ -599,6 +599,10 @@
       "label": "Página do Indie Film Lab: novo visual",
       "description": "A página cinematográfica do Indie Film Lab do seu mockup: um grande banner com foto, cartões com imagem para as prévias, citações de membros sobre fotos e uma faixa de discussões bloqueada, sempre escura. O mesmo fluxo de candidatura, links de convite e discussões só para membros. Desligado: o layout atual. Começa desligado; você pode testar antes em /lab?look=new."
     },
+    "reel_popup": {
+      "label": "Reels num cartão pop-up",
+      "description": "Os reels de demonstração e de atuação nos perfis, Trabalhos em destaque e nos cartões de Atores e equipe abrem num cartão sobre a página e tocam ali; o X, Esc ou um clique fora fecham-no. Num perfil, dá para deslizar no cartão para os outros reels do membro (ou usar as setas). Funciona com YouTube, Vimeo e arquivos de vídeo; qualquer outro link continua abrindo no próprio site, numa nova aba, assim como todos os links das candidaturas a castings: um self-tape nunca toca na página. Desligado: os reels tocam nos perfis e os links abrem numa nova aba, como agora. Começa desligado."
+    },
     "email_template_v2": {
       "label": "Layout de e-mail com a marca",
       "description": "Todos os e-mails que o site envia (o resumo semanal, as notas do guia da comunidade, os e-mails do Lab e da assinatura, os alertas da equipe, os convites, o código de acesso e a newsletter) usam o mesmo layout: o logo do Indie Film Collective sobre uma faixa escura, as cores e as fontes do site, um título claro, cartões de eventos e publicações com a data, o local e um botão, e um rodapé com os links para cancelar a inscrição e para as configurações de e-mail. Tem 600px de largura para caber no celular, tem versão só texto e mantém as cores no modo escuro. As palavras continuam as mesmas. Desligado: os e-mails atuais. Começa desligado."
