@@ -45,7 +45,7 @@ export function SaveBar() {
 
 ## Terms kept as names
 
-Kept in English in every language: Indie Film Collective, IFC, Indie Film Lab, Rough Cuts, Rough Cuts Insight,
+Kept in English in every language: Indie Film Collective, tifc (its short name, always lowercase), Indie Film Lab, Rough Cuts, Rough Cuts Insight,
 Collective+ Emerging (a member level), Spotlight, the Lounge (as a place name), product names (Stripe, Zoom, ...).
 "Replies are written by AI." is always shown, translated (`common:aiReplies`).
 

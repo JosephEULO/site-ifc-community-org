@@ -2,7 +2,7 @@
   "Panel": {
     "title": "Code d’enregistrement",
     "window": "L’enregistrement est ouvert du {{opens}} au {{closes}}",
-    "none": "Créez un code QR pour cet événement. Les membres le scannent avec l’appli de carte de membre IFC, ou avec l’appareil photo de leur téléphone, pour s’enregistrer.",
+    "none": "Créez un code QR pour cet événement. Les membres le scannent avec l’appli de carte de membre tifc, ou avec l’appareil photo de leur téléphone, pour s’enregistrer.",
     "make": "Créer le code d’enregistrement",
     "qrLabel": "Code QR d’enregistrement pour {{event}}",
     "how": "Affichez ce code à l’entrée ou imprimez-le. Les membres le scannent pour s’enregistrer une fois ; il ne marche que pendant l’enregistrement.",
@@ -26,7 +26,7 @@
   },
   "Print": {
     "eyebrow": "Enregistrement",
-    "how": "Scannez avec l’appli de carte de membre IFC ou l’appareil photo de votre téléphone, puis connectez-vous pour vous enregistrer."
+    "how": "Scannez avec l’appli de carte de membre tifc ou l’appareil photo de votre téléphone, puis connectez-vous pour vous enregistrer."
   },
   "Page": {
     "eyebrow": "Enregistrement à l’événement",
@@ -58,7 +58,7 @@
     "checkInsTitle": "Enregistrements",
     "noCheckIns": "Aucun enregistrement pour l’instant.",
     "metTitle": "Qui vous avez rencontré",
-    "noneMet": "Aucune carte partagée pour l’instant. Partagez votre carte avec l’appli de carte de membre IFC à un événement.",
+    "noneMet": "Aucune carte partagée pour l’instant. Partagez votre carte avec l’appli de carte de membre tifc à un événement.",
     "fromForm": "Du formulaire de la carte",
     "nameOnly": "Nom seulement",
     "youShared": "Vous avez partagé",
@@ -91,7 +91,7 @@
     "offTitle": "L’Engagement Tracker est désactivé",
     "offBody": "Activez-le dans Admin, Modules (Meetups) pour lancer les enregistrements aux événements.",
     "failed": "La participation n’a pas pu se charger.",
-    "intro": "Enregistrements aux événements en personne et cartes de contact partagées avec l’appli de carte de membre IFC.",
+    "intro": "Enregistrements aux événements en personne et cartes de contact partagées avec l’appli de carte de membre tifc.",
     "period": "Période",
     "days_one": "{{count}} jour",
     "days_other": "{{count}} jours",

@@ -1,6 +1,6 @@
 /**
  * The banner v2's link row (owner-approved, Dec 13, 2026): small rounded-square tiles, 30px. The first opens the member's
- * IFC member card; then their links, each with its brand's official mark (brandIcons.ts, Simple Icons). IMDb is its
+ * tifc member card; then their links, each with its brand's official mark (brandIcons.ts, Simple Icons). IMDb is its
  * wordmark; Website is a globe and Portfolio a briefcase. Tiles are neutral and take the brand's color on hover. Only plain
  * http(s) addresses are shown, and every link opens in a new tab with rel="noopener noreferrer".
  */

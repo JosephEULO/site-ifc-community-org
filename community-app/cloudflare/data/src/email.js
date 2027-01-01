@@ -35,12 +35,12 @@ export const CLOUDFLARE_ID_PREFIX = ID_PREFIX.cloudflare;
 export const FALLBACKS = ['resend', 'cloudflare'];
 
 /**
- * The From names, as set for each address in Brevo, Senders: support@ is "ifc | Member Support" (account email) and
- * hello@ is "ifc | Community" (member updates). BREVO_SENDER_NAME and UPDATES_SENDER_NAME override them. An update sent
+ * The From names, as set for each address in Brevo, Senders: support@ is "tifc | Member Support" (account email) and
+ * hello@ is "tifc | Community" (member updates). BREVO_SENDER_NAME and UPDATES_SENDER_NAME override them. An update sent
  * from support@ because hello@ was refused carries support@'s name, so each address always shows its own name.
  */
-export const ACCOUNT_SENDER_NAME = 'ifc | Member Support';
-export const UPDATES_SENDER_NAME = 'ifc | Community';
+export const ACCOUNT_SENDER_NAME = 'tifc | Member Support';
+export const UPDATES_SENDER_NAME = 'tifc | Community';
 
 const str = (v) => (typeof v === 'string' ? v.trim() : '');
 const cut = (s, n = 300) => String(s).slice(0, n);

@@ -581,7 +581,7 @@
     },
     "engagement_tracker": {
       "label": "Engagement Tracker",
-      "description": "Registro en eventos presenciales. Cada evento presencial tiene un código QR que sus anfitriones muestran o imprimen (Código de registro, en la página del evento) y pueden cambiar por uno nuevo. Los miembros lo escanean con la app de tarjeta de miembro de IFC, o con la cámara del teléfono en el sitio, y quedan registrados una vez, con la hora y, si lo permiten, más o menos dónde estaban. La app de tarjeta también avisa al sitio cuando un miembro comparte su tarjeta de contacto, y con quién. Los miembros ven sus registros, lo que compartieron y a quién conocieron en Ajustes, y pueden dejar de guardar su ubicación. Los anfitriones ven quién se registró en sus eventos; Admin, Participación lo muestra todo por evento, miembro y mes (solo el Super Admin). Necesita el servicio de datos de Cloudflare. Empieza desactivado."
+      "description": "Registro en eventos presenciales. Cada evento presencial tiene un código QR que sus anfitriones muestran o imprimen (Código de registro, en la página del evento) y pueden cambiar por uno nuevo. Los miembros lo escanean con la app de tarjeta de miembro de tifc, o con la cámara del teléfono en el sitio, y quedan registrados una vez, con la hora y, si lo permiten, más o menos dónde estaban. La app de tarjeta también avisa al sitio cuando un miembro comparte su tarjeta de contacto, y con quién. Los miembros ven sus registros, lo que compartieron y a quién conocieron en Ajustes, y pueden dejar de guardar su ubicación. Los anfitriones ven quién se registró en sus eventos; Admin, Participación lo muestra todo por evento, miembro y mes (solo el Super Admin). Necesita el servicio de datos de Cloudflare. Empieza desactivado."
     },
     "comment_reactions": {
       "label": "Reacciones en los comentarios",
@@ -598,6 +598,10 @@
     "lab_page_look": {
       "label": "Página de Indie Film Lab: nuevo diseño",
       "description": "La página cinematográfica de Indie Film Lab de tu maqueta: un gran banner con foto, tarjetas con imagen para los avances, citas de miembros sobre fotos y una franja de debates cerrada, siempre en oscuro. El mismo proceso de solicitud, enlaces de invitación y debates solo para miembros. Apagado: el diseño actual. Empieza apagado; puedes probarlo antes en /lab?look=new."
+    },
+    "reel_popup": {
+      "label": "Reels en una tarjeta emergente",
+      "description": "Los reels de demostración y de actuación en los perfiles, Trabajo destacado y las tarjetas de Actores y equipo se abren en una tarjeta sobre la página y se reproducen ahí; la X, Escape o un clic fuera la cierran. En un perfil, se puede deslizar en la tarjeta a los otros reels del miembro (o usar sus flechas). Funciona con YouTube, Vimeo y archivos de video; cualquier otro enlace se sigue abriendo en su propio sitio en una pestaña nueva, igual que todos los enlaces de las postulaciones a castings: un self-tape nunca se reproduce en la página. Apagado: los reels se reproducen en los perfiles y los enlaces abren una pestaña nueva, como ahora. Empieza apagado."
     },
     "email_template_v2": {
       "label": "Diseño de correo con la marca",
@@ -781,7 +785,7 @@
     },
     "member_card": {
       "label": "Tarjeta de miembro",
-      "description": "Añade “Tarjeta de miembro” al menú bajo la foto de cada miembro, arriba a la derecha, en computadoras y teléfonos. Abre su propia tarjeta en la app de tarjetas de miembro de IFC, en una pestaña nueva, en la dirección de la app seguida de su nombre de usuario. Hasta que esa dirección se configure en el sitio (cuando elijas el dominio de la app), la opción aparece como Pronto y no hace nada. Nada más cambia y no se comparte nada. Empieza apagado."
+      "description": "Añade “Tarjeta de miembro” al menú bajo la foto de cada miembro, arriba a la derecha, en computadoras y teléfonos. Abre su propia tarjeta en la app de tarjetas de miembro de tifc, en una pestaña nueva, en la dirección de la app seguida de su nombre de usuario. Hasta que esa dirección se configure en el sitio (cuando elijas el dominio de la app), la opción aparece como Pronto y no hace nada. Nada más cambia y no se comparte nada. Empieza apagado."
     },
     "report_bug": {
       "label": "Reportar un error",
@@ -881,7 +885,7 @@
     },
     "profile_banner_v2": {
       "label": "Nuevo banner de perfil",
-      "description": "Un banner nuevo en la parte superior de cada perfil: la imagen del banner con una capa oscura, la foto como un cuadrado redondeado con borde dorado (y el punto verde mientras está en línea, si lo muestra), su nombre, el año en que se unió, sus roles y su ciudad y estado como enlaces (al capítulo de ese lugar cuando un capítulo activo lo cubre; si no, a los miembros de allí), una insignia destacada con «+N insignias» para el resto, y sus enlaces como pequeños iconos de marca, empezando por su tarjeta de miembro IFC. Todo lo demás está en un menú ⋯: los miembros cambian, recortan y oscurecen su propio banner y foto y eligen ahí su insignia destacada; los visitantes solo tienen Compartir y Copiar enlace. Desactivado: el banner anterior, sin cambios. Empieza desactivado."
+      "description": "Un banner nuevo en la parte superior de cada perfil: la imagen del banner con una capa oscura, la foto como un cuadrado redondeado con borde dorado (y el punto verde mientras está en línea, si lo muestra), su nombre, el año en que se unió, sus roles y su ciudad y estado como enlaces (al capítulo de ese lugar cuando un capítulo activo lo cubre; si no, a los miembros de allí), una insignia destacada con «+N insignias» para el resto, y sus enlaces como pequeños iconos de marca, empezando por su tarjeta de miembro tifc. Todo lo demás está en un menú ⋯: los miembros cambian, recortan y oscurecen su propio banner y foto y eligen ahí su insignia destacada; los visitantes solo tienen Compartir y Copiar enlace. Desactivado: el banner anterior, sin cambios. Empieza desactivado."
     },
     "chapter_elections": {
       "label": "Elecciones de capítulo",
@@ -913,7 +917,7 @@
     },
     "code_of_conduct": {
       "label": "Aceptación del Collective Kindness Code",
-      "description": "Todo miembro con sesión iniciada, nuevo o existente, que no haya aceptado el Collective Kindness Code vigente (el Código de Conducta del IFC) debe leerlo primero: lo que sí y lo que no, una casilla para marcar (“He leído The Collective Kindness Code y acepto cumplirlo”) y un botón Acepto. Hasta que acepte, solo puede leer el Kindness Code y las políticas, abrir Ajustes y Ayuda, o cerrar sesión. El Kindness Code también está en /code-of-conduct, enlazado en el pie de página y en Ayuda. Cambiar la versión del Kindness Code pide a todos que lo acepten de nuevo. Admin, Flujo de bienvenida muestra cuántos aceptaron cada versión y el embudo de bienvenida (solo cifras). Apagado: no se pide a nadie. Empieza apagado."
+      "description": "Todo miembro con sesión iniciada, nuevo o existente, que no haya aceptado el Collective Kindness Code vigente (el Código de Conducta de tifc) debe leerlo primero: lo que sí y lo que no, una casilla para marcar (“He leído The Collective Kindness Code y acepto cumplirlo”) y un botón Acepto. Hasta que acepte, solo puede leer el Kindness Code y las políticas, abrir Ajustes y Ayuda, o cerrar sesión. El Kindness Code también está en /code-of-conduct, enlazado en el pie de página y en Ayuda. Cambiar la versión del Kindness Code pide a todos que lo acepten de nuevo. Admin, Flujo de bienvenida muestra cuántos aceptaron cada versión y el embudo de bienvenida (solo cifras). Apagado: no se pide a nadie. Empieza apagado."
     },
     "profile_required": {
       "label": "Perfil obligatorio",

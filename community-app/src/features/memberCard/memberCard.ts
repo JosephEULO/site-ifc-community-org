@@ -1,6 +1,6 @@
 /**
  * Member card (Joey, 2026-12-02: "put a menu option in the members drop-down menu in the right corner for their card ...
- * let's just call it member card"). The IFC member card app is a separate site; its address isn't picked yet, so it lives in
+ * let's just call it member card"). The tifc member card app is a separate site; its address isn't picked yet, so it lives in
  * one build setting, VITE_MEMBER_CARD_URL (the card app's CARD_BASE_URL), set on the Pages project once Joey has a domain.
  * The menu item sits behind the member_card switch, which starts off.
  */

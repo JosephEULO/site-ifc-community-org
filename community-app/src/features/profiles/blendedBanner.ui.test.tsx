@@ -16,11 +16,12 @@ import { getMyBadges, pinMyBadge } from '@/core/badges';
 import { resetDemoBadges } from '@/core/badges/mockBadges';
 import { resetDemoConnections } from '@/core/connections/mockConnections';
 import { useOnline } from '@/core/community/onlineStore';
-import { setBlocked } from '@/core/collab';
+import { getFilm, reviewFilm, setBlocked, updateFilm } from '@/core/collab';
 import { resetDemoCollab } from '@/core/collab/mockCollab';
 import { useLayoutStore, type LayoutChoice } from '@/core/layout';
 import { resetDemoBanner } from '@/core/profileBanner';
 import { getBannerBlend, resetDemoBlend, setShowConnections } from '@/core/profileBanner/blend';
+import { useSettingsStore } from '@/core/settings/settingsStore';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 
@@ -54,6 +55,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   window.matchMedia = realMatchMedia;
+  useSettingsStore.getState().reset();
   for (const id of SWITCHES) adminStore.setModule(id, false);
   useLayoutStore.setState({ choice: 'studio', openGroups: {} });
   useOnline.setState({ ids: new Set() });
@@ -146,6 +148,29 @@ describe('the blended banner: laurels, buttons and phones', () => {
     await waitFor(() => expect(line()).toHaveTextContent('1 connection'), W);
   });
 
+  // The row may break onto a second line when it's crowded; Share and ⋯ (on a phone, the last button and ⋯) go together.
+  // Their places on screen are checked in a real browser: e2e/blended-banner.spec.ts.
+  it.each([['your own profile', 'maya-okafor', 'Maya Okafor'], ['another member’s', 'amara-lin', 'Amara Lin']])('⋯ is held beside Share: %s', T, async (_who, handle, name) => {
+    renderAt(`/members/${handle}`, 'member');
+    const b = await banner(name);
+    const dots = within(b).getByRole('button', { name: 'More' });
+    expect(dots.previousElementSibling).toBe(within(b).getByRole('button', { name: `Share ${name}’s profile` }));
+    expect(dots.parentElement).toHaveAttribute('data-banner-pair');
+    expect(dots.parentElement).not.toHaveClass('flex-wrap');
+  });
+
+  it('on a phone ⋯ is held beside the last button', T, async () => {
+    screenWidth(344);
+    useSettingsStore.getState().update('m-amara', (st) => ({ ...st, privacy: { ...st.privacy, whoCanMessage: 'everyone' } }));
+    renderAt('/members/amara-lin', 'member');
+    const b = await banner('Amara Lin');
+    const message = await within(b).findByRole('button', { name: 'Message Amara Lin' }, W);
+    const pair = within(b).getByRole('button', { name: 'More' }).parentElement as HTMLElement;
+    expect(pair).toHaveAttribute('data-banner-pair');
+    expect(pair).toContainElement(message);
+    expect(within(pair).getAllByRole('button')).toHaveLength(2);
+  });
+
   it('staff links are in ⋯, not beside the gold button', T, async () => {
     renderAt('/members/maya-okafor', 'admin');
     const b = await banner();
@@ -198,5 +223,24 @@ describe('Show my connections', () => {
     expect(await rosas()).toContain('Hudson Shorts Night'); // Amara's film credits her
     await setBlocked(buildViewer('m-rosa'), 'm-amara', true);
     expect(await rosas()).not.toContain('Hudson Shorts Night');
+  });
+
+  it('an award added to a listed film waits for the team before it reaches a credited member', async () => {
+    adminStore.setModule('screening_film_details', true);
+    const amara = buildViewer('m-amara');
+    const sam = buildViewer('m-sam'); // a moderator
+    const rosas = async () => (await getBannerBlend(maya(), 'm-rosa')).laurels.map((l) => l.festival);
+    const read = async (v = sam) => (await getFilm(v, 'film-late-shift'))!;
+    const f = await read(amara);
+    const words = { title: f.title, logline: f.logline, runtimeMinutes: f.runtimeMinutes, credits: f.credits, feedbackWanted: f.feedbackWanted };
+    const r = await updateFilm(amara, f.id, { ...words, laurels: [...f.details!.laurels, { festival: 'Made Up Fest', award: 'Grand Prize', year: 2026 }] });
+    expect(r.ok).toBe(true);
+    expect(await rosas()).toContain('Hudson Shorts Night');
+    expect(await rosas()).not.toContain('Made Up Fest');
+    expect((await getBannerBlend(maya(), 'm-amara')).laurels.map((l) => l.festival)).toContain('Made Up Fest');
+    expect([(await read()).awardsWaiting, (await read(amara)).awardsWaiting, (await read(maya())).awardsWaiting]).toEqual([true, true, undefined]);
+    expect((await reviewFilm(sam, f.id, 'listed', '')).ok).toBe(true);
+    expect(await rosas()).toContain('Made Up Fest');
+    expect((await read()).awardsWaiting).toBeUndefined();
   });
 });

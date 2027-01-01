@@ -4,6 +4,7 @@ import { portfolioSectionsFor, sectionDescriptionText, sectionText } from '@/cor
 import { useT } from '@/core/i18n';
 import type { Member } from '@/core/types';
 import { Card, MockBadge } from '@/design-system';
+import { MemberReels } from './MemberReels';
 import { sectionRenderers } from './renderers';
 
 /**
@@ -21,6 +22,7 @@ export function PortfolioView({ member, isOwner }: { member: Member; isOwner: bo
   }
 
   return (
+    <MemberReels member={member} sections={shown}>
     <div className="flex flex-col gap-5">
       {shown.map((section) => {
         const entries = member.portfolio[section.id] ?? [];
@@ -46,5 +48,6 @@ export function PortfolioView({ member, isOwner }: { member: Member; isOwner: bo
         );
       })}
     </div>
+    </MemberReels>
   );
 }

@@ -354,7 +354,9 @@
     "intro": "Le cinéaste reçoit une notification avec votre note.",
     "note": "Note pour le cinéaste (facultatif)",
     "list": "Le mettre en ligne",
-    "dontList": "Ne pas le mettre en ligne"
+    "dontList": "Ne pas le mettre en ligne",
+    "awardsWaiting": "Le cinéaste a ajouté des prix ou des crédits. Ils s’affichent sur cette page. Les autres personnes créditées les auront sur la bannière de leur profil une fois que vous les aurez vérifiés.",
+    "awardsRight": "Ils sont exacts"
   },
   "AwardsPanel": {
     "title": "Prix",
@@ -383,7 +385,8 @@
     "vote": "Voter pour ce film",
     "edit": "Modifier le film",
     "confirmTakeDown": "Retirer « {{title}} » ? Ses retours ne seront plus visibles non plus.",
-    "takeDown": "Le retirer"
+    "takeDown": "Le retirer",
+    "awardsWaiting": "Vos nouveaux prix ou crédits s’affichent ici. Les personnes que vous avez créditées les auront sur la bannière de leur profil une fois que l’équipe les aura vérifiés."
   },
   "EditFilmDialog": {
     "title": "Modifier le film",
