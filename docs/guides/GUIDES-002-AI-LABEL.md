@@ -22,3 +22,4 @@ Kept as its own file so it doesn't clash with the project logs that pull request
   - Welcome email instruction: "a member who joined recently". One instruction serves every language.
   - Left out: the small face rows with no names (project directory, connections on a banner, who's online), and places where no sample account appears or can (People near you, Discover's collaborator rows, films, crews, chapters, live, who's going, Actors & Crew, staff screens).
   - Not run here: app and data service suites; GitHub's checks run on the pull request. Not merged, not released, no live change.
+- 2026-12-31T20:57:10-05:00 | Claude Duet | Anthropic cloud session | model not recorded | GUIDES-002 | Fixed: GitHub's check on 4f3a7a63 failed one new data service test. The New message search returned the AI flags without reading them from the database, so its rows had no label. The query in `chat.js` now selects them.
