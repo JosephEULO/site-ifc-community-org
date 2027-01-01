@@ -39,6 +39,7 @@
   "spaceBody": "Conversa con miembros locales, comparte rodajes y organiza encuentros.",
   "goToSpace": "Ir a {{name}}",
   "noSpace": "El Space de este capítulo llegará pronto.",
+  "spaceForMembers": "Este capítulo tiene su propio Space, para sus miembros.",
   "membersTitle": "Miembros",
   "noMembers": "Aún no hay miembros. Sé el primero en unirte.",
   "membersSignIn": "Inicia sesión para ver quién está en este capítulo.",
