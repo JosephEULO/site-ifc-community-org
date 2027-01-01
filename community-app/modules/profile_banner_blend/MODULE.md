@@ -37,8 +37,13 @@ Read from what is already on the site; nothing new is typed in: the festivals on
 submitted or is credited on (`screening_film_details`), awards the Super Admin gave their listed films, and the awards their
 challenge entries won once results are published. Only from films this reader may watch.
 
-A credit gives a laurel without the credited member's say, because the site has no way to accept or refuse a film credit
-yet. A credit from someone they have a block with, in either direction, gives none.
+A credit from someone they have a block with, in either direction, gives none.
+
+**Checked by the team first (LAUREL-001).** A moderator sees a film's awards and credits before listing it. Whatever the
+filmmaker adds after that is stored with `unchecked: true` on that one award or credit (`filmDetails.js`), and gives nobody
+else a laurel until a moderator other than the filmmaker opens the film and presses **They're right**. Awards already
+checked stay on the banners meanwhile. The film's page and the filmmaker's own banner show everything, as before. The film
+waits under "Waiting for your review" on the Screening Room page; only the team and the filmmaker are told.
 
 ## Switch, database and level
 

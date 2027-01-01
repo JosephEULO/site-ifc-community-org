@@ -179,6 +179,8 @@ export interface Film {
   synopsis?: string;
   /** A Screening Room film's details (switch screening_film_details). Missing while the switch is off. */
   details?: FilmDetails;
+  /** For the team and the filmmaker: awards or credits were added that nobody on the team has checked yet (LAUREL-001). */
+  awardsWaiting?: boolean;
 }
 
 // Film details on the Screening Room's Submit a film form (Joey, 2026-11-28: "add a optional Synopsis, poster image,

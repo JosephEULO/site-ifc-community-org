@@ -33,7 +33,7 @@ import type { WriteResult } from '../profile/schema';
 import type { Member, NotificationKind, Viewer } from '../types';
 import {
   MESSAGE_LIMITS, MESSAGE_REACTIONS, LOGLINE_MAX, SYNOPSIS_MAX, type Application, type ApplicationStatus, type CastingCall, type ChatReportItem, type Conversation, type DirectMessage,
-  type Film, type FilmEdit, type FilmFeedback, type FilmKind, type Job, type JoinRequest, type LoungeMessage, type MemberCard, type RecipientCard, type ChatImageInput, type MessageReaction, type NewCastingCall, type NewFilm,
+  type Film, type FilmEdit, type FilmFeedback, type FilmKind, type FilmLaurel, type Job, type JoinRequest, type LoungeMessage, type MemberCard, type RecipientCard, type ChatImageInput, type MessageReaction, type NewCastingCall, type NewFilm,
   type NewJob, type MyApplication, type MyPostings, type ListingRef, listingKey, CASTING_ROLE_LIMITS, JOB_IMAGE_LIMITS, type ProjectDetail, type TeamMember, INSIGHT_CATEGORIES, type FilmVersion, type InsightCategory, type InsightConfig,
   type InsightFilm, type InsightNote, type InsightQuestion, type InsightViewCounts, type NewInsightFilm, type NoteInput,
   type FilmDetails, type FilmDetailsInput, type FilmPerson,
@@ -74,7 +74,10 @@ interface StoredCall extends Omit<CastingCall, 'postedBy'> { postedById: string 
 interface StoredJob extends Omit<Job, 'postedBy'> { postedById: string }
 interface StoredApplication extends Omit<Application, 'applicant'> { applicantId: string }
 /** screening_film_details: credits keep the linked member's id; the view turns it into their card. */
-interface StoredDetails extends Omit<FilmDetails, 'people'> { people: { role: FilmPerson['role']; name: string; memberId: string | null }[] }
+interface StoredDetails extends Omit<FilmDetails, 'people' | 'laurels'> {
+  /** unchecked: the filmmaker added it and the team hasn't looked yet (LAUREL-001). */
+  people: { role: FilmPerson['role']; name: string; memberId: string | null; unchecked?: true }[]; laurels: (FilmLaurel & { unchecked?: true })[];
+}
 interface StoredFilm extends Omit<Film, 'owner' | 'votes' | 'votedByMe' | 'awards' | 'details'> { ownerId: string; details?: StoredDetails }
 interface StoredFeedback { id: string; filmId: string; authorId: string; body: string; atSeconds: number | null; createdAt: string; hidden?: boolean }
 interface StoredInsight { filmId: string; genre: string; format: string; stage: string; director: string; statement: string; opensAt: string | null; closesAt: string | null }
@@ -1100,24 +1103,36 @@ function canWatch(v: Viewer, f: StoredFilm): boolean {
 
 const detailsOn = () => adminStore.isModuleOn(FILM_DETAILS_SWITCH);
 
+const plainLaurel = ({ festival, award, year }: FilmLaurel): FilmLaurel => ({ festival, award, year });
+const creditedOthers = (f: StoredFilm) => (f.details?.people ?? []).filter((p) => p.memberId && p.memberId !== f.ownerId);
+const awardsWait = (f: StoredFilm) => f.kind === 'screening' && f.status === 'listed' && creditedOthers(f).length > 0 && Boolean(f.details?.laurels.length)
+  && [...creditedOthers(f), ...f.details!.laurels].some((x) => x.unchecked);
+/** The awards a film's credit puts on another member's banner: the ones the team has checked. */
+export function creditedLaurels(filmId: string, memberId: string): FilmLaurel[] {
+  const f = state.films.find((x) => x.id === filmId);
+  return f && creditedOthers(f).some((p) => p.memberId === memberId && !p.unchecked) ? f.details!.laurels.filter((l) => !l.unchecked).map(plainLaurel) : [];
+}
+
 function filmView(v: Viewer, f: StoredFilm): Film {
   const { ownerId, details, ...rest } = f;
   const votes = state.votes.filter((x) => x.filmId === f.id);
   const shown: FilmDetails | undefined = f.kind === 'screening' && detailsOn()
-    ? { ...EMPTY_DETAILS, ...details, people: (details?.people ?? []).map((p) => ({ role: p.role, name: p.name, member: p.memberId ? cardOf(p.memberId) : null })) }
+    ? { ...EMPTY_DETAILS, ...details, people: (details?.people ?? []).map((p) => ({ role: p.role, name: p.name, member: p.memberId ? cardOf(p.memberId) : null })), laurels: (details?.laurels ?? []).map(plainLaurel) }
     : undefined;
-  return { ...rest, owner: cardOf(ownerId)!, votes: votes.length, votedByMe: votes.some((x) => x.memberId === v.member?.id), awards: state.awards.filter((a) => a.filmId === f.id).map((a) => ({ id: a.id, title: a.title })), ...(shown ? { details: shown } : {}) };
+  return { ...rest, owner: cardOf(ownerId)!, votes: votes.length, votedByMe: votes.some((x) => x.memberId === v.member?.id), awards: state.awards.filter((a) => a.filmId === f.id).map((a) => ({ id: a.id, title: a.title })), ...(shown ? { details: shown } : {}), ...(shown && awardsWait(f) && (canModerate(v) || ownerId === v.member?.id) ? { awardsWaiting: true } : {}) };
 }
 
 /** screening_film_details: the stored details after a save (each field left out stays as it was). */
-function mergeDetails(before: StoredDetails | undefined, d: FilmDetailsInput): StoredDetails {
+function mergeDetails(before: StoredDetails | undefined, d: FilmDetailsInput, owner?: { id: string; saving: boolean }): StoredDetails {
   const b: StoredDetails = before ?? { ...EMPTY_DETAILS, people: [] };
   const c = cleanFilmDetails(d);
+  const waits = (old: { unchecked?: true }[]) => ((old.length ? old.every((x) => x.unchecked) : owner?.saving) ? { unchecked: true as const } : {});
   return {
     poster: c.posterPath === undefined ? b.poster : c.posterPath ? { bucket: 'post-images', path: c.posterPath, url: c.posterPath } : null,
     genre: c.genre ?? b.genre, format: c.format ?? b.format, releaseYear: c.releaseYear === undefined ? b.releaseYear : c.releaseYear,
-    people: c.people ? c.people.map((p) => ({ role: p.role, name: p.name || (p.memberId ? cardOf(p.memberId)?.displayName ?? '' : ''), memberId: p.memberId && cardOf(p.memberId) ? p.memberId : null })) : b.people,
-    laurels: c.laurels ?? b.laurels, trailerUrl: c.trailerUrl ?? b.trailerUrl, language: c.language ?? b.language, subtitles: c.subtitles ?? b.subtitles,
+    people: c.people ? c.people.map((p) => ({ role: p.role, name: p.name || (p.memberId ? cardOf(p.memberId)?.displayName ?? '' : ''), memberId: p.memberId && cardOf(p.memberId) ? p.memberId : null,
+      ...(p.memberId && p.memberId !== owner?.id ? waits(b.people.filter((x) => x.memberId === p.memberId)) : {}) })) : b.people,
+    laurels: c.laurels?.map((l) => ({ ...plainLaurel(l), ...waits(b.laurels.filter((x) => x.festival === l.festival && x.award === l.award && x.year === l.year)) })) ?? b.laurels, trailerUrl: c.trailerUrl ?? b.trailerUrl, language: c.language ?? b.language, subtitles: c.subtitles ?? b.subtitles,
     contentAdvisory: c.contentAdvisory ?? b.contentAdvisory,
   };
 }
@@ -1163,8 +1178,16 @@ export function reviewFilm(claimed: Viewer, id: string, decision: 'listed' | 'de
   if (!canModerate(v)) return fail('Only community moderators review Screening room films.');
   const f = state.films.find((x) => x.id === id && x.status !== 'withdrawn');
   if (!f) return fail('That film isn’t here.');
-  set({ films: state.films.map((x) => (x.id === id ? { ...x, status: decision, reviewNote: note.trim().slice(0, 500) || null, listedAt: decision === 'listed' ? x.listedAt ?? now() : null } : x)) });
-  notify(f.ownerId, 'film_review', v.member?.id, `/screening/${id}`, decision);
+  // Listing it checks its awards and credits too, also when some were added since (LAUREL-001). Nobody checks their own.
+  const own = f.ownerId === v.member?.id;
+  const again = decision === 'listed' && awardsWait(f);
+  if (again && own) return fail('Someone else on the team checks the awards and credits on your own film.');
+  const d = f.details;
+  const checked = !d || decision !== 'listed' || (own && f.status === 'listed') ? {}
+    : { details: own ? { ...d, laurels: d.laurels.map((l) => ({ ...l, unchecked: true as const })) }
+      : { ...d, laurels: d.laurels.map(plainLaurel), people: d.people.map(({ role, name, memberId }) => ({ role, name, memberId })) } };
+  set({ films: state.films.map((x) => (x.id === id ? { ...x, ...checked, status: decision, reviewNote: note.trim().slice(0, 500) || null, listedAt: decision === 'listed' ? x.listedAt ?? now() : null } : x)) });
+  if (!again) notify(f.ownerId, 'film_review', v.member?.id, `/screening/${id}`, decision);
   return ok(true);
 }
 
@@ -1193,7 +1216,7 @@ export function updateFilm(claimed: Viewer, id: string, input: FilmEdit): Promis
   const withDetails = f.kind === 'screening' && detailsOn();
   const e = [...filmEditProblems(input), ...(withDetails ? filmDetailsProblems(cleanFilmDetails(input)) : [])];
   if (e.length) return fail(...e);
-  const next: StoredFilm = { ...f, ...(withDetails ? { details: mergeDetails(f.details, input) } : {}), title: input.title.trim(), logline: input.logline.trim(), synopsis: input.synopsis === undefined ? (f.synopsis ?? '') : input.synopsis.trim(), runtimeMinutes: input.runtimeMinutes, credits: input.credits.trim(), feedbackWanted: f.insight ? f.feedbackWanted : input.feedbackWanted.trim() };
+  const next: StoredFilm = { ...f, ...(withDetails ? { details: mergeDetails(f.details, input, { id: f.ownerId, saving: !staff }) } : {}), title: input.title.trim(), logline: input.logline.trim(), synopsis: input.synopsis === undefined ? (f.synopsis ?? '') : input.synopsis.trim(), runtimeMinutes: input.runtimeMinutes, credits: input.credits.trim(), feedbackWanted: f.insight ? f.feedbackWanted : input.feedbackWanted.trim() };
   const i = insightOf(id);
   const nextInsight = i && f.insight ? { ...i, genre: (input.genre ?? i.genre).trim(), format: (input.format ?? i.format).trim(), stage: (input.stage ?? i.stage).trim(), director: (input.director ?? i.director).trim(), statement: (input.statement ?? i.statement).trim() } : i;
   set({ films: state.films.map((x) => (x.id === id ? next : x)), insight: state.insight.map((x) => (x.filmId === id && nextInsight ? nextInsight : x)) });
