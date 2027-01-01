@@ -298,16 +298,26 @@ async function findMembers({ env, request, actor }) {
   return json(await memberCards(env, actor, wanted, roles));
 }
 
-/** getMembersByIds: author cards (id, handle, name, picture, level, AI flags, roles), which visitors may read too. */
+/**
+ * getMembersByIds: author cards (id, handle, name, picture, level, AI flags, roles), which visitors may read too.
+ * hide_blocked: true (BLOCKS-001) leaves out everyone who has a block with the signed-in member, whoever made it, exactly as
+ * an unknown id is left out. Only a member has blocks to check, so a visitor or an ended session is asked to sign in rather
+ * than given the whole list. Any other value, or none, is the plain answer.
+ */
 async function membersByIds({ env, request, actor }) {
   const b = await readJson(request);
+  const hideBlocked = b.hide_blocked === true;
+  if (hideBlocked && !actor.signedIn) return json({ error: actor.sessionExpired ? 'session_expired' : 'sign_in_needed' }, 401);
   const ids = [...new Set((Array.isArray(b.ids) ? b.ids : []).filter(isUuid))].slice(0, 500);
   if (!ids.length) return json([]);
   const demo = await demoOn(env);
   const rows = [];
   for (let i = 0; i < ids.length; i += 90) {
     const chunk = ids.slice(i, i + 90);
-    rows.push(...(await env.DB.prepare(`select id, handle, display_name, avatar, platform_role, is_ai, ai_tag, is_demo, trashed_at from profiles where id in (${chunk.map((_, k) => '?' + (k + 1)).join(',')})`).bind(...chunk).all()).results);
+    const me = '?' + (chunk.length + 1);
+    const noBlock = hideBlocked ? ` and not exists (select 1 from member_blocks x where (x.blocker_id = ${me} and x.blocked_id = profiles.id) or (x.blocker_id = profiles.id and x.blocked_id = ${me}))` : '';
+    rows.push(...(await env.DB.prepare(`select id, handle, display_name, avatar, platform_role, is_ai, ai_tag, is_demo, trashed_at from profiles where id in (${chunk.map((_, k) => '?' + (k + 1)).join(',')})${noBlock}`)
+      .bind(...chunk, ...(hideBlocked ? [actor.id] : [])).all()).results);
   }
   const visible = rows.filter((r) => (!r.trashed_at || r.id === actor.id) && (r.is_demo === 0 || demo));
   const roles = await rolesOf(env, visible.map((r) => r.id));

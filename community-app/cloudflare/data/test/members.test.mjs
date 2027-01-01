@@ -279,6 +279,72 @@ test('member list: filters, search and demo people only while demo content is on
   assert.deepEqual(cards.body.map((c) => c.handle), ['doradirector']);
 });
 
+test('cards by id: hide_blocked leaves out a block in either direction, and says nothing about it (BLOCKS-001)', async () => {
+  const [me, blockedByMe, blockedMe, friend] = [await person({ name: 'Blo Me' }), await person({ name: 'Blo One' }), await person({ name: 'Blo Two' }), await person({ name: 'Blo Three' })];
+  const unknown = crypto.randomUUID();
+  const ids = [blockedMe.id, friend.id, unknown, me.id, blockedByMe.id];
+  const ask = (who, body = {}) => w.call('/members/by-ids', { method: 'POST', token: who?.token, body: { ids, ...body } });
+  const idsOf = (r) => r.body.map((c) => c.id);
+  const before = await ask(me);
+  assert.deepEqual(idsOf(before).sort(), [me.id, blockedByMe.id, blockedMe.id, friend.id].sort());
+
+  // No block: the same answer, byte for byte, with the field and without it.
+  assert.equal((await ask(me, { hide_blocked: true })).text, before.text);
+
+  await w.db.batch([
+    w.db.prepare('insert into member_blocks (blocker_id, blocked_id) values (?1, ?2)').bind(me.id, blockedByMe.id),
+    w.db.prepare('insert into member_blocks (blocker_id, blocked_id) values (?1, ?2)').bind(blockedMe.id, me.id),
+    // Somebody else's block changes nothing for this member.
+    w.db.prepare('insert into member_blocks (blocker_id, blocked_id) values (?1, ?2)').bind(blockedByMe.id, friend.id),
+  ]);
+
+  // Left out, or anything but true: the answer is what it was before the blocks.
+  for (const body of [{}, { hide_blocked: false }, { hide_blocked: null }, { hide_blocked: 'true' }]) assert.equal((await ask(me, body)).text, before.text, JSON.stringify(body));
+
+  // On: both are gone, the member themselves and the others stay, in the same order and with the same cards.
+  const hidden = await ask(me, { hide_blocked: true });
+  assert.equal(hidden.status, 200);
+  assert.deepEqual(hidden.body, before.body.filter((c) => c.id === me.id || c.id === friend.id));
+
+  // Nothing tells a block from an id that isn't here: the same status, headers and body shape.
+  const gone = await w.call('/members/by-ids', { method: 'POST', token: me.token, body: { ids: [blockedMe.id], hide_blocked: true } });
+  const nobody = await w.call('/members/by-ids', { method: 'POST', token: me.token, body: { ids: [unknown], hide_blocked: true } });
+  const named = (r) => [r.status, r.text, r.headers.get('content-type'), r.headers.get('content-length')];
+  assert.deepEqual(named(gone), named(nobody));
+  assert.deepEqual(gone.body, []);
+
+  // The other side of each block gets the same: neither sees the other.
+  assert.ok(!idsOf(await ask(blockedByMe, { hide_blocked: true })).includes(me.id));
+  assert.ok(!idsOf(await ask(blockedMe, { hide_blocked: true })).includes(me.id));
+  assert.ok(idsOf(await ask(friend, { hide_blocked: true })).includes(me.id), 'no block between these two');
+
+  // Nobody signed in, so there are no blocks to check: asked to sign in, never the whole list. Without the field, as before.
+  const visitor = await ask(null, { hide_blocked: true });
+  assert.deepEqual([visitor.status, visitor.body], [401, { error: 'sign_in_needed' }]);
+  assert.equal((await ask(null)).text, before.text);
+  const old = await person({ name: 'Blo Old' });
+  await w.db.prepare("update sessions set expires_at = '2020-01-01T00:00:00.000Z' where profile_id = ?1").bind(old.id).run();
+  const ended = await ask(old, { hide_blocked: true });
+  assert.deepEqual([ended.status, ended.body], [401, { error: 'session_expired' }]);
+
+  // Taken back, the cards come back.
+  await w.db.prepare('delete from member_blocks where blocker_id in (?1, ?2)').bind(me.id, blockedMe.id).run();
+  assert.equal((await ask(me, { hide_blocked: true })).text, before.text);
+});
+
+test('cards by id: hide_blocked holds across the batches a long list is read in (BLOCKS-001)', async () => {
+  const me = await person();
+  const people = [];
+  for (let i = 0; i < 95; i++) people.push((await person()).id);
+  const [early, late] = [people[0], people[94]];
+  await w.db.batch([
+    w.db.prepare('insert into member_blocks (blocker_id, blocked_id) values (?1, ?2)').bind(me.id, early),
+    w.db.prepare('insert into member_blocks (blocker_id, blocked_id) values (?1, ?2)').bind(late, me.id),
+  ]);
+  const r = await w.call('/members/by-ids', { method: 'POST', token: me.token, body: { ids: people, hide_blocked: true } });
+  assert.deepEqual(r.body.map((c) => c.id).sort(), people.slice(1, 94).sort());
+});
+
 test('onboarding: save, skip, a bad picture, and the finish time (save_onboarding_step)', async () => {
   const p = await person();
   const start = await w.call('/onboarding/progress', { token: p.token });
