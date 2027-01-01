@@ -31,6 +31,7 @@
   "edit": "Seite bearbeiten",
   "changeCover": "Titelbild ändern",
   "coverOwner": "Chapter {{name}}",
+  "coverAdvice": "Beste Größe: 2400 × 800 Pixel, dreimal so breit wie hoch. Halte Text nah an der Mitte: Auf Handys werden der linke und der rechte Rand abgeschnitten.",
   "eventsTitle": "Kommende Events",
   "coordinatorsTitle": "Koordination",
   "noCoordinators": "Noch keine Koordination.",

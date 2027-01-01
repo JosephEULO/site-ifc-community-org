@@ -30,6 +30,7 @@
   "edit": "编辑页面",
   "changeCover": "更换封面",
   "coverOwner": "{{name}} 分会",
+  "coverAdvice": "最佳尺寸：2400 × 800 像素，宽度是高度的三倍。文字请放在靠近中间的位置：手机上会裁掉左右边缘。",
   "eventsTitle": "即将举行的活动",
   "coordinatorsTitle": "协调人",
   "noCoordinators": "还没有协调人。",

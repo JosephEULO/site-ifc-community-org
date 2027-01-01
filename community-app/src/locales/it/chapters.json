@@ -32,6 +32,7 @@
   "edit": "Modifica pagina",
   "changeCover": "Cambia copertina",
   "coverOwner": "della sezione {{name}}",
+  "coverAdvice": "Dimensioni ideali: 2400 × 800 pixel, larga tre volte l’altezza. Tieni le scritte vicino al centro: sui telefoni i bordi sinistro e destro vengono tagliati.",
   "eventsTitle": "Prossimi eventi",
   "coordinatorsTitle": "Coordinatori",
   "noCoordinators": "Ancora nessun coordinatore.",

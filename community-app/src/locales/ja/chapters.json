@@ -30,6 +30,7 @@
   "edit": "ページを編集",
   "changeCover": "カバー画像を変更",
   "coverOwner": "{{name}} 支部",
+  "coverAdvice": "最適なサイズ：2400 × 800 ピクセル（幅が高さの3倍）。文字は中央寄りに置いてください。スマートフォンでは左右の端が切れます。",
   "eventsTitle": "今後のイベント",
   "coordinatorsTitle": "コーディネーター",
   "noCoordinators": "コーディネーターはまだいません。",

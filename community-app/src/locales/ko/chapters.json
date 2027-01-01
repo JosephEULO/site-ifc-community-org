@@ -30,6 +30,7 @@
   "edit": "페이지 수정",
   "changeCover": "커버 변경",
   "coverOwner": "{{name}} 지부",
+  "coverAdvice": "가장 좋은 크기: 2400 × 800픽셀, 너비가 높이의 세 배예요. 휴대폰에서는 왼쪽과 오른쪽 가장자리가 잘리니, 글자는 가운데 가까이에 두세요.",
   "eventsTitle": "다가오는 이벤트",
   "coordinatorsTitle": "코디네이터",
   "noCoordinators": "아직 코디네이터가 없어요.",
