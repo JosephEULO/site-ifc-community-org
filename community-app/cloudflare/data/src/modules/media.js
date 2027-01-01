@@ -168,6 +168,8 @@ async function canReadJobImage(env, v, path) {
 async function canReadPortfolioFile(env, v, name) {
   const owner = part(name, 1);
   if (!isUuid(owner)) return false;
+  // A deleted member's files are on their way out of the storage: nobody's but the Super Admin's until they are gone.
+  if (await isDeleted(env, owner)) return v.superAdmin;
   return v.signedIn || (await profileIsPublic(env, owner));
 }
 

@@ -24,8 +24,13 @@ function fakeR2() {
       return f ? { body: new Blob([f.bytes as Uint8Array<ArrayBuffer>]).stream(), httpEtag: '"e"', size: f.bytes.length, httpMetadata: { contentType: f.contentType } } : null;
     },
     async head(key) { const f = files.get(key); return f ? { size: f.bytes.length } : null; },
-    async put(key, value, options) { files.set(key, { bytes: value instanceof Uint8Array ? value : new Uint8Array(value as ArrayBuffer), contentType: options?.httpMetadata?.contentType }); },
-    async delete() {},
+    async put(key, value, options) {
+      if (options?.onlyIf?.get('If-None-Match') === '*' && files.has(key)) return null;
+      files.set(key, { bytes: value instanceof Uint8Array ? value : new Uint8Array(value as ArrayBuffer), contentType: options?.httpMetadata?.contentType });
+      return { key };
+    },
+    async list({ prefix, limit = 1000 }) { return { objects: [...files.keys()].filter((k) => k.startsWith(prefix)).slice(0, limit).map((key) => ({ key })) }; },
+    async delete(keys) { for (const k of [keys].flat()) files.delete(k); },
   };
   return { files, bucket };
 }
@@ -214,5 +219,41 @@ describe('signing', () => {
     expect(await verifyFile('other', 'portfolio', 'a/b.webp', q, 1000)).toBe(false);
     q.set('dl', 'x.pdf');
     expect(await verifyFile('k', 'portfolio', 'a/b.webp', q, 1000)).toBe(false);
+  });
+});
+
+describe('media Worker: a stored file is never written over', () => {
+  const at = (name: string) => `${USER}/portfolio/${name}`;
+  const bytesOf = (r2: ReturnType<typeof fakeR2>, key: string) => [...(r2.files.get(key)?.bytes ?? [])];
+
+  it('refuses a second upload under the same name, whatever its ending, and keeps what was there', async () => {
+    const { env, deps, r2, made } = setup();
+    expect((await handle(uploadReq(at('samename01.png'), png(40, 40)), env, deps)).status).toBe(200);
+    const before = [...r2.files.keys()].map((k) => [k, bytesOf(r2, k)]);
+    const drawn = made.length;
+    for (const ext of ['png', 'jpg', 'webp', 'PNG']) {
+      const res = await handle(uploadReq(at(`samename01.${ext}`), png(90, 90)), env, deps);
+      expect(res.status, ext).toBe(409);
+    }
+    expect([...r2.files.keys()].map((k) => [k, bytesOf(r2, k)])).toEqual(before);
+    expect(made.length).toBe(drawn);
+    expect((await handle(uploadReq(at('samename02.png'), png(40, 40)), env, deps)).status).toBe(200);
+  });
+
+  it('two uploads of one name at the same moment: one is stored whole, the other leaves nothing', async () => {
+    const { env, deps, r2 } = setup();
+    const both = await Promise.all([png(40, 40), png(90, 90)].map((b, i) => handle(uploadReq(at(`atonce0001.${i ? 'jpg' : 'png'}`), b), env, deps)));
+    expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect([...r2.files.keys()].filter((k) => k.includes('atonce0001'))).toHaveLength(2);
+  });
+
+  it('an upload that fails halfway leaves nothing, and can be sent again', async () => {
+    const { env, deps, r2 } = setup();
+    const images = env.IMAGES;
+    env.IMAGES = { input() { throw new Error('no pictures today'); } };
+    expect((await handle(uploadReq(at('halfway001.png'), png(40, 40)), env, deps)).status).toBe(500);
+    expect(r2.files.size).toBe(0);
+    env.IMAGES = images;
+    expect((await handle(uploadReq(at('halfway001.png'), png(40, 40)), env, deps)).status).toBe(200);
   });
 });

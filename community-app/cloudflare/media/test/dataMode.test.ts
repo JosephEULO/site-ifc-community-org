@@ -30,8 +30,13 @@ function fakeR2() {
       return f ? { body: new Blob([f.bytes as Uint8Array<ArrayBuffer>]).stream(), httpEtag: '"e"', size: f.bytes.length, httpMetadata: { contentType: f.contentType } } : null;
     },
     async head(key) { const f = files.get(key); return f ? { size: f.bytes.length } : null; },
-    async put(key, value, options) { files.set(key, { bytes: value instanceof Uint8Array ? value : new Uint8Array(value as ArrayBuffer), contentType: options?.httpMetadata?.contentType }); },
-    async delete() {},
+    async put(key, value, options) {
+      if (options?.onlyIf?.get('If-None-Match') === '*' && files.has(key)) return null;
+      files.set(key, { bytes: value instanceof Uint8Array ? value : new Uint8Array(value as ArrayBuffer), contentType: options?.httpMetadata?.contentType });
+      return { key };
+    },
+    async list({ prefix, limit = 1000 }) { return { objects: [...files.keys()].filter((k) => k.startsWith(prefix)).slice(0, limit).map((key) => ({ key })) }; },
+    async delete(keys) { for (const k of [keys].flat()) files.delete(k); },
   };
   return { files, bucket };
 }

@@ -10,10 +10,15 @@
  */
 import { checkUpload, fitWithin, jpegOrientation, MediaError, parseIncomingPath, planOutputs, WEBP_QUALITY, type MediaBucket } from '../../../supabase/functions/_shared/media';
 
+export const ALREADY_THERE = 'That file is already there.';
+
 /** Makes one WebP that fits inside width × height, upright and without metadata. */
 export type MakeWebp = (bytes: Uint8Array, width: number, height: number, quality: number) => Promise<Uint8Array>;
 /** Stores one file: bucket is the app's bucket name, a folder in the R2 bucket. */
 export type PutFile = (bucket: MediaBucket | 'originals', path: string, bytes: Uint8Array, contentType: string) => Promise<void>;
+
+/** Whether an upload with this name is already stored: the original's path up to its ending, so any ending counts. */
+export type NameTaken = (originalUpToEnding: string) => Promise<boolean>;
 
 export interface Optimised {
   bucket: MediaBucket;
@@ -24,7 +29,7 @@ export interface Optimised {
   files: { path: string; width: number; height: number }[];
 }
 
-export async function optimiseOnCloudflare(path: string, bytes: Uint8Array, userId: string, makeWebp: MakeWebp, put: PutFile): Promise<Optimised> {
+export async function optimiseOnCloudflare(path: string, bytes: Uint8Array, userId: string, makeWebp: MakeWebp, put: PutFile, taken: NameTaken): Promise<Optimised> {
   const upload = parseIncomingPath(path);
   if (!upload || upload.owner !== userId) throw new MediaError('That upload can’t be used.', 400);
   const check = checkUpload(bytes);
@@ -33,6 +38,9 @@ export async function optimiseOnCloudflare(path: string, bytes: Uint8Array, user
 
   const keepAsIs = check.animated || check.type === 'avif';
   const plan = planOutputs(upload, { ...check, animated: keepAsIs });
+
+  // Every upload has a name of its own, and a stored file is never written over.
+  if (await taken(plan.original.path.slice(0, plan.original.path.lastIndexOf('.') + 1))) throw new MediaError(ALREADY_THERE, 409);
 
   await put('originals', plan.original.path, bytes, plan.original.contentType);
 
