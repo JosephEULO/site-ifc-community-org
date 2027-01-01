@@ -2,7 +2,7 @@
   "Panel": {
     "title": "Código de check-in",
     "window": "O check-in fica aberto de {{opens}} a {{closes}}",
-    "none": "Crie um código QR para este evento. Os membros o escaneiam com o app de cartão de membro da IFC, ou com a câmera do celular, para fazer check-in.",
+    "none": "Crie um código QR para este evento. Os membros o escaneiam com o app de cartão de membro da tifc, ou com a câmera do celular, para fazer check-in.",
     "make": "Criar código de check-in",
     "qrLabel": "Código QR de check-in para {{event}}",
     "how": "Mostre este código na entrada ou imprima. Os membros escaneiam para fazer check-in uma vez; ele só funciona enquanto o check-in está aberto.",
@@ -26,7 +26,7 @@
   },
   "Print": {
     "eyebrow": "Check-in",
-    "how": "Escaneie com o app de cartão de membro da IFC ou com a câmera do celular e entre na sua conta para fazer check-in."
+    "how": "Escaneie com o app de cartão de membro da tifc ou com a câmera do celular e entre na sua conta para fazer check-in."
   },
   "Page": {
     "eyebrow": "Check-in no evento",
@@ -58,7 +58,7 @@
     "checkInsTitle": "Check-ins",
     "noCheckIns": "Nenhum check-in ainda.",
     "metTitle": "Quem você conheceu",
-    "noneMet": "Nenhum cartão compartilhado ainda. Compartilhe seu cartão com o app de cartão de membro da IFC num evento.",
+    "noneMet": "Nenhum cartão compartilhado ainda. Compartilhe seu cartão com o app de cartão de membro da tifc num evento.",
     "fromForm": "Do formulário do cartão",
     "nameOnly": "Só o nome",
     "youShared": "Você compartilhou",
@@ -91,7 +91,7 @@
     "offTitle": "O Engagement Tracker está desligado",
     "offBody": "Ligue em Admin, Módulos (Meetups) para começar os check-ins em eventos.",
     "failed": "Não foi possível carregar o engajamento.",
-    "intro": "Check-ins em eventos presenciais e cartões de contato compartilhados pelo app de cartão de membro da IFC.",
+    "intro": "Check-ins em eventos presenciais e cartões de contato compartilhados pelo app de cartão de membro da tifc.",
     "period": "Período",
     "days_one": "{{count}} dia",
     "days_other": "{{count}} dias",

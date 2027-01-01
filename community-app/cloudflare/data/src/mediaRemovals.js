@@ -59,12 +59,12 @@ async function inUse(env, folder) {
 
 /**
  * Whether this folder may be emptied now. With the table, only one that is still written down: in one step, a folder in use
- * is crossed off, and any other is marked as started, which keeps a photo from being added from it (placePhoto).
+ * is crossed off, and any other gets the time this try began, which keeps a photo from being added from it (placePhoto).
  */
-async function mayEmpty(env, folder, noted) {
+async function mayEmpty(env, folder, noted, at) {
   const use = await inUse(env, folder);
   if (!noted) return !(use && (await env.DB.prepare(`select 1 where ?1 <> '' and ${use.sql}`).bind(folder, use.value).first()));
-  const steps = [env.DB.prepare('update media_removals set tries = tries + 1, started_at = ?2 where prefix = ?1').bind(folder, nowIso())];
+  const steps = [env.DB.prepare('update media_removals set tries = tries + 1, started_at = ?2 where prefix = ?1').bind(folder, at)];
   if (use) steps.unshift(env.DB.prepare(`delete from media_removals where prefix = ?1 and ${use.sql}`).bind(folder, use.value));
   return ((await env.DB.batch(steps)).at(-1).meta.changes ?? 0) > 0;
 }
@@ -78,15 +78,17 @@ export async function removeFiles(env, folders) {
   if (!env.MEDIA || !folders.length) return { files, left: folders.length };
   for (const f of allowed(folders)) {
     let noted = false;
+    const at = nowIso();
     try {
       noted = await removalsNoted(env);
-      if (!(await mayEmpty(env, f, noted))) continue;
+      if (!(await mayEmpty(env, f, noted, at))) continue;
       files += await emptyFolder(env.MEDIA, f);
       if (noted) await env.DB.prepare('delete from media_removals where prefix = ?1').bind(f).run();
     } catch (e) {
       left += 1;
       console.error('media removal:', e?.message ?? e);
-      if (noted) await env.DB.prepare('update media_removals set started_at = null where prefix = ?1').bind(f).run().catch(() => null);
+      // Only this try's own mark: another one may be under way.
+      if (noted) await env.DB.prepare('update media_removals set started_at = null where prefix = ?1 and started_at = ?2').bind(f, at).run().catch(() => null);
     }
   }
   return { files, left };

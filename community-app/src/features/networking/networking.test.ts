@@ -41,7 +41,8 @@ describe('backstage pass printer', () => {
 
   it('numbers passes with the prefix', () => {
     expect(passNumber('tst', 41)).toBe('TST-0042');
-    expect(passNumber('', 0)).toBe('IFC-0001');
+    expect(passNumber('', 0)).toBe('tifc-0001');
+    expect(passNumber(' TIFC ', 1)).toBe('tifc-0002');
   });
 });
 

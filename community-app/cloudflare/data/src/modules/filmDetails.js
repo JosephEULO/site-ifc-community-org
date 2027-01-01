@@ -45,6 +45,29 @@ const yearOf = (v, problems, message) => {
 };
 
 /**
+ * Awards and credits the team hasn't looked at (LAUREL-001). A moderator sees a film's awards and credits before listing
+ * it, but the filmmaker can add more afterwards, and a credited member's banner shows them (bannerBlend.js). So whatever
+ * the filmmaker adds to a saved film is stored with `unchecked: true`, and gives nobody else a laurel until a moderator
+ * has looked. What was there before keeps its standing. The film's own page shows them all, as before.
+ */
+const waits = (before, col, same, byOwner) => {
+  const old = (parse(before?.[col]) ?? []).filter(same);
+  return (old.length ? old.every((x) => x.unchecked === true) : byOwner) ? { unchecked: true } : {};
+};
+const strip = (list) => JSON.stringify(list.map(({ unchecked: _, ...x }) => x));
+/** Whether a listed film has something to check: an award that would reach another member through a credit. */
+export function awardsWaiting(f) {
+  if (f.kind !== 'screening' || f.status !== 'listed') return false;
+  const others = (parse(f.film_people) ?? []).filter((p) => p.member_id && p.member_id !== f.owner_id);
+  const laurels = parse(f.laurels) ?? [];
+  return others.length > 0 && laurels.length > 0 && [...others, ...laurels].some((x) => x.unchecked === true);
+}
+/** The two columns once someone on the team has looked at them. */
+export const checkedAwards = (f) => ({ film_people: strip(parse(f.film_people) ?? []), laurels: strip(parse(f.laurels) ?? []) });
+/** And when a moderator lists their own film: nobody else has looked, so its awards wait. */
+export const awardsToCheck = (f) => ({ film_people: f.film_people, laurels: JSON.stringify((parse(f.laurels) ?? []).map((l) => ({ ...l, unchecked: true }))) });
+
+/**
  * The details a save asks for, checked, as the films columns they go into. Only the fields the save sends change;
  * the rest keep `before` (the film's row, or nothing for a new film). `v` is the saver: a poster must be their own
  * upload, unless it is the one the film already has. Credits may link a member: the link is kept only for an active
@@ -53,6 +76,7 @@ const yearOf = (v, problems, message) => {
 export async function detailsToSave(env, v, d, before = null) {
   const problems = [];
   const out = {};
+  const byOwner = before !== null && before.owner_id === v.id;
   if (has(d, 'synopsis')) {
     const s = clean(d.synopsis);
     if (chars(s) > SYNOPSIS_MAX) problems.push('The synopsis is up to 4,000 characters.');
@@ -92,7 +116,7 @@ export async function detailsToSave(env, v, d, before = null) {
         if (!ROLES.includes(role)) { problems.push('Choose director, writer or DoP for each credit.'); break; }
         if (member && !found.has(member)) { problems.push("A linked member isn't in the community. Type their name instead."); break; }
         if (chars(name) < 1 || chars(name) > 100) { problems.push('Give each credit a name (up to 100 characters).'); break; }
-        people.push({ role, name, member_id: member });
+        people.push({ role, name, member_id: member, ...(member && member !== before?.owner_id ? waits(before, 'film_people', (p) => p.member_id === member, byOwner) : {}) });
       }
       out.film_people = JSON.stringify(people);
     }
@@ -107,7 +131,8 @@ export async function detailsToSave(env, v, d, before = null) {
         const award = clean(x?.award);
         if (chars(festival) < 2 || chars(festival) > 100) { problems.push('Name each festival (2 to 100 characters).'); break; }
         if (chars(award) > 60) { problems.push('Each award or selection is up to 60 characters.'); break; }
-        laurels.push({ festival, award, year: yearOf(x?.year, problems, 'A festival year is 1888 to {max}.') });
+        const year = yearOf(x?.year, problems, 'A festival year is 1888 to {max}.');
+        laurels.push({ festival, award, year, ...waits(before, 'laurels', (l) => l.festival === festival && (l.award ?? '') === award && (l.year ?? null) === year, byOwner) });
       }
       out.laurels = JSON.stringify(laurels);
     }
@@ -132,7 +157,8 @@ export function detailsRow(f, cardsById) {
   const people = (parse(f.film_people) ?? []).map((p) => ({ role: p.role, name: p.name, member: p.member_id ? cardsById.get(p.member_id) ?? null : null }));
   return {
     poster: f.poster_path ? { bucket: 'post-images', path: f.poster_path } : null,
-    genre: f.genre ?? '', format: f.film_format ?? '', release_year: f.release_year ?? null, people, laurels: parse(f.laurels) ?? [],
+    genre: f.genre ?? '', format: f.film_format ?? '', release_year: f.release_year ?? null, people,
+    laurels: (parse(f.laurels) ?? []).map(({ unchecked: _, ...l }) => l),
     trailer_url: f.trailer_url ?? '', language: f.film_language ?? '', subtitles: f.subtitles ?? '', content_advisory: f.content_advisory ?? '',
   };
 }

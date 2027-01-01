@@ -370,7 +370,7 @@ const en = {
     appealLink: (days, url) => `If you think this is a mistake, you can appeal within ${days} days here: ${url}. A person on our team will review it, and it won't be the person who made this decision.`,
     endsAuto: 'When the suspension ends, your account comes back automatically.',
     decision: "We'll let you know our decision within 7 days.",
-    signOff: 'With care,\nThe IFC Community Team',
+    signOff: 'With care,\nThe tifc Community Team',
   },
   hibernation: {
     subject: 'Your account will be hidden in 7 days',
@@ -486,7 +486,7 @@ const es = {
     appealLink: (days, url) => `Si crees que es un error, puedes apelar en un plazo de ${days} días aquí: ${url}. Lo revisará una persona de nuestro equipo, y no será quien tomó esta decisión.`,
     endsAuto: 'Cuando termine la suspensión, tu cuenta volverá automáticamente.',
     decision: 'Te comunicaremos nuestra decisión en un plazo de 7 días.',
-    signOff: 'Con cariño,\nEl equipo de la comunidad IFC',
+    signOff: 'Con cariño,\nEl equipo de la comunidad tifc',
   },
   hibernation: {
     subject: 'Tu cuenta se ocultará en 7 días',
@@ -602,7 +602,7 @@ const fr = {
     appealLink: (days, url) => `Si vous pensez qu’il s’agit d’une erreur, vous pouvez faire appel dans les ${days} jours ici : ${url}. Une personne de notre équipe l’examinera, et ce ne sera pas celle qui a pris cette décision.`,
     endsAuto: 'À la fin de la suspension, votre compte revient automatiquement.',
     decision: 'Nous vous ferons connaître notre décision sous 7 jours.',
-    signOff: 'Avec bienveillance,\nL’équipe de la communauté IFC',
+    signOff: 'Avec bienveillance,\nL’équipe de la communauté tifc',
   },
   hibernation: {
     subject: 'Votre compte sera masqué dans 7 jours',
@@ -718,7 +718,7 @@ const pt = {
     appealLink: (days, url) => `Se você acha que é um engano, pode recorrer em até ${days} dias aqui: ${url}. Uma pessoa da nossa equipe vai analisar, e não será quem tomou esta decisão.`,
     endsAuto: 'Quando a suspensão terminar, sua conta volta automaticamente.',
     decision: 'Vamos informar nossa decisão em até 7 dias.',
-    signOff: 'Com carinho,\nA equipe da comunidade IFC',
+    signOff: 'Com carinho,\nA equipe da comunidade tifc',
   },
   hibernation: {
     subject: 'Sua conta será ocultada em 7 dias',

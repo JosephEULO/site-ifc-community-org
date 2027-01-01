@@ -581,7 +581,7 @@
     },
     "engagement_tracker": {
       "label": "Engagement Tracker",
-      "description": "Check-in em eventos presenciais. Cada evento presencial ganha um código QR que os anfitriões mostram ou imprimem (Código de check-in, na página do evento) e podem trocar por um novo. Os membros escaneiam com o app de cartão de membro da IFC, ou com a câmera do celular no site, e fazem check-in uma vez, com o horário e, se permitirem, mais ou menos onde estavam. O app de cartão também avisa o site quando um membro compartilha o cartão de contato, e com quem. Os membros veem seus check-ins, o que compartilharam e quem conheceram em Configurações, e podem parar de guardar a localização. Os anfitriões veem quem fez check-in nos seus eventos; Admin, Engajamento mostra tudo por evento, membro e mês (só o Super Admin). Precisa do serviço de dados da Cloudflare. Começa desligado."
+      "description": "Check-in em eventos presenciais. Cada evento presencial ganha um código QR que os anfitriões mostram ou imprimem (Código de check-in, na página do evento) e podem trocar por um novo. Os membros escaneiam com o app de cartão de membro da tifc, ou com a câmera do celular no site, e fazem check-in uma vez, com o horário e, se permitirem, mais ou menos onde estavam. O app de cartão também avisa o site quando um membro compartilha o cartão de contato, e com quem. Os membros veem seus check-ins, o que compartilharam e quem conheceram em Configurações, e podem parar de guardar a localização. Os anfitriões veem quem fez check-in nos seus eventos; Admin, Engajamento mostra tudo por evento, membro e mês (só o Super Admin). Precisa do serviço de dados da Cloudflare. Começa desligado."
     },
     "comment_reactions": {
       "label": "Reações nos comentários",
@@ -598,6 +598,10 @@
     "lab_page_look": {
       "label": "Página do Indie Film Lab: novo visual",
       "description": "A página cinematográfica do Indie Film Lab do seu mockup: um grande banner com foto, cartões com imagem para as prévias, citações de membros sobre fotos e uma faixa de discussões bloqueada, sempre escura. O mesmo fluxo de candidatura, links de convite e discussões só para membros. Desligado: o layout atual. Começa desligado; você pode testar antes em /lab?look=new."
+    },
+    "reel_popup": {
+      "label": "Reels num cartão pop-up",
+      "description": "Os reels de demonstração e de atuação nos perfis, Trabalhos em destaque e nos cartões de Atores e equipe abrem num cartão sobre a página e tocam ali; o X, Esc ou um clique fora fecham-no. Num perfil, dá para deslizar no cartão para os outros reels do membro (ou usar as setas). Funciona com YouTube, Vimeo e arquivos de vídeo; qualquer outro link continua abrindo no próprio site, numa nova aba, assim como todos os links das candidaturas a castings: um self-tape nunca toca na página. Desligado: os reels tocam nos perfis e os links abrem numa nova aba, como agora. Começa desligado."
     },
     "email_template_v2": {
       "label": "Layout de e-mail com a marca",
@@ -781,7 +785,7 @@
     },
     "member_card": {
       "label": "Cartão de membro",
-      "description": "Adiciona “Cartão de membro” ao menu sob a foto de cada membro, no canto superior direito, em computadores e celulares. Abre o próprio cartão no app de cartões de membro da IFC, numa nova aba, no endereço do app seguido do nome de usuário. Até esse endereço ser definido no site (quando você escolher o domínio do app), o item aparece como Em breve e não faz nada. Nada mais muda e nada é compartilhado. Começa desligado."
+      "description": "Adiciona “Cartão de membro” ao menu sob a foto de cada membro, no canto superior direito, em computadores e celulares. Abre o próprio cartão no app de cartões de membro da tifc, numa nova aba, no endereço do app seguido do nome de usuário. Até esse endereço ser definido no site (quando você escolher o domínio do app), o item aparece como Em breve e não faz nada. Nada mais muda e nada é compartilhado. Começa desligado."
     },
     "report_bug": {
       "label": "Relatar um erro",
@@ -881,7 +885,7 @@
     },
     "profile_banner_v2": {
       "label": "Novo banner de perfil",
-      "description": "Um banner novo no topo de cada perfil: a imagem do banner com uma camada escura, a foto como um quadrado arredondado com borda dourada (e o ponto verde enquanto a pessoa está online, se ela mostra), o nome, o ano em que entrou, as funções e a cidade e o estado como links (para o capítulo desse lugar quando um capítulo ativo o cobre; senão, para os membros de lá), um selo em destaque com «+N selos» para os demais, e os links como pequenos ícones de marca, começando pelo cartão de membro IFC. Todo o resto fica num menu ⋯: os membros trocam, recortam e escurecem o próprio banner e foto e escolhem ali o selo em destaque; visitantes só têm Compartilhar e Copiar link. Desligado: o banner antigo, sem mudanças. Começa desligado."
+      "description": "Um banner novo no topo de cada perfil: a imagem do banner com uma camada escura, a foto como um quadrado arredondado com borda dourada (e o ponto verde enquanto a pessoa está online, se ela mostra), o nome, o ano em que entrou, as funções e a cidade e o estado como links (para o capítulo desse lugar quando um capítulo ativo o cobre; senão, para os membros de lá), um selo em destaque com «+N selos» para os demais, e os links como pequenos ícones de marca, começando pelo cartão de membro tifc. Todo o resto fica num menu ⋯: os membros trocam, recortam e escurecem o próprio banner e foto e escolhem ali o selo em destaque; visitantes só têm Compartilhar e Copiar link. Desligado: o banner antigo, sem mudanças. Começa desligado."
     },
     "chapter_elections": {
       "label": "Eleições de capítulo",
@@ -913,7 +917,7 @@
     },
     "code_of_conduct": {
       "label": "Aceite do Collective Kindness Code",
-      "description": "Todo membro conectado, novo ou antigo, que não aceitou o Collective Kindness Code atual (o Código de Conduta do IFC) é levado a lê-lo primeiro: o que fazer e o que não fazer, uma caixa para marcar (“Li The Collective Kindness Code e concordo em segui-lo”) e um botão Aceito. Até aceitar, só pode ler o Kindness Code e as políticas, abrir Configurações e Ajuda, ou sair. O Kindness Code também está em /code-of-conduct, com link no rodapé e na Ajuda. Mudar a versão do Kindness Code pede que todos aceitem de novo. Admin, Fluxo de boas-vindas mostra quantos aceitaram cada versão e o funil de boas-vindas (só números). Desligado: ninguém é convidado. Começa desligado."
+      "description": "Todo membro conectado, novo ou antigo, que não aceitou o Collective Kindness Code atual (o Código de Conduta da tifc) é levado a lê-lo primeiro: o que fazer e o que não fazer, uma caixa para marcar (“Li The Collective Kindness Code e concordo em segui-lo”) e um botão Aceito. Até aceitar, só pode ler o Kindness Code e as políticas, abrir Configurações e Ajuda, ou sair. O Kindness Code também está em /code-of-conduct, com link no rodapé e na Ajuda. Mudar a versão do Kindness Code pede que todos aceitem de novo. Admin, Fluxo de boas-vindas mostra quantos aceitaram cada versão e o funil de boas-vindas (só números). Desligado: ninguém é convidado. Começa desligado."
     },
     "profile_required": {
       "label": "Perfil obrigatório",

@@ -35,6 +35,7 @@ before(async () => {
   w = await startWorker({ bindings: { AUTH_SECRET: 'test-secret-that-is-long-enough-0123456789' }, r2: ['MEDIA'] });
   media = await w.mf.getR2Bucket('MEDIA');
   boss = await session('Boss', 'super_admin');
+  await w.db.prepare("insert into community_modules (id, enabled) values ('member_actions', 1) on conflict (id) do update set enabled = 1").run();
   theo = await session('Theo');
 });
 after(() => w?.mf.dispose());
@@ -64,6 +65,32 @@ test('the trash purge takes the files along too', async () => {
   const entry = (await w.call('/trash', { method: 'POST', token: boss.token, body: { kind: 'member', item: wes.id } })).body;
   assert.equal((await w.call(`/trash/${entry}/purge`, { method: 'POST', token: boss.token })).status, 200);
   assert.equal(await stored(wes), 0);
+  assert.deepEqual(await noted(), []);
+});
+
+test('the daily upkeep takes along the files of members whose time in the trash is over, in the same run', async () => {
+  const uma = await session('Uma');
+  await store(uma);
+  const entry = (await w.call('/trash', { method: 'POST', token: boss.token, body: { kind: 'member', item: uma.id } })).body;
+  assert.equal((await w.call('/upkeep/run', { method: 'POST', token: boss.token, body: {} })).status, 200);
+  assert.equal(await stored(uma), 2, 'still in the trash: kept');
+  await w.db.prepare("update trash_items set purge_after = '2020-01-01T00:00:00.000Z' where id = ?1").bind(entry).run();
+  assert.equal((await w.call('/upkeep/run', { method: 'POST', token: boss.token, body: {} })).status, 200);
+  assert.deepEqual([await stored(uma), await noted()], [0, []]);
+});
+
+test('the Super Admin’s Delete takes every folder of the member, their projects’ pictures too, and nobody else’s', async () => {
+  const pia = await session('Pia');
+  const project = crypto.randomUUID();
+  await w.db.prepare("insert into projects (id, kind, title, stage, summary, owner_id) values (?1, 'project', 'Short', 'idea', 'One', ?2)").bind(project, pia.id).run();
+  const files = [`portfolio/${pia.id}/a.webp`, `post-images/${pia.id}/a.webp`, `originals/post-images/${pia.id}/a.png`, `project-files/${pia.id}/a.pdf`, `pictures/project/${project}/banner/1600/a.webp`];
+  for (const f of files) await media.put(f, 'x');
+  await media.put(`post-images/${theo.id}/keep.webp`, 'x');
+  const r = await w.call(`/admin/members/${pia.id}/delete`, { method: 'POST', token: boss.token, body: { confirm_text: 'DELETE' } });
+  assert.equal(r.status, 200, r.text);
+  assert.equal(r.body.counts.files, files.length);
+  for (const f of files) assert.equal(await media.head(f), null, f);
+  assert.ok(await media.head(`post-images/${theo.id}/keep.webp`));
   assert.deepEqual(await noted(), []);
 });
 
@@ -147,6 +174,21 @@ test('without the photos module’s tables the rest works the same', async () =>
   await waiting([...one, ...portfolioFolders(cal.id)]);
   assert.deepEqual(await removeFiles({ DB, MEDIA: media }, one), { files: 1, left: 0 });
   assert.deepEqual(await removeFiles({ DB, MEDIA: media }, portfolioFolders(cal.id)), { files: 1, left: 0 });
+});
+
+test('two clean-ups of one folder at once: the refused one leaves the other one’s mark alone', async () => {
+  const cal = await session('Cal');
+  await store(cal); await gone(cal);
+  const one = portfolioFolders(cal.id).slice(0, 1);
+  await waiting(one);
+  const other = '2030-01-01T00:00:00.000Z';
+  const slow = { list: async (o) => { await w.db.prepare('update media_removals set started_at = ?1').bind(other).run(); return media.list(o); }, delete: async () => { throw new Error('storage says no'); } };
+  const mark = async () => (await w.db.prepare('select started_at from media_removals').first()).started_at;
+  assert.deepEqual(await removeFiles({ DB: w.db, MEDIA: slow }, one), { files: 0, left: 1 });
+  assert.equal(await mark(), other);
+  assert.deepEqual(await removeFiles({ DB: w.db, MEDIA: refusing() }, one), { files: 0, left: 1 });
+  assert.equal(await mark(), null, 'its own mark goes');
+  assert.equal((await runMediaRemovals({ DB: w.db, MEDIA: media })).body.files, 1);
 });
 
 test('before its table exists, deleting an account still works and still deletes the files', async () => {

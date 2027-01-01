@@ -41,3 +41,7 @@ export { shownProfile, profileConnections, profileLaurels } from './modules/bann
 // Photos on a profile (profile_photos, PHOTOS-001): who sees which photo, the same rule the media service uses for the
 // files, putting an upload on a profile, and removing a photo's files for good (src/modules/profilePhotos.js).
 export { photosSeenBy, photoSeenBy, photoFileStored, deletePhotoFiles, placePhoto } from './modules/profilePhotos.js';
+/** An urgent alert to every Super Admin: a notification, a push, and an email of fixed words. Never put a member's words in it. */
+export { superAdminAlert } from './staffAlert.js';
+/** Cloudflare's own AI only (free each day, doesn't train on what it's sent): the words, or null when it isn't connected or fails. */
+export { askCloudflareAi, cloudflareAiReady } from './guideAi.js';

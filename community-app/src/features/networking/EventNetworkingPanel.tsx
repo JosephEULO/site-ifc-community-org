@@ -29,8 +29,10 @@ export function pickableMembers<M extends { displayName: string; isAi?: boolean;
   return members.filter((m) => !m.isAi && !m.isDemo && m.displayName.toLowerCase().includes(q));
 }
 
+/** Prefixes print in capitals, except our own short name: tifc is always written in lowercase (owner, Dec 31, 2026). */
 export function passNumber(prefix: string, i: number): string {
-  return `${(prefix.trim() || 'IFC').toUpperCase()}-${String(i + 1).padStart(4, '0')}`;
+  const own = prefix.trim() || 'tifc';
+  return `${own.toLowerCase() === 'tifc' ? 'tifc' : own.toUpperCase()}-${String(i + 1).padStart(4, '0')}`;
 }
 
 export function EventNetworkingPanel() {
@@ -41,7 +43,7 @@ export function EventNetworkingPanel() {
   const superAdmin = isSuperAdmin(viewer);
   const moduleOn = adminStore.isModuleOn('event_networking');
 
-  const [event, setEvent] = useState<PassEvent & { chapter: string; prefix: string }>({ name: '', when: '', link: '', chapter: '', prefix: 'IFC' });
+  const [event, setEvent] = useState<PassEvent & { chapter: string; prefix: string }>({ name: '', when: '', link: '', chapter: '', prefix: 'tifc' });
   const [source, setSource] = useState<'members' | 'sheet'>('members');
   const [search, setSearch] = useState('');
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -100,7 +102,7 @@ export function EventNetworkingPanel() {
     const url = URL.createObjectURL(new Blob([SAMPLE_CSV], { type: 'text/csv' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'ifc-passes-sample.csv';
+    a.download = 'tifc-passes-sample.csv';
     a.click();
     URL.revokeObjectURL(url);
   };

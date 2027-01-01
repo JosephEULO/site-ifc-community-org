@@ -64,3 +64,8 @@ build first, and answered "Photos".
 ## CHANGELOG supplement
 
 - Unreleased: members can show photos on their profile, in collections and an order they choose, with a viewer, a choice of who sees each one, and reporting (`profile_photos`, off).
+
+## 2026-12-31, about 11:20 PM ET: onto tonight's main
+- [Claude Duet | Anthropic cloud session | model not recorded] Main ad330c9f merged in, still switched off and not released. Thirteen files clashed; both sides kept. `0078_media_removals.sql` is main's own version, because that table is already in production; from here it only adds rules for a single photo's file (`mediaRemovals.js`).
+- Checks: module check clean; media removals 14, photo files 4, kit 9, media 6, photos routes 18, all pass. App tests, types, build and browser tests not run on this version yet.
+- Next: a review of the difference, the full tests, then the owner's yes for the merge, migration 0480, the release and the switch `profile_photos`, each on its own.

@@ -1,13 +1,16 @@
 // Film details on the Screening Room's Submit a film form (Joey, 2026-11-28: "add a optional Synopsis, poster image, and
 // Genre Dropdown", then "Add all of them"), behind the screening_film_details switch.
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { routes } from '@/app/router';
 import { adminStore, MODULES_OFF_BY_DEFAULT } from '@/core/api/adminStore';
+import { buildViewer } from '@/core/api/mockApi';
 import { useSession } from '@/core/auth/session';
+import { getFilm, updateFilm } from '@/core/collab';
+import { resetDemoCollab } from '@/core/collab/mockCollab';
 
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 
@@ -18,7 +21,7 @@ function renderAt(path: string, accountId = 'member') {
   return router;
 }
 
-afterEach(() => adminStore.setModule('screening_film_details', false));
+afterEach(() => { adminStore.setModule('screening_film_details', false); resetDemoCollab(); });
 
 describe('Film details in the Screening Room (switch screening_film_details)', () => {
   it('starts off', () => {
@@ -139,5 +142,21 @@ describe('Film details in the Screening Room (switch screening_film_details)', (
     await user.click(within(dialog).getByLabelText(/Everyone on screen/));
     await user.click(within(dialog).getByRole('button', { name: 'Submit for review' }));
     expect(await within(dialog).findByText('The trailer link is a YouTube or Vimeo address.')).toBeInTheDocument();
+  });
+
+  it('on: awards added to a listed film wait for the team, who can say they’re right', async () => {
+    adminStore.setModule('screening_film_details', true);
+    const amara = buildViewer('m-amara');
+    const f = (await getFilm(amara, 'film-late-shift'))!;
+    expect((await updateFilm(amara, f.id, { title: f.title, logline: f.logline, runtimeMinutes: f.runtimeMinutes, credits: f.credits, feedbackWanted: f.feedbackWanted,
+      laurels: [...f.details!.laurels, { festival: 'Later Fest', award: 'Winner', year: 2026 }] })).ok).toBe(true);
+    const user = userEvent.setup();
+    renderAt('/screening', 'moderator');
+    expect(await screen.findByRole('heading', { name: 'Waiting for your review (2)' }, { timeout: 4000 })).toBeInTheDocument();
+    cleanup();
+    renderAt('/screening/film-late-shift', 'moderator');
+    await user.click(await screen.findByRole('button', { name: 'They’re right' }, { timeout: 4000 }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'They’re right' })).not.toBeInTheDocument());
+    expect(screen.getByRole('heading', { name: 'Late Shift', level: 1 })).toBeInTheDocument();
   });
 });

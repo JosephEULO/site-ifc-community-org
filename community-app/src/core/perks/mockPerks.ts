@@ -24,7 +24,7 @@ function sample(): State {
   const at = (days: number) => new Date(t - days * DAY).toISOString();
   return {
     perks: [
-      { id: 'perk-lens', title: '15% off weekend rentals', partner: 'Lens Loft Rentals', kind: 'gear', description: 'Cameras, lenses and lighting for Friday-to-Monday rentals. Show your member profile at pickup.', code: 'IFC15', link: '', location: 'Brooklyn, NY', expiresOn: null, published: true, createdAt: at(12) },
+      { id: 'perk-lens', title: '15% off weekend rentals', partner: 'Lens Loft Rentals', kind: 'gear', description: 'Cameras, lenses and lighting for Friday-to-Monday rentals. Show your member profile at pickup.', code: 'tifc15', link: '', location: 'Brooklyn, NY', expiresOn: null, published: true, createdAt: at(12) },
       { id: 'perk-cafe', title: 'Free coffee at meetups', partner: 'Third Reel Café', kind: 'local_business', description: 'A free drip coffee on Collective meetup nights.', code: 'REEL', link: '', location: 'Elizabeth, NJ', expiresOn: null, published: true, createdAt: at(9) },
       { id: 'perk-screening', title: 'Members-only screening night', partner: 'The Collective', kind: 'screening', description: 'Two free seats a month at the members’ screening. Reserve with the link.', code: '', link: 'https://example.com/screening', location: 'Manhattan, NY', expiresOn: null, published: true, createdAt: at(4) },
     ],

@@ -70,5 +70,13 @@
   "MentionList": {
     "label": "Personas para etiquetar",
     "everyoneHint": "Avisa a todos los miembros que pueden ver esto"
+  },
+  "ReelPopup": {
+    "close": "Cerrar el reel",
+    "play": "Reproducir el reel: {{title}}",
+    "reelOf": "Reel de {{name}}",
+    "previous": "Video anterior",
+    "next": "Video siguiente",
+    "position": "{{n}} de {{total}}"
   }
 }

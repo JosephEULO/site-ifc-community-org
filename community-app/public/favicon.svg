@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1280" viewBox="0 0 1480 1480">
+<title>The Indie Film Collective</title>
+<rect width="1480" height="1480" fill="black"/>
+<g transform="translate(470 103)" fill="white">
+<path transform="translate(-28 0)" d="M-315 351h151v155h114v131h-114v157q0 61 62 61q27 0 52-12v118c-29 13-65 19-105 19q-160 0-160-155V637h-59V506h59Z"/>
+<circle cy="393" cx="45" r="90" fill="#ff0012"/>
+<path d="M-35 506H126V970H-35Z"/>
+<path d="M228 970V637H171V506H228V469C228 347 310 291 420 291Q485 291 528 316V433C410 395 378 431 378 506H485V637H378V970Z"/>
+<path d="M931 579L835 676C761 563 622 614 622 731C622 843 760 896 835 773L935 875C794 1070 477 980 477 731C477 485 779 384 931 579Z"/>
+</g></svg>

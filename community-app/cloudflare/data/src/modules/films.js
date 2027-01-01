@@ -12,7 +12,7 @@ import { notifyStatements } from '../notify.js';
 import { Problems, btrim, chars } from '../rules/profile.js';
 import { viewerOf, byIds } from '../posts.js';
 import { moduleOn } from '../modules.js';
-import { filmDetailsOn, detailsToSave, detailsRow, linkedMembers } from './filmDetails.js';
+import { awardsToCheck, awardsWaiting, checkedAwards, filmDetailsOn, detailsToSave, detailsRow, linkedMembers } from './filmDetails.js';
 import { tierMeets, ruleAllows } from './collectivePlus.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
@@ -175,6 +175,8 @@ export async function filmRows(env, c, films) {
     awards: awards.filter((a) => a.film_id === f.id).map((a) => ({ id: a.id, title: a.title })),
     votes: Number(byFilm.get(f.id)?.n ?? 0), mine: byFilm.get(f.id)?.mine === 1, synopsis: f.synopsis ?? '',
     ...(detailsOn && f.kind === 'screening' ? { details: detailsRow(f, linked) } : {}),
+    // Awards or credits added since the team last looked: only the team and the filmmaker are told.
+    ...(detailsOn && c.id && (c.staff || f.owner_id === c.id) && awardsWaiting(f) ? { awards_waiting: true } : {}),
   }));
 }
 
@@ -276,11 +278,19 @@ async function reviewFilm(env, actor, params, request) {
   if (!f || f.status === 'withdrawn') refuse("That film isn't here.");
   const now = nowIso();
   const note = left(btrim(txt(d.note) ?? ''), 500);
+  // Listing a film checks its awards and credits too, and so does listing it again after the filmmaker added some
+  // (LAUREL-001). Nobody checks their own.
+  const own = f.owner_id === v.id;
+  const again = d.decision === 'listed' && awardsWaiting(f);
+  if (again && own) refuse('Someone else on the team checks the awards and credits on your own film.');
+  const saw = d.decision !== 'listed' || f.kind !== 'screening' || (own && f.status === 'listed') ? f : own ? awardsToCheck(f) : checkedAwards(f);
   await env.DB.batch([
     env.DB.prepare(`update films set status = ?2, review_note = ?3, reviewed_by = ?4,
       listed_at = case when ?2 = 'listed' then coalesce(listed_at, ?5) else null end where id = ?1`).bind(f.id, d.decision, note || null, v.id, now),
-    ...notifyStatements(env, f.owner_id, 'film_review', v.id, { link: '/screening/' + f.id, detail: d.decision }),
-    auditStatement(env, v.id, 'content', d.decision === 'listed' ? 'Listed a film in the Screening room' : 'Declined a Screening room film'),
+    // Not if the filmmaker saved something else in the meantime: that waits for its own look.
+    env.DB.prepare('update films set film_people = ?2, laurels = ?3 where id = ?1 and film_people = ?4 and laurels = ?5').bind(f.id, saw.film_people, saw.laurels, f.film_people, f.laurels),
+    ...(again ? [] : notifyStatements(env, f.owner_id, 'film_review', v.id, { link: '/screening/' + f.id, detail: d.decision })),
+    auditStatement(env, v.id, 'content', again ? 'Checked the awards and credits on a Screening room film' : d.decision === 'listed' ? 'Listed a film in the Screening room' : 'Declined a Screening room film'),
     ...(await guideJobStatements(env, 'film', { old: f, next: { status: d.decision } })),
   ]);
   return json(true);

@@ -23,7 +23,7 @@ describe('Member perks (Builder 3, 2026-11-16)', () => {
     renderAt('/perks', 'member');
     expect(await screen.findByRole('heading', { level: 1, name: 'Member perks' }, W)).toBeInTheDocument();
     const lens = (await screen.findByRole('heading', { name: '15% off weekend rentals' }, W)).closest('article')!;
-    expect(within(lens).getByLabelText('Code IFC15')).toBeInTheDocument();
+    expect(within(lens).getByLabelText('Code tifc15')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Get the perk: Members-only screening night/ })).toHaveAttribute('href', 'https://example.com/screening');
     expect(screen.queryByRole('button', { name: 'Add a perk' })).not.toBeInTheDocument();
   });

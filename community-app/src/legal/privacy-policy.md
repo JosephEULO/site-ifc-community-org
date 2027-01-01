@@ -1,8 +1,8 @@
 # Indie Film Collective — Privacy Policy
 
-Version: 0.2
+Version: 0.2.1
 Effective date: November 20, 2026
-Last updated: December 18, 2026
+Last updated: January 1, 2027
 Operator: Indie Film Collective, a New Jersey nonprofit corporation
 Community website: theindiefilmcollective.org and its subdomains, including community.theindiefilmcollective.org
 Privacy contact: privacy@theindiefilmcollective.org, 668 N. Broad St, Studio A-7, Elizabeth, NJ 07208
@@ -42,7 +42,17 @@ A private profile does not make all posts or group activity private. Members sho
 
 Information may be shared with authorized staff and moderators, other users according to visibility settings, service providers under appropriate agreements, and authorities or other persons where legally required or reasonably necessary to protect safety or rights. We will not characterize any data-sharing or advertising practice as absent until the live site and vendors have been audited. The Collective does not automatically share member works for external commercial use without suitable permission.
 
-We use these service providers: Cloudflare and Supabase (hosting), Supabase, Google and Facebook (sign-in), Brevo (email), Stripe (payments), no analytics provider at present, embedded video players, Zoom, Agora and Cloudflare (video and live sessions), our own team (moderation and support), and any additional integrated services.
+We use these service providers: Cloudflare and Supabase (hosting), Cloudflare Workers AI (AI guides), Supabase, Google and Facebook (sign-in), Brevo (email), Stripe (payments), no analytics provider at present, embedded video players, Zoom, Agora and Cloudflare (video and live sessions), our own team (moderation and support), and any additional integrated services.
+
+### AI guides
+
+Some accounts on the community site are AI guides, and the sample profiles are AI accounts too. An AI writes what they say, not a person. Every chat with one says so, and you can always reach a person through Help.
+
+• What the AI is sent: to write a reply, post, message or email, we send the text it needs to Cloudflare Workers AI, which runs the AI model for us. That can include your first name, username, creative roles, your city unless you have turned off showing your location in Settings, how long you have been a member or away, the title of a film you shared, the post or comment being answered and the Space it is in, a note from our team about what to write, the latest messages in your chat with that guide, and the guide’s notes about you. When a guide introduces members or suggests people to meet, the same basic profile details of those members are sent. We don’t add your email address or your private messages with other members.
+• What Cloudflare does with it: Cloudflare states that it does not use this text to train AI models, and does not keep it after the answer is written, apart from limited legal and safety exceptions.
+• Notes a guide keeps: from your own chats with a guide, it can keep up to 8 short notes about you, such as the project you are working on. It is set up to leave out health, money and other private subjects. You can see and clear these notes at any time, in that chat on the Messages page.
+• How long we keep it: chats with AI accounts, and the notes, are deleted after 365 days. We also keep a log of what the guides write, with the first 300 characters of each text and the member it was written for, until that member’s account is deleted. Only our Super Admin can open the full log, and your own entries are in the copy of your data you can download.
+• How to remove it: deleting a chat takes it off your own list, and our copy stays until the 365 days are up. If you write to that guide again, it can still read the deleted messages. To have the chat removed sooner, write to privacy@theindiefilmcollective.org. When your account is deleted, your chats with guides, their notes about you and your entries in the log are deleted with it.
 
 ## 6. Cookies, analytics, and tracking
 

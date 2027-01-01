@@ -28,7 +28,7 @@ export function App() {
   return (
     <div className="page">
       <header className="bar">
-        <h1>IFC Super Admin</h1>
+        <h1>tifc Super Admin</h1>
         {(state.kind === 'admin' || state.kind === 'notAllowed') && <button type="button" className="ghost" onClick={() => void out()}>Sign out</button>}
       </header>
       <main>
