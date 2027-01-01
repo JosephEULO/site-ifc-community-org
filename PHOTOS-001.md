@@ -73,3 +73,9 @@ build first, and answered "Photos".
 ## 2026-12-31T23:57:19-05:00: main with #243, #246 and #245 merged in
 - [Claude Duet | Anthropic cloud session | model not recorded] Main 1624a4b0 merged in, still switched off and not released. One file clashed, `cloudflare/data/src/modules/media.js` (two import lines, both kept).
 - Checks: module check clean; media 8, media removals 14, photo files 4, kit 9, module catalog 4, member erase 5, list complete 2, photos routes 18, media Worker 38, all pass. Whole data service list without the real Workers runtime: the same 184 tests fail on main and here, all for want of that runtime, and none more here. App tests, types, build and browser tests not run on this version yet.
+
+## 2027-01-01T00:07:33-05:00: follow-up, one photo only
+- [Claude Duet | Anthropic cloud session | model not recorded] From the separate review of 250b1daa (passed with notes): the clean-up of files took a single file in any member's folder, and asked "still in use?" only for profile photos. Now a single file is taken only when it is a photo of a profile, and only while the photos' table is there to ask. Anything else is left alone, as before PHOTOS-001. Nothing used the wider rule.
+- The check that was taken out of `media-removals.test.mjs` is back, for the site without the photos' table, with every other folder added to it.
+- Checks: media removals 14, photo files 4, media 8, member erase 5, photos routes 18, all pass; each new rule was removed in turn and a test failed each time. Not reviewed, not merged.
+- For the release: migration 0480 is applied alone. 0370 (Support Guide) still waits, and the usual command would run both.

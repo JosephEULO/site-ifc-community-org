@@ -156,7 +156,8 @@ test('when the database can’t say whether a folder is in use, nothing is delet
 test('only a member’s or a project’s own folder is ever emptied', async () => {
   await store(theo);
   const before = await stored(theo);
-  for (const wide of ['', 'portfolio/', 'originals/', `portfolio/${theo.id}`, `resources/${theo.id}/`, `portfolio/${theo.id}/../`]) {
+  for (const wide of ['', 'portfolio/', 'originals/', `portfolio/${theo.id}`, `resources/${theo.id}/`, `portfolio/${theo.id}/../`,
+    ...['post-images', 'project-files', 'feedback-files', 'pictures/profile', 'pictures/project'].flatMap((r) => [`${r}/${theo.id}/${FILE}.`, `originals/${r}/${theo.id}/${FILE}.`])]) {
     assert.deepEqual(await removalStatements({ DB: w.db }, [wide]), [], wide);
     assert.deepEqual(await removeFiles({ DB: w.db, MEDIA: media }, [wide]), { files: 0, left: 0 }, wide);
   }
@@ -166,14 +167,17 @@ test('only a member’s or a project’s own folder is ever emptied', async () =
   assert.equal(await stored(theo), before);
 });
 
-test('without the photos module’s tables the rest works the same', async () => {
+test('without the photos’ table a single file stays, and a folder goes as before', async () => {
   const cal = await session('Cal');
   await store(cal); await gone(cal);
   const DB = { batch: (l) => w.db.batch(l), prepare: (sql) => { assert.ok(!/from profile_photos/.test(sql)); const s = w.db.prepare(sql); return { bind: (...a) => (a[0] === 'profile_photos' ? { first: async () => null } : s.bind(...a)) }; } };
   const one = [`portfolio/${cal.id}/${FILE}.`];
-  await waiting([...one, ...portfolioFolders(cal.id)]);
-  assert.deepEqual(await removeFiles({ DB, MEDIA: media }, one), { files: 1, left: 0 });
-  assert.deepEqual(await removeFiles({ DB, MEDIA: media }, portfolioFolders(cal.id)), { files: 1, left: 0 });
+  assert.deepEqual(await removalStatements({ DB }, one), [], 'not written down');
+  await waiting([...one, ...portfolioFolders(cal.id)]); // as if it had been written down while the table was there
+  assert.deepEqual(await removeFiles({ DB, MEDIA: media }, one), { files: 0, left: 0 });
+  assert.equal(await stored(cal), 2);
+  assert.deepEqual(await removeFiles({ DB, MEDIA: media }, portfolioFolders(cal.id)), { files: 2, left: 0 });
+  assert.deepEqual(await noted(), [], 'and the file is crossed off');
 });
 
 test('two clean-ups of one folder at once: the refused one leaves the other one’s mark alone', async () => {
