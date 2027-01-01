@@ -2205,6 +2205,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "support_guide",
+      "label": "Audrey, Support Guide",
+      "description": "The first guide of the tifc member support team, named Audrey: it answers questions about using the site from a knowledge base the Super Admin approves, and logs every question and answer, with the unanswered ones first. While it is being tested only the Super Admin can use it, even with this on. Starts off.",
+      "group": "staff",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "module",
+      "code": "M-SUPPORT-GUIDE",
+      "parent": null,
+      "gate": null
+    },
+    {
       "id": "video_autofill",
       "label": "Fill in video details",
       "description": "When a member pastes a YouTube or Vimeo link in Edit profile, fills in the reel's title and length. They can change both, and nothing they typed is replaced. The data service asks YouTube or Vimeo for the public details of that link, with no key and at no cost, and keeps nothing. YouTube gives its length only once its player starts. Profile reels only, never auditions. Starts off.",

@@ -31,6 +31,7 @@
   "edit": "Editar página",
   "changeCover": "Trocar capa",
   "coverOwner": "o capítulo {{name}}",
+  "coverAdvice": "Tamanho ideal: 2400 × 800 pixels, três vezes mais larga do que alta. Deixe o texto perto do centro: os celulares cortam as bordas esquerda e direita.",
   "eventsTitle": "Próximos eventos",
   "coordinatorsTitle": "Coordenadores",
   "noCoordinators": "Ainda não há coordenadores.",

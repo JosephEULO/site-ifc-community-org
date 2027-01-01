@@ -316,6 +316,8 @@ export type NotificationKind = 'mention' | 'reply' | 'reaction' | 'report_outcom
   | 'member_sanctioned' | 'sanction_proposed' | 'sanction_needs_confirm' | 'sanction_appeal' | 'moderation_reminder' | 'moderation_warning'
   // To the Super Admin: Cloudflare Realtime video reached the warning point of the monthly cap (2026-11-16).
   | 'usage_alert'
+  // To the Super Admins (GUIDE-001): a guide showed its crisis reply; the link is its log.
+  | 'guide_crisis'
   // Independent Crews (Dec 2, 2026): detail is approved, declined, invite, request, request_accepted, request_declined,
   // invite_accepted or producer; the link is the crew's page (/crews/<slug>).
   | 'crew'

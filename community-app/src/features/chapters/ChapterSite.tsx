@@ -16,7 +16,8 @@ import { useViewer } from '@/core/auth/useViewer';
 import { currentChapterSlug, getChapter, guestsMayPreview, onboardingUrl, type ChapterDetail } from '@/core/chapters';
 import { useT } from '@/core/i18n';
 import { rememberedInvite } from '@/core/onboardingSignups';
-import { Button, ButtonAnchor, ButtonLink, Card, Skeleton, Still } from '@/design-system';
+import { Button, ButtonAnchor, ButtonLink, Card, Skeleton } from '@/design-system';
+import { ChapterCover } from './ChapterCover';
 import { useChaptersKey } from './useChaptersKey';
 
 export interface ChapterSite {
@@ -75,7 +76,7 @@ function ChapterGuestLanding({ chapter }: { chapter: ChapterDetail }) {
   const { t } = useT('chapters');
   return (
     <section aria-labelledby="chapter-landing" className="mx-auto flex max-w-3xl flex-col gap-5">
-      <Still still={chapter.cover} className="h-44 w-full rounded-[var(--radius-card)] sm:h-64" shade={35} />
+      <ChapterCover still={chapter.cover} />
       <div className="min-w-0">
         <p className="label-caps mb-2 text-tungsten">{t('eyebrow')}</p>
         <h1 id="chapter-landing" className="font-display text-4xl break-words sm:text-5xl">{chapter.name}</h1>
