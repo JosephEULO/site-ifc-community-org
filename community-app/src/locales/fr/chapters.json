@@ -39,6 +39,7 @@
   "spaceBody": "Échangez avec les membres du coin, partagez vos tournages et organisez des rencontres.",
   "goToSpace": "Aller à {{name}}",
   "noSpace": "Le Space de cette antenne arrive bientôt.",
+  "spaceForMembers": "Cette antenne a son propre Space, réservé à ses membres.",
   "membersTitle": "Membres",
   "noMembers": "Aucun membre pour l’instant. Soyez le premier à rejoindre.",
   "membersSignIn": "Connectez-vous pour voir qui fait partie de cette antenne.",

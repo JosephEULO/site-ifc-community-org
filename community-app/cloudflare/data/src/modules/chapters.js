@@ -327,9 +327,16 @@ async function roomSlug(env, chapterSlug) {
 }
 
 /**
+ * The Room features every chapter's Room starts with (owner, Dec 31, 2026: "All seven"), on top of Activity, Events,
+ * Member list and Discussions, which are on with no row. Each one can be switched off per Room afterwards.
+ */
+export const CHAPTER_ROOM_FEATURES = Object.freeze(['welcome', 'casting_jobs', 'room_chat']);
+
+/**
  * The statements that make a chapter's own Room and link it: named as the chapter, private (so only its members, its
  * coordinators and the Super Admin see it, and a closed chapter isn't shown to anyone else through the Rooms list), with
- * Activity, Events, Members and Discussions on and every other Room feature off (their switches read as off with no row).
+ * Activity, Events, Member list and Discussions on (they read as on with no row), CHAPTER_ROOM_FEATURES switched on, and
+ * every other Room feature off (they read as off with no row).
  * Its coordinators moderate it and its members are in it. Logged. Nothing here touches posts or other Rooms.
  */
 async function roomStatements(env, c, actorId) {
@@ -344,6 +351,7 @@ async function roomStatements(env, c, actorId) {
   return { spaceId, statements: [
     env.DB.prepare(`insert into spaces (id, slug, name, tagline, description, visibility, kind, topics, created_by, created_at)
       values (?1, ?2, ?3, ?4, ?5, 'private', 'group', '[]', ?6, ?7)`).bind(spaceId, slug, c.name, tagline, c.description ?? '', actorId, now),
+    ...CHAPTER_ROOM_FEATURES.map((id) => env.DB.prepare('insert into space_modules (space_id, module_id, enabled) values (?1, ?2, 1)').bind(spaceId, id)),
     // Only while the chapter still has no Room, so a second run (or two at once) never links a second one.
     env.DB.prepare('update chapters set space_id = ?2 where id = ?1 and space_id is null').bind(c.id, spaceId),
     ...coords.results.flatMap((k) => [
