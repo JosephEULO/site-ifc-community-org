@@ -3,6 +3,7 @@
 // 20261114160000_staff_edits.sql, 20261112101500_page_admin.sql).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { startWorker } from './helpers.mjs';
 import { sha256Hex } from '../src/actor.js';
 import { playerSite } from '../src/modules/media.js';
@@ -112,6 +113,66 @@ test('uploads: the incoming path rules, and who is asking (public.can_upload_med
   assert.equal(await picture(mod, 'resource', RES), true);
   assert.equal(await picture(ana, 'resource', RES), false);
   assert.equal(await picture(admin, 'space', crypto.randomUUID()), false, 'the owner has to exist');
+});
+
+/** The site photos "Change photo" can name: the keys of STUDIO_PHOTOS in the app. */
+const SITE_PHOTOS = [...readFileSync(new URL('../../../src/features/studio/photos.ts', import.meta.url), 'utf8').matchAll(/^ {2}'([a-z0-9-]+)': \{ src/gm)].map((m) => m[1]);
+
+test('Change photo: each site photo’s place takes the Super Admin’s upload and nobody else’s', async () => {
+  for (const id of ['home-hero', 'lab-card', 'lab-card-wide', 'lounge-header', 'discover-header', 'events-header-v2', 'profile-cover']) assert.ok(SITE_PHOTOS.includes(id), id);
+  const may = (who, owner, slot = 'banner') => canUpload(who, `${who.id}/picture/site/${owner}/${slot}/${FILE}`).then((r) => r.allowed);
+  for (const id of SITE_PHOTOS) {
+    assert.equal(await may(admin, `studio_${id}`), true, id);
+    assert.equal(await may(mod, `studio_${id}`), false, `${id}, a Moderator`);
+    assert.equal(await may(ana, `studio_${id}`), false, `${id}, a member`);
+  }
+  assert.equal(await may(admin, 'studio_home-hero', 'avatar'), false, 'only as a banner');
+  for (const odd of ['studio_', 'studio_Home', 'studio_a.b', 'studio_a b', 'xstudio_a', `studio_${'a'.repeat(41)}`]) assert.equal(await may(admin, odd), false, odd);
+});
+
+test('Change photo: what the Super Admin saves is what everyone gets, and can be put back', async () => {
+  const at = (id, file = FILE) => pic(`site/studio_${id}/banner/2400/${file}`);
+  const save = (who, id, picture) => post(who, `/site/photos/${id}`, { picture });
+  const seen = async (who) => (await w.call('/site/photos', { token: who?.token })).body.photos;
+  await w.db.prepare("insert into site_images (slot, picture) values ('home_banner', ?1) on conflict (slot) do update set picture = excluded.picture").bind(JSON.stringify(pic('site/home_banner/banner/2400/Abcdefgh1234.webp'))).run();
+  const kept = (await w.db.prepare('select slot, picture, shade from site_images order by slot').all()).results;
+  assert.deepEqual(await seen(null), {}, 'nothing replaced yet');
+
+  for (const who of [null, ana, mod, spaceMod]) assert.ok([401, 403].includes((await save(who, 'home-hero', at('home-hero'))).status), 'only the Super Admin');
+  await setModule('view_as', true);
+  const asMember = await w.call('/site/photos/home-hero', { method: 'POST', token: admin.token, body: { picture: at('home-hero') }, headers: { 'X-View-As': 'community' } });
+  assert.equal(asMember.status, 403, 'not while viewing the site as a member');
+  await setModule('view_as', false);
+  assert.deepEqual(await seen(null), {});
+
+  const first = await save(admin, 'home-hero', at('home-hero'));
+  assert.deepEqual([first.status, first.body], [200, { id: 'home-hero', picture: at('home-hero') }]);
+  for (const who of [null, ana, admin]) assert.deepEqual(await seen(who), { 'home-hero': at('home-hero') }, 'visitors and members too');
+  const row = await w.db.prepare("select * from site_images where slot = 'studio:home-hero'").first();
+  assert.equal(row.updated_by, admin.id);
+
+  const lines = async () => (await audits(admin)).filter((l) => l.target_kind === 'site_photo');
+  assert.equal((await save(admin, 'home-hero', at('home-hero'))).status, 200);
+  assert.equal((await lines()).length, 1, 'the same picture again writes nothing');
+  await save(admin, 'home-hero', { ...at('home-hero', 'Second123456.webp'), zoom: 1.5 });
+  await save(admin, 'lounge-header', at('lounge-header'));
+  assert.deepEqual(Object.keys(await seen(ana)), ['home-hero', 'lounge-header']);
+  assert.equal((await seen(ana))['home-hero'].zoom, 1.5);
+
+  assert.deepEqual((await save(admin, 'home-hero', null)).body, { id: 'home-hero', picture: null });
+  assert.deepEqual(Object.keys(await seen(ana)), ['lounge-header'], 'the built-in photo again');
+  const log = await lines();
+  assert.deepEqual(log.map((l) => [l.area, l.summary, l.target_id]), [
+    ['site', 'Changed the site photo "home-hero"', 'home-hero'], ['site', 'Changed the site photo "home-hero"', 'home-hero'],
+    ['site', 'Changed the site photo "lounge-header"', 'lounge-header'], ['site', 'Reset the site photo "home-hero"', 'home-hero']]);
+  assert.equal(JSON.parse(log[3].before).path, 'site/studio_home-hero/banner/2400/Second123456.webp');
+
+  const bad = [at('lounge-header'), pic(`profile/${ana.id}/banner/2400/${FILE}`), { url: 'https://elsewhere.test/a.webp', focusX: 50, focusY: 50, zoom: 1 },
+    { ...at('home-hero'), focusX: 101 }, { ...at('home-hero'), zoom: 4 }, { ...at('home-hero'), extra: 1 }, at('home-hero', '../x.webp'), 'x', []];
+  for (const picture of bad) assert.equal((await save(admin, 'home-hero', picture)).status, 400, JSON.stringify(picture));
+  for (const id of ['Home', 'a_b', 'a'.repeat(41)]) assert.equal((await save(admin, id, at(id))).status, 400, id);
+  await save(admin, 'lounge-header', null);
+  assert.deepEqual((await w.db.prepare('select slot, picture, shade from site_images order by slot').all()).results, kept, 'the site’s other banners are untouched');
 });
 
 test('challenge scripts: their own, while the challenge takes entries (private.can_upload_challenge_script)', async () => {

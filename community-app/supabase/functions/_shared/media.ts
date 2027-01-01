@@ -44,6 +44,9 @@ const FILE = /^([A-Za-z0-9_-]{8,64})\.(jpg|jpeg|png|webp|gif|avif)$/i;
 // Chapters on D1) match the site's PictureKind; the data service decides who may upload each.
 const KINDS: readonly PictureKind[] = ['profile', 'space', 'event', 'project', 'hero', 'site', 'resource', 'rough_cut_event', 'chapter'];
 const SITE_SLOTS = ['home_banner', 'home_lab_card', 'lab_banner', 'front_banner'];
+/** One of the site's own photos ("Change photo"): the same rule as the data service's studioPhotos.js. */
+const STUDIO_PHOTO = /^studio_[a-z0-9-]{1,40}$/;
+const isSitePlace = (owner: string, slot: PictureSlot) => SITE_SLOTS.includes(owner) || (slot === 'banner' && STUDIO_PHOTO.test(owner));
 
 export function parseIncomingPath(path: string): IncomingUpload | null {
   if (typeof path !== 'string' || path.length > 300 || path.includes('..')) return null;
@@ -61,7 +64,7 @@ export function parseIncomingPath(path: string): IncomingUpload | null {
     const ownerId = parts[3]!;
     const slot = parts[4] as PictureSlot;
     if (!KINDS.includes(kind) || (slot !== 'banner' && slot !== 'avatar')) return null;
-    if (kind === 'site' ? !SITE_SLOTS.includes(ownerId) : !UUID.test(ownerId)) return null;
+    if (kind === 'site' ? !isSitePlace(ownerId, slot) : !UUID.test(ownerId)) return null;
     return { owner, purpose: 'picture', kind, ownerId, slot, fileId: fileId!, ext };
   }
   return null;

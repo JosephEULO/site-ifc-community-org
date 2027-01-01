@@ -69,3 +69,7 @@ build first, and answered "Photos".
 - [Claude Duet | Anthropic cloud session | model not recorded] Main ad330c9f merged in, still switched off and not released. Thirteen files clashed; both sides kept. `0078_media_removals.sql` is main's own version, because that table is already in production; from here it only adds rules for a single photo's file (`mediaRemovals.js`).
 - Checks: module check clean; media removals 14, photo files 4, kit 9, media 6, photos routes 18, all pass. App tests, types, build and browser tests not run on this version yet.
 - Next: a review of the difference, the full tests, then the owner's yes for the merge, migration 0480, the release and the switch `profile_photos`, each on its own.
+
+## 2026-12-31T23:57:19-05:00: main with #243, #246 and #245 merged in
+- [Claude Duet | Anthropic cloud session | model not recorded] Main 1624a4b0 merged in, still switched off and not released. One file clashed, `cloudflare/data/src/modules/media.js` (two import lines, both kept).
+- Checks: module check clean; media 8, media removals 14, photo files 4, kit 9, module catalog 4, member erase 5, list complete 2, photos routes 18, media Worker 38, all pass. Whole data service list without the real Workers runtime: the same 184 tests fail on main and here, all for want of that runtime, and none more here. App tests, types, build and browser tests not run on this version yet.

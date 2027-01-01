@@ -7,7 +7,7 @@ import { useViewer } from '@/core/auth/useViewer';
 import { timeAgo } from '@/core/format';
 import { rankedRoleLabels } from '@/core/taxonomy';
 import type { RoleSelection } from '@/core/types';
-import { Avatar, Button, ButtonLink, EmptyState, MockBadge, PageHeader, Skeleton } from '@/design-system';
+import { AiBadge, showsAiTag, Avatar, Button, ButtonLink, EmptyState, MockBadge, PageHeader, Skeleton } from '@/design-system';
 import { MemberCardGrid } from '@/features/studio/members/MemberCardGrid';
 import { ConnectButton } from './ConnectButton';
 import { useConnectionAction } from './useConnections';
@@ -86,7 +86,7 @@ function Row({ entry, view }: { entry: ConnectionEntry; view: ConnectionsView })
     <li className="flex flex-wrap items-center gap-4 px-4 py-4 sm:px-5">
       <Link to={`/members/${m.handle}`} aria-hidden tabIndex={-1} className="shrink-0"><Avatar member={m} size="md" /></Link>
       <div className="min-w-0 flex-1">
-        <Link to={`/members/${m.handle}`} className="font-medium hover:text-tungsten">{m.displayName}</Link>
+        <Link to={`/members/${m.handle}`} className="font-medium hover:text-tungsten">{m.displayName}{showsAiTag(m) && <AiBadge />}</Link>
         {line && <p className="text-sm text-text/85">{line}</p>}
         <p className="text-xs text-muted">{when}</p>
       </div>

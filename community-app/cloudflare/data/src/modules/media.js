@@ -20,6 +20,7 @@ import { chaptersOn } from './chapters.js';
 import { FILE_PATH as FEEDBACK_FILE_PATH, bugReportV2On, isFeedbackFile, suggestionsOn } from './feedback.js';
 import { isFeedbackCardShot } from './feedbackCard.js';
 import { photoFileRule, photoNameTaken } from './profilePhotos.js';
+import { isStudioPhotoPlace, studioPhotoRoutes } from './studioPhotos.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const run = async (fn) => {
@@ -97,7 +98,7 @@ async function canWritePicture(env, v, kind, owner, slot) {
     case 'event': return uuid && (await exists(env, 'events', owner)) && canEditHeroOwner(env, v, { event: owner });
     case 'project': return uuid && (await exists(env, 'projects', owner)) && v.staff;
     case 'hero': return uuid && (await exists(env, 'hero_sliders', owner)) && canEditHero(env, v, owner);
-    case 'site': return SITE_SLOTS.includes(owner) && v.superAdmin;
+    case 'site': return v.superAdmin && (SITE_SLOTS.includes(owner) || (slot === 'banner' && isStudioPhotoPlace(owner)));
     case 'resource': return uuid && (await exists(env, 'resources', owner)) && v.staff;
     // Rough Cuts Events (migration 0024): an event's cover picture, the Super Admin's to change.
     case 'rough_cut_event': return uuid && (await exists(env, 'rough_cut_events', owner)) && v.superAdmin;
@@ -374,4 +375,5 @@ export const mediaRoutes = [
   { method: 'POST', path: '/media/video-link', module: 'media', allow: anyone, handler: videoLink },
   { method: 'POST', path: '/profiles/:id/picture', module: 'accounts', allow: anyone, handler: setMemberPicture },
   { method: 'POST', path: '/spaces/:id/picture', module: 'spaces', allow: anyone, handler: setSpacePicture },
+  ...studioPhotoRoutes,
 ];

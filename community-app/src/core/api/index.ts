@@ -9,6 +9,7 @@ import * as mock from './mockApi';
 import * as live from './supabaseApi';
 import * as cf from './cloudflareApi';
 import * as cfOverview from './cloudflareOverview';
+import * as studioPhotos from './studioPhotos';
 import { notMoved } from './chooseBackend';
 import * as liveEvents from '../eventsDir/supabaseEventsDir';
 import * as cfEvents from '../eventsDir/cloudflareEventsDir';
@@ -145,6 +146,8 @@ export const getStreamAdapter = pick('getStreamAdapter');
 export const checkVideoLink = pick('checkVideoLink');
 export const setMemberPicture = pick('setMemberPicture');
 export const setSpacePicture = pick('setSpacePicture');
+// "Change photo" on the site's own photos: on Cloudflare the data service keeps them, for everyone.
+export const setStudioPhoto: typeof mock.setStudioPhoto = BACKEND === 'cloudflare' ? studioPhotos.setStudioPhoto : mock.setStudioPhoto;
 
 // Milestone 7: module switches, Space settings, the roles editor, the audit log and adding a member by email invite.
 export const getAdminSettings = pick('getAdminSettings');

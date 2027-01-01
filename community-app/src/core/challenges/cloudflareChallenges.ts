@@ -41,6 +41,7 @@ interface EntryRow {
   id: string; title: string; logline: string; credits: string; film_url: string; script_name: string; script_path: string; award: string; placement: number | null;
   hidden: boolean; hidden_reason: string; created_at: string; updated_at: string; mine: boolean; entrant_id: string | null; entrant_handle: string | null;
   entrant_name: string | null; entrant_avatar: { url?: string; path?: string } | null; vote_count: number | null; my_vote: boolean; members_choice: boolean;
+  entrant_is_ai?: boolean; entrant_ai_tag?: boolean; entrant_is_demo?: boolean;
   /** Independent Crews (migration 0030): the crew it was entered for. */
   crew?: { id: string; slug: string; name: string } | null;
 }
@@ -49,7 +50,8 @@ const toEntry = (r: EntryRow): ChallengeEntry => ({
   id: r.id, title: r.title, logline: r.logline, credits: r.credits, filmUrl: r.film_url, scriptName: r.script_name, scriptPath: r.script_path, award: r.award,
   placement: r.placement, hidden: r.hidden, hiddenReason: r.hidden_reason, createdAt: r.created_at, updatedAt: r.updated_at, mine: r.mine,
   entrant: r.entrant_id && r.entrant_handle && r.entrant_name
-    ? { id: r.entrant_id, handle: r.entrant_handle, displayName: r.entrant_name, avatar: { from: '#2a2118', to: '#0b0b0d', alt: r.entrant_name, src: pictureSrc(r.entrant_avatar) } }
+    ? { id: r.entrant_id, handle: r.entrant_handle, displayName: r.entrant_name, avatar: { from: '#2a2118', to: '#0b0b0d', alt: r.entrant_name, src: pictureSrc(r.entrant_avatar) },
+      ...(r.entrant_is_ai ? { isAi: true, ...(r.entrant_ai_tag === false ? { aiTagOff: true } : {}) } : {}), ...(r.entrant_is_demo ? { isDemo: true } : {}) }
     : null,
   voteCount: r.vote_count, myVote: Boolean(r.my_vote), membersChoice: Boolean(r.members_choice), crew: r.crew ?? null,
 });
