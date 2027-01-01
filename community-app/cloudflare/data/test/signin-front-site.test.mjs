@@ -568,6 +568,16 @@ test('approve on: the invite link says they wait; Invite is the OK only on a car
   await w.db.prepare('update onboarding_signups set photo_key = ?2 where email = ?1').bind(all, await photo()).run();
   assert.equal((await invite(all)).status, 200);
   assert.equal((await byEmail(all, true)).ok, true, 'no second OK');
+  // The same through Bulk invite.
+  await setModule('admin_card_v2', true);
+  const [full, bare] = ['bulk.full@example.test', 'bulk.bare@example.test'];
+  await frontSignup(full);
+  for (const e of [full, bare]) await card(e, 'new');
+  await w.db.prepare('update onboarding_signups set photo_key = ?2 where email = ?1').bind(full, await photo()).run();
+  const bulk = await w.call('/admin/onboarding/bulk-invite', { method: 'POST', token: await admin(), body: { signupIds: [(await cardRow(full)).id, (await cardRow(bare)).id] } });
+  assert.equal(bulk.body.sent?.length, 2, bulk.text);
+  assert.deepEqual([Boolean((await cardRow(full)).approved_at), (await cardRow(bare)).approved_at], [true, null]);
+  await setModule('admin_card_v2', false);
 });
 
 test('approve on: only the Super Admin approves, and not a joined, archived, suspended or unknown card', async () => {

@@ -68,7 +68,7 @@ async function bulkInvite({ env, actor, request }) {
   if (ids.length > BULK_MAX) return json({ error: `Pick at most ${BULK_MAX} cards at a time.`, code: 'too_many' }, 400);
   let rows;
   try {
-    ({ results: rows } = await env.DB.prepare(`select id, status, archived_at from onboarding_signups where id in (${ids.map((_, i) => '?' + (i + 1)).join(', ')})`).bind(...ids).all());
+    ({ results: rows } = await env.DB.prepare(`select id, status, archived_at, (select enabled from community_modules where id = 'approve_after_signup') as approve_on from onboarding_signups where id in (${ids.map((_, i) => '?' + (i + 1)).join(', ')})`).bind(...ids).all());
   } catch (e) {
     if (missingColumn(e)) return json({ error: 'Bulk invite isn’t ready yet (its database update hasn’t run).' }, 409);
     throw e;
@@ -82,7 +82,7 @@ async function bulkInvite({ env, actor, request }) {
     const row = byId.get(id);
     if (stop || !row || row.archived_at || !['new', 'invited'].includes(row.status)) { skipped.push(id); continue; }
     // The same rule as one card's "Invite again": an invited card gets a fresh link (cloudflareOnboarding.ts inviteSignup).
-    const r = await inviteCard(env, actor, id, row.status === 'invited', { audit: null, settings, answerCard: false, approves: true });
+    const r = await inviteCard(env, actor, id, row.status === 'invited', { audit: null, settings, answerCard: false, approves: row.approve_on === 1 });
     if (r.status === 200) sent.push(id);
     else if (['rate_limited', 'archived', 'not_invited'].includes(r.body?.code)) skipped.push(id);
     else { failed.push(id); if (r.status === 429 || r.status === 503) stop = true; }

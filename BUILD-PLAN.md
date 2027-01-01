@@ -258,3 +258,11 @@ Impact: StudioTopBar.tsx (one link per width) and navGroups.ts (near-me listed).
 - If the main site's database can't be read, invited people are let through to the community's own Kindness Code and profile steps.
 - Acceptance: invited with parts missing: no account, finishes there, comes back, joins, nothing asked twice; all done: joins straight away; added in Admin and never signed in: the same before the first sign-in; members: no change.
 - Undo: turn either switch off, or revert the commits.
+
+[2027-01-01T01:20:29+00:00 | Claude Code (cloud) | claude-code | model not recorded | SIGNIN-003 | Impact assessment, third version] Owner, Dec 2026, on invited people: "They have to sign off on the kindness code. They have to upload a photo, and then I have to approve them." Until now pressing Invite was the approval.
+
+- Impact: new switch approve_after_signup (off; feature of onboarding, group outreach; needs finish_signup_first), seeded off by the same 0083, which has not run anywhere. 0083 now also adds three columns to onboarding_signups: approval_asked_at, approved_at, approved_by. New route POST /admin/onboarding/approve (Super Admin only), notification kind member_ready, one email when someone is approved. Nothing is read or written while it is off.
+- Also: Apple's Hide My Email gets the choice instead of being sent to the main site; an added member is recognised by the sign-in record as well as by their sign-in methods; with signin_to_front_site on, the Join page follows it whatever the joining switches say.
+- Order to turn on: the main site's half live, its own sign-up page with the photo step on and tried; then signin_to_front_site; then finish_signup_first and approve_after_signup.
+- Acceptance: invited, finished, waiting: no account, told they wait, one notification, the card shows the photo and Approve; approved: one email with the join link, then they join; members: no change; off: no change.
+- Undo: turn the switch off, or revert the commits. The columns can stay.
