@@ -1,6 +1,7 @@
 // The "AI" label on the sample members (GUIDES-002): beside the name wherever one of them shows, never beside a Verified
 // check, and a signed-out visitor stays on the sample's own page.
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,6 +13,9 @@ import { useSession } from '@/core/auth/session';
 import { MemberChip } from '@/features/collab/shared';
 import { MemberCard } from '@/features/studio/members/MembersParts';
 import { SavedMemberRows } from '@/features/studio/members/SavedMembers';
+
+// The blended banner measures its rows with ResizeObserver, which the test page doesn't have.
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 
 const W = { timeout: 5000 };
 const client = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -34,6 +38,25 @@ describe('the AI label on sample members (GUIDES-002)', () => {
     const name = await screen.findByRole('heading', { level: 1, name: /Maya Okafor/ }, W);
     expect(within(name).getByTitle('An AI account, not a person')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/members/maya-okafor');
+  });
+
+  it.each([['the blended banner', true], ['the banner before it', false]])('shows on %s, and on the member card it opens', { timeout: 20000 }, async (_name, blended) => {
+    const user = userEvent.setup();
+    adminStore.setModule('profile_banner_v2', true);
+    adminStore.setModule('profile_banner_blend', blended);
+    try {
+      store.upsert(sample());
+      renderAt('/members/maya-okafor', 'lab');
+      const name = await screen.findByRole('heading', { level: 1, name: /Maya Okafor/ }, W);
+      expect(within(name).getByTitle('An AI account, not a person')).toBeInTheDocument();
+      const banner = name.closest<HTMLElement>('[data-profile-banner]')!;
+      await user.click(within(banner).getByRole('button', { name: 'Member card' }));
+      const card = await screen.findByRole('dialog', { name: 'Maya Okafor’s member card' }, W);
+      expect(within(card).getByTitle('An AI account, not a person')).toBeInTheDocument();
+    } finally {
+      adminStore.setModule('profile_banner_blend', false);
+      adminStore.setModule('profile_banner_v2', false);
+    }
   });
 
   it('shows on a project lead', async () => {
