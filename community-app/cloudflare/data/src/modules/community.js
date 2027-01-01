@@ -164,11 +164,13 @@ async function search({ env, actor, url }) {
   }
   if (v.signedIn) {
     const awake = await hideHibernatedSql(env, actor, 'profiles');
-    const { results } = await env.DB.prepare(`select id, handle, display_name, avatar from profiles
+    const { results } = await env.DB.prepare(`select id, handle, display_name, avatar, is_ai, ai_tag, is_demo from profiles
       where deleted_at is null and (trashed_at is null or id = ?1) and (coalesce(is_demo, 0) = 0 or ?2 = 1)${awake}
         and (display_name like ?3 escape '\\' or handle like ?3 escape '\\')
       order by (display_name like ?4) desc, display_name collate nocase limit ?5`).bind(v.id, v.demo ? 1 : 0, like, `${term}%`, lim).all();
-    result.members = results.map((p) => ({ id: p.id, handle: p.handle, displayName: p.display_name, avatar: parse(p.avatar) }));
+    result.members = results.map((p) => ({ id: p.id, handle: p.handle, displayName: p.display_name, avatar: parse(p.avatar),
+      // For the "AI" label beside the name (GUIDES-002).
+      ...(p.is_ai === 1 ? { isAi: true, aiTag: p.ai_tag === 1, isDemo: p.is_demo === 1 } : {}) }));
   }
   {
     const { results } = await env.DB.prepare(`select s.id, s.slug, s.name, s.tagline from spaces s

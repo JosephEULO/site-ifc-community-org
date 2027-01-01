@@ -6,7 +6,7 @@ import { popularTags, savedPostIds, search, SEARCH_MIN, type SearchResults } fro
 import { useViewer } from '@/core/auth/useViewer';
 import { useSession } from '@/core/auth/session';
 import { eventDate } from '@/core/format';
-import { Avatar, ButtonLink, DateTile, EmptyState, Icon, PageHeader, Reveal, Skeleton } from '@/design-system';
+import { AiBadge, showsAiTag, Avatar, ButtonLink, DateTile, EmptyState, Icon, PageHeader, Reveal, Skeleton } from '@/design-system';
 import { PostCard } from '../feed/PostCard';
 import { SavedMemberRows, useSavedMembers } from '../studio/members/SavedMembers';
 import { useMembersById } from '@/core/members/useMembersById';
@@ -34,7 +34,7 @@ type FoundMember = NonNullable<SearchResults['members']>[number];
 
 /** One short line per member, the look while the search cards switch is off (and while a card's details load). */
 function MemberRow({ m, big = false }: { m: FoundMember; big?: boolean }) {
-  return <Link to={`/members/${m.handle}`} className={`${rowClass} flex items-center gap-3`}><Avatar member={m} size={big ? 'row' : 'sm'} />{m.displayName}<span className="text-xs text-muted">@{m.handle}</span></Link>;
+  return <Link to={`/members/${m.handle}`} className={`${rowClass} flex items-center gap-3`}><Avatar member={m} size={big ? 'row' : 'sm'} /><span className="min-w-0 break-words">{m.displayName}{showsAiTag(m) && <AiBadge />}</span><span className="text-xs text-muted">@{m.handle}</span></Link>;
 }
 
 /**
@@ -94,7 +94,7 @@ function Results({ r }: { r: SearchResults }) {
             <li key={p.id}><Link to={`/posts/${p.id}`} className={rowClass}>
               {p.title && <span className="block font-medium">{p.title}</span>}
               <span className="line-clamp-2 text-text/90">{p.body.replace(/[*_#>`[\]()]/g, '')}</span>
-              <span className="mt-1 block text-xs text-muted">{author?.displayName ?? t('common:member')}{p.kind !== 'post' ? ` · ${postKindText(p.kind)}` : ''}</span>
+              <span className="mt-1 block text-xs text-muted">{author?.displayName ?? t('common:member')}{showsAiTag(author) && <AiBadge />}{p.kind !== 'post' ? ` · ${postKindText(p.kind)}` : ''}</span>
             </Link></li>
           );
         })}

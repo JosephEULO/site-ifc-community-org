@@ -242,8 +242,9 @@ async function profilePage({ env, actor, params }) {
   const full = await seesFullProfile(env, actor, p.id);
   const roles = (await rolesOf(env, [p.id])).get(p.id);
   const r = fromRow(p);
-  // The AI flags are on the card too, as on every other member card, so a visitor sees the "AI" label on a members-only page (GUIDES-002).
-  const card = { id: r.id, handle: r.handle, display_name: r.display_name, avatar: r.avatar, platform_role: r.platform_role, is_ai: r.is_ai, ai_tag: r.ai_tag, profile_roles: roles };
+  // The AI flags are on the card too, as on every other member card, so a visitor sees the "AI" label on a members-only page; is_demo keeps a
+  // sample profile on its own page, since the app sends any other AI account to its guide page (GUIDES-002).
+  const card = { id: r.id, handle: r.handle, display_name: r.display_name, avatar: r.avatar, platform_role: r.platform_role, is_ai: r.is_ai, ai_tag: r.ai_tag, is_demo: r.is_demo, profile_roles: roles };
   const profile = full ? { ...card, pronouns: r.pronouns, title: r.title ?? null, member_since_year: p.member_since_year ?? null, location: await locationFor(env, actor, p), bio: r.bio, banner: r.banner, show_avatar: r.show_avatar,
     open_to_collaborate: r.open_to_collaborate, links: r.links, portfolio: r.portfolio, layout: r.layout, skills: r.skills,
     handle_changed_at: r.handle_changed_at, created_at: r.created_at, is_ai: r.is_ai, ai_tag: r.ai_tag, is_demo: r.is_demo,

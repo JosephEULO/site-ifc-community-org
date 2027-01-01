@@ -5,7 +5,7 @@ import { getFeed } from '@/core/api';
 import { COLLAB_IS_DEMO, listCastingCalls, listJobs } from '@/core/collab';
 import { useSession } from '@/core/auth/session';
 import { useViewer } from '@/core/auth/useViewer';
-import { EmptyState, Icon, MockBadge, Reveal, Skeleton } from '@/design-system';
+import { AiBadge, showsAiTag, EmptyState, Icon, MockBadge, Reveal, Skeleton } from '@/design-system';
 import { PostCard } from '@/features/feed/PostCard';
 import { OnboardingPrompt } from '@/features/onboarding/OnboardingPrompt';
 import { Pill, StudioCard, StudioTabs, smallOutline } from '../kit';
@@ -29,10 +29,10 @@ function Opportunities() {
   if ((modules.has('casting') && casting.isLoading) || (modules.has('jobs') && jobs.isLoading)) return <Skeleton className="h-40" />;
   const items = [
     ...(modules.has('casting') ? casting.data ?? [] : []).filter((c) => c.status === 'open').map((c) => ({
-      key: `c-${c.id}`, to: `/casting/${c.id}`, kind: 'casting' as const, title: c.roleName, detail: [c.title, c.paid ? c.pay : term('unpaid'), c.remote ? term('remote') : c.location].filter(Boolean).join(' · '), when: c.createdAt, by: c.postedBy?.displayName,
+      key: `c-${c.id}`, to: `/casting/${c.id}`, kind: 'casting' as const, title: c.roleName, detail: [c.title, c.paid ? c.pay : term('unpaid'), c.remote ? term('remote') : c.location].filter(Boolean).join(' · '), when: c.createdAt, by: c.postedBy,
     })),
     ...(modules.has('jobs') ? jobs.data ?? [] : []).filter((j) => j.status === 'open').map((j) => ({
-      key: `j-${j.id}`, to: `/jobs/${j.id}`, kind: j.kind === 'crew_call' ? 'crew' as const : 'gig' as const, title: j.title, detail: [j.department, j.rate, j.remote ? term('remote') : j.location].filter(Boolean).join(' · '), when: j.createdAt, by: j.postedBy?.displayName,
+      key: `j-${j.id}`, to: `/jobs/${j.id}`, kind: j.kind === 'crew_call' ? 'crew' as const : 'gig' as const, title: j.title, detail: [j.department, j.rate, j.remote ? term('remote') : j.location].filter(Boolean).join(' · '), when: j.createdAt, by: j.postedBy,
     })),
   ].sort((a, b) => b.when.localeCompare(a.when));
   return (
@@ -50,7 +50,7 @@ function Opportunities() {
                   <Pill tone={i.kind === 'casting' ? 'violet' : 'gold'}>{t(i.kind === 'casting' ? 'Feed.castingCall' : i.kind === 'crew' ? 'Feed.crewCall' : 'Feed.gig')}</Pill>
                   <Link to={i.to} className="mt-1 block font-medium hover:text-tungsten">{i.title}</Link>
                   <span className="block break-words text-sm text-muted">{i.detail}</span>
-                  {i.by && <span className="block text-xs text-muted">{t('Feed.postedBy', { name: i.by })}</span>}
+                  {i.by && <span className="block text-xs text-muted">{t('Feed.postedBy', { name: i.by.displayName })}{showsAiTag(i.by) && <AiBadge />}</span>}
                 </span>
               </StudioCard>
             </li>

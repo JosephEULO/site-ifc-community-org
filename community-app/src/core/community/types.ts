@@ -8,7 +8,7 @@ export interface SearchPostHit { id: string; kind: PostKind; title: string | nul
 export interface SearchResults {
   query: string;
   posts?: SearchPostHit[];
-  members?: Pick<Member, 'id' | 'handle' | 'displayName' | 'avatar'>[];
+  members?: Pick<Member, 'id' | 'handle' | 'displayName' | 'avatar' | 'isAi' | 'aiTagOff' | 'isDemo'>[];
   spaces?: { id: string; slug: string; name: string; tagline: string }[];
   events?: { id: string; title: string; kind: string; startsAt: string; location: string }[];
   projects?: { id: string; title: string; kind: string; summary: string }[];

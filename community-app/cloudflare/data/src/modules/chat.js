@@ -188,7 +188,9 @@ async function messageRecipients(env, actor, url) {
   };
   // People you can write to come first within the same match strength.
   const picked = results.map((p) => ({ p, s: score(p) })).sort((a, b) => b.s - a.s || b.p.can_message - a.p.can_message || a.p.display_name.localeCompare(b.p.display_name)).slice(0, max);
-  return json(picked.map(({ p }) => ({ id: p.id, handle: p.handle, display_name: p.display_name, avatar: parse(p.avatar), isDemo: p.is_demo === 1, canMessage: p.can_message === 1 })));
+  return json(picked.map(({ p }) => ({ id: p.id, handle: p.handle, display_name: p.display_name, avatar: parse(p.avatar), isDemo: p.is_demo === 1, canMessage: p.can_message === 1,
+    // For the "AI" label beside the name (GUIDES-002).
+    ...(p.is_ai === 1 ? { isAi: true, aiTag: p.ai_tag === 1 } : {}) })));
 }
 
 // The inbox and badge use the same visibility rules and newest-200 limit.
