@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { routes } from '@/app/router';
 import { adminStore } from '@/core/api/adminStore';
 import { useSession } from '@/core/auth/session';
+import { resetDemoOnboarding } from '@/core/onboardingSignups';
 
 const W = { timeout: 8000 };
 function renderAt(path: string) {
@@ -55,6 +56,33 @@ describe('Onboarding sign-ups in Admin, Members', () => {
     expect(screen.getByLabelText('Email')).toHaveValue('nia.reyes@example.test');
     // The link's token is kept so the card can fill their profile once they've joined and confirmed (Governor M1).
     expect(localStorage.getItem('ifc-onboarding-invite')).toBe((link as HTMLInputElement).value.split('invite=')[1]);
+  });
+
+  it('approve_after_signup: the waiting card says so and has Approve, only while the switch is on', { timeout: 30000 }, async () => {
+    useSession.setState({ accountId: 'admin' });
+    adminStore.replaceModules({ onboarding: true });
+    const before = renderAt('/admin?tab=members');
+    const off = await screen.findByRole('region', { name: /^Onboarding/ }, W);
+    expect(await within(off).findByRole('heading', { name: 'Amélie Durand' }, W)).toBeInTheDocument();
+    expect(within(off).queryByText('Waiting for your OK')).toBeNull();
+    expect(within(off).queryByRole('button', { name: /^Approve/ })).toBeNull();
+    before.unmount();
+
+    const on = { onboarding: true, finish_signup_first: true, approve_after_signup: true };
+    const user = userEvent.setup();
+    for (const look of [{}, { front_door_v2: true, email_tracking: true, admin_card_v2: true }]) {
+      resetDemoOnboarding();
+      adminStore.replaceModules({ ...on, ...look });
+      const view = renderAt('/admin?tab=members');
+      const section = await screen.findByRole('region', { name: /^Onboarding/ }, W);
+      expect((await within(section).findAllByText('Waiting for your OK', {}, W)).length).toBeGreaterThan(0);
+      const row = section.querySelector<HTMLElement>('button[data-row="ob-3"]');
+      if (row) await user.click(row);
+      await user.click((await within(section).findAllByRole('button', { name: 'Approve Amélie Durand' }, W))[0]!);
+      expect((await within(section).findAllByText('admin_card_v2' in look ? 'Approved. Amélie Durand has been emailed the join link.' : 'Approved', {}, W)).length).toBeGreaterThan(0);
+      await waitFor(() => expect(within(section).queryByText('Waiting for your OK')).toBeNull());
+      view.unmount();
+    }
   });
 
   it('front door v2: shows the card’s photo (community avatar shape), pronouns and bio only while the switch is on', { timeout: 20000 }, async () => {

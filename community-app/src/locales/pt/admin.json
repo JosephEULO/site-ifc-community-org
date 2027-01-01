@@ -957,11 +957,15 @@
     },
     "signin_to_front_site": {
       "label": "Entrar leva quem não é membro ao site principal",
-      "description": "Precisa do Onboarding ligado. Ligado, quem entra com Google, Facebook, Apple ou um código por e-mail e não tem associação nem convite não ganha uma conta e vai direto para o cadastro do site principal. O link “É novo por aqui?” também leva até lá. Uma pessoa que você convidou continua para a adesão, e os membros entram como antes. Uma passkey sem conta mostra um botão para o site principal. Desligado, vão para a página de adesão, como antes. Começa desligado."
+      "description": "Precisa do Onboarding ligado. Ligado, quem entra com Google, Facebook, Apple ou um código por e-mail e não tem associação nem convite não ganha uma conta e vai direto para o cadastro do site principal. O link “É novo por aqui?” também leva até lá. Uma pessoa que você convidou continua para a adesão, e os membros entram como antes. A página de adesão também não cria conta para elas, mesmo com a adesão aberta a todos. Uma passkey sem conta, ou Ocultar Meu E-mail da Apple, mostra um botão para o site principal. Desligado, vão para a página de adesão, como antes. Começa desligado."
     },
     "finish_signup_first": {
       "label": "Pessoas convidadas terminam primeiro o cadastro do site principal",
-      "description": "Precisa do Onboarding ligado. Ligado, uma pessoa que você convidou só ganha a conta quando o cadastro dela no site principal está completo: nome, função e lugar, uma foto e o Código de Gentileza. Se faltar algo, ela vai até lá terminar e depois volta para entrar. Quem já fez tudo não repete, e a foto e as respostas preenchem o perfil ao entrar. Pessoas que você adiciona em Admin › Membros fazem o mesmo antes do primeiro acesso. Membros que já entraram não são afetados. Desligado, o convite basta, como antes. Começa desligado."
+      "description": "Precisa do Onboarding ligado. Ligue antes a página de cadastro do site principal com a etapa da foto, ou as pessoas não conseguem terminar. Ligado, uma pessoa que você convidou só ganha a conta quando o cadastro dela no site principal está completo: nome, função e lugar, uma foto e o Código de Gentileza. Se faltar algo, ela vai até lá terminar e depois volta para entrar. Quem já fez tudo não repete, e a foto e as respostas preenchem o perfil ao entrar. Pessoas que você adiciona em Admin › Membros fazem o mesmo antes do primeiro acesso. Membros que já entraram não são afetados. Desligado, o convite basta, como antes. Começa desligado."
+    },
+    "approve_after_signup": {
+      "label": "Aprovar as pessoas quando concluem o cadastro",
+      "description": "Precisa de “Pessoas convidadas terminam primeiro o cadastro do site principal” ligado. Ligado, uma pessoa que você convidou só entra depois que você a aprova: ela conclui o cadastro no site principal, com a foto e o Código de Gentileza, você recebe uma notificação, e o cartão dela em Admin › Membros › Boas-vindas mostra a foto e um botão Aprovar. Ao aprovar, ela recebe por e-mail o link para entrar. Até lá, ela vê que o cadastro está completo e que você olha cada um. Tocar em Convidar num cartão que já mostra um cadastro concluído com a foto também aprova. As pessoas que você adiciona em Admin › Membros também esperam a sua aprovação. Não afeta os membros que já entraram. Desligado, basta concluir o cadastro, como antes. Começa desligado."
     },
     "invite_only_join": {
       "label": "Entrada só com convite",
@@ -2471,6 +2475,15 @@
       "new": "Novo",
       "invited": "Convidado",
       "joined": "Entrou"
+    },
+    "approval": {
+      "waiting": "Espera a sua aprovação",
+      "approved": "Aprovado",
+      "approve": "Aprovar",
+      "approveLabel": "Aprovar {{name}}",
+      "waitingNote": "{{name}} concluiu o cadastro no site principal, com a foto e o Código de Gentileza.",
+      "done": "Aprovado. {{name}} recebeu por e-mail o link para entrar.",
+      "doneNoEmail": "Aprovado, mas o e-mail não saiu. Copie o link do convite e envie você mesmo."
     },
     "email": "E-mail",
     "role": "Função",

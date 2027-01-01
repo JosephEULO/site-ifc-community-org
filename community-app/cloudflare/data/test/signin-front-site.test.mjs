@@ -4,6 +4,7 @@
 // front_site). Off, every answer is as before. And an invited person who joins still owes the welcome steps.
 // The second half is finish_signup_first: an invited person whose sign-up on the main site isn't complete gets the reason
 // finish_signup and no account; whoever finished it joins, and what they gave there fills their profile.
+// The third is approve_after_signup: the Super Admin's OK comes between the finished sign-up and the account.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startWorker } from './helpers.mjs';
@@ -25,7 +26,7 @@ before(async () => {
   w = await startWorker({
     d1: { FRONT_DB: 'front-db-' + Math.random() }, r2: { MEDIA: 'media-' + Math.random() },
     bindings: {
-      AUTH_SECRET: 'test-secret-that-is-long-enough-0123456789', BREVO_API_KEY: 'fake', BREVO_SENDER_EMAIL: 'hello@example.test', EMAIL_CODES_PER_DAY: '500',
+      AUTH_SECRET: 'test-secret-that-is-long-enough-0123456789', BREVO_API_KEY: 'fake', BREVO_SENDER_EMAIL: 'hello@example.test', EMAIL_CODES_PER_DAY: '500', APP_ORIGIN: APP,
       GOOGLE_CLIENT_ID: 'g-client', GOOGLE_CLIENT_SECRET: 'fake', AUTH_CALLBACK_URL: 'https://data.local/auth/google/callback',
       FACEBOOK_APP_ID: 'fb-app-1', FACEBOOK_APP_SECRET: 'fb-secret', PASSKEY_RP_ID: 'ifc-staging.pages.dev', PASSKEY_ORIGINS: APP,
       APPLE_SERVICES_ID: 'apple-client', APPLE_TEAM_ID: 'TEAM123456', APPLE_KEY_ID: 'KEY1234567', APPLE_CALLBACK_URL: 'https://data.local/auth/apple/callback',
@@ -149,8 +150,8 @@ async function unknownPasskey() {
     response: { clientDataJSON: b64u(cd), authenticatorData: b64u(ad), signature: b64u(new Uint8Array(70)), userHandle: null } } } });
 }
 
-test('the migration seeds both switches off', async () => {
-  for (const id of ['signin_to_front_site', 'finish_signup_first']) assert.equal(await w.db.prepare('select enabled from community_modules where id = ?1').bind(id).first('enabled'), 0, id);
+test('the migration seeds the three switches off', async () => {
+  for (const id of ['signin_to_front_site', 'finish_signup_first', 'approve_after_signup']) assert.equal(await w.db.prepare('select enabled from community_modules where id = ?1').bind(id).first('enabled'), 0, id);
 });
 
 test('off: a stranger gets today’s answers, with no reason, and the code still works on Join', async () => {
@@ -226,6 +227,28 @@ test('on: Google, Facebook or Apple on Join with no invite comes back to the app
     assert.deepEqual([r.ok, r.error, r.reason], [false, 'invite_only', 'front_site'], way);
     assert.equal(await accounts(email), 0, way);
   }
+});
+
+test('on: Apple’s Hide My Email gets the offer instead of being sent away, from Sign in and from Join', async () => {
+  for (const join of [false, true]) {
+    const r = await byApple(`hidden${join ? 1 : 0}@privaterelay.appleid.com`, join);
+    assert.deepEqual([r.ok, r.error, r.reason], [false, join ? 'invite_only' : 'no_account', 'front_site_ask']);
+  }
+});
+
+test('on: Join makes no account without an invite, even while joining is open to everyone', async () => {
+  await setModule('invite_only_join', false);
+  await setModule('open_join', true);
+  const email = 'open.join@example.test';
+  const r = await byEmail(email, true);
+  assert.deepEqual([r.ok, r.error, r.reason], [false, 'invite_only', 'front_site']);
+  assert.equal(await accounts(email), 0);
+  await card('open.card@example.test');
+  assert.equal((await byEmail('open.card@example.test', true)).ok, true, 'an invited person still joins');
+  await setModule('signin_to_front_site', false);
+  assert.equal((await byEmail(email, true)).ok, true, 'off: open to everyone, as before');
+  await setModule('signin_to_front_site', true);
+  await setModule('invite_only_join', true);
 });
 
 test('on: an unknown passkey says so; a bad answer for any other reason doesn’t', async () => {
@@ -362,6 +385,7 @@ test('finish on: the emailed link of someone added in Admin waits for the main s
 
 test('finish on while joining is open to everyone: an invited person still finishes first; nobody else is held up', async () => {
   await finishOn();
+  await setModule('signin_to_front_site', false);
   await setModule('invite_only_join', false);
   await setModule('open_join', true);
   await card('open.invited@example.test');
@@ -391,6 +415,203 @@ test('finish on: a photo already on the community’s card counts, and one the m
   assert.equal((await byEmail(email, true)).ok, true);
   assert.equal((await profile(email)).bio, 'Mine.');
   assert.equal(await media.get(mine), null, 'the card’s own photo is the one that moved');
+});
+
+// ---- approve_after_signup ----
+
+const approveOn = async () => { await finishOn(); await setModule('approve_after_signup', true); };
+const add = async (email) => {
+  const role = await w.db.prepare('select id from roles where active = 1 order by id limit 1').first('id') ?? await makeRole();
+  const made = await w.call('/admin/members', { method: 'POST', token: await admin(), body: { email, displayName: 'Added Person', roleIds: [role], tier: 'community' } });
+  assert.equal(made.status, 200, made.text);
+  return made.body.member.id;
+};
+const approve = async (email, token) => w.call('/admin/onboarding/approve', { method: 'POST', token: token ?? await admin(), body: { signupId: (await cardRow(email)).id } });
+const listed = async (email) => (await w.call('/admin/onboarding', { token: await admin() })).body.cards.find((c) => c.email === email);
+const notices = async (detail) => w.db.prepare("select count(*) as n from notifications where kind = 'member_ready' and detail = ?1").bind(detail).first('n');
+const mailTo = (email) => sent.filter((m) => m.to[0].email === email && !/sign-in code/.test(m.subject));
+const named = (email, last) => w.db.prepare('update onboarding_signups set last_name = ?2 where email = ?1').bind(email, last).run();
+
+test('finish on: an added member who has signed in stays one, whatever sign-in methods they have today', async () => {
+  await finishOn();
+  const email = 'changes@example.test', moved = 'changed@example.test';
+  const id = await add(email);
+  await frontSignup(email);
+  assert.equal((await byEmail(email)).ok, true);
+  const r = await w.call(`/admin/members/${id}/sign-in`, { method: 'POST', token: await admin(), body: { kind: 'email', email: moved } });
+  assert.equal(r.status, 200, r.text);
+  for (const go of [byEmail, byGoogle]) assert.equal((await go(moved)).ok, true, 'signs in at the new address, with nothing on the main site under it');
+  // Google alone, then disconnected.
+  const g = 'google.only@example.test';
+  const gid = await add(g);
+  await frontSignup(g);
+  assert.equal((await byGoogle(g)).ok, true);
+  await front.prepare('delete from onboarding_signups where email = ?1').bind(g).run();
+  await w.db.prepare('delete from auth_identities where profile_id = ?1').bind(gid).run();
+  assert.equal((await byEmail(g)).ok, true);
+  // And a new address before the first sign-in still finishes first.
+  const nid = await add('not.yet@example.test');
+  await w.call(`/admin/members/${nid}/sign-in`, { method: 'POST', token: await admin(), body: { kind: 'email', email: 'not.yet2@example.test' } });
+  assert.equal((await byEmail('not.yet2@example.test')).reason, 'finish_signup');
+});
+
+test('approve off: a finished sign-up is enough, the list says nothing of it, and Approve answers as switched off', async () => {
+  await finishOn();
+  await setModule('approve_after_signup', false);
+  const email = 'noapprove@example.test';
+  await card(email);
+  await frontSignup(email);
+  assert.equal('approval' in (await listed(email)), false);
+  assert.equal((await approve(email)).status, 404);
+  assert.equal((await byEmail(email, true)).ok, true);
+  const c = await cardRow(email);
+  assert.deepEqual([c.approval_asked_at, c.approved_at, c.approved_by], [null, null, null]);
+});
+
+test('approve on without finish_signup_first does nothing', async () => {
+  await approveOn();
+  await setModule('finish_signup_first', false);
+  await card('alone@example.test');
+  assert.equal((await byEmail('alone@example.test', true)).ok, true);
+});
+
+for (const [way, go] of Object.entries(WAYS)) {
+  test(`approve on, ${way}: finish, wait, the OK, then the account; asked and emailed once`, async () => {
+    await approveOn();
+    const key = way.replaceAll(' ', '');
+    const email = `ok.${key}@example.test`;
+    await card(email);
+    await named(email, key);
+    assert.equal((await go(email, true)).reason, 'finish_signup', 'the sign-up comes first');
+    assert.equal(await notices(`Card ${key}`), 0);
+    assert.equal((await approve(email)).status, 409, 'not before it is finished');
+    await frontSignup(email);
+    for (const join of [false, true, true]) {
+      const r = await go(email, join);
+      assert.deepEqual([r.ok, r.error, r.reason], [false, join ? 'invite_only' : 'no_account', 'awaiting_approval']);
+    }
+    assert.equal(await accounts(email), 0);
+    assert.equal(await notices(`Card ${key}`), 1, 'one notification, however often they try');
+    const c = await listed(email);
+    assert.deepEqual([c.approval, c.has_photo, c.bio], ['waiting', true, 'I tell stories.'], 'the photo from the main site is on the card');
+    for (const k of ['approval_asked_at', 'approved_at', 'approved_by', 'photo_key', 'invite_token']) assert.equal(k in c, false, k);
+    const ok = await approve(email);
+    assert.deepEqual(ok.body, { ok: true, emailed: true }, ok.text);
+    assert.equal((await approve(email)).status, 409, 'once');
+    assert.equal(mailTo(email).length, 1);
+    assert.match(mailTo(email)[0].subject, /approved/);
+    assert.ok(mailTo(email)[0].textContent.includes('/join?invite=' + (await cardRow(email)).invite_token));
+    assert.equal((await listed(email)).approval, 'approved');
+    const yes = await go(email, true);
+    assert.equal(yes.ok, true, JSON.stringify(yes));
+    assert.equal((await profile(email)).bio, 'I tell stories.');
+    assert.equal((await go(email)).ok, true, 'and from now on they just sign in');
+  });
+}
+
+test('approve on: someone added in Admin waits too, by code and by the emailed link, and members are untouched', async () => {
+  await approveOn();
+  const email = 'added.ok@example.test';
+  const id = await add(email);
+  const code = b64u(crypto.getRandomValues(new Uint8Array(32)));
+  await w.db.prepare('update member_invites set token_hash = ?2 where profile_id = ?1').bind(id, Buffer.from(await sha(enc.encode(code))).toString('hex')).run();
+  const open = () => w.call('/member-invites/accept', { method: 'POST', body: { code } });
+  assert.equal((await open()).body.reason, 'finish_signup');
+  await frontSignup(email);
+  const no = await open();
+  assert.deepEqual([no.status, no.body.reason, no.body.token], [403, 'awaiting_approval', undefined]);
+  assert.match(no.body.errors[0], /complete/);
+  assert.equal((await byEmail(email)).reason, 'awaiting_approval');
+  assert.equal((await listed(email)).approval, 'waiting', 'their main site card came over for the OK');
+  assert.equal((await approve(email)).body.ok, true);
+  assert.equal((await open()).body.result, 'ok');
+  await member('longtime@example.test');
+  assert.equal((await byEmail('longtime@example.test')).ok, true);
+});
+
+test('approve on: the 10-minute job puts forward whoever finished and never came back, once', async () => {
+  await approveOn();
+  const email = 'job@example.test';
+  await card(email); await named(email, 'Job');
+  await card('job.not@example.test'); await named('job.not@example.test', 'Jobnot');
+  await card('job.late@example.test', 'invited', -1); await named('job.late@example.test', 'Joblate');
+  await frontSignup(email);
+  await frontSignup('job.late@example.test');
+  const run = async () => { const r = await w.call('/senders/run', { method: 'POST', token: await admin(), body: { cron: '*/10 * * * *' } }); assert.equal(r.status, 200, r.text); };
+  await run();
+  await run();
+  assert.deepEqual([await notices('Card Job'), await notices('Card Jobnot'), await notices('Card Joblate')], [1, 0, 0]);
+  assert.equal((await listed(email)).approval, 'waiting');
+});
+
+test('approve on: the invite link says they wait; Invite is the OK only on a card that already shows the photo', async () => {
+  await approveOn();
+  const invite = async (email) => w.call('/admin/onboarding/invite', { method: 'POST', token: await admin(), body: { signupId: (await cardRow(email)).id } });
+  const email = 'pressed@example.test';
+  await card(email, 'new');
+  assert.equal((await invite(email)).status, 200);
+  assert.equal((await cardRow(email)).approved_at, null, 'nothing to see yet, so no OK');
+  await frontSignup(email);
+  const token = (await cardRow(email)).invite_token;
+  assert.deepEqual((await w.call('/onboarding/invite-preview', { method: 'POST', body: { token }, headers: ip() })).body, { email, firstName: 'Card', lastName: 'Person', awaitingApproval: true });
+  await w.db.prepare('update onboarding_signups set send_claimed_at = null where email = ?1').bind(email).run();
+  // The preview put them forward, so the photo is on the card now.
+  const r = await invite(email);
+  assert.equal(r.status, 200, r.text);
+  for (const k of ['approval_asked_at', 'approved_at', 'approved_by']) assert.equal(k in r.body.signup, false, k);
+  assert.ok((await cardRow(email)).approved_at);
+  assert.equal((await byEmail(email, true)).ok, true);
+  // A request that came with everything, invited in one press.
+  const all = 'all.at.once@example.test';
+  await frontSignup(all);
+  await card(all, 'new');
+  await w.db.prepare('update onboarding_signups set photo_key = ?2 where email = ?1').bind(all, await photo()).run();
+  assert.equal((await invite(all)).status, 200);
+  assert.equal((await byEmail(all, true)).ok, true, 'no second OK');
+});
+
+test('approve on: only the Super Admin approves, and not a joined, archived, suspended or unknown card', async () => {
+  await approveOn();
+  const email = 'rules@example.test';
+  await card(email); await frontSignup(email);
+  await member('plain@example.test');
+  const plain = (await byEmail('plain@example.test')).token;
+  assert.equal((await approve(email, plain)).status, 403);
+  assert.ok([401, 403].includes((await w.call('/admin/onboarding/approve', { method: 'POST', body: { signupId: (await cardRow(email)).id } })).status));
+  for (const signupId of [crypto.randomUUID(), 'x', null, { a: 1 }]) assert.equal((await w.call('/admin/onboarding/approve', { method: 'POST', token: await admin(), body: { signupId } })).status, 400);
+  const set = (q) => w.db.prepare(`update onboarding_signups set ${q} where email = ?1`).bind(email).run();
+  await set("archived_at = '2026-12-31T00:00:00.000Z'");
+  assert.equal((await approve(email)).status, 409);
+  assert.equal((await byEmail(email, true)).reason, 'awaiting_approval');
+  assert.equal((await cardRow(email)).approval_asked_at, null, 'an archived card is not put forward');
+  await set("archived_at = null, status = 'joined'");
+  assert.equal((await approve(email)).status, 409);
+});
+
+test('approve on: the OK stands when the email can’t go, and it says so', async () => {
+  await approveOn();
+  const email = 'nomail@example.test';
+  await card(email); await frontSignup(email);
+  await w.db.prepare("insert into newsletter_daily (day, invites) values (?1, 400) on conflict (day) do update set invites = invites + 400")
+    .bind(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date())).run();
+  assert.deepEqual((await approve(email)).body, { ok: true, emailed: false });
+  await w.db.prepare('update newsletter_daily set invites = invites - 400').run();
+  assert.equal(mailTo(email).length, 0);
+  assert.equal((await byEmail(email, true)).ok, true);
+});
+
+test('approve on, main site database unreadable: whoever isn’t approved yet waits, and whoever is joins', async () => {
+  await approveOn();
+  for (const e of ['held@example.test', 'cleared@example.test']) { await card(e); await frontSignup(e); }
+  assert.equal((await approve('cleared@example.test')).body.ok, true);
+  await front.prepare('drop table signup_kindness_code').run();
+  await front.prepare('drop table onboarding_signups').run();
+  assert.equal((await byEmail('held@example.test', true)).reason, 'awaiting_approval');
+  assert.equal((await cardRow('held@example.test')).approval_asked_at, null, 'not put forward unchecked');
+  assert.equal((await approve('held@example.test')).status, 503);
+  assert.equal((await byEmail('cleared@example.test', true)).ok, true);
+  await frontTables();
+  await setModule('approve_after_signup', false);
 });
 
 test('finish on, main site database unreadable: nobody he invited is stopped', async () => {

@@ -54,6 +54,8 @@ export const onboardingUrl = (slug?: string | null) => `${FRONT_SITE_URL}/${slug
 
 /** What the public site opens by itself: its sign-up from the first step, or the same for someone invited to finish it. */
 export type FrontSiteSignup = 'open' | 'finish';
+/** What the data service says comes before signing in or joining: one of those, only the offer of it, or the Super Admin's OK. */
+export type SignupStep = FrontSiteSignup | 'ask' | 'wait';
 /** The public site with its sign-up already open. #join is where the same address lands before the site can open it. */
 export const signupUrl = (what: FrontSiteSignup, slug?: string | null) =>
   `${FRONT_SITE_URL}/?${slug ? `chapter=${encodeURIComponent(slug)}&` : ''}signup=${what}#join`;

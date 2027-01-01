@@ -9,7 +9,7 @@ import { authSecret, clientIp, takeRequest, tidy, signInProven, createSession, c
 import { linkFromStart, linkExpired, finishLink } from './auth.js';
 import { verifyRegistration, verifyAssertion, bytesToB64url, b64urlToBytes } from '../auth/webauthn.js';
 import { sha256Hex } from '../actor.js';
-import { FRONT_SITE, inviteOnlyGoesBack, refusedFragment, signinFrontSiteOn } from './signinFrontSite.js';
+import { FRONT_SITE, FRONT_SITE_ASK, inviteOnlyGoesBack, refusedFragment, signinFrontSiteOn } from './signinFrontSite.js';
 
 const iso = (ms = 0) => new Date(Date.now() + ms).toISOString();
 const CHALLENGE_MINUTES = 5;
@@ -294,6 +294,8 @@ async function appleCallback({ env, request }) {
     return back('ifc_handoff=' + (await createHandoff(env, profileId, isNew)));
   } catch (e) {
     if (e instanceof SuspendedError) return back(suspendedFragment(e));
+    // A hidden address can't be looked up, so they may well be a member, or invited, under their own: they get the choice.
+    if (e.reason === FRONT_SITE && isRelay(email)) e.reason = FRONT_SITE_ASK;
     if (e instanceof HttpError && (['join_closed', 'account_paused', 'email_in_use', 'no_account'].includes(e.code) || inviteOnlyGoesBack(e))) return back(refusedFragment(e));
     throw e;
   }

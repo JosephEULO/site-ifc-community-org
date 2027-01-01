@@ -33,6 +33,8 @@ interface Row {
   /** KC-008: once migration 0093 is applied. */
   social?: { platform: string; url: string } | null;
   why_other?: string | null;
+  /** Sent only while approve_after_signup is on. */
+  approval?: 'waiting' | 'approved' | null;
 }
 /** The same shaping as supabaseOnboarding.ts's toSignup (the data service also sends columns the screens never see). */
 const toSignup = (r: Row): OnboardingSignup => ({
@@ -56,6 +58,7 @@ const toSignup = (r: Row): OnboardingSignup => ({
   ...('invite_sent_at' in r ? { inviteSentAt: r.invite_sent_at ?? null } : {}),
   ...('social' in r ? { social: r.social ? { platform: r.social.platform as SocialPlatform, url: r.social.url } : null } : {}),
   ...('why_other' in r ? { whyOther: r.why_other ?? null } : {}),
+  ...('approval' in r ? { approval: r.approval ?? null } : {}),
 });
 
 export const resetDemoOnboarding: typeof Mock.resetDemoOnboarding = () => { /* nothing to reset on the live site */ };
@@ -82,6 +85,12 @@ export const sendOnboardingInvite: typeof Mock.sendOnboardingInvite = async (_cl
   // The function answers with a sentence; a bare code (offline, server_error, ...) gets the plain message instead.
   const words = r.error.error;
   return { ok: false, errors: [words && !/^[a-z_]+$/.test(words) ? words : 'The invite couldn’t be sent. Try again, or copy the invite link.'] };
+};
+
+/** approve_after_signup: the OK on a finished sign-up (POST /admin/onboarding/approve); emailed says whether their join link went out. */
+export const approveOnboardingSignup: typeof Mock.approveOnboardingSignup = async (_claimed, id) => {
+  const r = await call<{ emailed?: boolean }>('/admin/onboarding/approve', { body: { signupId: id } });
+  return r.ok ? { ok: true, value: { emailed: r.value?.emailed === true } } : { ok: false, errors: words(r, 'They couldn’t be approved. Try again in a minute.') };
 };
 
 /** Removes a card for good (remove_onboarding_signup); the data service lets only the Super Admin do it. */

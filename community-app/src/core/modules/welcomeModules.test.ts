@@ -26,6 +26,7 @@ const SWITCHES = [
   { id: 'invite_only_join', group: 'outreach', gate: 'onboarding', migration: '0061_invite_only_join.sql' },
   { id: 'signin_to_front_site', group: 'outreach', gate: 'onboarding', migration: '0083_signin_to_front_site.sql' },
   { id: 'finish_signup_first', group: 'outreach', gate: 'onboarding', migration: '0083_signin_to_front_site.sql' },
+  { id: 'approve_after_signup', group: 'outreach', gate: 'onboarding', migration: '0083_signin_to_front_site.sql' },
   { id: 'front_door_v2', group: 'outreach', gate: 'onboarding', migration: '0062_front_door_v2.sql' },
   { id: 'email_tracking', group: 'outreach', gate: 'onboarding', migration: '0063_email_tracking.sql' },
   { id: 'admin_card_v2', group: 'outreach', gate: 'onboarding', migration: '0064_admin_card_v2.sql' },

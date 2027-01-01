@@ -957,11 +957,15 @@
     },
     "signin_to_front_site": {
       "label": "La connexion envoie les non-membres vers le site principal",
-      "description": "Nécessite Onboarding activé. Activé, une personne qui se connecte avec Google, Facebook, Apple ou un code par e-mail sans adhésion ni invitation n’obtient pas de compte et arrive directement dans l’inscription du site principal. Le lien « Nouveau ici ? » y mène aussi. Une personne que vous avez invitée continue vers Rejoindre, et les membres se connectent comme avant. Une clé d’accès sans compte affiche un bouton vers le site principal. Désactivé, elles vont à la page Rejoindre, comme avant. Désactivé au départ."
+      "description": "Nécessite Onboarding activé. Activé, une personne qui se connecte avec Google, Facebook, Apple ou un code par e-mail sans adhésion ni invitation n’obtient pas de compte et arrive directement dans l’inscription du site principal. Le lien « Nouveau ici ? » y mène aussi. Une personne que vous avez invitée continue vers Rejoindre, et les membres se connectent comme avant. La page Rejoindre ne leur crée pas de compte non plus, même quand l’adhésion est ouverte à tous. Une clé d’accès sans compte, ou Masquer mon adresse e-mail d’Apple, affiche un bouton vers le site principal. Désactivé, elles vont à la page Rejoindre, comme avant. Désactivé au départ."
     },
     "finish_signup_first": {
       "label": "Les personnes invitées terminent d’abord l’inscription du site principal",
-      "description": "Nécessite Onboarding activé. Activé, une personne que vous avez invitée n’obtient son compte qu’une fois son inscription sur le site principal complète : nom, rôle et lieu, une photo et le Code de bienveillance. S’il manque quelque chose, elle y va pour terminer, puis revient rejoindre. Qui a déjà tout fait ne recommence pas, et sa photo et ses réponses remplissent son profil. Les personnes que vous ajoutez dans Admin › Membres font de même avant leur première connexion. Les membres déjà connectés ne sont pas concernés. Désactivé, l’invitation suffit, comme avant. Désactivé au départ."
+      "description": "Nécessite Onboarding activé. Activez d’abord la page d’inscription du site principal avec son étape photo, sinon personne ne pourra terminer. Activé, une personne que vous avez invitée n’obtient son compte qu’une fois son inscription sur le site principal complète : nom, rôle et lieu, une photo et le Code de bienveillance. S’il manque quelque chose, elle y va pour terminer, puis revient rejoindre. Qui a déjà tout fait ne recommence pas, et sa photo et ses réponses remplissent son profil. Les personnes que vous ajoutez dans Admin › Membres font de même avant leur première connexion. Les membres déjà connectés ne sont pas concernés. Désactivé, l’invitation suffit, comme avant. Désactivé au départ."
+    },
+    "approve_after_signup": {
+      "label": "Approuver les personnes une fois leur inscription terminée",
+      "description": "Nécessite « Les personnes invitées terminent d’abord l’inscription du site principal » activé. Activé, une personne que vous avez invitée ne rejoint le collectif qu’après votre accord : elle termine l’inscription sur le site principal, photo et Code de bienveillance compris, vous recevez une notification, et sa fiche dans Admin › Membres › Accueil montre la photo et un bouton Approuver. L’approbation lui envoie son lien par e-mail. D’ici là, elle voit que son inscription est complète et que vous regardez chacune d’elles. Appuyer sur Inviter sur une fiche qui montre déjà une inscription terminée avec sa photo l’approuve aussi. Les personnes que vous ajoutez dans Admin › Membres attendent aussi votre accord. Les membres qui se sont déjà connectés ne sont pas concernés. Désactivé, une inscription terminée suffit, comme avant. Désactivé au départ."
     },
     "invite_only_join": {
       "label": "Adhésion sur invitation",
@@ -2471,6 +2475,15 @@
       "new": "Nouveau",
       "invited": "Invité",
       "joined": "Inscrit"
+    },
+    "approval": {
+      "waiting": "En attente de votre accord",
+      "approved": "Approuvée",
+      "approve": "Approuver",
+      "approveLabel": "Approuver {{name}}",
+      "waitingNote": "{{name}} a terminé l’inscription sur le site principal, photo et Code de bienveillance compris.",
+      "done": "C’est approuvé. {{name}} a reçu son lien par e-mail.",
+      "doneNoEmail": "C’est approuvé, mais l’e-mail n’est pas parti. Copiez le lien d’invitation et envoyez-le vous-même."
     },
     "email": "E-mail",
     "role": "Rôle",

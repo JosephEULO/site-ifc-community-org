@@ -90,6 +90,7 @@
     },
     "memberRequest": "{{name}} pediu um convite. Veja em Admin › Membros.",
     "memberRequests": "{{count}} novos pedidos para entrar. Veja em Admin › Membros.",
+    "memberReady": "{{name}} concluiu o cadastro e espera a sua aprovação. Veja em Admin › Membros.",
     "chapterJoined": "Você entrou em {{chapter}}. Troque ou saia quando quiser.",
     "chapterCallProducer": "Seu capítulo procura um(a) Produtor(a) do capítulo: topa?",
     "chapterCallOthers": "Seu capítulo abriu os papéis de Produtor(a) de eventos, de divulgação e de desafios: topa?",

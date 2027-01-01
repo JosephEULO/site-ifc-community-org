@@ -68,6 +68,8 @@ export interface OnboardingSignup {
   /** KC-008 (migration 0093): the card's social profile (null: none) and its "why joining" Other answer. Super Admin only. */
   social?: SocialProfile | null;
   whyOther?: string | null;
+  /** approve_after_signup: the finished sign-up waits for the Super Admin's OK, or has it; null for neither. Sent only while the switch is on. */
+  approval?: 'waiting' | 'approved' | null;
 }
 
 /** signup_card_edit: the card's columns only the edit form writes, and when it last did (null: never edited). */
@@ -175,7 +177,7 @@ export interface WebsiteCard {
 }
 
 /** What the join page fills in from an invite link. */
-export interface InvitePreview { email: string; firstName: string; lastName: string; /** They finish the main site's sign-up first (switch finish_signup_first). */ finishSignup?: true }
+export interface InvitePreview { email: string; firstName: string; lastName: string; /** They finish the main site's sign-up first (switch finish_signup_first). */ finishSignup?: true; /** Their sign-up is done and waits for the Super Admin's OK (switch approve_after_signup). */ awaitingApproval?: true }
 
 /** Where the join page keeps an invite link's token until it has been used. */
 export const INVITE_TOKEN_KEY = 'ifc-onboarding-invite';

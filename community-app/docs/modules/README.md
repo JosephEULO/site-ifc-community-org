@@ -897,7 +897,8 @@ A feature of **Onboarding**, in the **Outreach** group (SIGNIN-003, owner Dec 25
 
 - **On, no membership and no live invite:** an emailed code, Google, Facebook (with or without its email step) or Apple makes no account and goes straight into the main site's sign-up (`/?signup=open#join`). Nothing to read or press on the way; Back returns to Sign in.
 - **On, a live invite:** on to Join, as before (see `finish_signup_first` below). The Kindness Code and the required profile steps still come first.
-- **The two times it only offers the main site and never leaves by itself:** a passkey no account has (only members ever make one, and it proves no address, so it is most likely a member with an old passkey), and someone who opened an invite in this browser and then signed in with another address.
+- **The three times it only offers the main site and never leaves by itself:** a passkey no account has (only members ever make one, and it proves no address, so it is most likely a member with an old passkey); someone who opened an invite in this browser and then signed in with another address; and Apple's Hide My Email (reason `front_site_ask`), since a member whose account is under their own address looks the same.
+- **It decides by itself:** the Join page makes no account for someone with no invite either, whatever `invite_only_join` and `open_join` say. Keep `invite_only_join` on all the same: it also runs the rest of invite-only joining.
 - **"New here?" on Sign in** leads to the main site instead of Join.
 - **Privacy:** the `front_site` reason is given only once the address is proven, so nobody can find out whether someone else was invited.
 - **Off, or before the migration runs:** everything answers exactly as before.
@@ -907,9 +908,24 @@ A feature of **Onboarding**, in the **Outreach** group (SIGNIN-003, owner Dec 25
 
 A feature of **Onboarding**, in the **Outreach** group (SIGNIN-003, owner Dec 25, 2026). It needs Onboarding on and starts **off**, seeded by the same `0083_signin_to_front_site.sql`. It works on its own or together with `signin_to_front_site`.
 
+- **First:** the main site's own sign-up page with its photo step has to be live and on, and tried once end to end. Without the photo step there, people can't finish.
+
 - **On, invited, something missing** (name, role and place, a photo, or the Kindness Code): no account yet. They go straight to the main site to finish (`/?signup=finish#join`), whichever way they sign in, or as soon as they open the invite link. Then they come back, sign in and join.
 - **On, invited, all done:** they join straight away. Their card is used as they join, invite link or not, so the photo, the line about them, pronouns, place and role fill their profile (photo, line and pronouns need `front_door_v2` on).
-- **Added in Admin, Members:** that makes the account directly, for someone who may never have seen the main site. The same check comes before their first sign-in and before the emailed link that signs them in; the link still works once they have finished. Staff are left alone.
+- **Added in Admin, Members:** that makes the account directly, for someone who may never have seen the main site. The same check comes before their first sign-in and before the emailed link that signs them in; the link still works once they have finished. The sign-in record (`audit_log`, area `auth`) says who has signed in before, so a new address or a disconnected account changes nothing for them. Staff are left alone.
 - **Where it looks:** the main site's database (`FRONT_DB`), live and by email, because the 10-minute copy takes each card only once. If it can't be read, nobody is stopped: the community's own steps still come first.
 - **Off, or before the migration runs:** an invite is enough, as before.
 - **Tests:** the same two files.
+
+## Approve people after they finish signing up (`approve_after_signup`)
+
+A feature of **Onboarding**, in the **Outreach** group (SIGNIN-003, owner Dec 2026: "They have to sign off on the kindness code. They have to upload a photo, and then I have to approve them."). It needs Onboarding and `finish_signup_first` on and starts **off**, seeded by the same `0083_signin_to_front_site.sql`, which also adds `approval_asked_at`, `approved_at` and `approved_by` to `onboarding_signups`.
+
+- **The order:** the invite, the main site's sign-up with the photo and the Kindness Code, the Super Admin's OK, then the account. People added in Admin, Members wait the same way before their first sign-in.
+- **The Super Admin:** gets one notification (`member_ready`) when someone has finished, as they come back or from the 10-minute job. The card in Admin, Members, Onboarding says "Waiting for your OK", shows the photo, line and pronouns from the main site, and has **Approve** (`POST /admin/onboarding/approve`, Super Admin only, in the audit log).
+- **The person:** sees that their sign-up is complete and that each one is looked at (reason `awaiting_approval`). Approving emails them their join link, once. If that email can't go, the OK stands and the page says to copy the link.
+- **Invite as the OK:** pressing Invite on a card that already shows the photo of a finished sign-up approves it too. Invite on any other card, and resending an email, never do.
+- **If the main site's database can't be read:** whoever isn't approved yet waits; whoever is joins.
+- **When it goes on:** people already invited who haven't joined wait for the OK too, once they have finished.
+- **Off, or before the migration runs:** a finished sign-up is enough, and the three columns are neither read nor written.
+- **Tests:** the same two files, and `src/features/admin/onboarding.ui.test.tsx`.

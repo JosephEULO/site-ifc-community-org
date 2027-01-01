@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router';
 import { BACKEND, getAccountSession, getOnboarding, getSessionViewer, requestPasswordReset, setNewPassword, startEmailCode } from '@/core/api';
 import { facebookPendingInfo, finishFacebookEmail, takeFacebookPending } from '@/core/auth/facebookEmail';
 import { EmailCodeStep } from './EmailCode';
-import { FrontSiteStep, goToFrontSite, LeavingForFrontSite } from './FrontSiteStep';
+import { SignupStepPage, takeSignupStep, type StepShown } from './FrontSiteStep';
 import { RESET_PASSWORD_PATH, passwordProblems } from '@/core/auth/account';
 import { useLiveSession } from '@/core/auth/liveSession';
 import { Button, ButtonLink, ErrorList, Notice, Skeleton, TextField } from '@/design-system';
@@ -116,8 +116,8 @@ export function AuthCallbackPage() {
   const queryClient = useQueryClient();
   const setLiveViewer = useLiveSession((s) => s.setViewer);
   const [problem, setProblem] = useState<string | null>(null);
-  // Someone who starts, or finishes, at the main site goes there at once, or gets the choice (FrontSiteStep.tsx).
-  const [frontSite, setFrontSite] = useState<'leaving' | 'offer' | null>(null);
+  // Someone who starts, or finishes, at the main site, or waits for the OK (FrontSiteStep.tsx).
+  const [step, setStep] = useState<StepShown | null>(null);
   // Facebook signed the person in but kept their email back: ask for it (Facebook email fallback).
   const [fbPending] = useState(() => (BACKEND === 'cloudflare' ? takeFacebookPending() : null));
 
@@ -137,7 +137,7 @@ export function AuthCallbackPage() {
     // Cloudflare: Google or Facebook came back refused (joining closed, or a paused account).
     const refused = handoffError();
     const toFrontSite = refused ? handoffToFrontSite() : null;
-    if (toFrontSite) return setFrontSite(goToFrontSite(toFrontSite) ? 'leaving' : 'offer');
+    if (toFrontSite) return setStep(takeSignupStep(toFrontSite));
     // Google or Facebook from Sign in, with no account yet: nothing was made. Join, where the Terms box comes first.
     if (refused === 'no_account') return void navigate('/join', { replace: true, state: { oauthNoAccount: true } });
     // member_actions: a suspended account gets the suspension notice, with the reason the sign-in brought back.
@@ -163,8 +163,7 @@ export function AuthCallbackPage() {
     return () => { cancelled = true; };
   }, [navigate, queryClient, setLiveViewer, fbPending]);
 
-  if (frontSite === 'leaving') return <LeavingForFrontSite />;
-  if (frontSite === 'offer') return <FrontSiteStep onSignIn={() => navigate('/sign-in', { replace: true })} />;
+  if (step) return <SignupStepPage shown={step} onSignIn={() => navigate('/sign-in', { replace: true })} />;
   if (fbPending) return <FacebookEmailStep pending={fbPending} onSignedIn={finishSignIn} />;
 
   if (BACKEND === 'mock') {

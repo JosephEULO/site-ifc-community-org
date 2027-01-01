@@ -141,5 +141,11 @@
     "request": "Solicitar una invitación",
     "already": "¿Ya eres miembro o tienes una invitación? Entra con el correo con el que te conocemos.",
     "another": "Entrar de otra forma"
+  },
+  "AwaitingApproval": {
+    "title": "Tu registro está completo",
+    "intro": "Gracias. Revisamos cada registro antes de aprobarlo, y el tuyo ya está con nosotros. Te escribiremos en cuanto puedas unirte.",
+    "already": "¿Ya te aprobamos? Abre el enlace de ese correo o inicia sesión de nuevo.",
+    "back": "Volver a iniciar sesión"
   }
 }

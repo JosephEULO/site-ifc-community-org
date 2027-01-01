@@ -14,7 +14,7 @@ import { cardExtras, carryCardIntoProfile, deleteCardPhoto } from './frontDoorV2
 import { onboardingAudit } from './onboardingShared.js';
 import { bridgeRoleLabels, isV2Category, roleCategoriesV2On } from '../roleCategoriesV2.js';
 import { frontRead, mapFrontCard } from './frontSiteSync.js';
-import { finishSignupFirstOn, signupUnfinished } from './signinFrontSite.js';
+import { AWAITING_APPROVAL, FINISH_SIGNUP, finishSignupFirstOn, stepBeforeJoining } from './signinFrontSite.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -64,9 +64,11 @@ async function invitePreview({ env, request }) {
   const c = await env.DB.prepare(`select email, first_name, last_name from onboarding_signups
     where invite_token = ?1 and status <> 'joined' and invite_expires_at > ?2`).bind(token, nowIso()).first();
   if (!c) return json(null);
-  // finish_signup_first: their link proves who they are, so Join can send them straight to finish the main site's sign-up.
-  const finish = (await finishSignupFirstOn(env)) && (await signupUnfinished(env, c.email));
-  return json({ email: c.email, firstName: c.first_name, lastName: c.last_name, ...(finish ? { finishSignup: true } : {}) });
+  // finish_signup_first: their link proves who they are, so Join can send them straight to finish the main site's sign-up,
+  // or say that the Super Admin's OK is still to come (approve_after_signup).
+  const step = (await finishSignupFirstOn(env)) ? await stepBeforeJoining(env, c.email) : null;
+  return json({ email: c.email, firstName: c.first_name, lastName: c.last_name,
+    ...(step === FINISH_SIGNUP ? { finishSignup: true } : step === AWAITING_APPROVAL ? { awaitingApproval: true } : {}) });
 }
 
 /**
@@ -142,38 +144,45 @@ async function useCard(env, me, c) {
 }
 
 /**
+ * finish_signup_first: this address's open card with what the person finished on the main site after it was copied (the photo,
+ * the line about them, pronouns); with no card here yet, the main site's is taken. null when there is none, or it is joined.
+ */
+export async function freshCard(env, address) {
+  const email = String(address).toLowerCase();
+  const find = () => env.DB.prepare("select * from onboarding_signups where email = ?1 and status <> 'joined'").bind(email).first();
+  let c = await find();
+  if (!env.FRONT_DB) return c;
+  try {
+    const front = await frontRead(env.FRONT_DB).prepare('select * from onboarding_signups where lower(email) in (?1, ?2) order by lower(email) = ?1 desc limit 1')
+      .bind(email, String(c?.website_email ?? email).toLowerCase()).first();
+    if (front && !c && !(await env.DB.prepare('select 1 from onboarding_signups where email = ?1').bind(email).first())) {
+      const m = mapFrontCard(front, await bridgeRoleLabels(env));
+      if (m) {
+        await env.DB.prepare(`insert into onboarding_signups (id, email, first_name, last_name, role, role_other, country, state, city, work_link, why_joining, created_at, updated_at, referral_code)
+          values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?12, ?13) on conflict (email) do nothing`)
+          .bind(crypto.randomUUID(), email, m.first_name, m.last_name, m.role, m.role_other, m.country, m.state, m.city, m.work_link, m.why_joining, m.created_at, m.referral_code ?? null).run();
+        c = await find();
+      }
+    }
+    if (front && c) {
+      const x = cardExtras(front);
+      await env.DB.prepare(`update onboarding_signups set photo_key = coalesce(photo_key, ?2), bio = coalesce(bio, ?3), pronouns = coalesce(pronouns, ?4) where id = ?1`)
+        .bind(c.id, x.photo_key, x.bio, x.pronouns).run();
+      c = await find();
+    }
+  } catch (e) { console.error('main site card not read', { error: e?.name ?? 'Error' }); }
+  return c;
+}
+
+/**
  * finish_signup_first: someone who just joined (or signed in for the first time to an account made in Admin) with an address
- * they have proven. Their card is used at once, invite link or not, so nothing they gave the main site is asked again. What
- * they finished there after the card was copied (the photo, the line about them, pronouns) is read first; with no card here
- * yet, the main site's is taken. Never stops the sign-in.
+ * they have proven. Their card is used at once, invite link or not, so nothing they gave the main site is asked again. Never
+ * stops the sign-in.
  */
 export async function claimOnJoin(env, me, address) {
   try {
     if (!(await finishSignupFirstOn(env))) return false;
-    const email = String(address).toLowerCase();
-    const find = () => env.DB.prepare("select * from onboarding_signups where email = ?1 and status <> 'joined'").bind(email).first();
-    let c = await find();
-    if (env.FRONT_DB) {
-      try {
-        const front = await frontRead(env.FRONT_DB).prepare('select * from onboarding_signups where lower(email) in (?1, ?2) order by lower(email) = ?1 desc limit 1')
-          .bind(email, String(c?.website_email ?? email).toLowerCase()).first();
-        if (front && !c && !(await env.DB.prepare('select 1 from onboarding_signups where email = ?1').bind(email).first())) {
-          const m = mapFrontCard(front, await bridgeRoleLabels(env));
-          if (m) {
-            await env.DB.prepare(`insert into onboarding_signups (id, email, first_name, last_name, role, role_other, country, state, city, work_link, why_joining, created_at, updated_at, referral_code)
-              values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?12, ?13) on conflict (email) do nothing`)
-              .bind(crypto.randomUUID(), email, m.first_name, m.last_name, m.role, m.role_other, m.country, m.state, m.city, m.work_link, m.why_joining, m.created_at, m.referral_code ?? null).run();
-            c = await find();
-          }
-        }
-        if (front && c) {
-          const x = cardExtras(front);
-          await env.DB.prepare(`update onboarding_signups set photo_key = coalesce(photo_key, ?2), bio = coalesce(bio, ?3), pronouns = coalesce(pronouns, ?4) where id = ?1`)
-            .bind(c.id, x.photo_key, x.bio, x.pronouns).run();
-          c = await find();
-        }
-      } catch (e) { console.error('main site card not read', { error: e?.name ?? 'Error' }); }
-    }
+    const c = await freshCard(env, address);
     return c ? await useCard(env, me, c) : false;
   } catch (e) {
     console.error('card not used on joining', { error: e?.name ?? 'Error' });

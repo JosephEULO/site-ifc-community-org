@@ -141,5 +141,11 @@
     "request": "Pedir um convite",
     "already": "Já é membro ou tem um convite? Entre com o e-mail que conhecemos.",
     "another": "Entrar de outra forma"
+  },
+  "AwaitingApproval": {
+    "title": "Seu cadastro está completo",
+    "intro": "Obrigado. Olhamos cada cadastro antes de aprovar, e o seu já está com a gente. Vamos escrever para você assim que puder entrar.",
+    "already": "Já foi aprovado? Abra o link desse e-mail ou entre de novo.",
+    "back": "Voltar para Entrar"
   }
 }

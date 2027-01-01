@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, useSyncExternalStore } from 'react';
 import { useViewer } from '@/core/auth/useViewer';
-import { archiveOnboardingSignup, onboardingInviteLink, removeOnboardingSignup, resendOnboardingEmail, sendOnboardingEmail, sendOnboardingInvite, type OnboardingSignup, type SeriesEmail } from '@/core/onboardingSignups';
+import { approveOnboardingSignup, archiveOnboardingSignup, onboardingInviteLink, removeOnboardingSignup, resendOnboardingEmail, sendOnboardingEmail, sendOnboardingInvite, type OnboardingSignup, type SeriesEmail } from '@/core/onboardingSignups';
 
 /** This site's address for the join link. The claude.ai preview has no web address of its own, so it shows staging's. */
 export const siteOrigin = () => (/^https?:\/\//.test(window.location.origin) && !/claude(usercontent)?\.(ai|com)$/.test(window.location.hostname) ? window.location.origin : 'https://ifc-staging.pages.dev');
@@ -19,7 +19,7 @@ export function useSending(id: string) {
   return useSyncExternalStore(subscribe, () => sending.has(id), () => false);
 }
 
-export type Done = 'invited' | 'copied' | 'removed' | 'archived' | 'unarchived' | 'resent' | 'emailSent' | 'emailResent' | null;
+export type Done = 'invited' | 'copied' | 'removed' | 'archived' | 'unarchived' | 'resent' | 'emailSent' | 'emailResent' | 'approved' | 'approvedNoEmail' | null;
 
 /**
  * admin_card_v2: Invite, Invite again, Copy invite link, Remove, Archive and Resend for one card, through the same server
@@ -48,6 +48,13 @@ export function useInvitationActions(c: OnboardingSignup) {
   return {
     busy: busy || inFlight, errors, link, done,
     invite: () => run(() => sendOnboardingInvite(viewer, c.id, c.status === 'invited'), 'invited', true, true),
+    /** approve_after_signup: the OK on a finished sign-up; it emails them once. */
+    approve: async () => {
+      let emailed = false;
+      const ok = await run(async () => { const r = await approveOnboardingSignup(viewer, c.id); if (r.ok) emailed = r.value.emailed; return r; }, null, true, true);
+      if (ok) setDone(emailed ? 'approved' : 'approvedNoEmail');
+      return ok;
+    },
     copy: async () => {
       setErrors([]); setDone(null);
       const res = await onboardingInviteLink(viewer, c.id, siteOrigin());

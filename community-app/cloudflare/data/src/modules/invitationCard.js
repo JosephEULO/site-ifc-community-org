@@ -82,7 +82,7 @@ async function bulkInvite({ env, actor, request }) {
     const row = byId.get(id);
     if (stop || !row || row.archived_at || !['new', 'invited'].includes(row.status)) { skipped.push(id); continue; }
     // The same rule as one card's "Invite again": an invited card gets a fresh link (cloudflareOnboarding.ts inviteSignup).
-    const r = await inviteCard(env, actor, id, row.status === 'invited', { audit: null, settings, answerCard: false });
+    const r = await inviteCard(env, actor, id, row.status === 'invited', { audit: null, settings, answerCard: false, approves: true });
     if (r.status === 200) sent.push(id);
     else if (['rate_limited', 'archived', 'not_invited'].includes(r.body?.code)) skipped.push(id);
     else { failed.push(id); if (r.status === 429 || r.status === 503) stop = true; }

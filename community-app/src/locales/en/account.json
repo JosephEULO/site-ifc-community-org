@@ -141,5 +141,11 @@
     "request": "Request an invite",
     "already": "Already a member, or have an invite? Sign in with the email address we know you by.",
     "another": "Sign in another way"
+  },
+  "AwaitingApproval": {
+    "title": "Your sign-up is complete",
+    "intro": "Thank you. We look at each sign-up before it’s approved, and yours is with us now. We’ll email you as soon as you can join.",
+    "already": "Already approved? Open the link in that email, or sign in again.",
+    "back": "Back to sign in"
   }
 }

@@ -3,7 +3,7 @@
  * When Facebook keeps a person's email back, the data service sends them here with #ifc_fb_email=<code>: they type
  * their email, get the usual 6-digit code, and the right code links their Facebook login. Nothing is made before that.
  */
-import type { FrontSiteSignup } from '@/core/chapters/site';
+import type { SignupStep } from '@/core/chapters/site';
 import { call, setSessionToken, frontSiteReason } from '@/core/api/cloudflareClient';
 import type { WriteResult } from '@/core/profile/schema';
 
@@ -40,7 +40,7 @@ export async function facebookPendingInfo(pending: string): Promise<{ firstName:
  * The emailed code: a right one links Facebook to that email's account and signs in. A new account only when Facebook was
  * started on Join; started on Sign in, an email with no account answers noAccount and nothing is made.
  */
-export async function finishFacebookEmail(pending: string, email: string, code: string): Promise<WriteResult<{ isNew: boolean; noAccount?: true; frontSite?: FrontSiteSignup }>> {
+export async function finishFacebookEmail(pending: string, email: string, code: string): Promise<WriteResult<{ isNew: boolean; noAccount?: true; frontSite?: SignupStep }>> {
   const digits = code.replace(/\s+/g, '');
   if (!/^\d{6}$/.test(digits)) return { ok: false, errors: ['Enter the 6-digit code from the email.'] };
   const r = await call<{ token: string; isNew: boolean }>('/auth/facebook/email/finish', { body: { pending, email: email.trim().toLowerCase(), code: digits }, credentials: 'include' });

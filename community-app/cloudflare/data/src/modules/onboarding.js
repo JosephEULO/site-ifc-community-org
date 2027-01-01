@@ -15,6 +15,7 @@ import { bridgeRoleLabels } from '../roleCategoriesV2.js';
 import { suspendedEmail } from './memberActions.js';
 import { emailSeriesForCards, emailTrackingOn } from './emailTracking.js';
 import { publicCard, cardExtrasV2, inviteSendsFor } from './onboardingShared.js';
+import { approvalOf, approveAfterSignupOn } from './signupApproval.js';
 
 const WHY = ['find_collaborators', 'cast_or_crew', 'learn_and_grow', 'get_work_seen', 'find_paid_work', 'come_to_events'];
 const EMAIL = /^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -138,6 +139,8 @@ async function listCards({ env, url }) {
   // front_door_v2: the card's photo, bio and pronouns are shown only while it is on (the photo itself comes from
   // GET /admin/onboarding/:id/photo; has_photo says there is one). Off, the list is as before.
   const v2 = await frontDoorOn(env);
+  // approve_after_signup: whether the card waits for the Super Admin's OK, and always the photo, since that is what the OK is about.
+  const approvals = await approveAfterSignupOn(env);
   // front_door_v2 also brings what the website card holds beyond this copy (websiteCard.js): the agreement and when, the
   // policies read, the place as picked, the other roles and the pronouns. website is null when the website's database
   // can't be read here (not bound, or failing), so the screen says it couldn't check, never that nothing was agreed.
@@ -167,6 +170,7 @@ async function listCards({ env, url }) {
     // B1: the token, its expiry, who invited, the raw referral code, the profile id and the update time never leave.
     const r = publicCard(row);
     return { ...r, why_joining: JSON.parse(r.why_joining), ...(mails ? { emails: mails.get(String(r.email).toLowerCase()) ?? {} } : {}),
+      ...(approvals ? { approval: approvalOf(row), bio: bio ?? null, pronouns: pronouns ?? null, has_photo: Boolean(photo_key) && Boolean(env.MEDIA) } : {}),
       ...(v2 ? { member: members.get(row.profile_id) ?? null, bio: bio ?? null, pronouns: pronouns ?? w?.pronouns ?? null, has_photo: Boolean(photo_key) && Boolean(env.MEDIA),
         website: w && { consent: w.consent, consent_at: w.consent_at, country_name: w.country_name, region_code: w.region_code,
           place_label: w.place_label, roles: w.roles, policies: w.policies } } : {}),

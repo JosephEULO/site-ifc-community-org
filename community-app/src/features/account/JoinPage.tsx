@@ -18,7 +18,7 @@ import { acceptancesFor, recordPolicyAcceptances, rememberPendingAcceptance } fr
 import { TermsConsent, termsRequired } from '@/features/legal/LegalLinks';
 import { leaveForFrontSite } from '@/core/chapters';
 import { EmailCodeStep } from './EmailCode';
-import { goToFrontSite, LeavingForFrontSite } from './FrontSiteStep';
+import { LeavingForFrontSite, SignupStepPage, takeSignupStep, type StepShown } from './FrontSiteStep';
 
 type FieldKey = keyof SignUpInput;
 const ORDER: FieldKey[] = ['firstName', 'lastName', 'email', 'password'];
@@ -52,6 +52,7 @@ export function JoinPage() {
   const [errors, setErrors] = useState<string[]>([]);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [step, setStep] = useState<StepShown | null>(null);
   // The Terms box (Legal policies module): unticked to start, required before joining by email, Google or Facebook.
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [termsError, setTermsError] = useState<string | undefined>();
@@ -81,10 +82,13 @@ export function JoinPage() {
     rememberInvite(inviteToken!);
     // finish_signup_first: their sign-up on the main site isn't complete, so it comes first; the link still works after.
     if (invite.finishSignup && !viewer.member) return leaveForFrontSite('finish');
+    if (invite.awaitingApproval && !viewer.member) return setStep('waiting');
     setInput((v) => ({ ...v, firstName: v.firstName || invite.firstName, lastName: v.lastName || invite.lastName, email: v.email || invite.email }));
   }, [invite, inviteToken, fromSignIn, params, viewer.member]);
 
   if (invite?.finishSignup && !viewer.member && (!fromSignIn || params.get('invite') || invite.email === fromSignIn)) return <LeavingForFrontSite />;
+
+  if (step) return <SignupStepPage shown={step} onSignIn={() => navigate('/sign-in')} />;
 
   if (sentTo && BY_CODE) {
     return (
@@ -144,7 +148,7 @@ export function JoinPage() {
       if (needsTerms) rememberPendingAcceptance('join');
       const joined = await verifyEmailCode(fromSignIn, provenCode, `${input.firstName} ${input.lastName}`.trim(), true);
       setProvenCode(null);
-      if (joined.ok && joined.value.frontSite && goToFrontSite(joined.value.frontSite)) return;
+      if (joined.ok && joined.value.frontSite) return setStep(takeSignupStep(joined.value.frontSite));
       if (joined.ok && !joined.value.noAccount) {
         setPending(false);
         await refreshSession();

@@ -42,6 +42,7 @@ async function typeCode() {
   fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
 }
 const offer = () => screen.findByRole('heading', { name: 'No membership found' });
+const waits = () => screen.findByRole('heading', { name: 'Your sign-up is complete' });
 const left = (what: 'open' | 'finish') => waitFor(() => expect(h.leave.mock.calls).toEqual([[what]]));
 
 beforeEach(() => {
@@ -74,6 +75,25 @@ describe('the emailed code', () => {
     await offer();
     expect(screen.getByRole('link', { name: 'Request an invite' })).toHaveAttribute('href', MAIN);
     fireEvent.click(screen.getByRole('button', { name: 'Sign in another way' }));
+    expect(await screen.findByRole('button', { name: 'Email me a code' })).toBeInTheDocument();
+    expect(h.leave).not.toHaveBeenCalled();
+  });
+
+  it('Apple’s Hide My Email and the like (ask): the offer, and never sent away', async () => {
+    h.verifyEmailCode.mockResolvedValue({ ok: true, value: { isNew: false, noAccount: true, frontSite: 'ask' } });
+    show('/sign-in');
+    await typeCode();
+    await offer();
+    expect(screen.getByRole('link', { name: 'Request an invite' })).toHaveAttribute('href', MAIN);
+    expect(h.leave).not.toHaveBeenCalled();
+  });
+
+  it('all done and waiting for the OK (wait): says so, and can go back', async () => {
+    h.verifyEmailCode.mockResolvedValue({ ok: true, value: { isNew: false, noAccount: true, frontSite: 'wait' } });
+    show('/sign-in');
+    await typeCode();
+    await waits();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to sign in' }));
     expect(await screen.findByRole('button', { name: 'Email me a code' })).toBeInTheDocument();
     expect(h.leave).not.toHaveBeenCalled();
   });
@@ -115,6 +135,19 @@ describe('Google, Facebook and Apple coming back', () => {
     expect(router.state.location.pathname).toBe('/sign-in');
   });
 
+  it.each([['no_account'], ['invite_only']])('%s with front_site_ask: the offer; with awaiting_approval: says they wait', async (error) => {
+    window.location.hash = `#ifc_error=${error}&ifc_reason=front_site_ask`;
+    show('/auth/callback');
+    await offer();
+    cleanup();
+    window.location.hash = `#ifc_error=${error}&ifc_reason=awaiting_approval`;
+    const router = show('/auth/callback');
+    await waits();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to sign in' }));
+    expect(router.state.location.pathname).toBe('/sign-in');
+    expect(h.leave).not.toHaveBeenCalled();
+  });
+
   it('that same person with the invited address and more to finish still goes', async () => {
     h.invite = 'a'.repeat(64);
     window.location.hash = '#ifc_error=invite_only&ifc_reason=finish_signup';
@@ -142,6 +175,14 @@ describe('an invite link', () => {
     expect(screen.queryByText('x')).toBeNull();
   });
 
+  it('the emailed link, all done and waiting for the OK: says so, not the error', async () => {
+    h.accept.mockResolvedValue({ ok: false, errors: ['x'], frontSite: 'wait' });
+    show('/accept-invite?code=abc');
+    await waits();
+    expect(screen.queryByText('x')).toBeNull();
+    expect(h.leave).not.toHaveBeenCalled();
+  });
+
   const invite = 'b'.repeat(64);
   beforeEach(() => adminStore.replaceModules({ onboarding: true }));
 
@@ -150,6 +191,15 @@ describe('an invite link', () => {
     show(`/join?invite=${invite}`, <JoinPage />);
     await left('finish');
     expect(h.remember).toHaveBeenCalledWith(invite);
+  });
+
+  it('all done and waiting for the OK: remembers the invite and says so, with no form', async () => {
+    h.preview.mockResolvedValue({ email: 'a@b.test', firstName: 'Ana', lastName: 'Diaz', awaitingApproval: true });
+    show(`/join?invite=${invite}`, <JoinPage />);
+    await waits();
+    expect(h.remember).toHaveBeenCalledWith(invite);
+    expect(screen.queryByLabelText('Email')).toBeNull();
+    expect(h.leave).not.toHaveBeenCalled();
   });
 
   it('back from the main site through Sign in: the invite opened here fills in the name, but only for its own address', async () => {

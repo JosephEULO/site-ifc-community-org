@@ -957,11 +957,15 @@
     },
     "signin_to_front_site": {
       "label": "Iniciar sesión lleva a quienes no son miembros al sitio principal",
-      "description": "Necesita Onboarding activado. Activado, quien entra con Google, Facebook, Apple o un código por correo y no tiene membresía ni invitación no obtiene una cuenta y pasa directamente al registro del sitio principal. El enlace “¿Eres nuevo?” también lleva allí. Una persona que invitaste sigue a Únete, y los miembros entran como antes. Una passkey sin cuenta muestra un botón al sitio principal. Desactivado, van a la página Únete, como antes. Empieza desactivado."
+      "description": "Necesita Onboarding activado. Activado, quien entra con Google, Facebook, Apple o un código por correo y no tiene membresía ni invitación no obtiene una cuenta y pasa directamente al registro del sitio principal. El enlace “¿Eres nuevo?” también lleva allí. Una persona que invitaste sigue a Únete, y los miembros entran como antes. La página Únete tampoco les crea una cuenta, aunque unirse esté abierto a todos. Una passkey sin cuenta, u Ocultar mi correo de Apple, muestra un botón al sitio principal. Desactivado, van a la página Únete, como antes. Empieza desactivado."
     },
     "finish_signup_first": {
       "label": "Las personas invitadas completan primero el registro del sitio principal",
-      "description": "Necesita Onboarding activado. Activado, una persona que invitaste obtiene su cuenta solo cuando su registro en el sitio principal está completo: nombre, rol y lugar, una foto y el Código de Amabilidad. Si falta algo, va allí a terminarlo y luego vuelve para unirse. Quien ya lo hizo todo no lo repite, y su foto y sus respuestas completan su perfil al unirse. Las personas que añades en Admin › Miembros hacen lo mismo antes de entrar por primera vez. No afecta a los miembros que ya han entrado. Desactivado, basta con la invitación, como antes. Empieza desactivado."
+      "description": "Necesita Onboarding activado. Activa antes la página de registro del sitio principal con su paso de la foto, o no podrán terminar. Activado, una persona que invitaste obtiene su cuenta solo cuando su registro en el sitio principal está completo: nombre, rol y lugar, una foto y el Código de Amabilidad. Si falta algo, va allí a terminarlo y luego vuelve para unirse. Quien ya lo hizo todo no lo repite, y su foto y sus respuestas completan su perfil al unirse. Las personas que añades en Admin › Miembros hacen lo mismo antes de entrar por primera vez. No afecta a los miembros que ya han entrado. Desactivado, basta con la invitación, como antes. Empieza desactivado."
+    },
+    "approve_after_signup": {
+      "label": "Aprobar a las personas cuando completan el registro",
+      "description": "Necesita “Las personas invitadas completan primero el registro del sitio principal” activado. Activado, una persona que invitaste se une solo después de que la apruebes: completa el registro en el sitio principal, con la foto y el Código de Amabilidad, recibes una notificación y su tarjeta en Admin › Miembros › Bienvenida muestra la foto y un botón Aprobar. Al aprobar, se le envía por correo su enlace para unirse. Hasta entonces ve que su registro está completo y que revisas cada uno. Pulsar Invitar en una tarjeta que ya muestra un registro completo con su foto también la aprueba. Las personas que añades en Admin › Miembros también esperan tu aprobación. No afecta a los miembros que ya han entrado. Desactivado, basta con completar el registro, como antes. Empieza desactivado."
     },
     "invite_only_join": {
       "label": "Unirse solo con invitación",
@@ -2471,6 +2475,15 @@
       "new": "Nuevo",
       "invited": "Invitado",
       "joined": "Se unió"
+    },
+    "approval": {
+      "waiting": "Espera tu aprobación",
+      "approved": "Aprobada",
+      "approve": "Aprobar",
+      "approveLabel": "Aprobar a {{name}}",
+      "waitingNote": "{{name}} completó el registro en el sitio principal, con la foto y el Código de Amabilidad.",
+      "done": "Aprobación hecha. Enviamos a {{name}} el enlace para unirse.",
+      "doneNoEmail": "Aprobación hecha, pero el correo no salió. Copia el enlace de invitación y envíalo tú."
     },
     "email": "Correo",
     "role": "Rol",

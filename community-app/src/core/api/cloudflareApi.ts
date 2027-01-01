@@ -34,7 +34,7 @@ import { setProjectAbout, setProjectShowAvatar } from '../collab/cloudflareListi
 import { createCloudflareStreamAdapter, type StreamAdapter } from '../media/stream';
 import { dataServiceFunctions } from '../live/cloudflareLive';
 import * as mockApi from './mockApi';
-import type { FrontSiteSignup } from '../chapters/site';
+import type { SignupStep } from '../chapters/site';
 import { call, read, dataUrl, setSessionToken, onSessionChange, frontSiteReason, type DataError } from './cloudflareClient';
 import { logViewAsEnd } from './viewAsAudit';
 import { currentServiceConfig, HUMAN_CHECK_FIRST, HUMAN_CHECK_RELOAD, takeHumanToken, type HumanAction } from '../services';
@@ -65,9 +65,10 @@ export async function startEmailCode(email: string, action: Extract<HumanAction,
  * Step two: the code. Only Join makes an account (join: true, once its Terms box is ticked; the name from Join names it).
  * From Sign in, an address with no account answers noAccount: nobody is signed in, nothing is made, and the same code
  * still works on Join for the rest of its 10 minutes. frontSite: they start the main site's sign-up (no invite either), or
- * finish it there first (switches signin_to_front_site and finish_signup_first); nothing is made and the code is used up.
+ * finish it there first, or wait for the Super Admin's OK (switches signin_to_front_site, finish_signup_first and
+ * approve_after_signup); nothing is made and the code is used up.
  */
-export async function verifyEmailCode(email: string, code: string, name?: string, join = false): Promise<WriteResult<{ isNew: boolean; noAccount?: true; frontSite?: FrontSiteSignup }>> {
+export async function verifyEmailCode(email: string, code: string, name?: string, join = false): Promise<WriteResult<{ isNew: boolean; noAccount?: true; frontSite?: SignupStep }>> {
   const parsed = emailSchema.safeParse(email);
   const digits = code.replace(/\s+/g, '');
   if (!parsed.success) return { ok: false, errors: issues(parsed) };

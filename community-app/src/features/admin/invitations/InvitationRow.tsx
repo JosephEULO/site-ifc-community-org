@@ -5,6 +5,7 @@ import { cardPlace, onboardingProgress, type OnboardingSignup } from '@/core/onb
 import { useT } from '@/core/i18n';
 import { Button, Icon, Pill } from '@/design-system';
 import { Errors } from '../AdminDialog';
+import { doneText, statusOf } from './Approval';
 import { CardAvatar } from './CardAvatar';
 import { InvitationCardActions } from './InvitationCardActions';
 import { useRoles } from './InvitationManagementCard';
@@ -46,9 +47,10 @@ export const InvitationRow = memo(function InvitationRow({ card: c, open, panel,
             <span className="block truncate text-sm text-muted">{[...roles, place].join(' · ')}</span>
           </span>
           <span className={clsx('hidden shrink-0 text-xs text-muted', !narrow && 'md:inline')}>{t('InvitationCard.progress', { done: p.done, total: p.total })}</span>
-          <Pill tone={c.status === 'new' ? 'tungsten' : 'neutral'} className="shrink-0">{t(`Onboarding.status.${c.status}`)}</Pill>
+          <Pill tone={statusOf(c).tone} className="shrink-0">{t(statusOf(c).key)}</Pill>
         </button>
-        {c.status !== 'joined' && !c.archivedAt && (
+        {/* A card that waits for the OK is opened first: Approve sits in the card, beside the photo. */}
+        {c.status !== 'joined' && !c.archivedAt && c.approval !== 'waiting' && (
           <span className={clsx('hidden shrink-0', !narrow && 'sm:block')}>
             <Button type="button" variant={c.status === 'new' ? 'primary' : 'secondary'} size="sm" disabled={a.busy} className="px-3 py-2" onClick={() => void a.invite()}
               aria-label={t(c.status === 'invited' ? 'Onboarding.inviteAgainLabel' : 'Onboarding.inviteLabel', { name })}>
@@ -61,7 +63,7 @@ export const InvitationRow = memo(function InvitationRow({ card: c, open, panel,
       {(a.errors.length > 0 || (a.done && a.done !== 'copied') || a.link) && (
         <div className="px-2 pb-1 text-sm">
           {a.link && <p className="break-all text-xs text-muted">{a.done === 'copied' ? t('Onboarding.copied') : t('Onboarding.linkLabel')} {a.link}</p>}
-          <p role="status" className="text-success">{a.done && a.done !== 'copied' ? t(`InvitationCard.done.${a.done}`, { name }) : ''}</p>
+          <p role="status" className="text-success">{doneText(t, a.done, name)}</p>
           <Errors errors={a.errors} />
         </div>
       )}
