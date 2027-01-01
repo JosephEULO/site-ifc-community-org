@@ -43,6 +43,11 @@ describe('reading an upload path', () => {
     expect(parseIncomingPath(`${ME}/post/abcdefgh12.jpg`)).toEqual({ owner: ME, purpose: 'post', fileId: 'abcdefgh12', ext: 'jpg' });
     expect(parseIncomingPath(`${ME}/picture/space/${SPACE}/banner/abcdefgh12.PNG`)).toMatchObject({ purpose: 'picture', kind: 'space', ownerId: SPACE, slot: 'banner', ext: 'png' });
     expect(parseIncomingPath(`${ME}/picture/site/home_banner/banner/abcdefgh12.webp`)).toMatchObject({ kind: 'site', ownerId: 'home_banner' });
+    // The site's own photos ("Change photo"): the same rule as the data service's (cloudflare/data/test/media.test.mjs).
+    expect(parseIncomingPath(`${ME}/picture/site/studio_events-header-v2/banner/abcdefgh12.webp`)).toMatchObject({ kind: 'site', ownerId: 'studio_events-header-v2', slot: 'banner' });
+    for (const odd of ['studio_home-hero/avatar', 'studio_/banner', 'studio_Home/banner', 'studio_a.b/banner', 'xstudio_a/banner', `studio_${'a'.repeat(41)}/banner`]) {
+      expect(parseIncomingPath(`${ME}/picture/site/${odd}/abcdefgh12.webp`), odd).toBeNull();
+    }
     // Resource pictures and Rough Cuts event covers go through the same upload (the data service decides who may).
     expect(parseIncomingPath(`${ME}/picture/resource/${SPACE}/avatar/abcdefgh12.jpg`)).toMatchObject({ kind: 'resource', ownerId: SPACE, slot: 'avatar' });
     expect(parseIncomingPath(`${ME}/picture/rough_cut_event/${SPACE}/banner/abcdefgh12.jpg`)).toMatchObject({ kind: 'rough_cut_event', ownerId: SPACE, slot: 'banner' });
