@@ -1,0 +1,11 @@
+{
+  "name": "@ifc-module/profile_photos",
+  "private": true,
+  "type": "module",
+  "description": "Kit module profile_photos. Its tests run with the app's (`pnpm test` and the data Worker's `npm test`); these scripts run only this module's.",
+  "scripts": {
+    "test": "pnpm --dir ../.. exec vitest run --project profile_photos",
+    "test:worker": "cd ../../cloudflare/data && node --test ../../modules/profile_photos/tests/worker/routes.test.mjs",
+    "check": "node ../../scripts/modules/check.mjs"
+  }
+}

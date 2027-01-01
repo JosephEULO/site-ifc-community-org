@@ -1,0 +1,24 @@
+{
+  "$schema": "../../src/core/modules/manifest.schema.json",
+  "id": "profile_photos",
+  "kind": "feature",
+  "parent": "core_profiles",
+  "group": "you",
+  "label": "Photos on profiles",
+  "description": "Adds a Photos section to member profiles. A member adds up to 40 photos (JPG, PNG or WebP, up to 10 MB each), sorts them into Headshots, Stills and On set, puts them in order, writes a description, and chooses who sees each one: anyone who can see their profile, signed-in members only, or only them. Location data is taken out before a photo leaves the member's device. Members can report a photo, and moderators hide it or leave it up on the Moderation page. Removing a photo deletes its files. Needs its database update first. Starts off.",
+  "defaultOn": false,
+  "level": {
+    "min": "community",
+    "below": "locked"
+  },
+  "migrations": {
+    "block": [
+      480,
+      489
+    ]
+  },
+  "tables": [
+    "profile_photos",
+    "profile_photo_reports"
+  ]
+}

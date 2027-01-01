@@ -12,6 +12,7 @@ import { Avatar, Button, Card, EmptyState, PageHeader, Pill, RoleLine, Skeleton,
 import { inputClass } from '@/features/admin/AdminDialog';
 import { RichText } from '@/features/richtext';
 import { ChatReports } from '@/features/collab/ChatReports';
+import { PhotoReports } from './PhotoReports';
 import { ProjectReports } from './ProjectReports';
 import { canOpenMemberActivity, memberActivityPageOn, memberActivityPath } from '@/core/memberActivity';
 import { isSuperAdmin } from '@/core/permissions';
@@ -49,6 +50,7 @@ export function ModerationPage() {
         ? <EmptyState title={t('ModerationPage.nothing')}>{t('ModerationPage.nothingHelp')}</EmptyState>
         : <ul className="flex flex-col gap-4">{data.map((item) => <QueueItem key={`${item.postId}/${item.commentId ?? ''}`} item={item} />)}</ul>}
       <ProjectReports />
+      <PhotoReports />
       <ChatReports />
     </div>
   );

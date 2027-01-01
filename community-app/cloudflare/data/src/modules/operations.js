@@ -230,8 +230,8 @@ export async function eraseStatements(env, target) {
     del('auth_identities'), del('sessions'),
     // Every other member-linked table, from the schema (memberLinks.js): nothing of theirs is left to show again.
     ...(await memberSweepStatements(env, target)),
-    // Their portfolio files: written down here, deleted by the caller right after the batch (removeFiles), and by the
-    // 10-minute job when the storage refuses.
+    // Their portfolio files, the photos on their profile among them: written down here, deleted by the caller right after
+    // the batch (removeFiles), and by the 10-minute job when the storage refuses.
     ...(await removalStatements(env, portfolioFolders(target))),
   ];
 }

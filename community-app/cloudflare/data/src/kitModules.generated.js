@@ -84,6 +84,16 @@ export const KIT_MODULES = Object.freeze([
     "sample": false
   },
   {
+    "id": "profile_photos",
+    "parent": "core_profiles",
+    "rule": {
+      "kind": "min",
+      "tier": "community",
+      "below": "locked"
+    },
+    "sample": false
+  },
+  {
     "id": "support_guide",
     "parent": null,
     "rule": {

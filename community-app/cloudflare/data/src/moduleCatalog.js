@@ -2193,6 +2193,18 @@ export const MODULE_CATALOG = Object.freeze({
       "gate": null
     },
     {
+      "id": "profile_photos",
+      "label": "Photos on profiles",
+      "description": "Adds a Photos section to member profiles. A member adds up to 40 photos (JPG, PNG or WebP, up to 10 MB each), sorts them into Headshots, Stills and On set, puts them in order, writes a description, and chooses who sees each one: anyone who can see their profile, signed-in members only, or only them. Location data is taken out before a photo leaves the member's device. Members can report a photo, and moderators hide it or leave it up on the Moderation page. Removing a photo deletes its files. Needs its database update first. Starts off.",
+      "group": "you",
+      "defaultOn": false,
+      "optIn": true,
+      "level": "feature",
+      "code": "F-PROFILE-PHOTOS",
+      "parent": "core_profiles",
+      "gate": null
+    },
+    {
       "id": "support_guide",
       "label": "Audrey, Support Guide",
       "description": "The first guide of the tifc member support team, named Audrey: it answers questions about using the site from a knowledge base the Super Admin approves, and logs every question and answer, with the unanswered ones first. While it is being tested only the Super Admin can use it, even with this on. Starts off.",

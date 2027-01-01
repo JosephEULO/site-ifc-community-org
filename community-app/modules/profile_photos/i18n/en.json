@@ -1,0 +1,123 @@
+{
+  "module": {
+    "label": "Photos on profiles",
+    "description": "Adds a Photos section to member profiles. A member adds up to 40 photos (JPG, PNG or WebP, up to 10 MB each), sorts them into Headshots, Stills and On set, puts them in order, writes a description, and chooses who sees each one: anyone who can see their profile, signed-in members only, or only them. Location data is taken out before a photo leaves the member's device. Members can report a photo, and moderators hide it or leave it up on the Moderation page. Removing a photo deletes its files. Needs its database update first. Starts off."
+  },
+  "section": {
+    "title": "Photos",
+    "all": "All photos",
+    "show": "Which photos to show",
+    "add": "Add a photo",
+    "arrange": "Arrange",
+    "open": "Open photo: {{photo}}",
+    "empty": "Show your headshots, stills from your films, and pictures from your sets."
+  },
+  "collections": {
+    "headshots": "Headshots",
+    "stills": "Stills",
+    "on_set": "On set"
+  },
+  "photo": {
+    "unnamed": "{{collection}}, photo {{n}}"
+  },
+  "tile": {
+    "members": "Members only",
+    "me": "Only you",
+    "hidden": "Hidden"
+  },
+  "fields": {
+    "description": "Description",
+    "descriptionHint": "What the photo shows, and who took it. {{n}} of {{max}} characters.",
+    "collection": "Collection",
+    "who": "Who can see it"
+  },
+  "who": {
+    "everyone": "Everyone who can see my profile",
+    "members": "Signed-in members",
+    "me": "Only me"
+  },
+  "whoHint": {
+    "everyone": "Visitors who aren't signed in see it only if your profile is open to everyone in Settings.",
+    "members": "Visitors who aren't signed in never see it.",
+    "me": "No other member and no moderator sees it. Only the site's Super Admin could."
+  },
+  "add": {
+    "title": "Add a photo",
+    "help": "It goes on your profile, in the collection you choose.",
+    "choose": "Choose a photo",
+    "chooseAnother": "Choose another photo",
+    "preview": "The photo you chose",
+    "fileHint": "JPG, PNG or WebP, up to 10 MB.",
+    "location": "Where it was taken and your camera's details are removed before it leaves your device.",
+    "submit": "Add photo",
+    "adding": "Adding…",
+    "sending": "Adding your photo, {{percent}}%"
+  },
+  "viewer": {
+    "title": "Photos by {{name}}",
+    "collection": "Collection to look through",
+    "place": "{{n}} of {{total}}",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "strip": "Photos in this collection",
+    "details": "About this photo",
+    "by": "From {{name}}",
+    "added": "Added",
+    "noDescription": "No description yet.",
+    "editTitle": "Edit photo",
+    "earlier": "Earlier",
+    "later": "Later",
+    "hiddenOwn": "A moderator hid this photo. Only you and the team can see it.",
+    "hiddenTeam": "This photo is hidden. Only its member and the team can see it."
+  },
+  "remove": {
+    "title": "Remove this photo?",
+    "help": "It leaves the profile, and its files are deleted from the photo storage. This can't be undone. A private backup may still hold a copy, which members can't see.",
+    "keep": "Keep it",
+    "confirm": "Remove photo",
+    "removing": "Removing…"
+  },
+  "arrange": {
+    "help": "Drag photos into the order you want, or use Earlier and Later. The first one shows largest on your profile.",
+    "save": "Save order",
+    "handle": "Move {{photo}}",
+    "earlier": "Move {{photo}} earlier",
+    "later": "Move {{photo}} later",
+    "instructions": "Press Space to pick up a photo, the arrow keys to move it, Space again to drop it, or Escape to cancel.",
+    "pickedUp": "Picked up {{photo}}.",
+    "isNow": "{{photo}} is now {{n}} of {{total}}.",
+    "cancelled": "{{photo}} is back where it was."
+  },
+  "report": {
+    "button": "Report",
+    "title": "Report this photo",
+    "description": "The moderators will look at it. {{name}} isn't told who reported it.",
+    "thanks": "Thank you. You won't see this photo any more, and a moderator will look at it."
+  },
+  "queue": {
+    "title": "Reported photos",
+    "empty": "No reported photos right now.",
+    "failed": "The reported photos couldn't be loaded. Reload the page to try again.",
+    "stillUp": "Still up while it waits",
+    "byOwner": "From <a>{{name}}</a>'s profile",
+    "photo": "The reported photo",
+    "hide": "Hide photo",
+    "keepHidden": "Keep it hidden"
+  },
+  "errors": {
+    "choose": "Choose a photo first.",
+    "type": "Choose a JPG, PNG or WebP photo.",
+    "size": "That photo is over 10 MB. Choose a smaller one.",
+    "redraw": "This device couldn't prepare that photo, so nothing was sent. Save it as a JPG and try again.",
+    "full": "Your profile holds up to {{max}} photos. Remove one to add another.",
+    "signIn": "Sign in to add photos.",
+    "collection": "Choose a collection for the photo.",
+    "who": "Choose who can see the photo.",
+    "long": "Keep the description under {{max}} characters.",
+    "gone": "That photo isn't here.",
+    "changed": "Your photos changed since you opened this. Open your profile again and put them in order.",
+    "own": "That's your own photo. You can remove it.",
+    "ownReview": "Another moderator has to look at a photo of yours.",
+    "reported": "You already reported this photo."
+  }
+}

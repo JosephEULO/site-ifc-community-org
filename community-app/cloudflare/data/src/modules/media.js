@@ -19,6 +19,7 @@ import { jobImagesOn, canSeeJob } from './listings.js';
 import { chaptersOn } from './chapters.js';
 import { FILE_PATH as FEEDBACK_FILE_PATH, bugReportV2On, isFeedbackFile, suggestionsOn } from './feedback.js';
 import { isFeedbackCardShot } from './feedbackCard.js';
+import { photoFileRule, photoNameTaken } from './profilePhotos.js';
 import { isStudioPhotoPlace, studioPhotoRoutes } from './studioPhotos.js';
 
 const fail = (message, status = 400) => json({ error: 'refused', errors: String(message).split('\n').filter(Boolean) }, status);
@@ -118,7 +119,8 @@ async function canUploadMedia(env, v, name) {
   if (await isDeleted(env, v.id)) return false;
   switch (parts[1]) {
     case 'post': return n === 3;
-    case 'portfolio': return n === 3;
+    // Not under the name of a photo that is on their profile (PHOTOS-001): a saved photo keeps its picture.
+    case 'portfolio': return n === 3 && !(await photoNameTaken(env, v.id, parts[2]));
     case 'poster': return n === 3 && v.superAdmin;
     case 'picture': return n === 6 && canWritePicture(env, v, parts[2], parts[3], parts[4]);
     default: return false;
@@ -166,9 +168,13 @@ async function canReadJobImage(env, v, path) {
   for (const r of results) if (await canSeeJob(env, v, r.job_id)) return true;
   return false;
 }
-async function canReadPortfolioFile(env, v, name) {
+async function canReadPortfolioFile(env, v, name, actor) {
   const owner = part(name, 1);
   if (!isUuid(owner)) return false;
+  // A photo on a member's profile (profile_photos, PHOTOS-001) has its own rule: who the member shows it to, blocks, and
+  // photos a moderator hid. Every other portfolio file keeps the rule below.
+  const photo = await photoFileRule(env, actor, name);
+  if (photo !== null) return photo;
   // A deleted member's files are on their way out of the storage: nobody's but the Super Admin's until they are gone.
   if (await isDeleted(env, owner)) return v.superAdmin;
   return v.signedIn || (await profileIsPublic(env, owner));
@@ -184,7 +190,7 @@ async function canReadResource(env, v, resourceId) {
 
 /** public.can_read_media(bucket, path), plus the challenge-scripts bucket (private.can_read_challenge_script), which on
  *  Supabase was Storage's own row rule and so never went through can_read_media. */
-async function canReadMedia(env, v, bucket, path) {
+async function canReadMedia(env, v, bucket, path, actor) {
   switch (bucket) {
     case 'pictures': return true;
     // A bug report's screenshot is also read by the support team (moderators and the Super Admin); the reporter reads it
@@ -200,7 +206,7 @@ async function canReadMedia(env, v, bucket, path) {
     case 'project-files': return (v.signedIn && part(path, 1) === v.id) || canReadProjectFile(env, v, 'lookbook_path', path);
     // A file on a bug report or an idea: its uploader, or the team once it is attached to one.
     case 'feedback-files': return (v.signedIn && part(path, 1) === v.id) || (v.staff && (await isFeedbackFile(env, 'feedback-files', path)));
-    case 'portfolio': return canReadPortfolioFile(env, v, path);
+    case 'portfolio': return canReadPortfolioFile(env, v, path, actor);
     case 'originals': return v.superAdmin;
     case 'resources': {
       if (!v.signedIn) return false;
@@ -267,7 +273,7 @@ async function canUploadFeedbackFile(env, v, path) {
 async function canRead({ env, actor, request }) {
   const d = await readJson(request);
   const v = await viewerOf(env, actor);
-  const allowed = await canReadMedia(env, v, typeof d.bucket === 'string' ? d.bucket : '', typeof d.path === 'string' ? d.path : '');
+  const allowed = await canReadMedia(env, v, typeof d.bucket === 'string' ? d.bucket : '', typeof d.path === 'string' ? d.path : '', actor);
   return json({ allowed: Boolean(allowed), user_id: v.id });
 }
 

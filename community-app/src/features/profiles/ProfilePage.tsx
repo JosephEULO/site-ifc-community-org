@@ -21,6 +21,7 @@ import { AiBadge, showsAiTag, Avatar, ButtonLink, Card, EmptyState, Pill, Skelet
 import { MessageButton } from '../collab/MessageButton';
 import type { Member } from '@/core/types';
 import { ProfileSections } from './ProfileSections';
+import { ProfilePhotos } from './photos/ProfilePhotos';
 import { ProfileBannerV2 } from './banner/ProfileBannerV2';
 import { isModuleOn } from '@/core/api';
 import { bannerBlendOn } from '@/core/profileBanner/blend';
@@ -122,6 +123,7 @@ export function ProfilePage() {
       <ProfileChapterInvite memberId={member.id} memberName={member.displayName} />
 
       <ProfileSections member={member} isOwner={isOwner} posts={posts} canArrange={canEditMemberProfile(viewer, member)} onSaved={() => void refresh({ ok: true })} startArranging={params.get('arrange') === '1'} />
+      <ProfilePhotos member={member} view="all" />
     </div>
   );
 }
