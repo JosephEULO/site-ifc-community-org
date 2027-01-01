@@ -337,7 +337,7 @@
     "links": "Liens",
     "memberCard": "Carte de membre",
     "memberCardOf": "Carte de membre de {{name}}",
-    "memberCardHelp": "Un aperçu de la carte de membre IFC.",
+    "memberCardHelp": "Un aperçu de la carte de membre tifc.",
     "openMemberCard": "Ouvrir la carte de membre",
     "newTab": "(s’ouvre dans un nouvel onglet)",
     "opensNewTab": "{{name}} (s’ouvre dans un nouvel onglet)",

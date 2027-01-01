@@ -13,13 +13,13 @@ describe('4 x 3 pass layout (Governor, report 42)', () => {
         group={DEFAULT_SETTINGS.groups[0]!}
         event={{ name: 'Winter Rooftop Mixer and Financing Your First Feature Panel', when: 'Thursday, December 4, 7 PM' }}
         options={options}
-        number="IFC-0002"
+        number="tifc-0002"
       />,
     );
     const top = container.querySelector('.top')!;
     const band = container.querySelector('.band')!;
     expect(top.querySelector('.qrbox')).not.toBeNull();
     expect(top.compareDocumentPosition(band) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(container.querySelector('.num')?.textContent).toBe('IFC-0002');
+    expect(container.querySelector('.num')?.textContent).toBe('tifc-0002');
   });
 });

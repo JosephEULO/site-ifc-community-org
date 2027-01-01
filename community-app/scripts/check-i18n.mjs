@@ -9,7 +9,7 @@
  *
  * Skip a line that is genuinely not wording (a code sample, a brand mark) with an `i18n-ignore` comment on that line
  * or the line before; skip a whole file with `i18n-ignore-file` (demo-only screens). Words that are the same in
- * every language (IFC, the logo text) are listed in scripts/i18n-allow.json.
+ * every language (tifc, the logo text) are listed in scripts/i18n-allow.json.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';

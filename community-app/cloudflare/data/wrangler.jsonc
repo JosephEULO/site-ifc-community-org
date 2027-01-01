@@ -209,10 +209,10 @@
         // Reply-To hello@. If a sender refuses hello@ (not verified there yet), that email goes from support@ instead.
         "BREVO_SENDER_EMAIL": "support@theindiefilmcollective.org",
         "UPDATES_SENDER_EMAIL": "hello@theindiefilmcollective.org",
-        // From names, matching Brevo, Senders: support@ is "ifc | Member Support", hello@ is "ifc | Community". Set here
+        // From names, matching Brevo, Senders: support@ is "tifc | Member Support", hello@ is "tifc | Community". Set here
         // (not only in the dashboard) so every deploy keeps the site's emails in step with Brevo.
-        "BREVO_SENDER_NAME": "ifc | Member Support",
-        "UPDATES_SENDER_NAME": "ifc | Community",
+        "BREVO_SENDER_NAME": "tifc | Member Support",
+        "UPDATES_SENDER_NAME": "tifc | Community",
         // Transactional email senders (src/email.js); the newsletter always goes through Brevo. EMAIL_PRIMARY sends first:
         // "brevo" (default) or "cloudflare" (then Brevo is the backup). EMAIL_FALLBACK: further senders tried in order when
         // the primary fails (down, 5xx, 429, day used up, no key), each skipped until ready ("cloudflare": the EMAIL
