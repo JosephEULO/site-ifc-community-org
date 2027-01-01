@@ -88,6 +88,16 @@ test('GET /profiles/:id: a visitor gets only the card of a members-only profile,
   const page = await get(null, '/profile-page/secana');
   assert.equal(page.body.full, false);
   for (const k of ['bio', 'links', 'portfolio', 'location', 'banner', 'pronouns', 'skills']) assert.ok(!(k in r.body), k);
+  assert.equal(page.body.profile.is_ai, false);
+});
+
+test('GET /profile-page/:handle: a visitor sees the AI label on a members-only AI account, and nothing more than the card', async () => {
+  await person({ handle: 'secbot', extra: { is_ai: 1, ai_tag: 1 } });
+  const page = (await get(null, '/profile-page/secbot')).body;
+  assert.equal(page.full, false);
+  assert.deepEqual(Object.keys(page.profile).sort(), ['ai_tag', 'avatar', 'display_name', 'handle', 'id', 'is_ai', 'platform_role', 'profile_roles']);
+  assert.equal(page.profile.is_ai, true);
+  assert.equal(page.profile.ai_tag, true);
 });
 
 test('GET /profiles/:id: a public profile reaches visitors, without the account’s own bookkeeping', async () => {
