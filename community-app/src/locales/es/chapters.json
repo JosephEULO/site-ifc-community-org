@@ -31,6 +31,7 @@
   "edit": "Editar página",
   "changeCover": "Cambiar portada",
   "coverOwner": "el capítulo {{name}}",
+  "coverAdvice": "Tamaño ideal: 2400 × 800 píxeles, tres veces más ancha que alta. Deja el texto cerca del centro: los teléfonos recortan los bordes izquierdo y derecho.",
   "eventsTitle": "Próximos eventos",
   "coordinatorsTitle": "Coordinadores",
   "noCoordinators": "Aún no hay coordinadores.",

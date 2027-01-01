@@ -19,6 +19,7 @@ import { isSuperAdmin } from '@/core/permissions';
 import type { WriteResult } from '@/core/profile/schema';
 import { Button, Card, Skeleton } from '@/design-system';
 import { ChapterAreas, ChapterInvites } from '@/features/chapters/ChapterAccess';
+import { CHAPTER_COVER_SHAPE } from '@/features/chapters/ChapterCover';
 import { useChaptersKey } from '@/features/chapters/useChaptersKey';
 import { PictureEditButton } from '@/features/media/PictureEditor';
 import { AdminDialog, Errors, inputClass, labelClass } from './AdminDialog';
@@ -295,7 +296,7 @@ export function ChaptersPanel() {
                     <Button type="button" variant="ghost" className="px-2 py-1" disabled={i === data.length - 1} aria-label={t('Chapters.moveDown', { name: c.name })} onClick={() => void run(() => moveChapter(viewer, c.id, 'down'))}>↓</Button>
                     <Button type="button" variant="secondary" className="px-3 py-1" aria-label={t('Chapters.editLabel', { name: c.name })} onClick={() => setEditing({ chapter: c })}>{t('Chapters.edit')}</Button>
                     <PictureEditButton slot="banner" trigger="button" label={t('Chapters.coverButton')} ownerLabel={t('chapters:coverOwner', { name: c.name })}
-                      owner={{ kind: 'chapter', id: c.id }} current={c.cover}
+                      owner={{ kind: 'chapter', id: c.id }} current={c.cover} frame={CHAPTER_COVER_SHAPE} advice={t('chapters:coverAdvice')}
                       onSave={async (p) => { const r = await setChapterCover(viewer, c.id, p); refresh(); return r; }} />
                     <PictureEditButton slot="avatar" shape="round" trigger="button" label={t('Chapters.pictureButton')} ownerLabel={t('chapters:coverOwner', { name: c.name })}
                       owner={{ kind: 'chapter', id: c.id }} current={c.picture ?? c.cover}
