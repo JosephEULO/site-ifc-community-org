@@ -113,6 +113,34 @@ test('the events calendar names the days without running them together, and Engl
   await expect(title).toHaveCSS('text-align', 'right');
 });
 
+test('a demo reel opens in a card over the Persian page, in Persian, and fits the screen', async ({ page }) => {
+  await page.route(/^https:\/\/(www\.youtube-nocookie\.com|i\.ytimg\.com)\//, (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><body style="background:#26313f"></body>' }));
+  await use(page, 'fa', 'member', true, { talent: true, reel_popup: true });
+  await page.addInitScript(() => localStorage.setItem('ifc-demo-community-v1', JSON.stringify({ listings: { 'm-theo': {
+    listed: true, headline: 'Actor, drama and dark comedy', availability: 'open', availableFrom: null, travel: 'regional', skills: ['Stage combat'],
+    reelUrl: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', playingAgeMin: 28, playingAgeMax: 38, unionStatus: null, experience: null, gear: [], dayRate: '', updatedAt: '2026-12-01T12:00:00.000Z',
+  } } })));
+  await page.goto('/talent');
+  const reel = page.getByRole('button', { name: /^پخش شوریل: / });
+  const card = page.getByRole('dialog', { name: /شوریل/ });
+  for (const size of sizes()) {
+    await page.setViewportSize(size);
+    await reel.click();
+    const close = card.getByRole('button', { name: 'بستن شوریل' });
+    await expect(close).toBeVisible();
+    await settled(page);
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/persian-reel-${size.width}.png` });
+    const box = (await card.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(size.width);
+    // Right to left, the close button is at the left end of the card.
+    const x = (await close.boundingBox())!;
+    expect(x.x + x.width / 2).toBeLessThan(box.x + box.width / 2);
+    await close.click();
+    await expect(card).toHaveCount(0);
+  }
+});
+
 test('the English Privacy Policy, with its AI guides part, reads left to right on the Persian page', async ({ page }) => {
   await use(page, 'fa', 'member', true, { legal_policies: true });
   await page.goto('/privacy-policy');
