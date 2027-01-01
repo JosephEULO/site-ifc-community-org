@@ -45,6 +45,12 @@ else a laurel until a moderator other than the filmmaker opens the film and pres
 checked stay on the banners meanwhile. The film's page and the filmmaker's own banner show everything, as before. The film
 waits under "Waiting for your review" on the Screening Room page; only the team and the filmmaker are told.
 
+## The buttons
+
+Share and ⋯ are one piece (`data-banner-pair`), so ⋯ is always right beside Share on the same line. On a phone Share is
+inside ⋯, so ⋯ stays beside the last button. `e2e/blended-banner.spec.ts` checks it for every kind of profile, in every live
+language, from 320 to 1600 px.
+
 ## Switch, database and level
 
 - Switch: `profile_banner_blend`, starts **off**; a missing row reads off. It needs `profile_banner_v2` on, which the app
