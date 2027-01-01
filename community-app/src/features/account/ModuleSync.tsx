@@ -3,6 +3,7 @@ import { BACKEND } from '@/core/api/backend';
 import { supabase } from '@/core/api/supabaseClient';
 import { loadModuleAccess, loadModuleSwitches } from '@/core/api/cloudflareAdmin';
 import { loadLevelEdits, loadMyLevels } from '@/core/api/memberLevels';
+import { syncStudioPhotos } from '@/core/api/studioPhotos';
 import { setMyLevels } from '@/core/membership/memberAccess';
 import { useLiveSession } from '@/core/auth/liveSession';
 import { adminStore, COMMUNITY_MODULES, type CommunityModuleId } from '@/core/api/adminStore';
@@ -20,6 +21,8 @@ export function ModuleSync() {
     let alive = true;
     const load = async () => {
       if (BACKEND === 'cloudflare') {
+        // The site's own photos that the Super Admin replaced; they wait for nothing below, and nothing waits for them.
+        void syncStudioPhotos().then((changed) => { if (alive && changed) useSession.getState().bumpStore(); });
         // The data service's switches (piece 5) and who can use each module; only modules the app knows come back.
         const [switches, access] = await Promise.all([loadModuleSwitches(), loadModuleAccess()]);
         if (!alive) return;

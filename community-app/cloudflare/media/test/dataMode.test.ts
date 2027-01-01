@@ -108,6 +108,17 @@ describe('media Worker, data mode: uploads', () => {
     expect(r2.files.has(`originals/pictures/profile/${PROFILE}/avatar/abcdefgh12.png`)).toBe(true);
   });
 
+  it('files a site photo ("Change photo") under its own name, when the data service says yes', async () => {
+    const path = `${USER}/picture/site/studio_home-hero/banner/abcdefgh12.png`;
+    let s = setup();
+    const res = await handle(uploadReq(path, png(3000, 1000)), s.env, s.deps);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ bucket: 'pictures', path: 'site/studio_home-hero/banner/2400/abcdefgh12.webp' });
+    s = setup({ upload: { allowed: false, user_id: USER } });
+    expect((await handle(uploadReq(path, png(3000, 1000)), s.env, s.deps)).status).toBe(403);
+    expect(s.r2.files.size).toBe(0);
+  });
+
   it('refuses visitors without asking, and says no when the data service does', async () => {
     let s = setup();
     expect((await handle(uploadReq(`${USER}/post/postpic0001.png`, png(10, 10), null), s.env, s.deps)).status).toBe(401);

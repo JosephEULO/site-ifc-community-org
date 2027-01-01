@@ -498,6 +498,17 @@ export const adminStore = {
     state = { ...state, homeImages: { ...state.homeImages, [slot]: image } };
     save();
   },
+  /** The live site's replaced photos, as the data service has them (studioPhotos.ts). Answers whether anything changed. */
+  replaceStudioPhotos(photos: Record<string, MockStill>): boolean {
+    const isPhoto = ([slot]: [string, unknown]) => slot.startsWith('studio:');
+    const next = Object.entries(photos).map(([id, still]): [string, MockStill] => [`studio:${id}`, still]);
+    const all = Object.entries(state.homeImages);
+    const sorted = (list: [string, unknown][]) => JSON.stringify([...list].sort(([a], [b]) => (a < b ? -1 : 1)));
+    if (sorted(all.filter(isPhoto)) === sorted(next)) return false;
+    state = { ...state, homeImages: Object.fromEntries([...all.filter((e) => !isPhoto(e)), ...next]) };
+    save();
+    return true;
+  },
   siteHero(slot: string): HeroSlider | undefined {
     return state.siteHeroes[slot];
   },
