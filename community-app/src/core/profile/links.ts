@@ -73,6 +73,15 @@ export interface FoundCredit {
   year: string;
   role: string;
   department: string;
+  poster?: string;
+}
+
+const TMDB_POSTER_URL = /^https:\/\/image\.tmdb\.org\/t\/p\/w(?:92|154|185|342|500)\/[A-Za-z0-9_-]{4,80}\.(jpg|jpeg|png|webp)$/i;
+
+/** Returns a validated TMDB poster image URL, or null for anything else. */
+export function tmdbPosterUrl(url: string | undefined): string | null {
+  const s = typeof url === 'string' ? url.trim() : '';
+  return TMDB_POSTER_URL.test(s) ? s : null;
 }
 
 /** TMDB asks for this notice wherever its data is shown. */

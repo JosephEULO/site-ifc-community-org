@@ -4,6 +4,7 @@ import { isModuleOn } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
 import { isSuperAdmin } from '@/core/permissions';
 import { videoValueError } from '@/core/profile/schema';
+import { tmdbPosterUrl } from '@/core/profile/links';
 import { fieldPlaceholderText, fieldText, optionText, sectionDescriptionText, sectionText, type FieldDef, type PortfolioSectionDef } from '@/core/taxonomy';
 import { useT } from '@/core/i18n';
 import type { PortfolioEntry } from '@/core/types';
@@ -138,8 +139,21 @@ export function PortfolioSectionEditor({ section, entries, onChange }: { section
       <ol className={clsx('mt-4 flex flex-col gap-3', compact && 'sm:grid sm:grid-cols-2')}>
         {entries.map((entry, i) => {
           const entryLabel = t('PortfolioSectionEditor.item', { section: name, n: i + 1 });
+          const creditPoster = section.layout === 'credits' ? tmdbPosterUrl(entry.values.poster) : null;
           return (
             <li key={entry.id} className="border border-line/70 p-3">
+              {creditPoster && (
+                <div className="mb-3 flex items-center gap-3">
+                  <img src={creditPoster} alt="" loading="lazy" decoding="async" className="h-14 w-9 shrink-0 rounded-sm border border-line/60 object-cover" />
+                  <button
+                    type="button"
+                    onClick={() => patch(entry.id, { poster: '' })}
+                    className="text-xs text-muted underline-offset-4 hover:text-danger hover:underline"
+                  >
+                    {t('ImportCredits.removePoster')}<span className="sr-only"> {entryLabel}</span>
+                  </button>
+                </div>
+              )}
               <div className={clsx('grid gap-3', !compact && 'sm:grid-cols-2')}>
                 {section.fields.map((f) => (
                   <Fragment key={f.key}>

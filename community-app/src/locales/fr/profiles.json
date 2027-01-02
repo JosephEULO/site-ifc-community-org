@@ -297,7 +297,9 @@
     "addTo": "Ajouter {{title}} à",
     "addCount_one": "Ajouter {{count}} crédit",
     "addCount_other": "Ajouter {{count}} crédits",
-    "addCredits": "Ajouter des crédits"
+    "addCredits": "Ajouter des crédits",
+    "includePosters": "Inclure les affiches",
+    "removePoster": "Retirer l’affiche"
   },
   "ProfileSectionDnd": {
     "columns": {

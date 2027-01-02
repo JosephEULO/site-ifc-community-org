@@ -47,16 +47,17 @@ test('the IMDb address and the credit list, as _shared/tmdb.ts reads them', () =
   assert.equal(imdbNameId('http://www.imdb.com/name/nm0000001/'), null);
   assert.equal(imdbNameId('https://www.imdb.com/title/tt0000001/'), null);
   const list = creditsFrom({
-    cast: [{ credit_id: 'c1', media_type: 'movie', title: 'Old Film', release_date: '2010-01-01', character: 'Ann' },
+    cast: [{ credit_id: 'c1', media_type: 'movie', title: 'Old Film', release_date: '2010-01-01', character: 'Ann', poster_path: '/abc12345.jpg' },
       { credit_id: 'c2', media_type: 'tv', name: 'Talk Show', first_air_date: '2020-01-01', character: 'Self - Guest' },
       { credit_id: 'c3', media_type: 'tv', name: 'Series', first_air_date: '2022-05-01', character: 'Bea' },
       { media_type: 'movie', title: 'No id' }],
-    crew: [{ credit_id: 'k1', media_type: 'movie', title: 'Paper Saints', release_date: '2021-03-01', job: 'Editor', department: 'Editing' },
+    crew: [{ credit_id: 'k1', media_type: 'movie', title: 'Paper Saints', release_date: '2021-03-01', job: 'Editor', department: 'Editing', poster_path: '../evil.jpg' },
       { credit_id: 'k2', media_type: 'movie', title: 'Undated', job: 'Writer', department: 'Writing' }],
   });
   assert.deepEqual(list.map((c) => c.id), ['c3', 'k1', 'c1', 'k2'], 'newest first, "Self" rows and rows without an id left out');
   assert.deepEqual(list[0], { id: 'c3', kind: 'cast', title: 'Series', media: 'tv', year: '2022', role: 'Bea', department: 'Acting' });
   assert.deepEqual(list[1], { id: 'k1', kind: 'crew', title: 'Paper Saints', media: 'movie', year: '2021', role: 'Editor', department: 'Editing' });
+  assert.deepEqual(list[2], { id: 'c1', kind: 'cast', title: 'Old Film', media: 'movie', year: '2010', role: 'Ann', department: 'Acting', poster: 'https://image.tmdb.org/t/p/w185/abc12345.jpg' });
   assert.deepEqual(creditsFrom(null), []);
 });
 
