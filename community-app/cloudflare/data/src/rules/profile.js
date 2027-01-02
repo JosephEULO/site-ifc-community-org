@@ -95,13 +95,14 @@ export const VIDEO_KIND_MAX = 40;
 export const cleanVideoKind = (v) => [...v.replace(/[\p{Cc}\u2028\u2029\u202A-\u202E\u2066-\u2069]/gu, ' ').replace(/\s+/g, ' ').trim()].slice(0, VIDEO_KIND_MAX).join('').trim();
 
 const TMDB_POSTER_URL = /^https:\/\/image\.tmdb\.org\/t\/p\/w(?:92|154|185|342|500)\/[A-Za-z0-9_-]{4,80}\.(jpg|jpeg|png|webp)$/i;
+const CREDIT_SECTIONS = new Set(['acting-credits', 'filmography', 'production-credits']);
 
 /** private.clean_portfolio, and a video's type (values.kind, REEL-002) cleaned and kept short, and TMDB credit posters validated. */
 export function cleanPortfolio(p) {
-  const values = (v) => {
+  const values = (sectionKey, v) => {
     if (!v || typeof v !== 'object') return v;
     let next = typeof v.kind === 'string' ? { ...v, kind: cleanVideoKind(v.kind) } : v;
-    if ('poster' in next) {
+    if (CREDIT_SECTIONS.has(sectionKey) && 'poster' in next) {
       const url = typeof next.poster === 'string' ? next.poster.trim() : '';
       if (TMDB_POSTER_URL.test(url)) next = { ...next, poster: url };
       else { const { poster: _drop, ...rest } = next; next = rest; }
@@ -109,7 +110,7 @@ export function cleanPortfolio(p) {
     return next;
   };
   const out = {};
-  for (const [k, v] of Object.entries(p ?? {})) out[k] = (Array.isArray(v) ? v : []).map((e) => ({ id: e?.id, values: values(e?.values) }));
+  for (const [k, v] of Object.entries(p ?? {})) out[k] = (Array.isArray(v) ? v : []).map((e) => ({ id: e?.id, values: values(k, e?.values) }));
   return out;
 }
 

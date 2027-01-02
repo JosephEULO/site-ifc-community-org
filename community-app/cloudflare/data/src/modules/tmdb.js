@@ -86,6 +86,41 @@ async function tmdbCredits({ env, actor, request }) {
   }
 }
 
+const POSTER_SIZES = new Set(['w92', 'w154', 'w185', 'w342', 'w500']);
+const POSTER_FILE = /^[A-Za-z0-9_-]{4,80}\.(jpg|jpeg|png|webp)$/i;
+const IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+/** GET /tmdb/poster/:size/:file — proxies TMDB poster images through Cloudflare so visitor IPs never reach TMDB. */
+async function tmdbPoster({ params }) {
+  const size = String(params?.size ?? '');
+  const file = String(params?.file ?? '');
+  if (!POSTER_SIZES.has(size) || !POSTER_FILE.test(file)) return new Response('Not found', { status: 400 });
+  try {
+    const res = await fetch(`https://image.tmdb.org/t/p/${size}/${file}`, {
+      method: 'GET',
+      headers: { Accept: 'image/webp,image/jpeg,image/png,*/*;q=0.8' },
+      cf: { cacheEverything: true, cacheTtl: 86400 },
+    });
+    if (res.status === 404) return new Response('Not found', { status: 404 });
+    if (!res.ok) return new Response('Bad gateway', { status: 502 });
+    const rawType = (res.headers.get('Content-Type') ?? '').split(';')[0].trim().toLowerCase();
+    const contentType = IMAGE_MIMES.has(rawType) ? rawType : null;
+    if (!contentType) return new Response('Bad gateway', { status: 502 });
+    return new Response(res.body, {
+      status: 200,
+      headers: {
+        'Content-Type': contentType,
+        'Cache-Control': 'public, max-age=86400, immutable',
+        'X-Content-Type-Options': 'nosniff',
+        'Cross-Origin-Resource-Policy': 'cross-origin',
+      },
+    });
+  } catch {
+    return new Response('Bad gateway', { status: 502 });
+  }
+}
+
 export const tmdbRoutes = [
   { method: 'POST', path: '/tmdb/credits', module: 'accounts', allow: anyone, handler: tmdbCredits },
+  { method: 'GET', path: '/tmdb/poster/:size/:file', module: 'accounts', allow: anyone, handler: tmdbPoster },
 ];
