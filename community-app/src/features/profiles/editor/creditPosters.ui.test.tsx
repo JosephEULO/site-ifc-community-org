@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { tmdbPosterSrc, tmdbPosterUrl } from '@/core/profile/links';
-import { sectionById } from '@/core/taxonomy';
-import { PortfolioView } from '../portfolio/PortfolioView';
+import { portfolioSections } from '@/core/taxonomy';
+import { sectionRenderers } from '../portfolio/renderers';
 import { PortfolioSectionEditor } from '../portfolio/PortfolioEditor';
 
 vi.mock('@/core/auth/useViewer', () => ({
@@ -28,13 +28,14 @@ describe('tmdbPosterUrl and tmdbPosterSrc', () => {
 });
 
 describe('profile credit posters display and removal', () => {
-  const section = sectionById('acting-credits')!;
+  const section = portfolioSections.find((s) => s.id === 'acting-credits')!;
+  const Credits = sectionRenderers.credits;
 
   it('renders a poster thumbnail and TMDB attribution only when a credit has a valid poster', () => {
     const { container, rerender } = render(
-      <PortfolioView
-        sections={[section]}
-        portfolio={{ 'acting-credits': [{ id: 'c1', values: { title: 'Night Bus', role: 'Dee', year: '2024', poster: VALID_POSTER } }] }}
+      <Credits
+        section={section}
+        entries={[{ id: 'c1', values: { title: 'Night Bus', role: 'Dee', year: '2024', poster: VALID_POSTER } }]}
       />,
     );
     const img = container.querySelector('img');
@@ -43,9 +44,9 @@ describe('profile credit posters display and removal', () => {
     expect(screen.getByText(/TMDB/i)).toBeInTheDocument();
 
     rerender(
-      <PortfolioView
-        sections={[section]}
-        portfolio={{ 'acting-credits': [{ id: 'c2', values: { title: 'Plain Film', role: 'Lead', year: '2023' } }] }}
+      <Credits
+        section={section}
+        entries={[{ id: 'c2', values: { title: 'Plain Film', role: 'Lead', year: '2023' } }]}
       />,
     );
     expect(container.querySelector('img')).toBeNull();
