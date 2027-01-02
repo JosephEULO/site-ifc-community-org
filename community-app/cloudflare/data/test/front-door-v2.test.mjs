@@ -74,8 +74,10 @@ test('the migration seeds the switch off and adds the three card columns', async
 
 test('cardExtras: a key of the right shape, bio up to 160 and pronouns up to 40, else null', () => {
   const k = 'signup/0123abcd-0123-4567-89ab-0123456789ab.jpg';
+  const kp = 'signup/0123abcd-0123-4567-89ab-0123456789ab.png';
   assert.equal(cardExtras({ photo_key: k }).photo_key, k);
-  for (const bad of ['signup/../x.jpg', 'other/' + crypto.randomUUID() + '.jpg', `signup/${crypto.randomUUID()}.png`, `signup/${crypto.randomUUID().toUpperCase()}.jpg`, 42, ''])
+  assert.equal(cardExtras({ photo_key: kp }).photo_key, kp);
+  for (const bad of ['signup/../x.jpg', 'other/' + crypto.randomUUID() + '.jpg', `signup/${crypto.randomUUID()}.gif`, `signup/${crypto.randomUUID().toUpperCase()}.jpg`, 42, ''])
     assert.equal(cardExtras({ photo_key: bad }).photo_key, null, String(bad));
   assert.equal(cardExtras({ bio: ' Hi there ' }).bio, 'Hi there');
   assert.equal(cardExtras({ bio: 'x'.repeat(160) }).bio.length, 160);
@@ -247,11 +249,21 @@ test('claim: never replaces an avatar, a bio or pronouns the member already has;
   assert.equal((await first('select pronouns from profiles where id = ?1', you.id)).pronouns, null);
 });
 
-test('claim: a photo that is not a JPEG or is too big is not used', async () => {
+test('claim: a valid PNG photo is copied; a photo that is not a JPEG/PNG or is too big is not used', async () => {
+  const pngKey = `signup/${crypto.randomUUID()}.png`;
+  const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
+  await photos.put(pngKey, pngBytes, { httpMetadata: { contentType: 'image/png' } });
+  const pngUser = await person({ email: 'validpng@example.test' });
+  await card({ email: 'validpng@example.test', token: tok('p'), photo: pngKey });
+  assert.equal((await w.call('/onboarding/claim', { method: 'POST', token: pngUser.token, body: { invite: tok('p') } })).body, true);
+  const pngAvatar = JSON.parse((await first('select avatar from profiles where id = ?1', pngUser.id)).avatar);
+  assert.match(pngAvatar.path, new RegExp(`^profile/${pngUser.id}/avatar/800/[0-9a-f-]{36}\\.png$`));
+  assert.equal(await photos.head(pngKey), null, 'copied and deleted');
+
   const k = key();
-  await photos.put(k, new Uint8Array([0x89, 0x50, 0x4e, 0x47]));
-  const me = await person({ email: 'png@example.test' });
-  await card({ email: 'png@example.test', token: tok('9'), photo: k });
+  await photos.put(k, new TextEncoder().encode('GIF89a...'));
+  const me = await person({ email: 'gif@example.test' });
+  await card({ email: 'gif@example.test', token: tok('9'), photo: k });
   assert.equal((await w.call('/onboarding/claim', { method: 'POST', token: me.token, body: { invite: tok('9') } })).body, true);
   assert.equal((await first('select avatar from profiles where id = ?1', me.id)).avatar, null);
   assert.ok(await photos.head(k), 'not copied, so not deleted');

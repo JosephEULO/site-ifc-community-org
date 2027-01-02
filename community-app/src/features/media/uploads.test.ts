@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createMockUploadAdapter, mockUploadSettings, validateFile } from './uploadAdapter';
+import { createMockUploadAdapter, imageExtension, kindOf, mockUploadSettings, validateFile } from './uploadAdapter';
 import { fitWithin, IMAGE_LIMITS, optimizedPosterUrl, optimizeImage } from './imageOptimizer';
 
 const file = (name: string, type: string, size = 1000) => new File([new Uint8Array(size)], name, { type });
@@ -37,6 +37,21 @@ describe('file validation', () => {
     expect(validateFile(file('subs.vtt', 'text/vtt'), { allowVideo: true })).toBeNull();
     expect(validateFile(file('a.mov', 'video/quicktime'))).toMatch(/video is shared as a link/);
     expect(validateFile(file('subs.vtt', 'text/vtt'))).toMatch(/only the community super-admin/);
+  });
+
+  it('accepts .JPG, .jpeg, and .png even when browser MIME type is uppercase, image/jpg, empty, or octet-stream', () => {
+    for (const [f, ext] of [
+      [file('PORTRAIT.JPG', 'image/jpeg'), 'jpg'],
+      [file('PORTRAIT.JPG', ''), 'jpg'],
+      [file('headshot.jpeg', 'image/jpg'), 'jpg'],
+      [file('headshot.jpeg', 'application/octet-stream'), 'jpg'],
+      [file('avatar.PNG', 'image/png'), 'png'],
+      [file('avatar.png', ''), 'png'],
+    ] as const) {
+      expect(kindOf(f)).toBe('image');
+      expect(validateFile(f)).toBeNull();
+      expect(imageExtension(f)).toBe(ext);
+    }
   });
 
   it('never accepts audio files, even from the super-admin', () => {

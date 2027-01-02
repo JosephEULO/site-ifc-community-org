@@ -27,7 +27,7 @@ import { roleSelectionProblems } from '../rules/profile.js';
 import { switchedOff } from './onboardingShared.js';
 import { checkCard } from './onboarding.js';
 import { onboardingCountryCode } from './onboardingCards.js';
-import { BIO_MAX, PRONOUNS_MAX, PHOTO_MAX_BYTES, PHOTO_KEY, deleteCardPhoto } from './frontDoorV2.js';
+import { BIO_MAX, PRONOUNS_MAX, PHOTO_MAX_BYTES, PHOTO_KEY, cardPhotoFormat, deleteCardPhoto } from './frontDoorV2.js';
 import { checkSocial, SOCIAL_COLUMNS } from './signupSocial.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -187,10 +187,8 @@ async function editCard({ env, actor, request }) {
   return json({ ok: true, changed, editedAt: now, status: row.status });
 }
 
-const JPEG = (bytes) => bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-
 function decodeBase64(s) {
-  const t = String(s).replace(/^data:image\/jpeg;base64,/i, '');
+  const t = String(s).replace(/^data:image\/(jpeg|jpg|png);base64,/i, '');
   if (!/^[A-Za-z0-9+/]+={0,2}$/.test(t)) return null;
   try {
     const bin = atob(t);
@@ -209,11 +207,12 @@ async function editPhoto({ env, actor, request }) {
   let key = null;
   if (!remove) {
     const bytes = typeof g.body.photo === 'string' ? decodeBase64(g.body.photo) : null;
-    if (!bytes || !JPEG(bytes)) return invalid('photo', 'The photo must be a JPEG.');
+    const fmt = bytes ? cardPhotoFormat(bytes) : null;
+    if (!bytes || !fmt) return invalid('photo', 'The photo must be a JPG, JPEG or PNG.');
     if (bytes.length > PHOTO_MAX_BYTES) return invalid('photo', `The photo can be at most ${PHOTO_MAX_BYTES / 1024} KB.`);
-    key = `signup/${crypto.randomUUID()}.jpg`;
+    key = `signup/${crypto.randomUUID()}.${fmt.ext}`;
     if (!PHOTO_KEY.test(key)) throw new Error('photo key');
-    await env.MEDIA.put(key, bytes, { httpMetadata: { contentType: 'image/jpeg' } });
+    await env.MEDIA.put(key, bytes, { httpMetadata: { contentType: fmt.contentType } });
   } else if (!row.photo_key) return json({ ok: true, changed: [] });
   const now = nowIso();
   const audit = conditionalAudit(actor.id, signupId, remove ? 'Removed a request card’s photo' : 'Replaced a request card’s photo',

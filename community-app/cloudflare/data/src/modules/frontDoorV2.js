@@ -24,12 +24,12 @@ import { gateOpen } from '../modules.js';
 import { ONBOARDING_STEPS, btrim, chars, basicsProblems } from '../rules/profile.js';
 import { autoPlace } from './chapters.js';
 
-export const PHOTO_KEY = /^signup\/[0-9a-f-]{36}\.jpg$/;
+export const PHOTO_KEY = /^signup\/[0-9a-f-]{36}\.(jpg|png)$/;
 export const BIO_MAX = 160;
 export const PRONOUNS_MAX = 40;
 /** The profile's own pronouns limit (basicsProblems): longer card pronouns are not carried, so the profile stays editable. */
 const PROFILE_PRONOUNS_MAX = 30;
-/** The website's photos are JPEG, 512 x 512, at most 300 KB. */
+/** The website's photos are JPEG or PNG, 512 x 512, at most 300 KB. */
 export const PHOTO_MAX_BYTES = 300 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -52,6 +52,9 @@ export const frontDoorOn = async (env) => (await env.DB.prepare("select enabled 
   && (await gateOpen(env, 'front_door_v2'));
 
 const isJpeg = (b) => b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+const isPng = (b) => b.length >= 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47
+  && b[4] === 0x0d && b[5] === 0x0a && b[6] === 0x1a && b[7] === 0x0a;
+export const cardPhotoFormat = (b) => (isJpeg(b) ? { ext: 'jpg', contentType: 'image/jpeg' } : isPng(b) ? { ext: 'png', contentType: 'image/png' } : null);
 
 /** GET /admin/onboarding/:id/photo: the card's photo for the Super Admin, never cached. 404 when there is none. */
 async function cardPhoto({ env, params }) {
@@ -61,14 +64,15 @@ async function cardPhoto({ env, params }) {
   if (!c?.photo_key || !PHOTO_KEY.test(c.photo_key)) return none();
   const obj = await env.MEDIA.get(c.photo_key);
   if (!obj) return none();
+  const contentType = obj.httpMetadata?.contentType ?? (c.photo_key.endsWith('.png') ? 'image/png' : 'image/jpeg');
   return new Response(obj.body, {
     status: 200,
-    headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' },
+    headers: { 'Content-Type': contentType, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' },
   });
 }
 
 /**
- * Deletes a card's sign-up photo from MEDIA. Only ever a key of the signup/<uuid>.jpg shape, so nothing else in the bucket
+ * Deletes a card's sign-up photo from MEDIA. Only ever a key of the signup/<uuid>.{jpg,png} shape, so nothing else in the bucket
  * can be touched from here. Never stops the caller; answers whether the delete went through.
  */
 export async function deleteCardPhoto(env, key) {
@@ -84,7 +88,7 @@ async function dropSignupPhoto(env, cardId, key) {
 }
 
 /**
- * Copies the card's sign-up photo (signup/<uuid>.jpg in MEDIA) to the member's profile picture, where a member's own upload
+ * Copies the card's sign-up photo (signup/<uuid>.{jpg,png} in MEDIA) to the member's profile picture, where a member's own upload
  * would put it (the media Worker's planOutputs, the kept-as-is case: pictures/profile/<id>/avatar/800/<file>.<ext>, and the
  * untouched original under originals/pictures/profile/<id>/avatar/<file>.<ext>). Answers the avatar JSON, or null.
  */
@@ -93,11 +97,12 @@ async function copyPhoto(env, me, key) {
   const obj = await env.MEDIA.get(key);
   if (!obj) return null;
   const bytes = new Uint8Array(await obj.arrayBuffer());
-  if (bytes.length === 0 || bytes.length > PHOTO_MAX_BYTES || !isJpeg(bytes)) return null;
+  const fmt = bytes.length > 0 && bytes.length <= PHOTO_MAX_BYTES ? cardPhotoFormat(bytes) : null;
+  if (!fmt) return null;
   const file = crypto.randomUUID();
-  const path = `profile/${me}/avatar/800/${file}.jpg`;
-  const meta = { httpMetadata: { contentType: 'image/jpeg' } };
-  const original = `originals/pictures/profile/${me}/avatar/${file}.jpg`;
+  const path = `profile/${me}/avatar/800/${file}.${fmt.ext}`;
+  const meta = { httpMetadata: { contentType: fmt.contentType } };
+  const original = `originals/pictures/profile/${me}/avatar/${file}.${fmt.ext}`;
   await env.MEDIA.put(original, bytes, meta);
   await env.MEDIA.put(`pictures/${path}`, bytes, meta);
   return { avatar: { path, focusX: 50, focusY: 50, zoom: 1 }, copies: [original, `pictures/${path}`] };

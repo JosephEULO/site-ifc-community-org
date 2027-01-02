@@ -12,7 +12,7 @@ import type { PictureKind } from '@/core/media';
 import type { MockStill } from '@/core/types';
 import { Button, Icon, MockBadge, pictureStyle, ShadeOverlay } from '@/design-system';
 import { IMAGE_LIMITS, optimizeImage } from './imageOptimizer';
-import { createMockUploadAdapter, formatBytes, isAudioFile, isVideoFile, kindOf, MAX_IMAGE_BYTES } from './uploadAdapter';
+import { createMockUploadAdapter, formatBytes, IMAGE_ACCEPT, isAudioFile, isVideoFile, kindOf, MAX_IMAGE_BYTES } from './uploadAdapter';
 import { fmtNumber, useT } from '@/core/i18n';
 
 /** Used only when a screen doesn't say whose picture it is: it stays in this browser. */
@@ -169,7 +169,7 @@ export function PictureEditorDialog({ slot, ownerLabel, current, initials, shape
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Button type="button" variant="secondary" onClick={() => fileInput.current?.click()} disabled={progress !== null}>{src ? t('PictureEditor.chooseAnother') : t('PictureEditor.choose')}</Button>
-            <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" className="sr-only" tabIndex={-1} aria-label={w('chooseLabel')} onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = ''; }} />
+            <input ref={fileInput} type="file" accept={IMAGE_ACCEPT} className="sr-only" tabIndex={-1} aria-label={w('chooseLabel')} onChange={(e) => { void choose(e.target.files?.[0]); e.target.value = ''; }} />
             {(BACKEND === 'mock' || !owner) && <MockBadge>{t('PictureEditor.mockUpload')}</MockBadge>}
           </div>
           {progress !== null && (
