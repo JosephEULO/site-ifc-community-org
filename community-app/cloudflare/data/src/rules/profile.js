@@ -94,9 +94,20 @@ export const VIDEO_KIND_MAX = 40;
 /** Control characters and the marks that flip text direction become spaces, so a type can't break the line it shows on. */
 export const cleanVideoKind = (v) => [...v.replace(/[\p{Cc}\u2028\u2029\u202A-\u202E\u2066-\u2069]/gu, ' ').replace(/\s+/g, ' ').trim()].slice(0, VIDEO_KIND_MAX).join('').trim();
 
-/** private.clean_portfolio, and a video's type (values.kind, REEL-002) cleaned and kept short. */
+const TMDB_POSTER_URL = /^https:\/\/image\.tmdb\.org\/t\/p\/w(?:92|154|185|342|500)\/[A-Za-z0-9_-]{4,80}\.(jpg|jpeg|png|webp)$/i;
+
+/** private.clean_portfolio, and a video's type (values.kind, REEL-002) cleaned and kept short, and TMDB credit posters validated. */
 export function cleanPortfolio(p) {
-  const values = (v) => (typeof v?.kind === 'string' ? { ...v, kind: cleanVideoKind(v.kind) } : v);
+  const values = (v) => {
+    if (!v || typeof v !== 'object') return v;
+    let next = typeof v.kind === 'string' ? { ...v, kind: cleanVideoKind(v.kind) } : v;
+    if ('poster' in next) {
+      const url = typeof next.poster === 'string' ? next.poster.trim() : '';
+      if (TMDB_POSTER_URL.test(url)) next = { ...next, poster: url };
+      else { const { poster: _drop, ...rest } = next; next = rest; }
+    }
+    return next;
+  };
   const out = {};
   for (const [k, v] of Object.entries(p ?? {})) out[k] = (Array.isArray(v) ? v : []).map((e) => ({ id: e?.id, values: values(e?.values) }));
   return out;

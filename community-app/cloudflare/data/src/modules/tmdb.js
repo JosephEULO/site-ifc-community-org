@@ -41,6 +41,8 @@ function personFromFind(body) {
 }
 
 const str = (v) => (typeof v === 'string' ? v.trim() : '');
+const POSTER_PATH = /^\/[A-Za-z0-9_-]{4,80}\.(jpg|jpeg|png|webp)$/i;
+const posterUrlOf = (p) => { const s = str(p); return POSTER_PATH.test(s) ? `https://image.tmdb.org/t/p/w185${s}` : ''; };
 
 /** creditsFrom: the person's credits, newest first, at most 200, without talk-show style "Self" cast rows. */
 export function creditsFrom(body) {
@@ -51,8 +53,9 @@ export function creditsFrom(body) {
     if (!title || !id) return null;
     const role = kind === 'cast' ? str(r.character) : str(r.job);
     if (kind === 'cast' && /^(self|himself|herself|themselves)\b/i.test(role)) return null;
+    const poster = posterUrlOf(r.poster_path);
     return { id, kind, title: title.slice(0, 200), media: r.media_type === 'tv' ? 'tv' : 'movie', year: (str(r.release_date) || str(r.first_air_date)).slice(0, 4),
-      role: role.slice(0, 200), department: kind === 'cast' ? 'Acting' : str(r.department).slice(0, 60) };
+      role: role.slice(0, 200), department: kind === 'cast' ? 'Acting' : str(r.department).slice(0, 60), ...(poster ? { poster } : {}) };
   };
   const list = (x) => (Array.isArray(x) ? x : []);
   const all = [...list(b.cast).map((r) => one(r ?? {}, 'cast')), ...list(b.crew).map((r) => one(r ?? {}, 'crew'))].filter(Boolean);
