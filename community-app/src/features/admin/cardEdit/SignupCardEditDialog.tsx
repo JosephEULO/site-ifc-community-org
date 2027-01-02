@@ -189,7 +189,7 @@ export function SignupCardEditDialog({ card: c, onClose }: { card: OnboardingSig
           <div className="flex flex-wrap items-center gap-2">
             <label className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line px-4 py-2 text-sm hover:border-tungsten focus-within:ring-2 focus-within:ring-tungsten">
               {t('CardEdit.photoChoose')}
-              <input type="file" accept="image/jpeg" className="sr-only" onChange={(e) => void pickPhoto(e.target.files?.[0])} {...invalid('photo')} />
+              <input type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" className="sr-only" onChange={(e) => void pickPhoto(e.target.files?.[0])} {...invalid('photo')} />
             </label>
             {hadPhoto && photo.kind !== 'remove' && <Button type="button" variant="ghost" className="px-3 py-2" onClick={() => setPhoto({ kind: 'remove' })}>{t('CardEdit.photoRemove')}</Button>}
             {photo.kind !== 'keep' && <Button type="button" variant="ghost" className="px-3 py-2" onClick={() => setPhoto({ kind: 'keep' })}>{t('CardEdit.photoKeep')}</Button>}

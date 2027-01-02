@@ -65,6 +65,34 @@ export const LIMITS = {
   maxVideosPerPost: 1,
 } as const;
 
+export const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp,.gif,.avif';
+
+const IMAGE_MIME_ALIASES: Record<string, string> = {
+  'image/jpg': 'image/jpeg',
+  'image/pjpeg': 'image/jpeg',
+  'image/x-png': 'image/png',
+};
+
+const IMAGE_EXT_TO_EXT: Record<string, string> = {
+  jpg: 'jpg',
+  jpeg: 'jpg',
+  png: 'png',
+  webp: 'webp',
+  gif: 'gif',
+  avif: 'avif',
+};
+
+function normalizedImageMime(type: string | undefined): string {
+  const lower = (type ?? '').trim().toLowerCase();
+  return IMAGE_MIME_ALIASES[lower] ?? lower;
+}
+
+function imageExtFromName(name: string | undefined): string | null {
+  if (!name) return null;
+  const m = /\.([a-z0-9]+)$/i.exec(name.trim());
+  return m ? (IMAGE_EXT_TO_EXT[m[1]!.toLowerCase()] ?? null) : null;
+}
+
 const AUDIO_EXT = /\.(mp3|wav|m4a|aac|ogg|oga|opus|flac|aif|aiff)$/i;
 const VIDEO_EXT = /\.(mp4|mov|m4v|webm|avi|mkv)$/i;
 
@@ -80,8 +108,10 @@ export const AUDIO_REFUSED = 'can’t be uploaded: audio is shared as a link. Pa
 export const VIDEO_REFUSED = 'can’t be uploaded: video is shared as a link. Paste a YouTube or Vimeo link, or a link to the video file, on its own line in your post.';
 
 export function kindOf(file: File): 'image' | 'video' | 'captions' | null {
-  if ((LIMITS.imageTypes as readonly string[]).includes(file.type)) return 'image';
-  if ((LIMITS.videoTypes as readonly string[]).includes(file.type)) return 'video';
+  const mime = normalizedImageMime(file.type);
+  if ((LIMITS.imageTypes as readonly string[]).includes(mime)) return 'image';
+  if ((!mime || mime === 'application/octet-stream') && imageExtFromName(file.name)) return 'image';
+  if ((LIMITS.videoTypes as readonly string[]).includes(file.type.trim().toLowerCase())) return 'video';
   if (LIMITS.captionExtensions.some((ext) => file.name.toLowerCase().endsWith(ext))) return 'captions';
   return null;
 }
@@ -152,9 +182,10 @@ export function newFileId(): string {
 
 const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' };
 
-/** The image's extension from its type, or null when it isn't one of the five image types. */
-export function imageExtension(file: { type: string }): string | null {
-  return EXT[file.type] ?? null;
+/** The image's extension from its type (or filename when the browser omits the type), or null when it isn't one of the five image types. */
+export function imageExtension(file: { type: string; name?: string }): string | null {
+  const mime = normalizedImageMime(file.type);
+  return EXT[mime] ?? ((!mime || mime === 'application/octet-stream') ? imageExtFromName(file.name) : null);
 }
 
 /** The path in the private incoming bucket that the storage rules let this member upload to. */

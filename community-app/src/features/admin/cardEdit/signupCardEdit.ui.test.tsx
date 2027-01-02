@@ -138,14 +138,17 @@ describe('Edit sign-up cards (signup_card_edit)', () => {
     expect(editStart(saved)).toMatchObject({ socialPlatform: 'vimeo', socialUrl: 'https://vimeo.com/nia', whyOther: 'Meet other cinematographers', pronouns: 'ze/zir' });
   });
 
-  it('the form’s own rules: role order and duplicates, and only a JPEG of at most 300 KB', () => {
+  it('the form’s own rules: role order and duplicates, and only a JPEG or PNG of at most 300 KB', () => {
     expect(roleProblem(['', '', ''])).toBe('needPrimary');
     expect(roleProblem(['a', '', 'b'])).toBe('roleOrder');
     expect(roleProblem(['a', 'a', ''])).toBe('duplicateRole');
     expect(roleProblem(['a', 'b', ''])).toBeNull();
     const jpeg = (n: number) => { const b = new Uint8Array(n); b.set([0xff, 0xd8, 0xff]); return b; };
+    const png = (n: number) => { const b = new Uint8Array(n); b.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]); return b; };
     expect(photoProblem(jpeg(1000))).toBeNull();
+    expect(photoProblem(png(1000))).toBeNull();
     expect(photoProblem(jpeg(300 * 1024 + 1))).toBe('photoTooBig');
+    expect(photoProblem(png(300 * 1024 + 1))).toBe('photoTooBig');
     expect(photoProblem(new TextEncoder().encode('GIF89a...'))).toBe('photoNotJpeg');
   });
 });

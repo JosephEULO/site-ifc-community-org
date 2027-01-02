@@ -190,7 +190,7 @@ test('a legacy "Something else" card takes a real role; its own words are kept f
   assert.deepEqual([r.role, r.role_other], ['Sound Mixer', 'Foley artist']);
 });
 
-test('photo: replaced in MEDIA under signup/ (the old one deleted), removed, and only a JPEG of at most 300 KB', async () => {
+test('photo: replaced in MEDIA under signup/ (the old one deleted), removed, and accepts JPEG or PNG of at most 300 KB', async () => {
   await setSwitch(true);
   const oldKey = `signup/${crypto.randomUUID()}.jpg`;
   await media.put(oldKey, new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]));
@@ -205,12 +205,19 @@ test('photo: replaced in MEDIA under signup/ (the old one deleted), removed, and
   assert.notEqual(key, oldKey);
   assert.ok(await media.get(key), 'the new photo is in MEDIA');
   assert.equal(await media.get(oldKey), null, 'the old one is gone');
+  const pngBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
+  res = await editPhoto(admin, id, `data:image/png;base64,${pngBytes.toString('base64')}`);
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  const pngKey = (await row(id)).photo_key;
+  assert.match(pngKey, /^signup\/[0-9a-f-]{36}\.png$/);
+  assert.ok(await media.get(pngKey), 'the new PNG photo is in MEDIA');
+  assert.equal(await media.get(key), null, 'the replaced JPEG is gone');
   res = await editPhoto(admin, id, null);
   assert.equal(res.status, 200);
   assert.equal((await row(id)).photo_key, null);
-  assert.equal(await media.get(key), null);
+  assert.equal(await media.get(pngKey), null);
   const lines = await audits(id);
-  assert.deepEqual(lines.map((l) => l.action), ['onboarding.edit_photo', 'onboarding.edit_photo']);
+  assert.deepEqual(lines.map((l) => l.action), ['onboarding.edit_photo', 'onboarding.edit_photo', 'onboarding.edit_photo']);
   for (const l of lines) assert.doesNotMatch(JSON.stringify(l), /signup\//, 'no storage key in the audit line');
   assert.equal((await row(id)).status, 'new');
 });

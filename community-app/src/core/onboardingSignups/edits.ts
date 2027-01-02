@@ -56,9 +56,12 @@ export function roleProblem(ids: string[]): 'needPrimary' | 'roleOrder' | 'dupli
   return new Set(chosen).size === chosen.length ? null : 'duplicateRole';
 }
 
-/** The JPEG rule for a new photo (the same as the website's: JPEG, at most 300 KB). */
+/** The photo rule for a new card photo: JPEG (.jpg/.jpeg) or PNG (.png), at most 300 KB. */
 export const CARD_PHOTO_MAX_BYTES = 300 * 1024;
+const isJpeg = (b: Uint8Array) => b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+const isPng = (b: Uint8Array) => b.length >= 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47
+  && b[4] === 0x0d && b[5] === 0x0a && b[6] === 0x1a && b[7] === 0x0a;
 export function photoProblem(bytes: Uint8Array): 'photoNotJpeg' | 'photoTooBig' | null {
-  if (!(bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)) return 'photoNotJpeg';
+  if (!isJpeg(bytes) && !isPng(bytes)) return 'photoNotJpeg';
   return bytes.length > CARD_PHOTO_MAX_BYTES ? 'photoTooBig' : null;
 }
