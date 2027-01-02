@@ -69,7 +69,7 @@ function ImportDialog({ imdb, sections, portfolio, onChange, onClose }: { imdb: 
   return (
     <AdminDialog title={t('ImportCredits.import')} description={t('ImportCredits.dialogDescription')} onClose={onClose}>
       <div className="mt-5 flex flex-col gap-4">
-        {BACKEND !== 'supabase' && <MockBadge>{t('ImportCredits.sample')}</MockBadge>}
+        {BACKEND === 'mock' && <MockBadge>{t('ImportCredits.sample')}</MockBadge>}
         {isLoading && <p className="text-sm text-muted">{t('ImportCredits.looking')}</p>}
         {data && !data.ok && <Errors errors={data.errors} />}
         {data?.ok && found.length === 0 && <p className="text-sm text-muted">{already ? t('ImportCredits.allIn') : t('ImportCredits.noneFound')}</p>}
