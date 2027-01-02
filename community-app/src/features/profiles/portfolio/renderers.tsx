@@ -3,7 +3,7 @@
  * sections themselves are pure data in core/taxonomy/config.ts.
  */
 import { isModuleOn } from '@/core/api';
-import { tmdbNotice, tmdbPosterUrl } from '@/core/profile/links';
+import { tmdbNotice, tmdbPosterSrc } from '@/core/profile/links';
 import { fieldText, optionText, reelKindText, sectionText, type PortfolioSectionDef, type SectionLayout } from '@/core/taxonomy';
 import { useT } from '@/core/i18n';
 import { embedFromUrl } from '@/core/richtext';
@@ -99,7 +99,7 @@ function Reel({ entries }: RendererProps) {
 function Credits({ section, entries }: RendererProps) {
   const { t } = useT('profiles');
   const roleField = section.fields.find((f) => f.key === 'role');
-  const hasPosters = entries.some((e) => Boolean(tmdbPosterUrl(e.values.poster)));
+  const hasPosters = entries.some((e) => Boolean(tmdbPosterSrc(e.values.poster)));
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[420px] text-start text-sm">
@@ -113,7 +113,7 @@ function Credits({ section, entries }: RendererProps) {
         </thead>
         <tbody>
           {entries.map((e) => {
-            const poster = tmdbPosterUrl(e.values.poster);
+            const poster = tmdbPosterSrc(e.values.poster);
             return (
               <tr key={e.id} className="border-b border-line/60 align-top">
                 <td className="py-3 pe-4 font-display text-lg leading-tight">

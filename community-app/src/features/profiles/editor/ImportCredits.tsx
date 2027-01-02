@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { creditImportOn, findCredits } from '@/core/api';
 import { useViewer } from '@/core/auth/useViewer';
-import { imdbNameId, tmdbNotice, tmdbPosterUrl, type FoundCredit, type ProfileLink } from '@/core/profile/links';
+import { imdbNameId, tmdbNotice, tmdbPosterSrc, tmdbPosterUrl, type FoundCredit, type ProfileLink } from '@/core/profile/links';
 import type { PortfolioSectionDef } from '@/core/taxonomy';
 import type { PortfolioEntry } from '@/core/types';
 import { BACKEND } from '@/core/api/backend';
@@ -97,7 +97,7 @@ function ImportDialog({ imdb, sections, portfolio, onChange, onClose }: { imdb: 
           <ul className="flex max-h-[50dvh] flex-col gap-2 overflow-y-auto pe-1">
             {found.map((c) => {
               const on = Boolean(picked[c.id]);
-              const poster = tmdbPosterUrl(c.poster);
+              const poster = tmdbPosterSrc(c.poster);
               return (
                 <li key={c.id} className="flex flex-wrap items-center gap-3 border border-line p-3 text-sm">
                   <label className="flex min-w-0 flex-1 items-start gap-2.5">

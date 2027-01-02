@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { startWorker } from './helpers.mjs';
 import { sha256Hex } from '../src/actor.js';
 import { creditsFrom, imdbNameId } from '../src/modules/tmdb.js';
+import { cleanPortfolio } from '../src/rules/profile.js';
 
 const V3 = '0123456789abcdef0123456789abcdef';
 const V4 = 'eyJ' + 'a'.repeat(120);
@@ -13,6 +14,10 @@ let answer = {};
 const outbound = async (req) => {
   const url = new URL(req.url);
   seen.push({ host: url.hostname, path: url.pathname, query: Object.fromEntries(url.searchParams), auth: req.headers.get('Authorization') });
+  if (url.hostname === 'image.tmdb.org') {
+    const a = Object.entries(answer).find(([k]) => url.pathname.endsWith(k))?.[1];
+    return a ? new Response(a.raw ?? '', { status: a.status ?? 200, headers: a.headers ?? {} }) : new Response('missing', { status: 404 });
+  }
   if (url.hostname !== 'api.themoviedb.org') return new Response('no', { status: 404 });
   const a = Object.entries(answer).find(([k]) => url.pathname.endsWith(k))?.[1];
   return a ? new Response(JSON.stringify(a.body), { status: a.status ?? 200 }) : new Response('{}', { status: 404 });
@@ -109,4 +114,49 @@ test('finds the person and their credits, with a v3 key as api_key and a v4 toke
   assert.deepEqual(seen[0].query, { external_source: 'imdb_id' });
   assert.equal(seen[0].auth, `Bearer ${V4}`);
   assert.equal((await w.db.prepare("select count(*) as n from audit_log").first()).n, 0);
+});
+
+test('GET /tmdb/poster/:size/:file proxies valid TMDB posters with cache and security headers and refuses bad inputs', async () => {
+  seen = [];
+  for (const bad of ['/tmdb/poster/original/abc12345.jpg', '/tmdb/poster/w999/abc12345.jpg', '/tmdb/poster/w185/evil.svg', '/tmdb/poster/w185/a.jpg']) {
+    const r = await w.mf.dispatchFetch(`https://data.local${bad}`);
+    assert.equal(r.status, 400, bad);
+  }
+  assert.equal(seen.length, 0, 'invalid paths never contact image.tmdb.org');
+
+  const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0]);
+  answer = {
+    '/t/p/w185/abc12345.jpg': { status: 200, raw: jpg, headers: { 'Content-Type': 'image/jpeg; charset=binary' } },
+    '/t/p/w185/notimg12.jpg': { status: 200, raw: '<html>oops</html>', headers: { 'Content-Type': 'text/html' } },
+  };
+  const ok = await w.mf.dispatchFetch('https://data.local/tmdb/poster/w185/abc12345.jpg');
+  assert.equal(ok.status, 200);
+  assert.equal(ok.headers.get('Content-Type'), 'image/jpeg');
+  assert.equal(ok.headers.get('Cache-Control'), 'public, max-age=86400, immutable');
+  assert.equal(ok.headers.get('X-Content-Type-Options'), 'nosniff');
+  assert.equal(ok.headers.get('Cross-Origin-Resource-Policy'), 'cross-origin');
+  assert.deepEqual(new Uint8Array(await ok.arrayBuffer()), jpg);
+
+  assert.equal((await w.mf.dispatchFetch('https://data.local/tmdb/poster/w185/notimg12.jpg')).status, 502);
+  assert.equal((await w.mf.dispatchFetch('https://data.local/tmdb/poster/w185/missing1.jpg')).status, 404);
+});
+
+test('cleanPortfolio validates TMDB posters on credit sections only and leaves other sections untouched', () => {
+  const valid = 'https://image.tmdb.org/t/p/w185/abc12345.jpg';
+  const out = cleanPortfolio({
+    'acting-credits': [
+      { id: 'c1', values: { title: 'A', poster: `  ${valid}  ` } },
+      { id: 'c2', values: { title: 'B', poster: 'https://evil.example/x.jpg' } },
+      { id: 'c3', values: { title: 'C', poster: 'https://image.tmdb.org/t/p/original/abc12345.jpg' } },
+      { id: 'c4', values: { title: 'D', poster: '' } },
+    ],
+    gallery: [
+      { id: 'g1', values: { caption: 'Still', poster: 'https://custom.example/keep.jpg' } },
+    ],
+  });
+  assert.equal(out['acting-credits'][0].values.poster, valid);
+  assert.equal('poster' in out['acting-credits'][1].values, false);
+  assert.equal('poster' in out['acting-credits'][2].values, false);
+  assert.equal('poster' in out['acting-credits'][3].values, false);
+  assert.equal(out.gallery[0].values.poster, 'https://custom.example/keep.jpg');
 });
